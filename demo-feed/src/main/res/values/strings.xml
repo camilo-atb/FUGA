@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Demo Feed</string>
+    <string name="feed_title">Demo Feed</string>
+    <string name="feed_item_title">Sample card %1$d</string>
+    <string name="feed_item_body">Neutral generated placeholder text for card %1$d. It exists only to give the screen scrollable content.</string>
+</resources>

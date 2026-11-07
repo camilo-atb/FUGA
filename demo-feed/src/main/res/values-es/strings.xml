@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Feed de demostración</string>
+    <string name="feed_title">Feed de demostración</string>
+    <string name="feed_item_title">Tarjeta de ejemplo %1$d</string>
+    <string name="feed_item_body">Texto neutral generado para la tarjeta %1$d. Solo sirve para dar contenido desplazable a la pantalla.</string>
+</resources>

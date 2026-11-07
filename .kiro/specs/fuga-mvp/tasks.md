@@ -10,9 +10,9 @@ This document plans the work only. It contains no application code. Sources: `re
 
 | Phase | Dates | Tasks |
 |---|---|---|
-| Local repository files, first commit and private GitHub repository | 7 November (done; the first commit has the real date of 7 November) | 0.4 to 0.8, 0.10 |
-| Remote, push and repository checks | 7 to 8 November (0.11 and 0.12 done 7 November; the rest pending) | 0.9 (optional), 0.11 to 0.15, 0.19 |
-| Critical PoCs (and `:demo-feed`) | 8 to 11 November | 1.1 to 1.6 |
+| Local repository files, first commit, private GitHub repository, remote and push | 7 November (done; the first commit has the real date of 7 November) | 0.4 to 0.8, 0.10 to 0.12 |
+| Repository checks | 7 to 8 November (pending) | 0.9 (optional), 0.13 to 0.15, 0.19 |
+| Critical PoCs (and `:demo-feed`) | 8 to 10 November: PoC base project and `:demo-feed` (1.1), PoC-1 and PoC-2 on 8 November, PoC-7 on 9 November, PoC-4 on 9 and 10 November, PoC-8 on 10 November | 1.1 to 1.6 |
 | Decision gate | 11 November | 1.7, 1.8 |
 | Implementation | 12 to 26 November | 2 to 12, 14 (STRETCH, only after the go/no-go in 11.7) |
 | Feature freeze | 26 November | end of task 14 |
@@ -100,7 +100,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: documentation compliance (README)_
   - [x] 0.8 First commit (MVP, done 7 Nov 2026, real date, never altered)
     - Made on 7 November 2026 with the real date of the day. Dates are never altered or back-dated; `git log` shows the real date. The commit contains `.kiro`, `docs`, `README.md`, `LICENSE` and `.gitignore`, named explicitly.
-    - Commit early and often afterwards; commit history is evidence of Kiro-assisted work. If a later push fails, the commit stays as it is and only 0.11 and 0.12 remain pending.
+    - Commit early and often afterwards; commit history is evidence of Kiro-assisted work. The commit was later pushed (0.12) without being altered.
     - _Requirements: repository compliance (work after the Submission Period start)_
   - [ ] 0.9 GitHub CLI (`gh`), optional (MVP)
     - The remote already exists (0.10), so `gh` is not needed for the repository itself. It is optional and useful for the Release (0.18) and the visibility change (0.17); the GitHub web UI covers both. If installed (https://cli.github.com): `gh auth login`, with credentials kept in the CLI's own store, never in the repository. Record whether the CLI or the web UI was used.
@@ -121,7 +121,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - `git check-ignore -v .kiro` prints nothing; `git ls-files .kiro` lists the specs, steering and hooks. Repeat after any `.gitignore` change and before 0.17.
     - _Requirements: repository compliance (`/.kiro` visible, not in `.gitignore`)_
   - [ ] 0.15 Verify no secrets are committed (MVP)
-    - Run before the push in 0.12 (history is hard to erase once pushed). Run `.kiro/hooks/scripts/check-privacy.ps1` and a secret scan of the tree and history (for example `git grep -nIE "(api[_-]?key|secret|token|password)"` plus any scanner already installed; add none to the project). Review matches by hand.
+    - The push in 0.12 is already done, so scan the tracked tree and the pushed history now. If a secret is found, treat it as exposed (rotate it) and ask the owner before any history rewrite. Run `.kiro/hooks/scripts/check-privacy.ps1` and a secret scan of the tree and history (for example `git grep -nIE "(api[_-]?key|secret|token|password)"` plus any scanner already installed; add none to the project). Review matches by hand.
     - _Requirements: 13.2; repository compliance (no secrets)_
   - [ ] 0.16 Verify the hooks on the first real project files (MVP)
     - Execute after 2.1 and 2.5. Save a Kotlin file under `domain/src` and confirm `domain-tests` runs `:domain:test` through the Gradle wrapper. Save the manifest, a Gradle file and a main source file and confirm `privacy-check` passes. Add a temporary `INTERNET` permission to a scratch manifest copy and confirm it fails with file and line only, then remove it.
@@ -140,33 +140,42 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Increment: evidence on the Motorola Edge 60 Fusion for the five critical PoCs. PoC code is disposable and lives in a separate project or an unmerged branch. No package names or Intention text in logcat. Record every run with the template in `poc-plan.md` section 1; write "not measured" for anything not measured. PoC footage is not demo material (`poc-plan.md` section 5).
   - Not covered here: PoC-3, PoC-5, PoC-6, PoC-9, PoC-10 (verified in tasks 5, 6, 7) and PoC-11 (optional research, not scheduled).
   - [ ] 1.1 PoC base project, building `:demo-feed` first (MVP; `:demo-feed` is Demo infrastructure)
-    - Observed environment (7 November 2026; observed, not guaranteed; record it in `poc-plan.md` as "PoC environment"): Android Studio AI-261.23567.138.2611.15646644 at `C:\Program Files\Android\Android Studio` with the bundled JBR OpenJDK 21.0.10; Android SDK at `%LOCALAPPDATA%\Android\Sdk` with platforms 34, 35, 36 and 36.1, build-tools up to 37.0.0 (35.0.0, 36.0.0, 36.1.0, 37.0.0), cmdline-tools, emulator, ndk, cmake and platform-tools (adb 37.0.0). `java` and `adb` are not on PATH; `JAVA_HOME` and `ANDROID_HOME` are not set. The `run-domain-tests.ps1` hook script falls back to Android Studio's JBR when `JAVA_HOME` is unset. No Gradle project exists yet.
-    - Owner actions before the on-device steps: (a) enable USB debugging on the Motorola Edge 60 Fusion and authorize this computer (`adb devices` lists no device at the moment); (b) inventory the NFC tags in hand, recording type and capacity (needed by 1.6); (c) set `JAVA_HOME` (for example to the JBR path) or run Gradle from Android Studio.
-    - Steps: (1) create the Gradle project with its wrapper, the permanent `:demo-feed` module (D24) and the disposable PoC modules; (2) build `:demo-feed` and install it on the Motorola; (3) verify the device with `adb devices`, calling `adb` by its full path under the SDK `platform-tools` directory; the device must appear as authorized before 1.2 to 1.6 start.
-    - `:demo-feed` (D24, approved as minimal demo infrastructure): one simple screen with scrollable content, neutral text, no third-party marks or names, its own `applicationId`, a separate APK, never a dependency of `:app` and never declared in the main manifest. It declares no permission. The PoCs and the video use this same observed app. It stays in the repository (it is not disposable); 2.1 adds `:domain` and `:app` to the same build.
+    - Observed environment (7 November 2026; observed, not guaranteed; record it in `poc-plan.md` as "PoC environment"): Android Studio AI-261.23567.138.2611.15646644 at `C:\Program Files\Android\Android Studio` with the bundled JBR OpenJDK 21.0.10; Android SDK at `%LOCALAPPDATA%\Android\Sdk` with platforms 34, 35, 36 and 36.1, build-tools up to 37.0.0 (35.0.0, 36.0.0, 36.1.0, 37.0.0), cmdline-tools, emulator, ndk, cmake and platform-tools (adb 37.0.0, at the SDK `platform-tools` directory). The Motorola Edge 60 Fusion (serial ZY22LRP2DG, Android 16, API 36) is connected and authorized in adb (7 November 2026). `java` and `adb` are not on PATH; `JAVA_HOME` and `ANDROID_HOME` are not set. The `run-domain-tests.ps1` hook script falls back to Android Studio's JBR when `JAVA_HOME` is unset. No Gradle project exists yet.
+    - Owner actions: (a) enable USB debugging and authorize this computer: done (7 November 2026); (b) inventory the NFC tags in hand, recording type and capacity (needed by 1.6; pending); (c) Gradle JDK: the bundled Java 21 JBR is used only if the chosen AGP officially supports it (AGP 9.x requires JDK 17 minimum). Set `JAVA_HOME` (for example to the JBR path) or run Gradle from Android Studio, and document the AGP, Gradle and JDK combination in `docs/build-environment.md`, created by this task.
+    - minSdk 29 is configured, but only API 36 is physically validated. Never claim API 29 compatibility without testing on an API 29 emulator or device.
+    - Schedule: 8 November, before PoC-1 and PoC-2.
+    - Steps: (1) create the Gradle project with its wrapper, the main module and the permanent `:demo-feed` app module (D24), plus the disposable PoC modules; (2) build `:demo-feed` and install it on the Motorola; (3) re-verify the device with `adb devices`, calling `adb` by its full path under the SDK `platform-tools` directory; it must appear as authorized before 1.2 to 1.6 start; (4) write `docs/build-environment.md`.
+    - Explicit constraints: minimal Gradle project; Gradle Wrapper committed; minimal manifest for the main module; the main module declares no `INTERNET`; no network dependencies in any module; the `:demo-feed` manifest is its own and is never mixed into the main manifest.
+    - `:demo-feed` (D24, approved as minimal demo infrastructure): a separate app module with its own manifest and its own scrollable screen, neutral text, no third-party marks or names, no product logic, its own `applicationId`, a separate APK, never a dependency of `:app` and never declared in the main manifest. It declares no permission (so no `INTERNET`). The PoCs and the video use this same observed app. It stays in the repository (it is not disposable); 2.1 adds `:domain` and `:app` to the same build.
     - The disposable PoC code: one module per PoC so manifests are not shared, observing `:demo-feed`. Note any manufacturer settings that change behavior as they appear; they feed PoC-10 in 7.7.
     - _Requirements: PoC section of `requirements.md` (enables 4.2, 4.9, 7.2, 9.13); video compliance (no third-party trademarks, D24)_
   - [ ] 1.2 PoC-1: `UsageEvents` and Session reconstruction (MVP)
+    - Schedule: 8 November (with PoC-2, 1.3).
     - Scenarios from `poc-plan.md` (app switch, screen off, call, reader restart) and retention depth (H11). Validates the D2 initial targets: Session as continuous use of the same Observed_App, tolerance of 30 seconds for leaving and returning, and screen off ending the Session. These are targets, not measured facts.
     - Fallback if it fails: blocking product risk; coarse detection by accumulated foreground time per window and a reframed demo. Only `SessionTracker` (4.3) changes.
     - _Requirements: 4.2, 4.3, 4.10, 4.13, 4.14, 4.15, 13.6_
   - [ ] 1.3 PoC-2: detection latency (MVP)
+    - Schedule: 8 November, after PoC-1.
     - Runs after PoC-1. Candidate polling intervals with repeated measurements; also time of the History write (10.1) and the provider call (16.6). Checks the risk of the D2 initial target of a 15-second Demo_Mode Threshold: the polling interval must be well below 15 seconds.
     - Fallback: raise the Demo_Mode Threshold (and, if needed, the default Threshold) and explain latency in the demo.
     - _Requirements: 4.3, 4.9, 4.16, 10.1, 11.1, 16.6_
   - [ ] 1.4 PoC-4: `specialUse` foreground service (MVP)
+    - Schedule: 9 and 10 November (the survival observations need time with the screen off).
     - Survival with screen off, Doze, swipe from recents, with and without the Battery_Exemption. Feeds D10 and D12.
     - Fallback: no promise of continuous detection; "detection stopped" state; demo with exemption and a charged device.
     - _Requirements: 4.1, 4.12, 15.3_
   - [ ] 1.5 PoC-7: notifications (MVP)
+    - Schedule: 9 November.
     - Importance levels, heads-up, Do Not Disturb, notifications turned off, expiry time, 160-character truncation, 2 s publication and 2 s options-screen targets. Feeds D17.
     - Fallback: the Invitation lives in the shade; the demo does not depend on heads-up.
     - _Requirements: 4.1, 7.1, 7.2, 7.3, 7.5, 7.11, 7.13_
   - [ ] 1.6 PoC-8: NFC/NDEF (MVP)
+    - Schedule: 10 November.
     - Needs NFC tags in hand (the owner inventories type and capacity in the 1.1 owner actions first). Write, read, read with FUGA closed, several tags, wait times, maximum number of Spaces.
     - Fallback: Arrival only with FUGA open (foreground dispatch) and an adapted demo.
     - _Requirements: 9.1, 9.7, 9.10, 9.13, 9.16_
   - [ ] 1.7 Decision gate, 11 November: D2, D10, D12, D17 and D7 (MVP)
+    - Runs on 11 November, after PoC-1 and PoC-2 (8 November), PoC-7 (9 November), PoC-4 (9 and 10 November) and PoC-8 (10 November).
     - Consolidate the results log in `poc-plan.md` section 4 (including the closed-app NFC result of PoC-8, recorded as evidence for 9.3). With the owner's explicit approval: validate the D2 initial targets (default Threshold 15 minutes, range 5 to 120 minutes, tolerance 30 seconds, screen off ends the Session, Demo_Mode Threshold 15 seconds) or adjust them to the PoC-1 and PoC-2 evidence; close D10 only after PoC-4 (no promise of automatic survival); confirm D12 with the PoC-4 data (the exemption is voluntary and explained first); set the final D17 value from PoC-7 (initial hypothesis: default importance, no sound, no vibration, no reliance on heads-up). D7: record that minSdk 29 is physically validated only on API 36 (Motorola Edge 60 Fusion); evaluate raising minSdk to 33 only if real incompatibilities appear; never claim full API 29 compatibility without a specific test. If a critical PoC failed, apply its fallback and review scope before task 2.
     - Values stay initial targets or `[PENDING]` when evidence is missing; nothing is invented.
     - _Requirements: 1.6, 4.1, 4.3, 4.9, 4.13, 4.14, 7.2, 9.13, 11.1, 15.1_
@@ -728,12 +737,12 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 ## Notes
 
 - Tasks marked `*` are optional. Do not implement them when running the mandatory tasks.
-- Execution order differs from numbering in two places: 14 (STRETCH) runs before 13 and 15 because it must finish before the 26 November freeze, and 0.16, 0.17 and 0.18 run later than their position (after 2.5, and in the 2 to 3 December window). Within task 0, the first commit (0.8) is done; 0.11 (remote), 0.15 (secret scan) and 0.12 (push) run in that order, and 0.13, 0.14 and 0.19 follow the push. The owner keeps the repository private until 0.17.
+- Execution order differs from numbering in two places: 14 (STRETCH) runs before 13 and 15 because it must finish before the 26 November freeze, and 0.16, 0.17 and 0.18 run later than their position (after 2.5, and in the 2 to 3 December window). Within task 0, the first commit (0.8), the repository (0.10), the remote (0.11) and the push (0.12) are done; the pending checks 0.13, 0.14, 0.15 and 0.19 can run now. The owner keeps the repository private until 0.17.
 - Properties 15, 17, 18, 22, 23 and 24 are placed in the increment where the component they test exists (7, 3, 3, 11, 10, 6). Properties 1 to 10, 14 and 25 are required; the rest are optional.
 - Property 25 and R17 had no task in the earlier plan; both now have tasks.
 - Contradictions found in the source documents: the earlier plan assigned the 500 ms and 2 s measurements to PoC-10, which now only holds the manufacturer checklist (moved to PoC-2 and PoC-7); R16 is labeled MVP while 16.7 to 16.10 are FUTURE; `design.md` names `TemplateCatalog` where this plan adds a `TemplateSource` interface behind it (to be aligned in the design); `poc-plan.md` still describes the PoC project as disposable while `:demo-feed` is kept (see 1.1).
 - Interpretation recorded: "Later" is a fixed 60-minute Pause; the 15 to 240 minute range applies to Person-chosen Pauses.
-- Open assumptions: the hook scripts live in `.kiro/hooks/scripts/`; the `domain-tests` hook needs a top-level `domain/` directory; `privacy-check` scans every `src/main`, including `:demo-feed`, which must stay free of `INTERNET`, URLs and secrets (a future online variant lives in `src/online`, excluded by path); the remote is https://github.com/camilo-atb/FUGA.git (private; connect and push pending until verified) and `gh` is optional and not installed; dates are estimates.
+- Open assumptions: the hook scripts live in `.kiro/hooks/scripts/`; the `domain-tests` hook needs a top-level `domain/` directory; `privacy-check` scans every `src/main`, including `:demo-feed`, which must stay free of `INTERNET`, URLs and secrets (a future online variant lives in `src/online`, excluded by path); the remote is https://github.com/camilo-atb/FUGA.git (private; connected and pushed on 7 November, verified with `git ls-remote`) and `gh` is optional and not installed; dates are estimates.
 - Decision gates are listed as tasks only to stop progress without approval.
 
 ## Task Dependency Graph
@@ -741,9 +750,9 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 ```json
 {
   "waves": [
-    { "id": 0, "tasks": ["0.9", "0.14", "0.15", "1.1"] },
+    { "id": 0, "tasks": ["0.9", "0.13", "0.14", "0.15", "0.19", "1.1"] },
     { "id": 1, "tasks": ["1.2", "1.4", "1.5", "1.6"] },
-    { "id": 2, "tasks": ["0.13", "0.19", "1.3"] },
+    { "id": 2, "tasks": ["1.3"] },
     { "id": 3, "tasks": ["1.7"] },
     { "id": 4, "tasks": ["1.8"] },
     { "id": 5, "tasks": ["2.1"] },

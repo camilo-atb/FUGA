@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FUGA</string>
+    <string name="placeholder_tagline">Un camino de vuelta a lo que te importa.</string>
+</resources>
