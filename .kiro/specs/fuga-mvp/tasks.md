@@ -1,0 +1,823 @@
+# Implementation Plan: FUGA MVP
+
+## Overview
+
+This document plans the work only. It contains no application code. Sources: `requirements.md` (R1 to R17), `design.md` (Properties 1 to 25, "Repository, hooks and build checks"), `decisions.md`, `poc-plan.md`, `product-brief.md`, `docs/verified-rules.md`, the steering files in `.kiro/steering/` and the hooks in `.kiro/hooks/`. Date of this plan: 7 November 2026 (Saturday).
+
+**Deadline:** 4 December 2026, 2:00 PM PT (PST, UTC-8, equal to 22:00 UTC). **Internal target:** submit on 3 December. The Submission Period started on 30 October 2026, 9:00 AM PT. Eligibility and prior work are verified facts (`docs/verified-rules.md`), not open items.
+
+**Calendar (estimate, not verified):**
+
+| Phase | Dates | Tasks |
+|---|---|---|
+| Local repository files, first commit and private GitHub repository | 7 November (done; the first commit has the real date of 7 November) | 0.4 to 0.8, 0.10 |
+| Remote, push and repository checks | 7 to 8 November (pending until verified) | 0.9 (optional), 0.11 to 0.15, 0.19 |
+| Critical PoCs (and `:demo-feed`) | 8 to 11 November | 1.1 to 1.6 |
+| Decision gate | 11 November | 1.7, 1.8 |
+| Implementation | 12 to 26 November | 2 to 12, 14 (STRETCH, only after the go/no-go in 11.7) |
+| Feature freeze | 26 November | end of task 14 |
+| Polish and device tests | 27 to 29 November | 13, 15 |
+| Documentation and video | 29 November to 1 December | 16, 17 |
+| Submission buffer | 2 and 3 December | 18, 0.17, 0.18 |
+| Hard deadline | 4 December, 2:00 PM PT | none |
+
+Fifteen days (12 to 26 November) for increments 2 to 12 is tight for one person. The Cut plan below exists for that reason.
+
+**Reading rules**
+- Every task carries a scope label: **MVP**, **STRETCH**, **FUTURE** or **Demo infrastructure**. FUTURE items are never tasks; they appear only in "Not to build". Demo infrastructure (the `:demo-feed` app) is not a product feature and not STRETCH.
+- A top-level task is an increment that runs on the Motorola Edge 60 Fusion with Android 16 (D8) unless it is repository, documentation or submission work.
+- "Blocked by PoC-n" is used only for the critical PoCs: PoC-1 (SessionTracker and usage source), PoC-2 (polling interval and latency), PoC-4 (service type), PoC-7 (notification channel and expiry), PoC-8 (closed-app NFC). Every other dependency says "Verify in task X" and gives a fallback.
+- Decision gates still open (D2 validation, D10, D12, D17 final, D7 physical validation on API 36 only, the reconfirmation of DD1 to DD7, and D20 only if built) are listed in the Gates table. D9, the approved palette variants, the default theme, the limit ranges, the DD3 link window, D18, D23, D24 and A6 are closed and are implemented as decided. The D2 values are initial targets until PoC-1 and PoC-2 validate them. This plan closes no open decision and invents no PoC result. Every PoC is "Pending: not executed".
+- Values marked `[PENDING: ID]` in `requirements.md` are injected parameters and are never hard-coded in domain code.
+- Tasks marked `*` are optional. Properties 1 to 10, 14 and 25 and the domain unit tests are required.
+- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date) and 0.10 (private GitHub repository created by the owner). Nothing else is marked done. The remote is connected and pushed in 0.11 and 0.12, which stay pending until verified. GitHub CLI (`gh`) is not installed and is optional (0.9).
+- Each task carries `_Requirements: X.Y_` or an explicit justification (hackathon compliance, repository, documentation, video).
+
+## Gates
+
+| Gate | What is approved or decided | When | Task |
+|---|---|---|---|
+| D2 validation | Initial targets (Session = continuous use of the same Observed_App; default Threshold 15 minutes; range 5 to 120 minutes; tolerance 30 seconds; screen off ends the Session; Demo_Mode Threshold 15 seconds) validated by PoC-1 and PoC-2. Not closed until then | 11 November | 1.7 |
+| D10 | `specialUse` stays provisional; closed only after PoC-4. No promise of automatic survival; "Detection stopped" is the fallback | 11 November | 1.7 |
+| D12 | Battery exemption is voluntary and explained before it is requested; confirmed with PoC-4 data (PoC-6 verified in 5.1) | 11 November | 1.7, 5.1 |
+| D17 final | Notification channel value (initial hypothesis: default importance, no sound, no vibration, no reliance on heads-up), final after PoC-7 | 11 November, before 8.2 | 1.7, 8.1 |
+| D7 physical validation | minSdk 29 stays the target; physically validated only on API 36 (Motorola Edge 60 Fusion). Raise to API 33 only on real incompatibilities; full API 29 compatibility is never claimed without a specific test | 11 November | 1.7 |
+| Reconfirm DD1 to DD7 | Pure JVM `:domain`, one evaluation per Session, independent `Arrival` (link window of 60 minutes is closed), manual injection, at-most-once publication, adaptive polling (conditioned on PoC-2 and PoC-3), Kotest. Provisionally approved; reconfirmed after the critical PoCs | Before task 2 | 1.8 |
+| D20 | 7-day view approval (needed only if built; STRETCH) | Before 14.3 | 14.3 |
+| STRETCH go/no-go | Core chain stable (tests green, demo chain works) | About 24 November | 11.7 |
+| Feature freeze | No new features | 26 November | end of task 14 |
+
+Closed and not gates: D9 (English main, Español second, "Use system language" default, no conditions), the derived palette variants (`#047857`, `#60A5FA`, `#C084FC`, used only where contrast needs them; the WCAG test is the final authority), the default theme "System", the limit ranges (daily cap 1 to 6, default 3; quiet hours duration 1 to 12 hours, default 22:00 to 08:00; Person-chosen Pause 15 to 240 minutes plus "until the end of the day"; "Later" fixed at 60 minutes), the DD3 link window (60 minutes from the acceptance response), D18 (values injected as parameters within documented ranges; limits cannot be turned off), D23 (Apache-2.0), D24 (`:demo-feed`, Demo infrastructure), A6 (Arrivals of a deleted Space are kept with their time and the label "Space removed").
+
+## Submission and bonus opportunities
+
+Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the official rules (https://kiroween.devpost.com/rules) before submitting; the original text prevails.
+
+**Mandatory**
+- Functional app (installs and runs as shown in the video). Task 13, 15.
+- Demo video under 3 minutes, public on YouTube, on the device. Task 17.
+- Public GitHub repository (created private on 7 November, task 0.10 done; made public before delivery). Tasks 0.12, 0.17, 0.19.
+- OSI license (Apache-2.0, D23 closed), unmodified in `LICENSE`, detectable in the repository About section. Tasks 0.6 (done), 0.13, 0.17. The license is also documented in the README (0.7 done, 16.1) and in the Release notes (0.18).
+- README. Tasks 0.7 (done), 16.1.
+- Install and test instructions. Task 16.2.
+- Accessible APK (GitHub Release, free and unrestricted until judging ends). Tasks 18.1, 0.18.
+- Explanation of how Kiro was used (`docs/kiro-usage.md`). Task 16.8.
+- Visible `/.kiro` at the repository root, not in `.gitignore`. Tasks 0.5 (done), 0.14.
+- All materials in English or with an English translation. Tasks 16.7, 16.8.
+- Category: Frankenstein (D5).
+
+**Optional, recommended**
+- Bonus Blog: public post published during the Submission Period that mentions Kiroween 2026; URL goes in the form. Task 18.2.
+- Social Blitz: post that starts with `#KiroweenHackathon26`; link goes in the form. Task 18.3.
+- Best Demo: strongest Presentation. Tasks 17.1 to 17.5.
+
+**Out (not pursued):** Student Project, Startup Project, Ghost of Kiroween Past, Best Kiro Crew App.
+
+## Tasks
+
+- [ ] 0. Repository, Kiro setup and compliance (MVP)
+  - Increment: a private GitHub repository (https://github.com/camilo-atb/FUGA.git, created by the owner) holding the first commit of 7 November 2026, `/.kiro` tracked, steering and hooks working, made public before delivery. No credentials are stored in the repository.
+  - [x] 0.1 Official rules read and verified (MVP, done)
+    - `docs/verified-rules.md` exists (summary of https://kiroween.devpost.com/rules read on 7 November 2026).
+    - _Requirements: hackathon compliance (Introduction, Hackathon constraints)_
+  - [x] 0.2 Steering files (MVP, done)
+    - `.kiro/steering/product.md`, `.kiro/steering/technical-conventions.md` and `.kiro/steering/submission.md` exist.
+    - _Requirements: hackathon compliance (Kiro usage evidence); product rules 6.10, 6.11, 12.2_
+  - [x] 0.3 Kiro hooks and scripts (MVP, done)
+    - `.kiro/hooks/domain-tests.json`, `.kiro/hooks/privacy-check.json`, `.kiro/hooks/scripts/run-domain-tests.ps1` and `.kiro/hooks/scripts/check-privacy.ps1` exist. The scripts are no-ops until a Gradle project exists and were tested against a temporary project.
+    - _Requirements: 6.9, 12.2, 13.3 (enforced by the hooks); hackathon compliance (Kiro usage evidence)_
+  - [x] 0.4 Initialize the local git repository (MVP, done 7 Nov 2026)
+    - Local repository on branch `main`. Git `user.name` and `user.email` are already configured globally and must not be changed. Nothing is back-dated.
+    - _Requirements: repository compliance (public repository, Hackathon constraints)_
+  - [x] 0.5 Create `.gitignore` (MVP, done 7 Nov 2026)
+    - Ignores build outputs, `.gradle/`, `local.properties`, keystores, IDE files, APK/AAB outputs and PoC recordings. It does not ignore `/.kiro` (`git check-ignore -v .kiro` prints nothing).
+    - _Requirements: repository compliance (`/.kiro` tracked); 13.2_
+  - [x] 0.6 Create `LICENSE` (MVP, done 7 Nov 2026; D23 closed)
+    - Apache-2.0, unmodified standard text, so the license is detectable in the repository About section.
+    - _Requirements: repository compliance (OSI license)_
+  - [x] 0.7 Create the initial `README.md` (MVP, done 7 Nov 2026)
+    - English; definition, central chain, honest status (specification phase, no code), scope labels, link to `.kiro/specs/fuga-mvp/`, license section. Install steps come in 16.1 and 16.2.
+    - _Requirements: documentation compliance (README)_
+  - [x] 0.8 First commit (MVP, done 7 Nov 2026, real date, never altered)
+    - Made on 7 November 2026 with the real date of the day. Dates are never altered or back-dated; `git log` shows the real date. The commit contains `.kiro`, `docs`, `README.md`, `LICENSE` and `.gitignore`, named explicitly.
+    - Commit early and often afterwards; commit history is evidence of Kiro-assisted work. If a later push fails, the commit stays as it is and only 0.11 and 0.12 remain pending.
+    - _Requirements: repository compliance (work after the Submission Period start)_
+  - [ ] 0.9 GitHub CLI (`gh`), optional (MVP)
+    - The remote already exists (0.10), so `gh` is not needed for the repository itself. It is optional and useful for the Release (0.18) and the visibility change (0.17); the GitHub web UI covers both. If installed (https://cli.github.com): `gh auth login`, with credentials kept in the CLI's own store, never in the repository. Record whether the CLI or the web UI was used.
+    - _Requirements: repository compliance_
+  - [x] 0.10 Private GitHub repository created by the owner (MVP, done)
+    - Created by the owner at https://github.com/camilo-atb/FUGA.git. The repository name is FUGA and the display name is FUGA. It stays PRIVATE during development so the work is not copied; the owner makes it public before delivery (0.17). Renaming to `fuga-android` is optional: GitHub Settings > rename, then `git remote set-url origin <new-url>`.
+    - _Requirements: repository compliance_
+  - [ ] 0.11 Connect the remote (MVP)
+    - `git remote add origin https://github.com/camilo-atb/FUGA.git`; check with `git remote -v`. Pending until the assistant verifies it in the next step.
+    - _Requirements: repository compliance_
+  - [ ] 0.12 Push (MVP)
+    - `git push -u origin main`. Pending until verified. If the push fails, the first commit (0.8) is unchanged and this task stays pending. Push at least at the end of each increment.
+    - _Requirements: repository compliance_
+  - [ ] 0.13 Verify GitHub detects the Apache-2.0 license (MVP)
+    - After the first push, open the repository page (signed in as the owner while it is private) and confirm the About section shows Apache License 2.0. If it does not, check that `LICENSE` is unmodified at the repository root.
+    - _Requirements: repository compliance (OSI license detectable in About)_
+  - [ ] 0.14 Verify `/.kiro` is tracked and not ignored (MVP)
+    - `git check-ignore -v .kiro` prints nothing; `git ls-files .kiro` lists the specs, steering and hooks. Repeat after any `.gitignore` change and before 0.17.
+    - _Requirements: repository compliance (`/.kiro` visible, not in `.gitignore`)_
+  - [ ] 0.15 Verify no secrets are committed (MVP)
+    - Run before the push in 0.12 (history is hard to erase once pushed). Run `.kiro/hooks/scripts/check-privacy.ps1` and a secret scan of the tree and history (for example `git grep -nIE "(api[_-]?key|secret|token|password)"` plus any scanner already installed; add none to the project). Review matches by hand.
+    - _Requirements: 13.2; repository compliance (no secrets)_
+  - [ ] 0.16 Verify the hooks on the first real project files (MVP)
+    - Execute after 2.1 and 2.5. Save a Kotlin file under `domain/src` and confirm `domain-tests` runs `:domain:test` through the Gradle wrapper. Save the manifest, a Gradle file and a main source file and confirm `privacy-check` passes. Add a temporary `INTERNET` permission to a scratch manifest copy and confirm it fails with file and line only, then remove it.
+    - Check the known limits: the `domain-tests` matcher expects a top-level `domain/` directory (if DD1 is rejected the hook skips silently); `privacy-check` scans every `src/main` including `:demo-feed`, which must stay free of `INTERNET`, URLs and secret patterns; key-like names in `NfcTokenCodec` may need a code change, not an allowlist entry.
+    - _Requirements: 6.9, 12.2, 13.3_
+  - [ ] 0.17 Make the repository public before submission (MVP)
+    - The owner keeps the repository private until delivery to avoid copying. Execute in the 2 to 3 December window, after 18.1. First review for third-party branding, PoC footage and personal data. Steps: `gh repo edit --visibility public --accept-visibility-change-consequences` (if `gh` is installed, 0.9), or Settings > General > Danger Zone > Change visibility in the web UI. Then open the repository in a private browser window and confirm the license shows in About, the description and tagline from 0.19 show, and `/.kiro` is visible.
+    - _Requirements: repository compliance (public repository, visible `.kiro`)_
+  - [ ] 0.18 Create a GitHub Release with the demo APK (MVP)
+    - Execute after 0.17. Steps: `gh release create <tag> <path-to-apk> --title "<title>" --notes "<notes>"` (optional CLI, 0.9), or Releases > Draft a new release in the web UI. The Release notes state the license (Apache-2.0). Download the asset from a logged-out browser and install it on the Motorola. The APK is the non-debuggable `release` build from 18.1 (D6).
+    - _Requirements: 15.1; D6; hackathon compliance (downloadable APK, license documented)_
+  - [ ] 0.19 Set the GitHub About description and tagline; check the README tagline (MVP)
+    - Execute after 0.12. In the repository About field set the description: "FUGA is a privacy-first Android app that detects prolonged use of selected apps and offers a voluntary transition back to a personal intention—entirely on-device, with optional NFC spaces and no backend." Set the tagline "Return to what matters." in the About field or as a topic. Check that the tagline is at the top of `README.md` (below the title); if it is missing, add it and commit. Re-check after 0.17 in a logged-out browser.
+    - _Requirements: documentation compliance (README, repository description)_
+- [ ] 1. Critical PoCs and decision gates (MVP)
+  - Increment: evidence on the Motorola Edge 60 Fusion for the five critical PoCs. PoC code is disposable and lives in a separate project or an unmerged branch. No package names or Intention text in logcat. Record every run with the template in `poc-plan.md` section 1; write "not measured" for anything not measured. PoC footage is not demo material (`poc-plan.md` section 5).
+  - Not covered here: PoC-3, PoC-5, PoC-6, PoC-9, PoC-10 (verified in tasks 5, 6, 7) and PoC-11 (optional research, not scheduled).
+  - [ ] 1.1 PoC base project, building `:demo-feed` first (MVP; `:demo-feed` is Demo infrastructure)
+    - Observed environment (7 November 2026; observed, not guaranteed; record it in `poc-plan.md` as "PoC environment"): Android Studio AI-261.23567.138.2611.15646644 at `C:\Program Files\Android\Android Studio` with the bundled JBR OpenJDK 21.0.10; Android SDK at `%LOCALAPPDATA%\Android\Sdk` with platforms 34, 35, 36 and 36.1, build-tools up to 37.0.0 (35.0.0, 36.0.0, 36.1.0, 37.0.0), cmdline-tools, emulator, ndk, cmake and platform-tools (adb 37.0.0). `java` and `adb` are not on PATH; `JAVA_HOME` and `ANDROID_HOME` are not set. The `run-domain-tests.ps1` hook script falls back to Android Studio's JBR when `JAVA_HOME` is unset. No Gradle project exists yet.
+    - Owner actions before the on-device steps: (a) enable USB debugging on the Motorola Edge 60 Fusion and authorize this computer (`adb devices` lists no device at the moment); (b) inventory the NFC tags in hand, recording type and capacity (needed by 1.6); (c) set `JAVA_HOME` (for example to the JBR path) or run Gradle from Android Studio.
+    - Steps: (1) create the Gradle project with its wrapper, the permanent `:demo-feed` module (D24) and the disposable PoC modules; (2) build `:demo-feed` and install it on the Motorola; (3) verify the device with `adb devices`, calling `adb` by its full path under the SDK `platform-tools` directory; the device must appear as authorized before 1.2 to 1.6 start.
+    - `:demo-feed` (D24, approved as minimal demo infrastructure): one simple screen with scrollable content, neutral text, no third-party marks or names, its own `applicationId`, a separate APK, never a dependency of `:app` and never declared in the main manifest. It declares no permission. The PoCs and the video use this same observed app. It stays in the repository (it is not disposable); 2.1 adds `:domain` and `:app` to the same build.
+    - The disposable PoC code: one module per PoC so manifests are not shared, observing `:demo-feed`. Note any manufacturer settings that change behavior as they appear; they feed PoC-10 in 7.7.
+    - _Requirements: PoC section of `requirements.md` (enables 4.2, 4.9, 7.2, 9.13); video compliance (no third-party trademarks, D24)_
+  - [ ] 1.2 PoC-1: `UsageEvents` and Session reconstruction (MVP)
+    - Scenarios from `poc-plan.md` (app switch, screen off, call, reader restart) and retention depth (H11). Validates the D2 initial targets: Session as continuous use of the same Observed_App, tolerance of 30 seconds for leaving and returning, and screen off ending the Session. These are targets, not measured facts.
+    - Fallback if it fails: blocking product risk; coarse detection by accumulated foreground time per window and a reframed demo. Only `SessionTracker` (4.3) changes.
+    - _Requirements: 4.2, 4.3, 4.10, 4.13, 4.14, 4.15, 13.6_
+  - [ ] 1.3 PoC-2: detection latency (MVP)
+    - Runs after PoC-1. Candidate polling intervals with repeated measurements; also time of the History write (10.1) and the provider call (16.6). Checks the risk of the D2 initial target of a 15-second Demo_Mode Threshold: the polling interval must be well below 15 seconds.
+    - Fallback: raise the Demo_Mode Threshold (and, if needed, the default Threshold) and explain latency in the demo.
+    - _Requirements: 4.3, 4.9, 4.16, 10.1, 11.1, 16.6_
+  - [ ] 1.4 PoC-4: `specialUse` foreground service (MVP)
+    - Survival with screen off, Doze, swipe from recents, with and without the Battery_Exemption. Feeds D10 and D12.
+    - Fallback: no promise of continuous detection; "detection stopped" state; demo with exemption and a charged device.
+    - _Requirements: 4.1, 4.12, 15.3_
+  - [ ] 1.5 PoC-7: notifications (MVP)
+    - Importance levels, heads-up, Do Not Disturb, notifications turned off, expiry time, 160-character truncation, 2 s publication and 2 s options-screen targets. Feeds D17.
+    - Fallback: the Invitation lives in the shade; the demo does not depend on heads-up.
+    - _Requirements: 4.1, 7.1, 7.2, 7.3, 7.5, 7.11, 7.13_
+  - [ ] 1.6 PoC-8: NFC/NDEF (MVP)
+    - Needs NFC tags in hand (the owner inventories type and capacity in the 1.1 owner actions first). Write, read, read with FUGA closed, several tags, wait times, maximum number of Spaces.
+    - Fallback: Arrival only with FUGA open (foreground dispatch) and an adapted demo.
+    - _Requirements: 9.1, 9.7, 9.10, 9.13, 9.16_
+  - [ ] 1.7 Decision gate, 11 November: D2, D10, D12, D17 and D7 (MVP)
+    - Consolidate the results log in `poc-plan.md` section 4 (including the closed-app NFC result of PoC-8, recorded as evidence for 9.3). With the owner's explicit approval: validate the D2 initial targets (default Threshold 15 minutes, range 5 to 120 minutes, tolerance 30 seconds, screen off ends the Session, Demo_Mode Threshold 15 seconds) or adjust them to the PoC-1 and PoC-2 evidence; close D10 only after PoC-4 (no promise of automatic survival); confirm D12 with the PoC-4 data (the exemption is voluntary and explained first); set the final D17 value from PoC-7 (initial hypothesis: default importance, no sound, no vibration, no reliance on heads-up). D7: record that minSdk 29 is physically validated only on API 36 (Motorola Edge 60 Fusion); evaluate raising minSdk to 33 only if real incompatibilities appear; never claim full API 29 compatibility without a specific test. If a critical PoC failed, apply its fallback and review scope before task 2.
+    - Values stay initial targets or `[PENDING]` when evidence is missing; nothing is invented.
+    - _Requirements: 1.6, 4.1, 4.3, 4.9, 4.13, 4.14, 7.2, 9.13, 11.1, 15.1_
+  - [ ] 1.8 Reconfirm DD1 to DD7 after the critical PoCs (MVP)
+    - DD1 to DD7 are provisionally approved as recommended. The DD3 link window (60 minutes) is closed and is not reopened here. Reconfirm each against the PoC evidence (DD5 and DD6 depend on PoC-2 and PoC-3 and the device). If DD1 is rejected: one module plus an architecture test against `android.*` and `androidx.*` imports in the domain package (and fix the `domain-tests` hook matcher). If DD7 is rejected: choose another property library.
+    - _Requirements: 6.9, 10.16 (DD3); design decisions DD1 to DD7_
+
+- [ ] 2. Skeleton (MVP)
+  - Increment: a debug APK that opens an empty home screen in light and dark themes on the Motorola, with a Gradle wrapper so the hooks can run.
+  - Not to build: Hilt (DD4), network libraries, analytics, WorkManager, SQLCipher.
+  - [ ] 2.1 Gradle project with `:domain` and `:app`, and the wrapper (MVP)
+    - Add `:domain` and `:app` to the root Gradle build and wrapper created in 1.1 (`gradlew.bat`, so `domain-tests` can run). `:domain` is Kotlin/JVM without `android.*` or `androidx.*` (DD1). minSdk 29 (D7 target; physically validated only on API 36 through the Motorola Edge 60 Fusion, as recorded in 1.7; if real incompatibilities appear, evaluate raising it to API 33; full API 29 compatibility is never claimed without a specific test).
+    - _Requirements: 6.9, 15.1, 15.2_
+  - [ ] 2.2 `AppContainer`, `Application` and the `Clock` interface (MVP)
+    - Manual dependency injection (DD4). Domain code gets time only through `Clock`.
+    - _Requirements: 6.9, 8.12_
+  - [ ] 2.3 Theme, navigation and `AppScaffold` with externalized strings (MVP)
+    - Material 3 light and dark, route skeleton. English default string resources from the first screen; no user-visible literal in code. Final palette and settings come in task 12.
+    - _Requirements: 14.3, 14.4, 17.1, 17.2_
+  - [ ] 2.4 Room and DataStore base (MVP)
+    - Empty database version 1 with exported schema and no destructive migration.
+    - _Requirements: 13.1, 13.8_
+  - [ ] 2.5 Manifest with the closed permission list (MVP)
+    - Only `PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `NFC`, `RECEIVE_BOOT_COMPLETED`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; `<queries>` (D11); `allowBackup` off and extraction rules that exclude backup and device transfer. Service type per D10 as closed in 1.7 (fallback: the type PoC-4 supports). `QUERY_ALL_PACKAGES` only if 6.1 escalates D11.
+    - _Requirements: 1.1, 13.3, 13.4, 15.3_
+  - [ ] 2.6 Merged-manifest build check (MVP)
+    - A `checkMergedManifest` task on the `release` manifest merge that fails on `INTERNET`, `ACTIVITY_RECOGNITION`, `CAMERA`, `SYSTEM_ALERT_WINDOW`, any permission outside the list, active backup, missing extraction rules or unexpected exported components. Wired into `check`. The hook is the fast warning; this task is authoritative.
+    - _Requirements: 12.2, 13.3, 13.4, 16.3, 16.5_
+  - [ ] 2.7 Logging policy and `release` configuration (MVP)
+    - A log wrapper that refuses package names, Intention text and Space names; non-debuggable `release`; signing config reads a local keystore that is never committed.
+    - _Requirements: 13.7, 15.1_
+
+- [ ] 3. Persistence (MVP)
+  - Increment: data that survives a restart, verified with Room tests.
+  - Not to build: raw usage event tables, backup, export.
+  - [ ] 3.1 Schema check: DD3, DD5 and A6 (MVP)
+    - Apply Arrival as its own entity (DD3), the Invitation-Arrival link rule (closed: an Arrival within 60 minutes after the acceptance response is linked to the most recent accepted Invitation; a later Arrival stays independent), the pending row for at-most-once publication (DD5, both reconfirmed in 1.8) and A6 (closed): when a Space is deleted, previous Arrivals are kept with their time and shown as "Space removed", and the rest of the History is not modified retroactively.
+    - _Requirements: 9.8, 10.1, 10.16_
+  - [ ] 3.2 Minimal domain models, entities and DAOs (MVP)
+    - Entities `ObservedApp`, `Intention`, `Space`, `InvitationRecord`, `Arrival`, `LimitState`, `SessionState`, `MonitorCheckpoint`; ids never reused; unique indexes; foreign keys `SET NULL` where the design says so (including the Space reference of an `Arrival`, so deleting a Space keeps the Arrival and its time). Models in `:domain` that repositories need are created here and completed in 4.2.
+    - _Requirements: 9.3, 10.1, 10.14, 10.16, 13.6_
+  - [ ] 3.3 Migrations and exported schemas (MVP)
+    - One `Migration` per version, JSON schemas committed.
+    - _Requirements: 13.8_
+  - [ ] 3.4 Configuration repositories (MVP)
+    - `ObservedAppRepository`, `IntentionRepository` (active maximum enforced inside the transaction) and `SpaceRepository`. A failed write keeps the previous state.
+    - _Requirements: 1.2, 1.3, 1.4, 5.1, 5.8, 5.9, 9.14, 13.1_
+  - [ ] 3.5 Invitation, Arrival, limit and settings repositories (MVP)
+    - `InvitationRepository`, `ArrivalRepository`, `LimitStateRepository`, `SettingsRepository` (DataStore, including language and theme keys).
+    - _Requirements: 8.10, 10.1, 10.16, 13.6, 17.4_
+  - [ ] 3.6 `RetentionJob` (MVP)
+    - Delete records older than 90 days; failure keeps data and retries at the next check.
+    - _Requirements: 10.8, 10.10_
+  - [ ] 3.7 Room tests (MVP)
+    - In-memory database plus `MigrationTestHelper`: foreign keys, unique indexes, id reuse, failure keeps state, no destructive migration, deleting a Space keeps its Arrivals with their time (A6).
+    - _Requirements: 1.10, 5.7, 10.14, 13.8_
+  - [ ]* 3.8 Write property test for 90-day retention
+    - **Property 17: 90-day retention**
+    - **Validates: Requirements 10.8**
+  - [ ]* 3.9 Write property test for the History record fields
+    - **Property 18: The History record has exactly the specified fields**
+    - **Validates: Requirements 10.1, 10.2, 10.14**
+
+- [ ] 4. Domain and local InsightEngine (MVP)
+  - Increment: the decision engine runs on the JVM with no device and no network. Required: Properties 1 to 10, 14 and 25 and the unit tests. Optional (`*`): Properties 11, 12, 13, 16, 19, 20, 21.
+  - Not to build: AI, `android.*`, `Random`, default `Locale` or direct clock access inside the domain.
+  - [ ] 4.1 Parameters: D16, D18 and D19 (MVP)
+    - D16 (no Intention, no Invitation), D18 (3 Invitations per day, quiet hours 22:00 to 08:00, 60-minute "Later", three consecutive Rejections, "Not delivered" is not a Rejection) and D19 (80 characters, 5 active, 3 options) are closed. Their values still enter as injected `LimitsSettings` and `LimitRanges` (configurable only within the confirmed ranges: daily cap 1 to 6, default 3; quiet hours duration 1 to 12 hours, default 22:00 to 08:00; Person-chosen Pause 15 to 240 minutes plus "until the end of the day"; "Later" fixed at 60 minutes and not configurable; limits never turned off), never as constants in domain code. D2 values are injected too, as initial targets (default Threshold 15 minutes, range 5 to 120 minutes, tolerance 30 seconds, Demo_Mode Threshold 15 seconds) until 1.7 validates them.
+    - _Requirements: 5.1, 5.4, 6.7, 8.3, 8.10_
+  - [ ] 4.2 Domain models (MVP)
+    - `SessionFacts`, `IntentionRef`, `LimitsState`, `LimitsSettings`, `LimitRanges`, `DecisionInput`, `Decision`, `VerifiableFacts`, `SkipReason` (including `NO_ACTIVE_INTENTION`), `InvitationContent`.
+    - _Requirements: 6.2, 6.7, 6.12_
+  - [ ] 4.3 `SessionTracker` and `SessionPolicy` (MVP)
+    - Blocked by PoC-1 (event list and ambiguity cases) and D2 (initial targets). The tolerance (30 seconds) is an injected parameter; a screen-off event ends the Session with no tolerance applied; switching between Observed_Apps gives each its own Session with its own tolerance. Fallback if PoC-1 fails: coarse tracker by accumulated foreground time per window.
+    - _Requirements: 4.4, 4.5, 4.7, 4.13, 4.14, 4.15, 13.6_
+  - [ ] 4.4 `LimitsPolicy` and settings validation (MVP)
+    - Order: pause, quiet hours, daily cap, Rejection spacing, one per Session. Limits can never be turned off. Ranges injected as confirmed in 4.1: daily cap 1 to 6 (default 3), quiet hours duration 1 to 12 hours (default 22:00 to 08:00), Person-chosen Pause 15 to 240 minutes or until the end of the day, "Later" fixed at 60 minutes. Three consecutive Rejections block until the next local day.
+    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.10, 8.11, 8.12_
+  - [ ] 4.5 `TemplateSource`, `TemplateRenderer`, catalog and `ForbiddenTerms` (MVP)
+    - Templates are per-language text resource files (`templates_en`, `templates_es`) in `:domain`, loaded from the module classpath through a `TemplateSource` interface of the domain (explicit UTF-8, no default charset, no Android API); the catalog depends only on that interface, so tests can supply a fake source. Truncation to 160 code points, forbidden-term sets for both languages. Template files count as Text_Resources for the 17.1, 17.5 and 17.6 checks. `:domain` stays pure JVM.
+    - _Requirements: 6.6, 6.10, 7.3, 7.4, 10.5, 17.1, 17.5, 17.6_
+  - [ ] 4.6 `InsightProvider` and `RuleBasedInsightProvider` (MVP)
+    - Composes text only; it does not decide. It is the only provider (AI providers are FUTURE).
+    - _Requirements: 16.1, 16.2, 16.4, 16.6_
+  - [ ] 4.7 `InsightEngine.decide` (MVP)
+    - Classification, limits first, then selection (preferred Intention per D22, rotation, no consecutive repeat), `Skip` with facts, `NO_ACTIVE_INTENTION` evaluated after the limits.
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.7, 6.8, 6.9, 6.11, 6.12, 8.9_
+  - [ ] 4.8 Validators (MVP)
+    - `IntentionValidator` (1 to 80 characters after trimming), `SpaceNameValidator` (1 to 50), `ThresholdValidator` (range injected from D2: initial target 5 to 120 minutes; the 15-second Demo_Mode value is outside that range on purpose and is accepted only in Demo_Mode, 11.9).
+    - _Requirements: 1.7, 5.1, 5.2, 5.3, 5.4, 9.15_
+  - [ ] 4.9 `NfcTokenCodec` (MVP)
+    - 16-byte random token, NDEF payload build and parse, SHA-256. Name fields so the privacy hook does not flag them.
+    - _Requirements: 9.1, 9.2, 9.4, 9.5_
+  - [ ] 4.10 Unit tests: engine, limits, templates (MVP)
+    - Literal Template examples, one test per `SkipReason`, a provider spy that is not called when a limit blocks.
+    - _Requirements: 6.3, 6.6, 6.7, 7.3, 8.1_
+  - [ ] 4.11 Unit tests: tracker, validators, codec (MVP)
+    - _Requirements: 4.4, 5.1, 9.2, 9.15_
+  - [ ] 4.12 Kotest generators and configuration (MVP)
+    - Generators with edge cases: duration equal to the Threshold, quiet hours across midnight, zone changes, surrogate pairs. At least 100 iterations per property (DD7).
+    - _Requirements: 6.8, 10.12_
+  - [ ] 4.13 Write property test for determinism (MVP, required)
+    - **Property 1: Engine determinism**
+    - **Validates: Requirements 6.8, 6.9**
+  - [ ] 4.14 Write property test for classification (MVP, required)
+    - **Property 2: Prolonged if and only if duration >= Threshold**
+    - **Validates: Requirements 6.1**
+  - [ ] 4.15 Write property test for verifiable facts (MVP, required)
+    - **Property 3: Verifiable facts are complete and coherent**
+    - **Validates: Requirements 6.2, 6.12**
+  - [ ] 4.16 Write property test for limit order (MVP, required)
+    - **Property 4: Limit order and precedence**
+    - **Validates: Requirements 8.1, 6.3, 6.12**
+  - [ ] 4.17 Write property test for one Invitation per Session (MVP, required)
+    - **Property 5: At most one Invitation per Session**
+    - **Validates: Requirements 4.5, 8.2, 10.12**
+  - [ ] 4.18 Write property test for the daily cap (MVP, required)
+    - **Property 6: Daily cap**
+    - **Validates: Requirements 8.3, 10.12**
+  - [ ] 4.19 Write property test for quiet hours (MVP, required)
+    - **Property 7: Quiet hours, including midnight crossing**
+    - **Validates: Requirements 8.4, 10.12**
+  - [ ] 4.20 Write property test for Pause (MVP, required)
+    - **Property 8: Pause**
+    - **Validates: Requirements 8.5, 8.6, 7.9, 10.12**
+  - [ ] 4.21 Write property test for Rejection spacing (MVP, required)
+    - **Property 9: Rejection spacing**
+    - **Validates: Requirements 8.7, 8.8, 7.9, 7.10, 7.11, 7.12, 7.15**
+  - [ ] 4.22 Write property test for no consecutive repeat (MVP, required)
+    - **Property 10: The same Intention is not repeated consecutively**
+    - **Validates: Requirements 8.9, 6.5, 10.12**
+  - [ ] 4.23 Write property test for Session reconstruction (MVP, required)
+    - Blocked by PoC-1 through 4.3.
+    - **Property 14: Session reconstruction does not depend on batch slicing**
+    - **Validates: Requirements 4.4, 4.7**
+  - [ ] 4.24 Write property test for no Invitation without an Intention (MVP, required)
+    - **Property 25: No Invitation without an active Intention**
+    - **Validates: Requirements 6.7, 10.12**
+  - [ ]* 4.25 Write property test for selection and preferred Intention
+    - **Property 11: Selection offers only active Intentions and honors the preferred one**
+    - **Validates: Requirements 6.4, 6.5, 5.6**
+  - [ ]* 4.26 Write property test for non-disableable limits
+    - **Property 12: Limits cannot be disabled through settings**
+    - **Validates: Requirements 8.10, 8.11, 11.7**
+  - [ ]* 4.27 Write property test for Templates in every language
+    - **Property 13: Templates respect length and forbidden terms in every language**
+    - **Validates: Requirements 7.3, 7.4, 6.6, 6.10, 10.5, 17.5, 17.6**
+  - [ ]* 4.28 Write property test for the NFC token
+    - **Property 16: NFC token: hash round trip and uniqueness**
+    - **Validates: Requirements 9.1, 9.2, 9.4**
+  - [ ]* 4.29 Write property test for Intention text validation
+    - **Property 19: Intention text validation**
+    - **Validates: Requirements 5.1, 5.2, 5.3, 5.5, 9.15**
+  - [ ]* 4.30 Write property test for the active Intention maximum
+    - **Property 20: Maximum of active Intentions**
+    - **Validates: Requirements 5.4, 5.12, 5.13**
+  - [ ]* 4.31 Write property test for Local_Day and zone changes
+    - **Property 21: Local_Day and time-zone change**
+    - **Validates: Requirements 8.12, 8.3, 8.7**
+  - [ ] 4.32 Checkpoint: ensure all tests pass, ask the user if questions arise
+    - Run `:domain:test`; confirm `:domain` has no `android.*` or `androidx.*` import.
+
+- [ ] 5. Onboarding and permissions (MVP)
+  - Increment: guided first launch and a home screen that states each missing permission.
+  - Not to build: requesting a permission before its explanation screen; blocking the app when a permission is missing.
+  - [ ] 5.1 `PermissionChecker` (MVP)
+    - Usage access (`AppOpsManager`), notifications and battery exemption as `StateFlow`, refreshed on `ON_RESUME`. Verify in this task PoC-6: grant, revoke with the service active, 60 s and 5 s targets, direct exemption dialog versus list (D12). Record the result in the PoC-6 results log. Fallback: detect the state when the app opens.
+    - _Requirements: 2.3, 2.10, 3.4, 3.5, 15.4_
+  - [ ] 5.2 Onboarding state machine (MVP)
+    - Progress in DataStore, skippable steps, resume from the first unresolved step.
+    - _Requirements: 2.1, 2.2, 2.5, 2.6, 2.8_
+  - [ ] 5.3 Onboarding screens (MVP)
+    - Purpose, one screen per permission, "What would you like to get back?" step. Battery exemption flow follows D12 as verified in 5.1: explained on screen before it is requested, presented as voluntary, and FUGA keeps working with detection active if the Person declines.
+    - _Requirements: 2.1, 2.4, 2.9, 2.10, 2.11, 3.3, 15.5_
+  - [ ] 5.4 `HomeStateReducer` and home screen (MVP)
+    - Notices for each missing permission with an action, the no-Intention text with a create action (D16), detection state.
+    - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.7_
+  - [ ] 5.5 Permission and privacy settings (MVP)
+    - State and unlimited retry; data-loss-on-uninstall text; statement that Intentions are sensitive; protection text per D13 (Room does not encrypt by itself).
+    - _Requirements: 2.4, 13.9, 13.11, 13.12_
+  - [ ] 5.6 Unit tests: `HomeStateReducer` and onboarding (MVP)
+    - Permission truth table and resume.
+    - _Requirements: 2.7, 2.8, 3.1, 3.2, 3.3_
+  - [ ]* 5.7 Compose tests for onboarding
+    - _Requirements: 2.1, 2.6, 14.1_
+
+- [ ] 6. Observed apps and Intentions (MVP)
+  - Increment: choose apps with a Threshold and create Intentions, persisted across restarts.
+  - Not to build: tasks, dates, subtasks, checkboxes or reminders on Intentions.
+  - [ ] 6.1 `AppCatalog` with `<queries>` (MVP)
+    - Verify in this task PoC-9: do the relevant launcher apps appear, and how fast are uninstalls reflected. Fallback: escalate D11 to `QUERY_ALL_PACKAGES` (allowed with APK distribution) and update the manifest and the 2.6 check. In-memory icon cache only.
+    - _Requirements: 1.1, 1.9, 1.11, 13.3_
+  - [ ] 6.2 Observed apps screen with per-app Threshold (MVP)
+    - Selection, default Threshold 15 minutes and range 5 to 120 minutes (D2 initial targets, as validated or adjusted in 1.7), error with state restore.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 4.6_
+  - [ ] 6.3 Preferred Intention per app (MVP)
+    - Optional association, removable, never to an archived Intention (D22).
+    - _Requirements: 1.8, 1.10_
+  - [ ] 6.4 Intentions screen (MVP)
+    - Create, edit, archive, reactivate, delete with confirmation, neutral empty state.
+    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.9, 5.10, 5.11, 5.12, 5.13_
+  - [ ] 6.5 Reconcile uninstalled apps (MVP)
+    - Runs when the app opens and when the service starts. Timing target from PoC-9 as verified in 6.1.
+    - _Requirements: 1.9_
+  - [ ] 6.6 Repository and ViewModel tests (MVP)
+    - Archive or delete clears app and Space associations; active maximum; a failure keeps state.
+    - _Requirements: 1.10, 5.4, 5.7, 5.9_
+  - [ ]* 6.7 Write property test for associations
+    - **Property 24: Associations never point to inactive Intentions**
+    - **Validates: Requirements 1.8, 1.10, 5.6, 5.7, 5.12, 9.3**
+  - [ ]* 6.8 Compose tests for apps and Intentions
+    - _Requirements: 1.1, 5.10, 14.1_
+
+- [ ] 7. Monitor (MVP)
+  - Increment: a foreground service reconstructs Sessions and the home screen shows its state.
+  - Not to build: WorkManager, `queryUsageStats` for Sessions in progress, persisted raw events.
+  - [ ] 7.1 `UsageEventsSource` (MVP)
+    - Blocked by PoC-1 for the final event list. Replaces the package of every non-observed app with `null`; emits only the anonymous "another app" signal.
+    - _Requirements: 4.2, 4.10, 13.5_
+  - [ ] 7.2 `MonitorService` (MVP)
+    - Blocked by PoC-4 for the service type (D10). Notification text and importance per D17 as closed in 1.7. Fallback: do not promise continuous detection; show "detection stopped".
+    - _Requirements: 4.1, 4.8, 4.11, 15.3_
+  - [ ] 7.3 `MonitorLoop` with adaptive polling (MVP)
+    - Blocked by PoC-1 and PoC-2 for interval and latency values (DD6). Verify in this task PoC-3 (battery): short measurement during development. Fallback: fixed longer interval, or polling only with the screen on. Session and checkpoint saved in one transaction.
+    - _Requirements: 1.5, 4.3, 4.4, 4.5, 4.7, 4.9_
+  - [ ] 7.4 "Detection stopped" state and manual restart (MVP)
+    - _Requirements: 3.4, 4.12_
+  - [ ] 7.5 `BootReceiver` (MVP)
+    - Verify in this task PoC-5 (restart resume), after 7.2. Fallback: omit the receiver; show "detection stopped" with manual restart (4.12).
+    - _Requirements: 4.7, 4.12_
+  - [ ] 7.6 Battery measurement with the real monitor (MVP)
+    - Verify in this task PoC-3: a 2 to 3 hour baseline against the chosen interval; record results. Fallback: longer interval or screen-on polling. Repeated at the end in 13.8.
+    - _Requirements: 4.3_
+  - [ ] 7.7 Motorola manufacturer checklist and demo device guide (MVP)
+    - Verify in this task PoC-10 (checklist only): per-app battery optimization, adaptive battery, power saving, and any Moto-specific setting that stops the service or hides notifications. Output: a short device setup guide for the demo and the README. Fallback: document the behavior.
+    - _Requirements: 15.6_
+  - [ ] 7.8 Unit tests: `MonitorLoop` and event mapping (MVP)
+    - Fake `UsageEventsSource` and `Clock`.
+    - _Requirements: 4.4, 4.7, 4.10_
+  - [ ]* 7.9 Write property test for non-observed apps
+    - **Property 15: No data of non-observed apps reaches the domain**
+    - **Validates: Requirements 4.10, 13.5**
+
+- [ ] 8. Invitations (MVP)
+  - Increment: prolonged Session, notification and responses on the Motorola.
+  - Not to build: `fullScreenIntent`, overlays, forced sound, retries of an Invitation, guilt messages.
+  - [ ] 8.1 Parameter gate: D17 final (MVP)
+    - D17 final value from PoC-7 (1.7). D18 values (closed) are wired as injected parameters within the documented ranges.
+    - _Requirements: 7.2, 8.3, 8.7, 8.10_
+  - [ ] 8.2 `NotificationPublisher` (MVP)
+    - Blocked by PoC-7 for the channel importance and truncation behavior. Actions "View options", "Later", "Not now"; detect blocked notifications; no forced channel, no retry for heads-up.
+    - _Requirements: 7.1, 7.2, 7.3, 7.12, 7.13, 7.14_
+  - [ ] 8.3 `InvitationCoordinator` (MVP)
+    - Decide, then record in a transaction, then publish (DD5). 500 ms provider budget (value from PoC-2 as closed in 1.7); provider error or timeout writes nothing and changes no counter; `reconcilePending`.
+    - _Requirements: 4.5, 7.1, 10.1, 16.6_
+  - [ ] 8.4 `ActionReceiver` (MVP)
+    - "Later" (fixed 60-minute Pause, not configurable) and "Not now" (Rejection) with one tap and no confirmation.
+    - _Requirements: 7.9, 7.10, 14.6_
+  - [ ] 8.5 `OptionsScreen` (MVP)
+    - Up to 3 alternatives, "Other options", "Later", "Not now", a neutral message and `closed_no_intention` when no alternative remains. The open-app button is STRETCH (14.4).
+    - _Requirements: 7.5, 7.6, 7.7, 7.15, 14.6_
+  - [ ] 8.6 Expiry of ignored Invitations (MVP)
+    - Blocked by PoC-7 for the expiry time. Fallback: a sweep that closes pending Invitations as "ignored" if the system does not deliver the dismissal.
+    - _Requirements: 7.11, 8.7_
+  - [ ] 8.7 Limits and Pause settings (MVP)
+    - Daily cap (1 to 6, default 3), quiet hours duration (1 to 12 hours, default 22:00 to 08:00), Person-chosen Pause (15 to 240 minutes or until the end of the day), cancel Pause, Pause shown on home, spacing text. "Later" stays fixed at 60 minutes and is not a setting. No way to turn limits off.
+    - _Requirements: 8.5, 8.6, 8.7, 8.10, 8.11_
+  - [ ] 8.8 Wire `MonitorLoop` to `InvitationCoordinator` (MVP)
+    - _Requirements: 4.4, 7.1_
+  - [ ] 8.9 Unit tests: coordinator (MVP)
+    - Order decide, record, publish; "not delivered" only when notifications are blocked; provider error leaves no record.
+    - _Requirements: 7.12, 8.2, 16.6_
+  - [ ]* 8.10 UI Automator tests for the notification
+    - _Requirements: 7.1, 7.5, 14.5_
+  - [ ] 8.11 Checkpoint: ensure all tests pass, ask the user if questions arise
+    - Confirm the chain detection, invitation, intention works on the device before adding NFC.
+
+- [ ] 9. NFC Spaces and Arrival (MVP)
+  - Increment: register a tag as a Space and record an Arrival on the Motorola.
+  - Not to build: NFC as a security mechanism, storing the clear token, verifying activity.
+  - [ ] 9.1 `NfcSpaceManager` and NDEF filter (MVP)
+    - Hardware and enabled-state detection. Blocked by PoC-8 for the closed-app filter. Fallback: foreground dispatch only.
+    - _Requirements: 3.6, 9.9, 9.13_
+  - [ ] 9.2 Space registration (MVP)
+    - Write, read back, store the name and SHA-256 only; name 1 to 50 characters; wait time and maximum Spaces from PoC-8 (blocked by PoC-8 for the values).
+    - _Requirements: 9.1, 9.2, 9.3, 9.6, 9.7, 9.10, 9.15, 9.16_
+  - [ ] 9.3 Arrival read (MVP)
+    - FUGA open: foreground dispatch. FUGA closed: per PoC-8 as closed in 1.7 (blocked by PoC-8). Fallback: open FUGA first and adapt the demo.
+    - _Requirements: 9.4, 9.5, 9.13_
+  - [ ] 9.4 Spaces screen (MVP)
+    - List, edit name, change Intention, delete (the confirmation says previous Arrivals are kept), NFC state text, proximity-only statement.
+    - _Requirements: 3.6, 9.7, 9.8, 9.11, 9.14_
+  - [ ] 9.5 Arrival link and arrival message (MVP)
+    - Link rule per DD3 (closed): an Arrival within 60 minutes after the acceptance response is linked to the most recent accepted Invitation; a later Arrival is kept as an independent record. A6 behavior per 3.1 (after a Space is deleted its previous Arrivals stay, with time and "Space removed"). Neutral 2 s message with the Space name. An Arrival is never presented as proof of activity.
+    - _Requirements: 7.7, 9.4, 9.8, 9.17, 10.16_
+  - [ ] 9.6 Tests: Spaces and Arrivals (MVP)
+    - Payload parsing, unregistered token, invalid format, write failure saves nothing, Arrival without an Invitation, Space deletion keeps previous Arrivals (A6).
+    - _Requirements: 9.1, 9.4, 9.5, 9.6, 9.12_
+  - [ ]* 9.7 Compose tests for Spaces
+    - _Requirements: 9.11, 14.1_
+
+- [ ] 10. Neutral History (MVP)
+  - Increment: Invitation list with responses and confirmed delete.
+  - Not to build: statistics, charts, trends. The 7-day view is STRETCH (14.3).
+  - [ ] 10.1 `HistoryRepository` and presentation model (MVP)
+    - Joins Invitation and Arrival; "Intention deleted"; Arrivals of a deleted Space keep their time and show "Space removed" per 3.1, with no retroactive change to other History entries.
+    - _Requirements: 10.1, 10.14, 10.16_
+  - [ ] 10.2 History screen (MVP)
+    - Reverse order, empty state, "Demo" label.
+    - _Requirements: 10.3, 10.4, 10.5_
+  - [ ] 10.3 Delete-all with confirmation (MVP)
+    - Two options only; cancel keeps everything; failure informs.
+    - _Requirements: 10.6, 10.7, 10.10, 10.15_
+  - [ ] 10.4 Retention triggers (MVP)
+    - On app open and in the first monitor cycle of each day.
+    - _Requirements: 10.8, 10.10_
+  - [ ] 10.5 Local counts for the observable measures (MVP)
+    - Computable counts, no score UI. Skip results are not persisted.
+    - _Requirements: 10.11, 10.13, 10.17_
+  - [ ] 10.6 Tests: History and neutrality (MVP)
+    - Resource test applying the forbidden-term sets to all strings (extended per language in 12.6); a deleted Space's Arrival shows its time and "Space removed" (A6).
+    - _Requirements: 10.3, 10.5, 10.9_
+  - [ ]* 10.7 Write property test for History order
+    - **Property 23: Reverse chronological History order**
+    - **Validates: Requirements 10.3**
+
+- [ ] 11. Demo mode (MVP)
+  - Increment: reduced Thresholds and visible limits that do not run out during the video.
+  - Not to build: simulated events, pre-loaded sample data, disabled limits.
+  - [ ] 11.1 `EffectiveThreshold` and separate Demo Thresholds (MVP)
+    - Demo_Mode Threshold of 15 seconds (D2 initial target, as validated or raised in 1.7 per the PoC-2 polling result); stored separately from the Person's values. It is outside the normal 5 to 120 minute range on purpose, is accepted only while Demo_Mode is active and is never applied in normal mode.
+    - _Requirements: 11.1, 11.3, 11.4, 11.9_
+  - [ ] 11.2 Demo limits profile (MVP)
+    - Always visible, marked, validated by the same rules as 8.10 and 8.11, never disabling limits. Values are injected parameters within the D18 ranges. If the normal limits already fit the recording, keep them and adjust the demo script.
+    - _Requirements: 8.10, 11.4, 11.7_
+  - [ ] 11.3 Persistent Demo indicator (MVP)
+    - On every screen and in the service notification; "does not represent real usage" text.
+    - _Requirements: 11.2, 11.5_
+  - [ ] 11.4 Demo settings and record flag (MVP)
+    - A failed change keeps the previous state.
+    - _Requirements: 10.4, 11.6, 11.8_
+  - [ ] 11.5 Unit tests: effective Threshold (MVP)
+    - _Requirements: 11.1, 11.3, 11.4_
+  - [ ]* 11.6 Write property test for the effective Threshold
+    - **Property 22: Effective Threshold and Demo mark**
+    - **Validates: Requirements 11.1, 11.3, 11.4, 11.8**
+  - [ ] 11.7 Checkpoint: ensure all tests pass, ask the user if questions arise
+    - Core chain stable? This is the STRETCH go/no-go (about 24 November). No-go: skip task 14 and go to 13 and 15.
+
+- [ ] 12. Localization and appearance (MVP)
+  - Increment: English and Spanish, a language setting, light/dark/system theme and the approved palette with its approved variants, on the Motorola.
+  - Not to build: Portuguese, French, a free color picker.
+  - [ ] 12.1 Spanish string resources and complete English set (MVP)
+    - `:app` Android string resources: app strings, notifications, service notification, permission notices, accessibility labels. `:domain` Template files `templates_en` and `templates_es`, loaded through the `TemplateSource` of 4.5. No string falls back to another language.
+    - _Requirements: 17.1, 17.2, 17.5_
+  - [ ] 12.2 Automated check for string literals (MVP)
+    - Fails when user-visible literals appear outside the Text_Resources (`:app` string resources and `:domain` Template files), in UI, notification or Template code.
+    - _Requirements: 17.1_
+  - [ ] 12.3 Language setting (MVP; D9 closed)
+    - Options "Use system language" (default), "English" and "Español" (each in its own language), with no conditions (D9 final). English is the main language, Español the second; systems in other languages fall back to English. Persist, apply within 2 s, keep all data, apply before the first screen, a pending Invitation keeps its published text. Technical verification in this task: how the locale is applied (per-app language API on API 33 and later versus the AppCompat backport for API 29 to 32, and whether AppCompat is needed), including that the choice is applied before the first screen.
+    - _Requirements: 17.2, 17.3, 17.4, 17.12, 17.13_
+  - [ ] 12.4 Theme mode (MVP; default System, closed)
+    - System (default), Light, Dark; no free color picker; follows the system live; persists; no service restart.
+    - _Requirements: 17.7, 17.9, 17.13_
+  - [ ] 12.5 Approved palette, `PaletteTokens` and contrast test (MVP)
+    - Use the approved base palette (D25): primary `#1773CF`, secondary `#9333EA`, success green `#10B981`, dark background `#0F172A`, light background `#F8FAFC`, slate `#1E293B`, deep accent `#312E81`. Build the `PaletteTokens` table per mode with the usage rules of 17.8: green mainly as status or accent, never as normal text on the light background; deep accent only as a fill behind white text; slate on dark only for surface elevation. The derived variants are approved and used only where contrast needs them: green text or icon on light `#047857`, blue text on dark `#60A5FA`, purple text on dark `#C084FC`. A unit test computes the WCAG ratio over the closed list of text and graphic color pairs in both modes (4.5:1 normal text, 3:1 large text and graphics); it is authoritative over the ratios written in the documents. No color picker; Theme_Mode and Language_Setting are the only appearance options.
+    - _Requirements: 14.3, 17.8, 17.9, 17.10_
+  - [ ] 12.6 Neutrality check per language (MVP)
+    - Apply the English and Spanish forbidden-term sets to `:app` string resources and `:domain` Template files; zero hits (includes "exito", "fracaso", "cumplimiento", "racha", "penalizacion" with accents in the Spanish set). Extends Property 13 to resource files.
+    - _Requirements: 6.10, 10.5, 17.6_
+  - [ ] 12.7 English and Spanish parity check (MVP)
+    - Automated check run by `check` for both sets of Text_Resources: the `:app` string resources (`values` against `values-es`) and the `:domain` Template files (`templates_en` against `templates_es`). Fails on a key present in one language only, a different set of placeholders (`<app>`, `<n>`, `<intention>`) for the same key, or an empty value. The domain part is a JVM test through `TemplateSource`; the app part is a JVM unit test or Gradle task that reads the resource XML files.
+    - _Requirements: 17.14, 17.5_
+  - [ ] 12.8 Tests: language and theme (MVP)
+    - Persisted and invalid values, 2 s application, unsupported system language, Portuguese and French not offered.
+    - _Requirements: 17.3, 17.4, 17.7, 17.11, 17.13_
+  - [ ]* 12.9 Compose tests for settings and theme
+    - _Requirements: 14.1, 17.7_
+- [ ] 13. End-to-end and device tests (MVP)
+  - Increment: full flow verified on the Motorola with a release-like build. Fix only; no new features. Run after the freeze, with any STRETCH items that were built.
+  - [ ] 13.1 Central chain test (MVP)
+    - Detection, Invitation, Intention, NFC Arrival, neutral record, with a device checklist.
+    - _Requirements: 4.4, 7.1, 7.7, 9.4, 10.1_
+  - [ ] 13.2 TalkBack pass (MVP)
+    - Labels, order, notification and options screen read aloud.
+    - _Requirements: 14.1, 14.5_
+  - [ ] 13.3 200 % font, touch targets, contrast, no color-only state (MVP)
+    - _Requirements: 14.2, 14.3, 14.4, 14.7, 14.8_
+  - [ ] 13.4 Airplane-mode test (MVP)
+    - Every MVP function without a network.
+    - _Requirements: 9.12, 12.1_
+  - [ ] 13.5 Traffic capture for 12.4 (MVP)
+    - Document the procedure and tool; session covers all MVP functions; expected 0 packets originated by FUGA. Record the real result.
+    - _Requirements: 12.3, 12.4, 12.5, 13.2_
+  - [ ] 13.6 Merged manifest and `release` logs (MVP)
+    - No `INTERNET`; no package names, Intention text or Space names in logcat.
+    - _Requirements: 12.2, 13.3, 13.4, 13.7_
+  - [ ] 13.7 Privacy hook run and secret scan on the full tree (MVP)
+    - Run `check-privacy.ps1` and the 0.15 scan again.
+    - _Requirements: 13.2; hackathon compliance (no secrets)_
+  - [ ] 13.8 Final battery measurement (MVP)
+    - Repeat 7.6 on the final build.
+    - _Requirements: 4.3_
+  - [ ] 13.9 Demo rehearsal timing (MVP)
+    - Full demo with Demo_Mode inside 3 minutes; daily cap and Rejection spacing must not block the recording.
+    - _Requirements: 8.3, 8.7, 11.7_
+  - [ ] 13.10 Checkpoint: ensure all tests pass, ask the user if questions arise
+    - Development ends here; only polish and delivery remain.
+
+- [ ] 14. STRETCH items (STRETCH; priority order, only after the 11.7 go/no-go)
+  - Increment: optional improvements. Each item is shippable on its own; anything unfinished at the freeze is dropped, not half-shipped. Tests for these items are part of each task.
+  - [ ] 14.1 Selective encryption of Intention text and Space names (STRETCH, priority; D13)
+    - Android Keystore key, repository-level encryption, plaintext migration without data loss, decrypt failure shows a neutral message with no plaintext fallback and no logging. Update the privacy documentation (16.3). Not SQLCipher.
+    - _Requirements: 13.13, 13.14, 13.15_
+  - [ ] 14.2 Write round-trip test for encryption (STRETCH)
+    - Generated Intention texts and Space names: decrypt(encrypt(x)) = x. `design.md` has no numbered property for this; propose "Property 26" for the owner to approve before it is added to `design.md`.
+    - _Requirements: 13.13_
+  - [ ] 14.3 7-day descriptive view (STRETCH; only if D20 is approved and time allows)
+    - Observed apps only, aggregated, computed from system data with no persisted aggregates, descriptive language, no claim that FUGA improved attention. Data depth depends on H11 and PoC-1.
+    - _Requirements: 10.18, 10.19, 10.20_
+  - [ ] 14.4 "Open associated app" button (STRETCH)
+    - Standard `Intent` after accepting an Intention; unresolved intent shows a message and keeps "accepted".
+    - _Requirements: 7.8, 7.16_
+
+- [ ] 15. Polish (MVP)
+  - Increment: stable, consistent in tone. No new features after the 26 November freeze.
+  - [ ] 15.1 Neutral texts review in both languages (MVP)
+    - _Requirements: 6.10, 7.4, 10.5, 17.6_
+  - [ ] 15.2 Error and empty states (MVP)
+    - _Requirements: 1.3, 5.9, 9.14, 10.9, 13.8_
+  - [ ] 15.3 Time budgets on the device (MVP)
+    - Check 2 s publication and options screen, 2 s Arrival message, 500 ms History write and provider call, 2 s language and theme change against the measured values.
+    - _Requirements: 7.1, 7.5, 9.4, 10.1, 16.6, 17.4, 17.7_
+  - [ ] 15.4 Fix open defects and confirm the freeze (MVP)
+    - _Requirements: 14.1_
+  - [ ] 15.5 Clean install of the `release` build on the Motorola (MVP)
+    - Non-debuggable, installs with no prior data, first launch works.
+    - _Requirements: 13.7, 15.1_
+
+- [ ] 16. Documentation and Kiro usage evidence (MVP)
+  - Increment: a repository an evaluator can understand and run. Document only what exists.
+  - [ ] 16.1 README (MVP)
+    - What FUGA is, central chain, Frankenstein thesis, features, status, limitations, video link (added after 17.5), license.
+    - _Requirements: documentation compliance (README)_
+  - [ ] 16.2 Install and test instructions (MVP)
+    - APK from the GitHub Release, allowing installs from the browser or file manager, Android 16 reference device, permission steps, how to use the Demo mode, how to register and read a tag, how to test without a tag. These also go in the submission form.
+    - _Requirements: documentation compliance (install and test instructions); 2.1, 9.1_
+  - [ ] 16.3 Privacy documentation (MVP)
+    - Local data, applied protection per D13 (Room does not encrypt; state whether 14.1 shipped), sensitive Intentions, loss on uninstall, no `INTERNET`.
+    - _Requirements: 13.9, 13.10, 13.11, 13.12_
+  - [ ] 16.4 NFC limits and device guide (MVP)
+    - Proximity only, tags can be cloned, not a security mechanism, closed-app behavior per PoC-8, Motorola setup guide from 7.7.
+    - _Requirements: 9.11, 9.13, 13.10_
+  - [ ] 16.5 AI future-extension note (MVP)
+    - `InsightProvider`, what AI could and could never decide, minimal data, opt-in, separate online build; nothing implemented.
+    - _Requirements: 16.7, 16.8, 16.9, 16.10_
+  - [ ] 16.6 Build, run and decisions summary (MVP)
+    - Build and test commands; D1 to D25 and DD1 to DD7 with final status.
+    - _Requirements: documentation compliance_
+  - [ ] 16.7 English versions or summaries of Spanish auxiliary documents (MVP)
+    - `fuga-evaluacion-estrategica.md` and any other Spanish document that stays in the repository: provide an English version or summary, or remove it from the public repository.
+    - _Requirements: documentation compliance (all materials in English)_
+  - [ ] 16.8 `docs/kiro-usage.md`, written honestly at the end (MVP)
+    - Only tools actually used: specs (requirements-first), steering (three files), hooks (`domain-tests`, `privacy-check`), property-based testing. No MCP, custom agents, powers or Crew unless they were used. Add the final video and blog links to the README.
+    - _Requirements: hackathon compliance (Kiro usage write-up)_
+
+- [ ] 17. Demo video (MVP)
+  - Increment: public YouTube video under 3 minutes, recorded on the Motorola.
+  - Not to build: show anything the app does not do.
+  - [ ] 17.1 Script under 3 minutes (MVP)
+    - Aim for about 2.5 minutes. Chain: the observed app, the Invitation, choose an Intention, tag Arrival, neutral History, offline and no `INTERNET` statement, NFC limits. English narration or captions.
+    - _Requirements: video compliance (under 3 minutes, shows the working device); hackathon Presentation_
+  - [ ] 17.2 Prepare device and scenario (MVP)
+    - Observed app: the neutral `:demo-feed` built in 1.1 and installed on the demo device (D24, closed; no third-party apps or marks in the video). Check on screen the app list, Invitation text and icons for third-party branding. Demo_Mode on, battery exemption, charged device, tag in place, setup guide from 7.7.
+    - _Requirements: 11.2, 15.6; video compliance (no third-party trademarks)_
+  - [ ] 17.3 Record on the Motorola (MVP)
+    - With the release build.
+    - _Requirements: 15.6; video compliance_
+  - [ ] 17.4 Edit (MVP)
+    - English captions or narration; no copyrighted music; under 3:00.
+    - _Requirements: video compliance_
+  - [ ] 17.5 Upload as public on YouTube and verify (MVP)
+    - Watch it logged out; confirm length under 3:00 and that the link works.
+    - _Requirements: video compliance (public YouTube)_
+
+- [ ] 18. Submission (MVP)
+  - Increment: confirmed submission before 4 December 2026, 2:00 PM PT; target 3 December.
+  - [ ] 18.1 Final checks and release APK (MVP)
+    - All tests, merged manifest, secret scan, `.kiro` tracked, links in the documentation, rebuilt non-debuggable signed `release` APK.
+    - _Requirements: 12.2, 13.3, 13.4; hackathon compliance_
+  - [ ]* 18.2 Bonus Blog post (optional, recommended)
+    - Public post published during the Submission Period (30 October to 4 December), mentions that the project is part of Kiroween 2026, no third-party branding. Keep its URL for the form. Can be drafted earlier.
+    - _Requirements: bonus compliance (Bonus Blog)_
+  - [ ]* 18.3 Social Blitz post (optional, recommended)
+    - Public post that starts with `#KiroweenHackathon26`. Keep its link for the form.
+    - _Requirements: bonus compliance (Social Blitz)_
+  - [ ] 18.4 Final submission form checklist (MVP)
+    - Repository URL (public, license in About, `.kiro` visible); release/APK URL; test instructions (16.2); YouTube URL (public, under 3 minutes); category Frankenstein; bonus categories (Blog URL, Social link, Best Demo); feature description; Kiro usage write-up (16.8); all materials in English. Convert the deadline to the local time zone of the submitter.
+    - _Requirements: hackathon compliance (submission requirements)_
+  - [ ] 18.5 Submit with margin (MVP)
+    - Submit on 2 or 3 December and keep the confirmation. Do not change features after submission.
+    - _Requirements: hackathon compliance (deadline)_
+
+## Cut plan
+
+**Status: the order below is a proposal and awaits approval.** The demo chain (detection, invitation, intention, NFC Arrival, neutral record) and the Intervention_Limits are never cut. Any cut of an MVP requirement also needs a matching edit in `requirements.md`.
+
+Cut in this order when time runs short:
+1. Optional `*` tasks (property tests other than 1 to 10, 14, 25; Compose tests; UI Automator tests). Keep required tests.
+2. STRETCH 14.3, the 7-day view.
+3. STRETCH 14.4, the open-associated-app button.
+4. STRETCH 14.1 and 14.2, selective encryption (D13 baseline plus documentation remains).
+5. The "Use system language" option in 12.3 (English and Español remain selectable).
+6. 15.2 beyond errors that block the flow.
+7. 6.5, reconciliation of uninstalled apps.
+8. 6.3, preferred Intention per app (rotation among active Intentions remains).
+9. 7.5, `BootReceiver` ("detection stopped" with manual restart remains).
+10. 9.4, editing Spaces (register and delete remain).
+11. 9.2, several Spaces (one Space remains).
+12. 7.3, adaptive polling (fixed interval).
+13. 10.4 daily retention trigger (on app open only) and 10.5 local counts.
+14. 8.7, configurable limits (fixed defaults plus Pause).
+15. Last: the Language setting UI and Spanish resources (R17 keeps English; Spanish is the second language of D9). Theme stays light, dark, system.
+
+Note: the `:demo-feed` app (1.1) is Demo infrastructure, not a product feature, and is not a cut candidate: it is tiny and protects the video (D24).
+
+Never cut: tasks 4 (required tests), 8.2 to 8.5, 8.9, 9.3, 10.1 to 10.3, 12.4, 13.5, 13.6, 2.6, and the repository, documentation, video and submission tasks.
+
+## Traceability
+
+| Requirement | Tasks |
+|---|---|
+| R1 Observed apps and Threshold | 1.7, 2.5, 3.4, 3.7, 4.8, 6.1, 6.2, 6.3, 6.5, 6.6, 6.7, 6.8 |
+| R2 Onboarding and permissions | 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 16.2 |
+| R3 States without permission | 5.1, 5.3, 5.4, 5.6, 7.4, 9.1, 9.4 |
+| R4 Monitoring and Sessions | 1.2, 1.3, 1.4, 1.7, 6.2, 4.3, 4.23, 7.1 to 7.9, 8.3, 8.8, 13.1, 13.8 |
+| R5 Intentions | 3.4, 4.8, 4.29, 4.30, 6.4, 6.6, 6.8 |
+| R6 InsightEngine | 4.1, 4.2, 4.5, 4.6, 4.7, 4.10, 4.13 to 4.16, 4.22, 4.24, 4.25, 12.6 |
+| R7 Invitations | 1.5, 4.5, 8.1 to 8.6, 8.9, 8.10, 9.5, 14.4 |
+| R8 Intervention limits | 4.4, 4.16 to 4.21, 4.26, 4.31, 8.1, 8.7, 11.2, 13.9 |
+| R9 Spaces and Arrival | 1.6, 3.1, 4.9, 4.28, 9.1 to 9.7, 13.4 |
+| R10 History | 3.1, 3.2, 3.5, 3.6, 3.8, 3.9, 10.1 to 10.7, 14.3 |
+| R11 Demo mode | 1.3, 1.7, 11.1 to 11.6, 13.9 |
+| R12 Offline operation | 2.6, 13.4, 13.5, 13.6, 18.1 |
+| R13 Privacy and security | 2.4 to 2.7, 5.5, 7.1, 7.9, 13.5 to 13.7, 14.1, 14.2, 16.3, 0.15 |
+| R14 Accessibility | 2.3, 5.7, 6.8, 8.4, 8.5, 8.10, 9.7, 12.5, 12.8, 13.2, 13.3 |
+| R15 Platform compatibility | 1.4, 2.1, 2.5, 5.1, 5.3, 7.7, 15.5, 0.18 |
+| R16 InsightProvider, AI outside MVP | 2.6, 4.6, 8.3, 8.9, 16.5 |
+| R17 Localization and appearance | 2.3, 3.5, 4.5, 4.27, 12.1 to 12.9, 15.1 |
+
+Tasks justified without a requirement: 0.1 to 0.19 (repository and hackathon compliance), 16.1, 16.6, 16.7, 16.8 (documentation), 17.x (video), 18.2 to 18.5 (submission and bonuses), 1.1 (PoC enabling and `:demo-feed`, video compliance).
+
+## Not to build
+
+AI of any kind (`LocalAiInsightProvider`, `RemoteAiInsightProvider`, D21), backend, accounts, sync, widgets, launcher, blocking of apps, grayscale mode, step counting, QR, gamification (streaks, points, badges), statistics beyond the D20 STRETCH view, accessibility services, overlays, `fullScreenIntent`, `INTERNET` in the main build, export or import of data, automatic cloud backup, SQLCipher for the whole database, Portuguese and French.
+
+FUTURE (documented, not built): LocalAiInsightProvider (if the device is compatible), RemoteAiInsightProvider (separate online opt-in build with `INTERNET`), smart pattern summaries, first-action suggestions, tone adaptation, learning of explicit preferences, discreet widget, focus mode, social or group experiences, wearables integration. PoC-11 (local AI research) is optional and not scheduled.
+
+## Notes
+
+- Tasks marked `*` are optional. Do not implement them when running the mandatory tasks.
+- Execution order differs from numbering in two places: 14 (STRETCH) runs before 13 and 15 because it must finish before the 26 November freeze, and 0.16, 0.17 and 0.18 run later than their position (after 2.5, and in the 2 to 3 December window). Within task 0, the first commit (0.8) is done; 0.11 (remote), 0.15 (secret scan) and 0.12 (push) run in that order, and 0.13, 0.14 and 0.19 follow the push. The owner keeps the repository private until 0.17.
+- Properties 15, 17, 18, 22, 23 and 24 are placed in the increment where the component they test exists (7, 3, 3, 11, 10, 6). Properties 1 to 10, 14 and 25 are required; the rest are optional.
+- Property 25 and R17 had no task in the earlier plan; both now have tasks.
+- Contradictions found in the source documents: the earlier plan assigned the 500 ms and 2 s measurements to PoC-10, which now only holds the manufacturer checklist (moved to PoC-2 and PoC-7); R16 is labeled MVP while 16.7 to 16.10 are FUTURE; `design.md` names `TemplateCatalog` where this plan adds a `TemplateSource` interface behind it (to be aligned in the design); `poc-plan.md` still describes the PoC project as disposable while `:demo-feed` is kept (see 1.1).
+- Interpretation recorded: "Later" is a fixed 60-minute Pause; the 15 to 240 minute range applies to Person-chosen Pauses.
+- Open assumptions: the hook scripts live in `.kiro/hooks/scripts/`; the `domain-tests` hook needs a top-level `domain/` directory; `privacy-check` scans every `src/main`, including `:demo-feed`, which must stay free of `INTERNET`, URLs and secrets (a future online variant lives in `src/online`, excluded by path); the remote is https://github.com/camilo-atb/FUGA.git (private; connect and push pending until verified) and `gh` is optional and not installed; dates are estimates.
+- Decision gates are listed as tasks only to stop progress without approval.
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["0.9", "0.11", "0.14", "0.15", "1.1"] },
+    { "id": 1, "tasks": ["0.12", "1.2", "1.4", "1.5", "1.6"] },
+    { "id": 2, "tasks": ["0.13", "0.19", "1.3"] },
+    { "id": 3, "tasks": ["1.7"] },
+    { "id": 4, "tasks": ["1.8"] },
+    { "id": 5, "tasks": ["2.1"] },
+    { "id": 6, "tasks": ["2.2", "2.3", "2.4", "2.5"] },
+    { "id": 7, "tasks": ["0.16", "2.6", "2.7"] },
+    { "id": 8, "tasks": ["3.1"] },
+    { "id": 9, "tasks": ["3.2"] },
+    { "id": 10, "tasks": ["3.3", "3.4"] },
+    { "id": 11, "tasks": ["3.5", "3.6"] },
+    { "id": 12, "tasks": ["3.7", "3.8", "3.9"] },
+    { "id": 13, "tasks": ["4.1"] },
+    { "id": 14, "tasks": ["4.2"] },
+    { "id": 15, "tasks": ["4.3", "4.4", "4.5", "4.8", "4.9"] },
+    { "id": 16, "tasks": ["4.6"] },
+    { "id": 17, "tasks": ["4.7"] },
+    { "id": 18, "tasks": ["4.10", "4.11", "4.12"] },
+    { "id": 19, "tasks": ["4.13", "4.14", "4.15", "4.16", "4.17", "4.18", "4.19", "4.20", "4.21", "4.22", "4.23", "4.24", "4.25", "4.26", "4.27", "4.28", "4.29", "4.30", "4.31"] },
+    { "id": 20, "tasks": ["5.1", "5.2"] },
+    { "id": 21, "tasks": ["5.3"] },
+    { "id": 22, "tasks": ["5.4"] },
+    { "id": 23, "tasks": ["5.5"] },
+    { "id": 24, "tasks": ["5.6", "5.7"] },
+    { "id": 25, "tasks": ["6.1", "6.4"] },
+    { "id": 26, "tasks": ["6.2"] },
+    { "id": 27, "tasks": ["6.3", "6.5"] },
+    { "id": 28, "tasks": ["6.6", "6.7", "6.8"] },
+    { "id": 29, "tasks": ["7.1", "7.2"] },
+    { "id": 30, "tasks": ["7.3"] },
+    { "id": 31, "tasks": ["7.4", "7.5", "7.6", "7.7"] },
+    { "id": 32, "tasks": ["7.8", "7.9"] },
+    { "id": 33, "tasks": ["8.1"] },
+    { "id": 34, "tasks": ["8.2"] },
+    { "id": 35, "tasks": ["8.3"] },
+    { "id": 36, "tasks": ["8.4", "8.5"] },
+    { "id": 37, "tasks": ["8.6", "8.7"] },
+    { "id": 38, "tasks": ["8.8"] },
+    { "id": 39, "tasks": ["8.9", "8.10"] },
+    { "id": 40, "tasks": ["9.1"] },
+    { "id": 41, "tasks": ["9.2"] },
+    { "id": 42, "tasks": ["9.3"] },
+    { "id": 43, "tasks": ["9.4"] },
+    { "id": 44, "tasks": ["9.5"] },
+    { "id": 45, "tasks": ["9.6", "9.7"] },
+    { "id": 46, "tasks": ["10.1"] },
+    { "id": 47, "tasks": ["10.2", "10.5"] },
+    { "id": 48, "tasks": ["10.3", "10.4"] },
+    { "id": 49, "tasks": ["10.6", "10.7"] },
+    { "id": 50, "tasks": ["11.1"] },
+    { "id": 51, "tasks": ["11.2", "11.3"] },
+    { "id": 52, "tasks": ["11.4"] },
+    { "id": 53, "tasks": ["11.5", "11.6"] },
+    { "id": 54, "tasks": ["12.1"] },
+    { "id": 55, "tasks": ["12.2", "12.3", "12.4", "12.5"] },
+    { "id": 56, "tasks": ["12.6", "12.7", "12.8", "12.9"] },
+    { "id": 57, "tasks": ["14.1", "14.3", "14.4"] },
+    { "id": 58, "tasks": ["14.2"] },
+    { "id": 59, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] },
+    { "id": 60, "tasks": ["13.9"] },
+    { "id": 61, "tasks": ["15.1", "15.2", "15.3"] },
+    { "id": 62, "tasks": ["15.4"] },
+    { "id": 63, "tasks": ["15.5"] },
+    { "id": 64, "tasks": ["16.1", "16.2", "16.3", "16.4", "16.5", "16.6", "16.7"] },
+    { "id": 65, "tasks": ["17.1"] },
+    { "id": 66, "tasks": ["17.2"] },
+    { "id": 67, "tasks": ["17.3"] },
+    { "id": 68, "tasks": ["17.4"] },
+    { "id": 69, "tasks": ["17.5"] },
+    { "id": 70, "tasks": ["16.8"] },
+    { "id": 71, "tasks": ["18.1"] },
+    { "id": 72, "tasks": ["0.17"] },
+    { "id": 73, "tasks": ["0.18"] },
+    { "id": 74, "tasks": ["18.2", "18.3"] },
+    { "id": 75, "tasks": ["18.4"] },
+    { "id": 76, "tasks": ["18.5"] }
+  ]
+}
+```

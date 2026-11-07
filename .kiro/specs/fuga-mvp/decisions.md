@@ -1,0 +1,490 @@
+﻿# FUGA Decision Log
+
+## 1. Header
+
+**Purpose.** This document details every decision D1 to D25, which `requirements.md` summarizes in its "Decisions" table: rationale, evidence needed, impact if the evidence does not support it, and affected requirements. It does not repeat requirement text; it refers to requirements by ID. It also records the design decisions DD1 to DD7 of `design.md`, which are provisionally approved (device-dependent parts conditioned on PoC evidence).
+
+**Date:** 7 November 2026 (Saturday).
+
+**Sources:** `requirements.md`, `design.md`, `tasks.md`, `poc-plan.md`, `product-brief.md`, `docs/verified-rules.md` (verified summary of the official rules) and `fuga-evaluacion-estrategica.md`. No PoC has been executed (see `poc-plan.md`), so no evidence in this document comes from tests on the device.
+
+**Legend of statuses:**
+
+| Status | Meaning |
+|---|---|
+| Closed | Decided. Changed only with new evidence and explicit approval. |
+| Provisionally approved | Approved by the owner as recommended. Device-dependent parts stay conditioned on PoC evidence and are reconfirmed at the decision gate. |
+| Initial hypothesis | A starting position whose final value depends on a PoC. |
+| Initial targets, to be validated | Concrete values chosen by the owner as targets. They are not measured facts. The decision is not closed until the named PoCs validate or adjust them. |
+| Proposed | A reasoned recommendation awaiting approval and, where noted, evidence. Requirements use it as a provisional baseline. |
+| Open | Not decided. Affected requirements carry `[PENDING: Dxx]`. |
+
+**Rule.** An open decision is never closed without evidence or explicit approval from the product owner. A proposed decision does not become closed by inertia. This document records approvals; it does not close decisions by itself.
+
+**Conventions.** "R" followed by a number is a Requirement of `requirements.md` (for example, R8 is Requirement 8). "X.Y" is an acceptance criterion. Labels MVP, STRETCH, FUTURE and Demo infrastructure are defined in section 3.
+
+### 1.1 Verified facts (no longer open)
+
+These replace the former assumptions A1 (official rules unverified) and A5 (eligibility and prior work unconfirmed). They are not pending items any more.
+
+| Fact | Detail |
+|---|---|
+| Official rules read | https://kiroween.devpost.com/rules, summarized in `docs/verified-rules.md`. Rules may change, so they are re-read before submitting. |
+| Residence | The responsible person lives in Colombia. Colombia is not in the list of excluded regions of Kiroween 2026. |
+| Prior work | No repository or commits existed before 30 October 2026. The documented work started after the Submission Period began (30 October 2026, 9:00 AM PT). |
+| Team | Solo participant (team of 1). Already registered in the hackathon. Kiro credits already requested. |
+| Deadline | 4 December 2026, 2:00 PM PT (PST in December). Submission Period starts 30 October 2026, 9:00 AM PT. No extensions and no late entries. |
+| Not pursued | Student Project, Startup Project, Ghost of Kiroween Past and Best Kiro Crew App bonuses. |
+| Pursued | Bonus Blog, Social Blitz, Best Demo, strong Kiro usage evidence, downloadable APK, public documented repository. |
+| Delivery requirements | Public GitHub repository with a detectable OSI open-source license; `/.kiro` at the repository root and NOT in `.gitignore`; functional app; public YouTube demo video under 3 minutes showing the project on the device, without third-party trademarks or copyrighted music; all materials in English or with an English translation; write-up of how Kiro was used (only what is actually used); maximum 3 people per team. |
+
+### 1.2 Repository
+
+**Remote.** The owner created the GitHub repository at https://github.com/camilo-atb/FUGA.git. It is currently PRIVATE, to avoid copying, and the owner makes it public before delivery.
+
+**Name.** The name `fuga-android` was requested, but the repository that exists is named `FUGA`. The display name of the project is FUGA. Renaming to `fuga-android` is optional: GitHub Settings > rename, then `git remote set-url origin <new-url>`.
+
+**Project identity.**
+- Display name: FUGA.
+- Tagline: "Return to what matters."
+- Description: "FUGA is a privacy-first Android app that detects prolonged use of selected apps and offers a voluntary transition back to a personal intention—entirely on-device, with optional NFC spaces and no backend."
+
+**On disk (7 November 2026).**
+- A local Git repository (branch `main`).
+- `LICENSE`: unmodified Apache-2.0 text (11,358 bytes) at the repository root (D23).
+- `.gitignore`: does not ignore `.kiro` (`git check-ignore -v .kiro` prints nothing).
+- `README.md`: English, states the spec phase and that there is no code.
+- `docs/verified-rules.md` is the consolidated reference for the official rules. The owner's raw paste of the rules (`reglas.txt`) was deleted and must never return.
+- Git `user.name` and `user.email` are configured globally.
+
+**Order and status of the Git steps.** The first commit does not wait for 8 November. It is made on 7 November 2026 with the real date; dates are never altered. The order is: local repository first, commit, then connect the remote and push, then make the repository public before delivery.
+
+| Step | Status |
+|---|---|
+| 0.4 to 0.7 (local repository, license, `.gitignore`, README) | Done |
+| 0.8 First commit | Done on 7 November 2026 (made by the assistant once the documents were ready) |
+| 0.9 GitHub CLI | No longer needed, because the remote exists. Optional for the Release and visibility steps |
+| 0.10 Private GitHub repository | Done (created by the owner) |
+| 0.11 Connect the remote: `git remote add origin https://github.com/camilo-atb/FUGA.git` | Pending until verified by the assistant in the following step |
+| 0.12 Push: `git push -u origin main` | Pending until verified by the assistant in the following step |
+
+**Remaining checks and steps.**
+- Verify that GitHub detects the Apache-2.0 license.
+- Verify that `.kiro` is tracked: `git ls-files .kiro` lists files and `git check-ignore -v .kiro` prints nothing.
+- Verify that no secrets are committed.
+- Set the GitHub About description and the tagline, and put the tagline at the top of the README (task in `tasks.md`).
+- Make the repository public before delivery.
+- Create a GitHub Release with the APK.
+
+### 1.3 PoC environment (observed on 7 November 2026)
+
+These facts were observed on the development machine. They are observed, not guaranteed, and may change. The same facts are in `poc-plan.md`, section "PoC environment".
+
+| Item | Observed |
+|---|---|
+| Android Studio | Installed at `C:\Program Files\Android\Android Studio`, product-info version AI-261.23567.138.2611.15646644. Bundled JBR: OpenJDK 21.0.10 at `...\jbr` |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk` with platforms android-34, android-35, android-36 and android-36.1; build-tools 35.0.0, 36.0.0, 36.1.0 and 37.0.0; cmdline-tools, emulator, ndk, cmake and platform-tools (adb 37.0.0) |
+| PATH and variables | `java` is not on PATH. `JAVA_HOME` and `ANDROID_HOME` are not set. `adb` is not on PATH (use the SDK platform-tools path). The hook script `run-domain-tests.ps1` falls back to Android Studio's JBR when `JAVA_HOME` is unset |
+| Device | `adb devices` lists no device at this time. The Motorola Edge 60 Fusion still needs USB debugging enabled and the computer authorized |
+| NFC tags | Not inventoried yet |
+| Gradle | No Gradle project exists yet. The wrapper is generated by task 1.1 |
+
+**Owner actions.**
+1. Enable USB debugging on the Motorola Edge 60 Fusion and authorize the computer.
+2. Inventory the NFC tags in hand (record type and capacity).
+
+---
+
+## 2. Decision table
+
+| ID | Decision | Status | Label | Rationale | Evidence needed | Impact if evidence fails | Affected requirements |
+|---|---|---|---|---|---|---|---|
+| D1 | Kotlin native + Jetpack Compose, Android only (with Room/SQLite and DataStore where enough) | Closed | MVP | NFC, foreground service, `UsageEvents`, notifications and special permissions are native APIs. A cross-platform bridge adds risk and no value. | None. | No expected impact. Reopen only if a requirement needs another platform. | 14, 15 |
+| D2 | Formal definition of "prolonged session". **Initial targets, to be validated:** a Session is continuous use of the same Observed_App; default normal Threshold 15 minutes; configurable range 5 to 120 minutes; interruption tolerance 30 seconds (leaving the app and returning within 30 s does not end the Session); screen off ends the Session (no tolerance applies to screen off); Demo_Mode Threshold 15 seconds. Demo values stay separate from normal values: the Demo value is outside the normal 5 to 120 minute range on purpose and is valid only in Demo_Mode. | Initial targets, to be validated | MVP | Gives the numeric values of R1, R4 and R11 a concrete starting point. They are targets, not measured facts. They depend on which events the system delivers and on the viable polling frequency. | PoC-1 (events, screen off, calls, app switches) and PoC-2 (latency at several intervals, including whether a polling interval compatible with the 15-second Demo Threshold exists). The decision is not closed until both PoCs validate or adjust the targets. | If PoC-1 shows that `queryEvents` cannot reconstruct Sessions reliably, this is a **blocking product risk**: switch to coarser detection (accumulated foreground time per app in a time window), accept lower precision, and reframe the demo so it does not depend on minute-level precision. If PoC-2 shows that no polling interval is well below 15 seconds at acceptable cost, raise the Demo Threshold. If PoC-1 or PoC-2 invalidate the 30-second tolerance or the screen-off rule, those values are revised with the owner's approval. | 1.6, 1.7, 4, 11, CL1 to CL3 |
+| D3 | No overlay, accessibility service or `fullScreenIntent`; the intervention is a notification | Closed | MVP | Consistent with low intrusion and user control (RN1, RN3). Background activity launch restrictions already prevent a screen over arbitrary apps (V6). | None. | No impact. The Invitation lives in the shade even without heads-up (see D17). | 7.14, RN3, 13.3 |
+| D4 | Removed: no steps or QR verification | Closed | Out of scope | NFC records proximity, not activity (RN7). Removes the `ACTIVITY_RECOGNITION` and `CAMERA` permissions. | None. | No impact. Any future verification would need a new decision. | 13.3 |
+| D5 | Hackathon category: Frankenstein, with the thesis in subsection 4.1 | Closed | MVP | The product stitches together a potentially invasive digital signal, a human intention, a physical object and a private local architecture. See subsection 4.1. | None for the choice. Re-read the official rules before submitting. | If the rules changed and the category no longer fits, choose another or rewrite the justification; the product does not change. | Introduction |
+| D6 | Distribution by APK (GitHub Release) | Closed | MVP | The project is a hackathon deliverable; the demo APK is published as a GitHub Release. Google Play policies do not apply now. | None. | If it were ever published on Google Play: review `specialUse` (V2, V4) and `QUERY_ALL_PACKAGES` (V5). | Introduction |
+| D7 | minSdk 29 (API 29+) is the target. It is physically validated only on API 36, through the Motorola Edge 60 Fusion (Android 16). Other versions are untested (accepted risk). If real incompatibilities appear, evaluate raising minSdk to 33. FUGA never claims full API 29 compatibility without a specific test. | Proposed | MVP | Widens reach at no obvious cost. The tracker design relies on `ACTIVITY_RESUMED` and `ACTIVITY_PAUSED`, available from API 29. | Physical validation on API 36 (Motorola). Optional: an emulator or device with API 29 to 33, which would be the specific test needed before claiming compatibility there. | Raise minSdk to 33 (where `POST_NOTIFICATIONS` is already a runtime permission) only on real incompatibilities, and document it. | 15.1, 15.2 |
+| D8 | Reference device: Motorola Edge 60 Fusion, Android 16, NFC available | Closed | MVP | It is the only available device and the demo device. | None. PoC folds device behavior into the other PoCs. | No impact on the decision. Manufacturer settings go into a demo-device setup guide. | 15.6, PoC |
+| D9 | Language and appearance. Main app language: English. Second language: Español. Systems set to other languages fall back to English. The Person can change the language in Settings with three options: "Use system language" (default), English and Español. Portuguese and French are FUTURE. All strings are externalized from the start. Brand palette taken from the owner's portfolio as the visual base (see D25), no free color picker. Theme modes: System (default), Light and Dark. Contrast and accessibility respected. Main spec documents, steering, specs and delivery documentation are in English. | Closed | MVP | The rules require English or an English translation of all materials. Externalized strings make the second language cheap. A fixed brand palette keeps contrast verifiable. | Technical verification in the localization task of how the locale is applied. Contrast check of the palette in light and dark modes (R14.3, see D25). | If a palette use fails contrast, adjust the token, not the rule. | All; 14.3; Settings |
+| D10 | Foreground service of type `specialUse`, kept as a provisional option until PoC-4. FUGA does not promise automatic survival if the manufacturer terminates the service. The "Detection stopped" state is the fallback. | Proposed (provisional until PoC-4) | MVP | No standard type describes usage detection. V1 and V2 indicate `specialUse` needs a permission and an explanation property, with no runtime prerequisites. | PoC-4 (manifest accepted, survival with screen off, Doze, with and without battery exemption). The decision closes only after PoC-4. | If it does not survive: continuous detection is not promised, "detection stopped" is shown (4.12), and the demo is done with the exemption and a charged device. | 4.1, 15.3 |
+| D11 | `<queries>` instead of `QUERY_ALL_PACKAGES` for app listing; escalate to `QUERY_ALL_PACKAGES` only if it fails (APK distribution allows it) | Proposed | MVP | V5: `QUERY_ALL_PACKAGES` needs Google Play approval and the documentation recommends `<queries>` first. Not a blocking PoC. | PoC-9 during implementation (apps with launcher listed, missing apps, delay after uninstall). | If `<queries>` is insufficient: escalate to `QUERY_ALL_PACKAGES` (acceptable under D6) and update 13.3. | 1.1, 13.3 |
+| D12 | The battery exemption is voluntary. It improves reliability but is not mandatory. It is explained before it is requested, and FUGA keeps working if the Person declines. Direct request with fallback to the battery optimization settings list. | Proposed | MVP | Improves service reliability without forcing the person. | Confirmation with PoC-4 data (effect on the Motorola). PoC-6 (direct dialog vs settings list) is verified in onboarding. | If the direct dialog does not work, use the settings list. If the exemption does not change survival, remove the warning of 3.3 or soften its tone. | 3.3 |
+| D13 | Data protection. MVP: Android private storage, backup exclusion, SHA-256 of NFC tokens, no Intentions or Space names in logs. STRETCH (priority): selective encryption of Intention text and Space names with Android Keystore. SQLCipher for the whole database is outside the MVP. | Closed | MVP + STRETCH | Free-text Intentions are more sensitive than a package name. The MVP baseline protects against backup leakage and casual access. Field encryption protects mainly against a compromised device or a debuggable build (H8) and has product value as a privacy improvement. | MVP: manifest inspection (H7). STRETCH: Keystore test and a check of the encryption library currently recommended by the documentation. | If encryption is not reached, the public documentation states that Room/SQLite does not encrypt by itself and that Intentions are potentially sensitive (13.11, 13.12). | 5.8, 10.2, 13.1, 13.4, 13.7, 13.11, 13.12 |
+| D14 | History retention of 90 days, with manual delete-all always available | Closed | MVP | Limits the volume of sensitive data and needs no long statistics. | None. | No impact. | 10.6, 10.7, 10.8 |
+| D15 | Store the SHA-256 of the NFC token, not the token in clear; documented that it does not prevent tag cloning | Closed | MVP | Reduces the usefulness of a database copy. NFC is not a security mechanism (RN7, CL5). | None. PoC-8 checks that the 128-bit token fits the available tags. | If the token does not fit a tag, shorten it only with approval (9.2 requires at least 128 bits). | 9.1, 13.1, 13.10 |
+| D16 | No active Intention means no Invitation. FUGA generates no invitation; the home screen explains that an Intention must be created to enable the personal experience; there is no generic catalog imposed by FUGA; a person is not interrupted without a reason they chose. This removes the "neutral threshold notice" variant everywhere. | Closed | MVP | Without an Intention there is nothing to return to. A generic catalog would put the "why" back in FUGA, which the product removed along with missions. | None. | No impact. | 6.7, 7.15, CL10; design `NoIntentionPolicy`, template `umbral_sin_intencion` |
+| D17 | Notification discretion. Initial hypothesis (the final value depends on PoC-7): default-importance channel, no sound, no vibration, no reliance on heads-up; the Invitation stays in the shade; the person can change the channel in Android settings. The service notification uses minimum importance and neutral text. | Initial hypothesis | MVP | Heads-up depends on the channel, Do Not Disturb and the manufacturer (H10). The final value is decided by comparing, not assuming. | PoC-7 (importance levels, heads-up over a social app, Do Not Disturb, notifications disabled, expiry). | If heads-up does not appear, the Invitation lives in the shade and D17 is fixed with that evidence; the demo must not depend on heads-up. | 4.1, 7.1, 7.2, 7.13 |
+| D18 | Intervention limits. Approved values: maximum 3 invitations per day; quiet hours 22:00 to 08:00; "Later" activates a 60-minute pause; "Not now" counts as a Rejection; an ignored invitation counts as a Rejection; three consecutive Rejections block new invitations until the next local day; "Not delivered" is NOT a Rejection; the Rejection counter resets at the start of the next local day (and when an Intention is chosen). Demo mode may use a separate profile, always visible and clearly marked, never disabling limits. | Closed | MVP | Limits protect against fatigue (RN10). Structure and values approved by the owner. | None for the values. The expiry time of the "ignored" response comes from PoC-7 (D17). The ranges of configurable values are in subsection 4.6.1. | Values are adjusted without changing the structure. What is not negotiable is that limits cannot be turned off (RN10, 8.10). | 7.9, 8, 11.7 |
+| D19 | An Intention has a maximum of 80 characters; at most 5 active Intentions; at most 3 options shown at once; one optional preferred Intention per observed app | Closed | MVP | 80 characters fit in a 160-character notification with the template (7.3). Five allow rotation. Three options keep the options screen manageable. | None. PoC-7 checks truncation on the Motorola. | If text does not fit the notification, it is truncated with "…" (7.3). | 5.1 to 5.4, 5.12, 5.13, 7.3, 7.6, 1.8 |
+| D20 | 7-day descriptive view. Out of the MVP (STRETCH): not built before the core is complete and stable. If built: limited to observed apps, aggregated data, descriptive language, no psychological claims, no claim that FUGA improved attention. | Closed | STRETCH | `requirements.md` leaves it out because of three conflicts with privacy (see 4.8). | If built: PoC-1 on data depth (H11) and review of 10.13, 13.5 and 13.6. | No impact on the core. The demo omits the statistics scene. | 10.13 |
+| D21 | AI is a documented future extension, not in the MVP | Closed | FUTURE | An external call needs `INTERNET` and contradicts RN5, 12.2 and 12.4. See section 5. | None to keep it out. PoC-11 is research only. | No impact on the MVP. | 16 |
+| D22 | Optional ObservedApp → preferred Intention; optional Space → Intention; rotation across active Intentions when there is no preference; no associations to archived Intentions | Closed | MVP | Allows choosing the Intention per app and linking a place. Keeps the model minimal: an Intention has at most one Space. | None. | If problems appear, remove 1.8, 1.10, 6.4 and 7.8; 9.3 remains valid for Spaces. | 1.8, 1.10, 6.4, 6.5, 7.8, 9.3 |
+| D23 | Open-source license: Apache-2.0. The unmodified `LICENSE` exists at the repository root. The delivery tasks document it: README license section, Release notes, and license detectable in the GitHub About section. | Closed | MVP | The rules require a detectable OSI open-source license in the public repository. Apache-2.0 is OSI approved and includes a patent grant. | Check on GitHub, after the repository exists, that the license is detected. | If GitHub does not detect the license, fix the file format; do not submit without detection. | Introduction; repository tasks |
+| D24 | Observed app shown in the PoCs and in the demo video: an own, minimal, neutral app in a separate APK module `:demo-feed` (one simple screen with scrollable content). It is demo infrastructure, not a product feature and not a STRETCH feature. No third-party marks (no Instagram, YouTube, Chrome or other third-party apps) appear in the video. `:demo-feed` never affects the main app manifest. It is built early, with the PoC base project (task 1.1), so the PoCs and the video use the same observed app. | Closed | Demo infrastructure | The video rules forbid third-party trademarks without permission. A neutral self-made app removes the risk and gives the PoCs and the video the same observed app. | Check that the recording shows no third-party branding (including notification text and the app list). | No expected impact. If the module slips, a system app without branding is the fallback and the scene is reframed. | 15.x (video), Introduction |
+| D25 | Base palette from the owner's portfolio: primary blue `#1773CF`; secondary purple `#9333EA`; success green `#10B981`; dark background `#0F172A`; light background `#F8FAFC`; dark text/slate `#1E293B`; deep accent `#312E81`. No free color picker in the MVP. Contrast rule: normal text 4.5:1, large text and graphics 3:1, verified in light and dark modes; green is mainly a status/accent, not normal text on the light background. Derived accessible variants APPROVED: green text on light `#047857`; blue text on dark `#60A5FA`; purple text on dark `#C084FC`. They are used only where needed for contrast (see 4.11). | Closed (base palette and derived variants) | MVP | A fixed palette keeps contrast verifiable and supports D9 and R14.3. | The WCAG contrast unit test is the final authority over the ratios in 4.11. | A token that fails is replaced by a derived variant; the base palette is not changed. | 14.3; Settings; theme |
+
+---
+
+## 3. Scope labels
+
+Applied to every document. MVP = mandatory for the deliverable product. STRETCH = valuable, implemented only if the core is stable. FUTURE = documented, outside this delivery. Demo infrastructure = supporting material for the PoCs and the demo video; it is not a product feature, it is not part of the main app and it never affects the main manifest. Valuable ideas are not deleted just because they are not MVP.
+
+| Label | Content |
+|---|---|
+| **MVP** | Observed apps with per-app Threshold; onboarding and permissions; Intentions (free text, maximum 80 characters, maximum 5 active); foreground service session reconstruction; local InsightEngine and RuleBasedInsightProvider; invitation by notification and options screen (maximum 3 options); intervention limits; Spaces and Arrival via NFC; neutral History with 90-day retention; Demo mode; offline operation; privacy baseline (private storage, backup exclusion, SHA-256 tokens, no sensitive logs); localization (English main, Spanish second, fallback to English) with externalized strings and a Settings language option (Use system language by default, English, Español); theme System (default), Light and Dark with the brand palette (D25) and accessible contrast; InsightProvider abstraction (RuleBased only). |
+| **STRETCH** | Selective encryption of Intention text and Space names with Android Keystore (priority STRETCH, D13); 7-day descriptive view (D20); "open associated app" button after accepting an Intention. |
+| **Demo infrastructure** | The own minimal neutral `:demo-feed` app (separate APK module, one screen with scrollable content), used as the observed app in the PoCs and in the demo video (D24). Built early with the PoC base project (task 1.1). Not a product feature. |
+| **FUTURE** | LocalAiInsightProvider (if the device is compatible); RemoteAiInsightProvider (separate online opt-in build variant with `INTERNET`); smart pattern summaries; first-action suggestions; tone adaptation; learning of explicit preferences; discreet widget; focus mode; social or group experiences; wearables integration; Portuguese and French. |
+| Out of scope (not planned) | Backend, accounts, sync, launcher, app blocking, grayscale mode, step counting, QR, gamification, streaks, advanced statistics, machine learning, complex automatic recommendations, accessibility services, overlays, `fullScreenIntent`, SQLCipher for the whole database. |
+
+---
+
+## 4. Decision details
+
+Subsections exist for decision D5 (the Frankenstein thesis), for the decisions that are still open, proposed or awaiting a PoC, and for decisions closed in this round that need more detail (D18, D23, D24, D25). Other closed decisions are fully described in the table.
+
+### 4.1 D5: category Frankenstein (Closed)
+
+**Decision.** FUGA is submitted in the Frankenstein category. The official rules describe the category as a chimera of technologies in a single app, seemingly incompatible elements (see `docs/verified-rules.md`). Stage One is pass/fail on whether the project reasonably fits the theme and uses Kiro. This document does not claim any judging criterion beyond the verified rules.
+
+#### Frankenstein thesis
+
+FUGA stitches together a potentially invasive digital signal, a human intention, a physical object and a private local architecture.
+
+**Central tension.** Measure behavior without creating centralized surveillance; intervene without blocking; connect a digital moment with a physical transition; offer personalization without a backend; use future intelligence without letting a model decide about the person.
+
+**Elements and roles.**
+
+| # | Element | Role |
+|---|---|---|
+| 1 | Android `UsageEvents` | The digital signal of the automatic moment. |
+| 2 | Local InsightEngine | Deterministic. Decides when an invitation may exist. Applies all limits. Uses no AI. |
+| 3 | Intentions | Give personal meaning. Defined by the person. No subtasks, dates or completion checkboxes. |
+| 4 | NFC | Connects the digital space with the physical world. Registers proximity. Does not prove activity or fulfilment. |
+| 5 | Privacy | No backend; no accounts; no `INTERNET` permission in the main build; no raw usage events persisted; SHA-256 of NFC tokens; backup exclusion; selective encryption of Intentions and Space names (STRETCH, priority). |
+
+**Why the combination.** `UsageEvents` alone is a surveillance and statistics signal. NFC alone is a trigger without meaning. Intentions alone are a to-do list. A rules engine alone has no reason to act. Together they make a private, bounded, person-chosen nudge with a physical anchor. The architecture itself (no network, deterministic engine, limits first) is part of the product promise.
+
+**Impact if the rules change.** If a later reading of the official rules shows the category no longer fits, a different category is chosen or the justification is rewritten. The product does not change.
+
+### 4.2 D2: definition of a prolonged session (Initial targets, to be validated)
+
+**Initial targets.** These are targets, not measured facts. The decision is not closed until PoC-1 and PoC-2 validate or adjust them.
+
+| Element | Initial target |
+|---|---|
+| Session | Continuous use of the same Observed_App |
+| Default normal Threshold | 15 minutes |
+| Configurable range | 5 to 120 minutes |
+| Interruption tolerance | 30 seconds. Leaving the app and returning within 30 seconds does not end the Session |
+| Screen off | Ends the Session. No tolerance applies to screen off |
+| Demo_Mode Threshold | 15 seconds |
+
+**Screen-off option chosen.** "Screen off ends the Session". This replaces the earlier options (A: screen off enters tolerance like any exit; B: screen off freezes the Session; C: ignore screen state), which are no longer under consideration.
+
+**Demo values.** Demo values stay separate from normal values. The 15-second Demo Threshold is outside the normal 5 to 120 minute range on purpose and is valid only in Demo_Mode.
+
+**Risk: 15-second Demo Threshold against the polling interval.** Detecting a 15-second Threshold needs a polling interval well below 15 seconds. PoC-2 decides whether such an interval exists at acceptable latency and battery cost (PoC-3 repeats the cost measurement). Fallback: raise the Demo Threshold.
+
+**Impact if PoC-1 or PoC-2 fail.**
+- PoC-1 fails (Sessions cannot be reconstructed reliably): blocking product risk. Fall back to coarse detection by accumulated foreground time per window and reframe the demo. The 30-second tolerance and the screen-off rule would then be revised.
+- PoC-2 fails (no suitable polling interval): raise the Demo Threshold, and the default Threshold if latency makes "during the session" not credible. Explain the latency in the demo.
+
+Values are injected as parameters (`[PENDING: D2]` in the requirements). The owner approves changes to the targets after the PoCs (section 9).
+
+### 4.3 D7: minSdk (Proposed)
+
+**Recommendation.** minSdk 29 stays as the target. It is physically validated only on API 36, through the Motorola Edge 60 Fusion with Android 16. Other versions are untested and that risk is accepted and documented. If real incompatibilities appear, evaluate raising minSdk to API 33. Full API 29 compatibility is never claimed without a specific test (an emulator or device with API 29). The owner decides any raise (section 9).
+
+### 4.4 D10, D11, D12: service type, app listing and battery exemption (Proposed)
+
+- **D10.** `specialUse` is a provisional option, closed only after PoC-4 (a critical PoC). FUGA does not promise automatic survival if the manufacturer terminates the service. Fallback: no promise of continuous detection; "Detection stopped" state; demo with exemption and charged device.
+- **D11.** `<queries>` first. This is verified during implementation (PoC-9, non-blocking), with the documented fallback `QUERY_ALL_PACKAGES`. Not in the owner's approval list because the fallback is already approved by D6.
+- **D12.** The exemption is voluntary. It improves reliability but is not mandatory, it is explained before it is requested, and FUGA keeps working if the Person declines. Direct request with fallback to the settings list. Confirmed with PoC-4 data; PoC-6 is verified in onboarding (section 9).
+
+### 4.5 D17: notification discretion (Initial hypothesis)
+
+**Options.**
+- (a) Default importance, no sound, no vibration, no reliance on heads-up (current hypothesis).
+- (b) Low importance (shade only).
+- (c) High importance with heads-up (conflicts with low intrusion).
+
+**Recommendation.** (a) as the starting position; the final value depends on PoC-7 (critical). The earlier version of this document recommended (b) as the starting hypothesis; this round replaces it with (a). If PoC-7 shows that (a) behaves like an alerting notification on the Motorola, fall back to (b). 7.2 and 7.13 already state that FUGA does not force the channel and does not require heads-up. The final value depends on PoC-7.
+
+### 4.6 D18: intervention limits (Closed)
+
+**Approved values.**
+
+| Limit | Value | Notes |
+|---|---|---|
+| Daily cap | 3 Invitations | Configurable within the range in 4.6.1 |
+| Quiet hours | 22:00 to 08:00 local time | Start included, end excluded; crosses midnight. Duration configurable within the range in 4.6.1 |
+| Spacing after Rejections | 3 consecutive Rejections | Block until 00:00:00 of the next local day (8.7) |
+| "Later" | 60-minute pause | Fixed, not configurable. Does not count as a Rejection |
+| Pauses chosen by the person | Configurable 15 to 240 minutes, or until the end of the day | Range in 4.6.1 |
+
+**Rejection semantics (closed with this version).**
+- "Not now" counts as a Rejection.
+- An ignored invitation counts as a Rejection.
+- "Not delivered" is NOT a Rejection: the person received nothing.
+- "closed_no_intention" is NOT a Rejection: it is the response recorded when an Invitation is closed because no alternative active Intention remains (7.15, 10.1). This closes assumption A7.
+- "Later" is not a Rejection and activates a 60-minute pause (7.9, 8.1, 8.5).
+- The Rejection counter resets at the start of the next local day and when an Intention is chosen. This closes the "counter value after the block ends" question of 8.7.
+
+**Demo mode.** May use a separate limits profile, always visible and clearly marked, which passes through the same validation and never disables limits.
+
+**Ranges.** See 4.6.1. Limits can never be turned off completely (8.10). The Demo profile values (11.7) are set in the design within the same rule.
+
+**Dependency.** The "ignored" response needs the expiry time found in PoC-7. That value is part of D17, not a reopening of D18.
+
+#### 4.6.1 Limit ranges
+
+| Limit | Range | Default |
+|---|---|---|
+| Daily cap | 1 to 6 Invitations | 3 |
+| Quiet hours duration | 1 to 12 hours | 22:00 to 08:00 |
+| Pause chosen by the Person | 15 to 240 minutes, plus "until the end of the day" (as already specified) | Not applicable (the Person chooses) |
+| "Later" | Fixed at 60 minutes, not configurable | 60 minutes |
+| Consecutive Rejections that block | Three, until the next local day | 3 |
+
+**Interpretation.** "Later" is fixed at 60 minutes. The 15 to 240 minute range applies only to Pauses the Person chooses, not to "Later". Limits can never be turned off completely.
+
+### 4.7 D23: license (Closed)
+
+Apache-2.0 is chosen. It is OSI approved and includes an explicit patent grant. The unmodified `LICENSE` file exists at the repository root. The delivery tasks document the license in the README (license section), in the Release notes, and in the GitHub About section, where GitHub must detect it once the repository exists.
+
+### 4.8 D20: 7-day view (Closed as STRETCH)
+
+**Status.** The 7-day view stays out of the MVP. It is STRETCH and is not built before the core is complete and stable.
+
+**Reasons it stays out of the MVP.** Three conflicts with `requirements.md`: 4.10 and 13.5 discard events from non-observed apps, 13.6 forbids persisting raw events, and 10.13 excludes statistics from the MVP. Data depth is also a hypothesis (H11) that only PoC-1 can confirm.
+
+**If built (STRETCH).** Observed apps only; computed from system data without persisting events; aggregated; descriptive language; no psychological claims; no claim that FUGA improved attention. Aggregates stored per hour are not recommended because they add a new category of persisted data.
+
+### 4.9 D24: observed app in the PoCs and the demo video (Closed, Demo infrastructure)
+
+**Decision.** The own minimal neutral app `:demo-feed`. Options considered: (b) an existing app without third-party branding, and (c) a well-known third-party app, which is not allowed without permission.
+
+**Scope.** It is labeled Demo infrastructure, not a product feature and not STRETCH. It is extremely small: one simple screen with scrollable content. It is a separate APK module that never affects the main app manifest (no shared permissions, no changes to the closed permission list). It is built early, in the PoC base project (task 1.1), so the PoCs and the video use the same neutral observed app. No third-party marks appear in the video.
+
+### 4.10 Design decisions DD1 to DD7 (provisionally approved)
+
+Defined in `design.md`. Status: **Provisionally approved, device-dependent parts conditioned on PoC evidence.** The gate task becomes "reconfirm DD1 to DD7 after the critical PoCs". DD6 (adaptive polling) depends on PoC-2 and PoC-3 and DD5 on PoC-7 behavior; the others are structural.
+
+| ID | Design decision | Alternative if reversed |
+|---|---|---|
+| DD1 | Pure JVM `:domain` module separate from `:app` | One module with an architecture test that fails on `android.*` imports in the domain package |
+| DD2 | One evaluation per Session: a `Skip` by limit closes the evaluation of that Session | Re-evaluate the Session on each cycle while open |
+| DD3 | `Arrival` is an independent entity with an optional link to the invitation record. Link rule (window closed): an Arrival within 60 minutes after the Person accepted an Invitation, counted from the acceptance response, is linked to that Invitation. If several accepted Invitations qualify, the most recent one is used. A later Arrival is kept as an independent record. Deleting a Space keeps its Arrivals with their time and the label "Space removed". An Arrival is never presented as proof of activity. | Arrival columns inside the invitation record |
+| DD4 | Manual dependency injection, no Hilt | Hilt |
+| DD5 | At-most-once publication: record the decision in a transaction, then publish | Publish then record (can duplicate after a restart) |
+| DD6 | Adaptive polling (no polling with the screen off, fast interval with an observed app in the foreground) | Fixed interval |
+| DD7 | Kotest property library for property-based tests | jqwik or junit-quickcheck |
+
+### 4.11 D25: palette and contrast
+
+**Base palette (Closed).** Primary blue `#1773CF`; secondary purple `#9333EA`; success green `#10B981`; dark background `#0F172A`; light background `#F8FAFC`; dark text/slate `#1E293B`; deep accent `#312E81`. Taken from the owner's portfolio. Themes: light, dark and system. No free color picker in the MVP.
+
+**Contrast ratios** (WCAG relative luminance, computed on 7 November 2026). These are computed facts to be re-verified by the contrast unit test, which is authoritative.
+
+Light mode (background `#F8FAFC`):
+
+| Pair | Ratio | 4.5:1 text | 3:1 graphics / large text |
+|---|---|---|---|
+| Text `#1E293B` | 13.98 | Pass | Pass |
+| Primary `#1773CF` as text | 4.57 | Pass | Pass |
+| White on primary `#1773CF` | 4.78 | Pass | Pass |
+| Purple `#9333EA` as text | 5.14 | Pass | Pass |
+| White on purple `#9333EA` | 5.38 | Pass | Pass |
+| Deep accent `#312E81` as text | 10.92 | Pass | Pass |
+| White on deep accent `#312E81` | 11.42 | Pass | Pass |
+| Green `#10B981` as text or graphic | 2.42 | Fail | Fail |
+| White on green `#10B981` | 2.54 | Fail | Fail |
+| Slate `#1E293B` on green `#10B981` | 5.77 | Pass | Pass |
+
+Dark mode (background `#0F172A`):
+
+| Pair | Ratio | 4.5:1 text | 3:1 graphics / large text |
+|---|---|---|---|
+| Text `#F8FAFC` | 17.06 | Pass | Pass |
+| Green `#10B981` as text/accent | 7.04 | Pass | Pass |
+| Primary `#1773CF` as text | 3.73 | Fail | Pass |
+| Purple `#9333EA` as text | 3.32 | Fail | Pass |
+| Deep accent `#312E81` as text or border | 1.56 | Fail | Fail |
+| White on deep accent `#312E81` (fill) | 11.42 | Pass | Pass |
+| Slate `#1E293B` on dark background | 1.22 | Fail | Fail |
+
+**Token rules from the base palette (approved with the palette).**
+- Green is mainly a status/accent. It is not normal text on the light background.
+- Deep accent `#312E81` is only a fill or surface behind white text, in both modes. It is never text or border on dark.
+- Slate `#1E293B` on the dark background is surface elevation only, never text.
+- Buttons keep the `#1773CF` fill with a white label (4.78).
+
+**Derived variants: approved.** They are used only where needed for contrast. The WCAG contrast unit test is the final authority.
+
+| Use | Derived value | Ratio | Reason |
+|---|---|---|---|
+| Green text or status icon on light | `#047857` | 5.24 | Base green fails on light |
+| Primary as text/links/icons on dark | `#60A5FA` | 7.02 | Base primary is 3.73 as text on dark |
+| Purple as text/links/icons on dark | `#C084FC` | 6.76 | Base purple is 3.32 as text on dark |
+| Green as a fill on light | `#10B981` with slate `#1E293B` text | 5.77 | No new color needed |
+
+---
+
+## 5. AI as a future extension (D21)
+
+**Status.** Closed, FUTURE. The main build includes no AI dependencies and no `INTERNET` permission (R12, 16.3, 16.5). Nothing about AI is implemented in this delivery.
+
+**Abstraction.** The content of Invitations is obtained through the `InsightProvider` interface (16.1):
+
+| Provider | Status |
+|---|---|
+| `RuleBasedInsightProvider` | MVP, implemented; the only active implementation |
+| `LocalAiInsightProvider` | FUTURE, if the device is compatible |
+| `RemoteAiInsightProvider` | FUTURE, separate online opt-in build variant with `INTERNET` |
+
+**AI never decides:** when to intervene; which app to block; which Intention matters; whether the person wasted time; whether an action was fulfilled; what behavior to impose (RN8, RN9, 6.11, 16.9).
+
+**AI could:** convert a vague Intention into a first action; summarize patterns; suggest better moments; adapt tone; generate reflections.
+
+**Minimal context and explicit action.** It would receive only the app, the duration, the selected Intention, the time band and the strictly necessary aggregates. It would not receive the full history, and only after an explicit user action each time (16.7, 16.8).
+
+**Conditions.** Optional and off by default; no impact on offline operation; separated by the interface; compatible with a local variant or with an online build distinct from the main one, with the `INTERNET` permission only in that build (16.10); subject to privacy, compatibility and quality tests before release.
+
+**Not implemented in the MVP:** any AI provider; any AI dependency; any HTTP client; any API key; any online variant; any AI settings screen.
+
+**Criteria to reconsider.** Reopened only if all hold: (1) the MVP core is finished, tested and frozen; (2) a concrete function exists that templates do not cover, such as turning an Intention into a first step of about 10 minutes; (3) a route keeps the privacy promise (local variant, or a separate online build verifiable without `INTERNET` in the main one); (4) PoC-11 or an equivalent test shows compatibility; (5) the owner approves changing D21.
+
+**PoC-11.** Research only on local-AI compatibility (V11, H13). Optional, outside the critical path.
+
+---
+
+## 6. Traceability with the previous version
+
+### 6.1 Requirements
+
+| Previous version | Current version | Note |
+|---|---|---|
+| Req. 1 (observed apps) | R1 | Adds per-app Threshold and optional preferred Intention (D22) |
+| Req. 2 (onboarding and permissions) | R2 | Optional, skippable step "What would you like to get back?" |
+| Req. 3 (states without permission) | R3 | Kept; adds the no-NFC case |
+| Req. 4 (monitoring) | R4 | No change in substance; service notification subject to D17 |
+| Req. 5 (notification intervention) | R7 | Becomes a voluntary Invitation with "View options", "Later", "Not now" |
+| Req. 6 (NFC mission) | R9 (Spaces and Arrival) | From verification to optional proximity record |
+| Req. 7 (alternative mission, D4) | Removed | Withdrawn with the mission; D4 closed as removed |
+| Req. 8 (skip or change) | R7 and R8 | Responses move to R7; usage limits to R8 |
+| Req. 9 (History) | R10 | Adds chosen Intention and Arrival; neutral wording |
+| Req. 10 (Demo mode) | R11 | No change in substance |
+| Req. 11 (offline) | R12 | No change in substance |
+| Req. 12 (privacy) | R13 | Adjusted for Intentions (D13 closed with MVP baseline plus STRETCH) |
+| Req. 13 (accessibility) | R14 | No change in substance |
+| Req. 14 (platform) | R15 | No change in substance |
+| (new) | R5 (Intentions), R6 (local InsightEngine), R8 (limits), R16 (InsightProvider and AI outside the MVP) | |
+
+### 6.2 Proofs of concept
+
+| Previous PoC | Current PoC |
+|---|---|
+| PoC-1 | PoC-1 and PoC-2 |
+| PoC-2 | PoC-4 and PoC-5 |
+| PoC-3 | PoC-7 |
+| PoC-4 | PoC-8 |
+| PoC-5 | PoC-9 |
+| PoC-6 | PoC-6 |
+| (new) | PoC-3 (battery), PoC-10 (Motorola with Android 16), PoC-11 (local AI, research only) |
+
+### 6.3 Changes to decisions in this version (against the 6 November 2026 version)
+
+| Decision | Change |
+|---|---|
+| D5 | Proposed → Closed. Thesis added (4.1). |
+| D9 | Open → Closed. Palette supplied (see D25). In the 7 November confirmation round the conditions on the Settings language options were removed (options: Use system language [default], English, Español) and the theme default was set to System. |
+| D13 | Reopened → Closed. MVP baseline plus STRETCH (priority) encryption. |
+| D16 | Open → Closed. No active Intention means no Invitation; the "neutral threshold notice" variant is removed. |
+| D17 | Open → Initial hypothesis. Starting position is now default importance, no sound, no vibration. |
+| D18 | Proposed → Closed. Rejection semantics fixed. Values approved in the 7 November round. |
+| D19 | Proposed → Closed. |
+| D20 | Open → Closed as STRETCH. |
+| D22 | Proposed → Closed. |
+| D23 | New, Proposed → Closed (Apache-2.0) in the 7 November round. |
+| D24 | New, Proposed → Closed as Demo infrastructure (own `:demo-feed` app) in the 7 November round. Moved out of STRETCH. |
+| D25 | New in the 7 November round. Closed for the base palette; the derived variants were approved in the confirmation round. |
+| D2 | Open → Initial targets, to be validated (confirmation round): concrete values, "screen off ends the Session". Closes only after PoC-1 and PoC-2. |
+| D10, D12, D7 | Remain Proposed with the refinements of the confirmation round (D10 provisional until PoC-4; D12 voluntary; D7 validated only on API 36). |
+| D18 | Ranges added (4.6.1). |
+| DD3 | Arrival link window closed (60 minutes after acceptance). |
+| A6 | Open → Closed in the 7 November round (see section 7). |
+| DD1 to DD7 | Pending → Provisionally approved in the 7 November round, device-dependent parts conditioned on PoC evidence. |
+| D1, D3, D4, D6, D8, D14, D15, D21 | Unchanged (Closed). |
+| D7, D10, D11, D12 | Still Proposed. |
+| A1, A5 | Removed as pending; recorded as verified facts (1.1). |
+
+---
+
+## 7. Open points
+
+1. **A6: fate of an Arrival whose Space was deleted. Closed.** If a Space is deleted, previous Arrivals are kept. The History shows the time and the label "Space removed" (analogous to 10.14) and the rest of the History is not modified retroactively. `requirements.md` 9.8 and 10.1 must be aligned with this outcome (remove their pending marker).
+2. **Scope of 8.1.** 8.1 lists five limits in evaluation order (pause, quiet hours, daily cap, Rejection spacing, per-Session limit). "Do not repeat the same Intention" (8.9) is a selection rule, not a block. Clarify in the design which is a block and which is selection.
+3. **"Later" activates a 60-minute pause (D18, Closed).** 7.9 and 8.1 describe it.
+4. **Nothing is invented for PoCs.** Every PoC is "Pending: not executed". Numeric values that depend on a PoC stay `[PENDING: PoC-n]`.
+5. **Dependency of the Session on numbers.** The numeric values of R1, R4 and R11 use the D2 initial targets as parameters until PoC-1 and PoC-2 validate or adjust them.
+6. **16.6 and the 500 ms of `RuleBasedInsightProvider`.** No critical PoC covers it. Cover it with JVM unit tests and with the PoC-2 measurement (PoC-10 is only the manufacturer-settings checklist).
+
+---
+
+## 8. PoC-to-claim mapping
+
+Critical PoCs block the design and implementation gates. Non-blocking PoCs are verified during implementation, each with a documented fallback, and their measurement is folded into the related task. Only tasks that truly depend on a critical PoC may say "Blocked by PoC-n"; everything else says "Verify in task X" and gives the fallback. The full classification (Verified / Hypothesis / Requires PoC) is in `requirements.md`, section "Classification of technical claims".
+
+| PoC | Class | Related verified claims | Hypotheses it validates | Decisions it closes or adjusts | Fallback |
+|---|---|---|---|---|---|
+| PoC-1 UsageEvents and session reconstruction | **Critical** | V6 | H11 | D2, D20 | Coarse detection by foreground time per window; reframe the demo |
+| PoC-2 Detection latency | **Critical** | V6 | none | D2 | Raise the default Threshold; explain latency in the demo |
+| PoC-4 `specialUse` service survival | **Critical** | V1, V2, V4 | H4, H5 | D10, D12 | "Detection stopped" state; demo with exemption and charged device |
+| PoC-7 Notifications | **Critical** | none | H10 | D17, D19 | The Invitation lives in the shade; the demo does not depend on heads-up |
+| PoC-8 NFC read/write (+ closed-app case) | **Critical** | none | H12 | D15 | Arrival only with FUGA open (foreground dispatch); demo adapted |
+| PoC-3 Battery | Non-blocking (measure during the monitor increment) | assumption A3 | none | D2, D12 | Longer interval or polling only with the screen on |
+| PoC-5 Reboot | Non-blocking | V3 | H5 | D10 | "Detection stopped" with manual restart (4.12) |
+| PoC-6 Permissions | Non-blocking (verify in onboarding) | V3 | H1, H3, H6 | D12 | State detected when the app opens |
+| PoC-9 `<queries>` listing | Non-blocking | V5 | H2 | D11 | Escalate to `QUERY_ALL_PACKAGES` |
+| PoC-10 Motorola behavior | Non-blocking (folded into the other PoCs) | none | none (manufacturer behavior) | D8, D12 | Document the device setup guide; revise deadlines |
+| PoC-11 Local-AI compatibility research | Non-blocking, optional, outside the critical path | V11 | H13 | D21 (no change) | Local route discarded; AI stays a remote opt-in future extension |
+
+H7 (backups) and H8 (storage encryption) have no PoC: H7 is checked by inspecting the manifest and extraction rules (13.4), and H8 is a threat analysis linked to D13. Every PoC is "Pending: not executed".
+
+---
+
+## 9. Decisions awaiting approval
+
+### 9.1 Still pending
+
+Only the items below remain open. Nothing here is closed by this document.
+
+| # | Item | What is pending | Precondition |
+|---|---|---|---|
+| 1 | D2 | Validate the initial targets (section 4.2) | PoC-1 and PoC-2 |
+| 2 | D10 | Close the `specialUse` foreground service type | After PoC-4 |
+| 3 | D12 | Confirm the voluntary battery exemption | PoC-4 data; PoC-6 is verified in onboarding |
+| 4 | D17 | Final notification discretion value | After PoC-7 |
+| 5 | D7 | Physical validation only on API 36; raise to API 33 only on real incompatibilities | Real incompatibilities, if any |
+| 6 | DD1 to DD7 | Reconfirmation after the critical PoCs (device-dependent parts conditioned on PoC evidence) | At the decision gate |
+| 7 | D20 | Stays STRETCH; approval only if it is built | Only if built |
+
+### 9.2 Owner actions
+
+1. Enable USB debugging on the Motorola Edge 60 Fusion and authorize the computer.
+2. Inventory the NFC tags in hand (record type and capacity).
+
+Optional: rename the GitHub repository to `fuga-android` (see 1.2).
+
+### 9.3 Closed in this round
+
+- Palette derived variants (D25).
+- D9 conditions (Settings language options) and the Theme default (System).
+- Limit ranges (4.6.1).
+- DD3 link window (60 minutes after acceptance).
+- A6 (fate of an Arrival whose Space was deleted).
+- D23 (Apache-2.0 license).
+- D24 (`:demo-feed` as minimal demo infrastructure).

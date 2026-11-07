@@ -1,0 +1,14 @@
+﻿{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Privacy check (INTERNET, URLs, secrets)",
+      "trigger": "PostFileSave",
+      "matcher": "(AndroidManifest\\.xml|\\.gradle(\\.kts)?|[\\\\/]src[\\\\/]main[\\\\/].*\\.(kt|java|xml|properties))$",
+      "action": {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .kiro/hooks/scripts/check-privacy.ps1"
+      }
+    }
+  ]
+}

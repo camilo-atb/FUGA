@@ -1,0 +1,779 @@
+# Requirements Document
+
+## Introduction
+
+**Definition:** FUGA detects when you are caught in an app and offers you a way back, without punishing you, to something you decided matters.
+
+FUGA is a local, private Android app. It detects a prolonged Session in an Observed_App and offers, in a voluntary and discreet way, a return to an Intention the Person chose earlier. An optional physical anchor (NFC) records the Arrival at a Space linked to that Intention.
+
+**Central chain:** digital usage signal → local rules engine → voluntary Invitation → personal Intention → optional physical transition through NFC → neutral local record.
+
+**Status of this document (7 November 2026).** The official Kiroween 2026 rules have been read and verified (https://kiroween.devpost.com/rules, summary in `docs/verified-rules.md`). Eligibility and prior work are verified facts, not open items (see "Assumptions and verified facts"). No proof of concept has been executed: every PoC is "Pending: not executed" and every value that depends on a PoC or an open decision is either marked `[PENDING: ID]` or stated as an "initial target, to be validated by PoC-1 and PoC-2" (D2). Initial targets are not measured facts.
+
+**Hackathon.** Kiroween 2026, category **Frankenstein** (D5, closed). Deadline: **4 December 2026, 2:00 PM PT** (PST in December). The Submission Period started on 30 October 2026, 9:00 AM PT, and all documented work was produced after it began.
+
+**Frankenstein thesis (short).** FUGA stitches together a potentially invasive digital signal (Android `UsageEvents`), a human intention, a physical object (an NFC tag) and a private local architecture (no backend, no accounts, no `INTERNET` permission in the main build, deterministic engine). The signal alone is surveillance, NFC alone is a trigger without meaning, Intentions alone are a to-do list, and a rules engine alone has no reason to act. Together they form a private, bounded, person-chosen nudge with a physical anchor. The architecture is part of the product promise. This document claims no judging criterion beyond the verified rules; Stage One is pass/fail on whether the project reasonably fits the theme and uses Kiro.
+
+### Hackathon constraints
+
+| Constraint | Source / handling |
+|---|---|
+| Public GitHub repository with a detectable OSI-approved open-source license | D23 (Closed: Apache-2.0; `LICENSE` at the repository root). Repository: `https://github.com/camilo-atb/FUGA.git` (name FUGA; private until delivery, made public before delivery; renaming to `fuga-android` is optional). Display name: FUGA. Tagline: "Return to what matters." |
+| `/.kiro` directory at the repository root, tracked and not in `.gitignore` | Repository tasks |
+| Functional app, installable from a downloadable APK | D6 (GitHub Release) |
+| Public YouTube demo video under 3 minutes, shown on the device, with no third-party trademarks and no copyrighted music | D24 (Closed: own, minimal, neutral demo app shown as the observed app; Demo infrastructure, not a product feature and not a requirement of FUGA; separate `:demo-feed` APK module that never affects the main app manifest) |
+| All materials in English or with an English translation | D9 (Closed: main spec documents, steering, Kiro usage documentation and delivery documentation in English) |
+| Write-up of how Kiro was used (only what is actually used) | `docs/kiro-usage.md` task |
+| Maximum 3 people per team | Solo participant (team of 1) |
+
+These are delivery constraints. They are tracked in `tasks.md` and are not acceptance criteria of the product.
+
+### Product principles
+
+- **Person in control:** every Invitation is voluntary. "Not now" is a valid response that never blocks anything and carries no judgment; it only counts toward Invitation spacing (RN11).
+- **Low intrusion:** FUGA does not compete for attention. Intervention limits take priority over any other logic.
+- **Privacy first:** usage data and Intentions never leave the device.
+- **Offline, no accounts, no backend.**
+- **No judgment:** no text or record of FUGA speaks of success, failure, fulfilment, guilt or penalty.
+- **Local, deterministic rules engine (InsightEngine)** as the only component that decides when to invite.
+- **No Invitation without a reason the person chose:** without an active Intention, FUGA generates no Invitation (D16, RN12).
+- **Accessibility and diverse physical abilities.**
+
+### Success measures
+
+These are observable measures, not goals or scores. They are defined in Requirement 10 and in `product-brief.md`. Success is not completing a physical action.
+
+| Measure | What is checked |
+|---|---|
+| Reliable delivery | Invitations published over Invitations decided by the engine |
+| Explicit decision | Explicit responses versus "ignored" |
+| Choice of an Intention | Invitations in which an Intention was chosen |
+| Optional transition | Arrivals recorded over Invitations that had a Space |
+| No invasive behavior | 0 Invitations above the daily cap; 0 inside quiet hours or a pause; 0 second Invitations in a Session; 0 consecutive repetitions of the same Intention; **0 Invitations when there is no active Intention** |
+
+**Stack:** native Kotlin, Jetpack Compose, Room/SQLite, DataStore where sufficient, `UsageEvents`, foreground service, NotificationManager, NFC/NDEF (D1, closed).
+
+### Scope
+
+MVP = mandatory for the deliverable product. STRETCH = valuable, implemented only if the core is stable. FUTURE = documented, outside this delivery. Valuable ideas are not deleted because they are not MVP.
+
+**MVP**
+
+| Item | Requirements |
+|---|---|
+| Observed apps with a per-app Threshold | 1 |
+| Onboarding and permissions | 2, 3 |
+| Intentions (free text, maximum 80 characters, maximum 5 active) | 5 |
+| Foreground service with Session reconstruction | 4 |
+| Local InsightEngine and RuleBasedInsightProvider | 6, 16 |
+| Invitation by notification and options screen (maximum 3 options) | 7 |
+| Intervention limits | 8 |
+| Spaces and Arrival via NFC | 9 |
+| Neutral History with 90-day retention | 10 |
+| Demo mode | 11 |
+| Offline operation | 12 |
+| Privacy baseline (private storage, backup exclusion, SHA-256 tokens, no sensitive logs) | 13 |
+| Accessibility | 14 |
+| Platform compatibility | 15 |
+| Localization (English main, Spanish second, English fallback for other system languages) with externalized strings and a Settings language option | 17 |
+| Theme light, dark and system with the brand palette and accessible contrast | 17, 14.3 |
+| InsightProvider abstraction (RuleBased only) | 16 |
+
+**STRETCH**
+
+| Item | Requirements |
+|---|---|
+| Selective encryption of Intention text and Space names with Android Keystore (priority STRETCH, D13) | 13.13 to 13.15 |
+| 7-day descriptive view (D20; not built before the core is complete and stable) | 10.18 to 10.20 |
+| "Open associated app" button after accepting an Intention | 7.8, 7.16 |
+
+**Demo infrastructure** (not a product feature, not MVP and not STRETCH; not a requirement of FUGA)
+
+| Item | Note |
+|---|---|
+| Own, minimal, neutral demo app (`:demo-feed`, one simple screen with scrollable content) used as the observed app for the PoCs and the video (D24, closed) | Separate APK module; tracked in `tasks.md` |
+
+**FUTURE**
+
+| Item | Note |
+|---|---|
+| LocalAiInsightProvider | If the device is compatible (PoC-11 is research only) |
+| RemoteAiInsightProvider | Separate online opt-in build variant with `INTERNET` |
+| Smart pattern summaries | |
+| First-action suggestions | |
+| Tone adaptation | |
+| Learning of explicit preferences | |
+| Discreet widget | |
+| Focus mode | |
+| Social or group experiences | |
+| Wearables integration | |
+| Portuguese and French | Strings are externalized from the start (17.1), so adding a language needs no structural change |
+
+**Out of scope (not planned):** backend, accounts, sync, launcher, app blocking, grayscale mode, step counting, QR, gamification, streaks, advanced statistics, machine learning, complex automatic recommendations, accessibility services, overlays (`SYSTEM_ALERT_WINDOW`), `fullScreenIntent`, SQLCipher for the whole database, `INTERNET` in the main build, automatic cloud backups, transfer between devices, data export or import.
+
+**Retired compared with the earlier versions (note only):** mandatory mission, NFC mission, alternative mission, fulfilment, activity verification, steps and QR (D4 closed as removed), `ACTIVITY_RECOGNITION` and `CAMERA` permissions, AI as a dependency, and the "neutral threshold notice" Invitation without an Intention (D16).
+
+### Known facts and technical limits
+
+The full classification (Verified / Hypothesis / Requires PoC) is in "Classification of technical claims". The limits that shape the requirements:
+
+- `queryUsageStats` is aggregated and does not detect a Session in progress; `queryEvents` is used. There is no "app opened" callback, so polling is required. WorkManager (15-minute minimum) is too coarse (V6).
+- Android 14+ requires declaring the foreground service type (V1, V2).
+- Background activity launch restrictions prevent placing a screen over arbitrary apps (V6).
+- NFC records proximity to an object; it does not prove the person did an activity. Tag content can be cloned.
+- Detection latency, service survival, automatic restart, heads-up and NFC reads with the app closed are targets or hypotheses that PoCs validate. No PoC has been executed.
+- iOS (Family Controls) is not portable for detection.
+
+## Glossary
+
+- **FUGA**: the Android application described in this document.
+- **Person**: whoever installs and uses FUGA.
+- **Observed_App**: a third-party application the Person selected for observation.
+- **Session**: a period of continuous use of the same Observed_App, reconstructed from `UsageEvents`. Initial target (D2), to be validated by PoC-1 and PoC-2: leaving the Observed_App and returning within 30 seconds does not end the Session, and turning the screen off ends the Session.
+- **Threshold**: duration of a Session from which the InsightEngine considers the Session prolonged. Defined per Observed_App. Initial target (D2), to be validated by PoC-1 and PoC-2: default 15 minutes, configurable from 5 to 120 minutes. The Demo_Mode Threshold is a separate value (11.1).
+- **Intention**: something the Person wants to get back to or prioritize; a free-text phrase of at most 80 characters, with no date, subtasks or checkbox. States: active or archived.
+- **Invitation**: a voluntary FUGA proposal, shown by notification, to go back to an Intention. An Invitation exists only when at least one active Intention exists (D16).
+- **Space**: a physical place linked to an NFC_Tag, with a name, optionally linked to one Intention.
+- **Arrival**: a read of the NFC_Tag of a Space that records proximity to that Space. It does not prove any activity was done. It is stored as its own record, optionally linked to an Invitation (DD3, 10.16).
+- **NFC_Tag**: an NDEF tag holding a random token. FUGA stores only its SHA-256 (D15, closed).
+- **InsightEngine**: local, deterministic, network-free component that detects prolonged Sessions, computes duration and Threshold, relates an Observed_App to an Intention, produces Verifiable_Facts, applies the Intervention_Limits and generates Invitations from Templates. It uses no AI.
+- **InsightProvider**: the interface through which the main flow obtains the content of an Invitation. **RuleBasedInsightProvider**: the MVP implementation, based on the InsightEngine. **LocalAiInsightProvider** and **RemoteAiInsightProvider**: future implementations, outside the MVP (D21, FUTURE).
+- **Skip**: the InsightEngine result that means "no Invitation is generated". It carries a reason (for example `NO_ACTIVE_INTENTION`, or the limit that blocked) and the Verifiable_Facts of the evaluation. A Skip is returned in the result and is not persisted.
+- **Template**: local text with placeholders (`<app>`, `<n>`, `<intention>`) that the InsightEngine fills in to write an Invitation. Templates and notification texts exist in each shipped language.
+- **Text_Resource**: a per-language resource that holds user-visible text. There are two sets: the Android string resources of the `:app` module, and the Template files of the pure JVM `:domain` module, which are loaded from the module classpath through a template source interface defined by the domain. Both sets are Text_Resources; no user-visible text is hard-coded elsewhere.
+- **Verifiable_Fact**: a datum derived from local events and configured rules that a test can check (for example, the Session duration or whether it reaches the Threshold).
+- **Monitor_Service**: foreground service that polls `queryEvents` and delivers events to the InsightEngine.
+- **Intervention_Limits**: the blocking filters that precede every Invitation, in evaluation order: pause, quiet hours, daily cap, Rejection spacing and one Invitation per Session (8.1). "No repetition of the last Intention" (8.9) and the D22 selection are selection rules, not blocks.
+- **Rejection**: the response "not now" or an ignored Invitation. "Later", "not delivered" and "closed_no_intention" are not Rejections (D18, RN11).
+- **Pause**: a period in which no Invitation is generated, stored as a single `pausedUntil` instant. It is activated by a Person-chosen pause (15 to 240 minutes or until the end of the day) or by the response "Later" (fixed at 60 minutes) (8.5). A longer Pause is never shortened.
+- **Local_Day**: the interval from 00:00:00 (included) to 00:00:00 of the next day (excluded), in the device's current local time.
+- **History**: local record, in a local database (Room over SQLite), of Invitations and their responses, plus Arrivals.
+- **Demo_Mode**: mode with reduced Thresholds and, optionally, a separate, always visible and clearly marked limits profile (11.7).
+- **Usage_Permission**: `PACKAGE_USAGE_STATS`. **Notification_Permission**: `POST_NOTIFICATIONS`. **Battery_Exemption**: voluntary exclusion from battery optimization.
+- **Language_Setting**: the Settings option that selects the app language: English, Español or "Use system language".
+- **Theme_Mode**: the Settings option that selects light, dark or system appearance.
+- **Brand_Palette**: the fixed set of base colors taken from the owner's portfolio (17.8), used as the visual base in both modes. Approved derived accessible variants of those colors are used only where needed for contrast (note after Requirement 17).
+- **PoC**: proof of concept that conditions requirements. None has been executed.
+- **Retired terms:** mission, fulfilment, success/failure, obligation, penalty, "neutral threshold notice". They are not FUGA concepts and do not appear in the interface or the History.
+
+## Actors
+
+| Actor | Description |
+|---|---|
+| Person | Configures FUGA, defines Intentions, receives Invitations and responds to them. |
+| Android system | Provides `UsageEvents`, notifications, NFC, permission management and battery management. |
+| NFC_Tag | Passive physical object that marks a Space. |
+
+## Use cases
+
+| ID | Use case |
+|---|---|
+| CU1 | Choose Observed_Apps and set their Threshold |
+| CU2 | Complete onboarding and grant permissions |
+| CU3 | Manage Intentions |
+| CU4 | Detect a prolonged Session and receive an Invitation |
+| CU5 | Respond to an Invitation |
+| CU6 | Register a Space |
+| CU7 | Record an Arrival |
+| CU8 | Configure intervention limits and pause FUGA |
+| CU9 | Review the History |
+| CU10 | Use the Demo_Mode |
+| CU11 | Choose language and appearance |
+
+## Requirements
+
+### Requirement 1: Observed apps and per-app Threshold (CU1)
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want to choose which apps are observed and how long in a row is "a lot" for each, so that I control what is watched and when.
+
+#### Acceptance Criteria
+
+1. WHEN the Person opens the app selection screen, THE FUGA SHALL list the installed apps with a launcher, obtained through a `<queries>` declaration (D11; if PoC-9 shows missing apps, D11 escalates), showing the name and icon of each, sorted alphabetically by name, with its selected or not selected state.
+2. WHEN the Person selects or deselects an app, THE FUGA SHALL save the selection locally in less than 1 s and reflect the new state in the list.
+3. IF saving the selection fails, THEN THE FUGA SHALL keep the last correctly saved selection, restore the previous state of the app in the list and show an error message that says the selection could not be saved.
+4. WHEN the app or the device restarts, THE FUGA SHALL restore exactly the last saved selection, without adding or losing any Observed_App.
+5. WHILE no Observed_App is selected, THE Monitor_Service SHALL remain without evaluating Sessions.
+6. WHEN an Observed_App is selected, THE FUGA SHALL assign it a default Threshold of 15 minutes and let the Person change it within a range of 5 to 120 minutes (initial targets, to be validated by PoC-1 and PoC-2, D2).
+7. IF the Person enters a Threshold outside the allowed range, THEN THE FUGA SHALL keep the previous Threshold and show a message that states the allowed range (5 to 120 minutes).
+8. WHERE at least one active Intention exists, THE FUGA SHALL let the Person associate one optional preferred active Intention with each Observed_App (D22), and SHALL let the Person remove that association at any time. THE FUGA SHALL not allow an association with an archived Intention.
+9. WHEN an Observed_App is uninstalled, THE FUGA SHALL remove it from the saved selection and from the list within a time [PENDING: PoC-9], keeping the rest of the selection unchanged.
+10. WHEN an Intention associated with an Observed_App is archived or deleted, THE FUGA SHALL remove that association and keep the Threshold of the Observed_App.
+11. IF no installed app has a launcher, THEN THE FUGA SHALL show the empty list with a message that says there are no apps available to select.
+
+### Requirement 2: Onboarding and permissions (CU2)
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want to understand what each permission is for before granting it and to leave steps for later, so that I decide with information and without pressure.
+
+#### Acceptance Criteria
+
+1. WHEN the Person opens FUGA for the first time, THE FUGA SHALL show an onboarding that explains the purpose of FUGA and, on a separate screen per permission, the reason for the Usage_Permission, the Notification_Permission and the Battery_Exemption before requesting each one.
+2. THE FUGA SHALL request the Usage_Permission, the Notification_Permission and the Battery_Exemption one at a time, one request at once, after its explanation has been shown on screen.
+3. WHEN the Person grants or denies a permission, THE FUGA SHALL show within 1 s the updated state of that permission with one of the values "granted" or "not granted".
+4. THE FUGA SHALL let the Person review the state and retry the grant of each permission from Settings at any time, with no retry limit imposed by FUGA.
+5. WHEN the onboarding reaches the step "What would you like to get back?", THE FUGA SHALL offer to create an Intention and a visible action to skip the step.
+6. WHEN the Person skips the step "What would you like to get back?", THE FUGA SHALL continue the onboarding without creating any Intention and without showing reproachful messages.
+7. WHEN the Person leaves the onboarding without granting a permission, THE FUGA SHALL allow continuing with the functions that do not depend on that permission and indicate on each blocked function which permission is missing.
+8. IF the Person closes or interrupts the onboarding before completing it, THEN THE FUGA SHALL keep the permission states already resolved and the Intentions already created, allow using the functions that do not depend on the pending steps, and offer to continue from the first unresolved step both when FUGA is opened again and from Settings, without blocking the rest of the app.
+9. IF the system cannot show the request dialog of a permission, THEN THE FUGA SHALL keep the permission as "not granted", show a notice that says the request could not be completed and offer to retry it from Settings. The wait time for the operating system response is [PENDING: PoC-6].
+10. THE FUGA SHALL direct the Person to the system settings screen "Usage access" to grant the Usage_Permission (there is no runtime request dialog, H1) and check the permission state when the Person returns to the app.
+11. WHEN the Person declines the Battery_Exemption, THE FUGA SHALL continue to work with detection active and all other functions available (D12). THE FUGA SHALL explain on screen what the Battery_Exemption is for before requesting it (2.1), and SHALL present it as voluntary.
+
+### Requirement 3: States without permission (CU2)
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want the app to tell me clearly what does not work if I do not grant a permission, so that I can fix it or continue without it.
+
+#### Acceptance Criteria
+
+1. IF the Usage_Permission is not granted, THEN THE FUGA SHALL not start detection, show on the home screen a text that says detection is inactive, and show an action that opens the system settings screen where the Usage_Permission is granted.
+2. IF the Notification_Permission is not granted, THEN THE FUGA SHALL show on the home screen a notice, visible while the permission is not granted, with text that says Invitations cannot be delivered, and an action that opens the system settings screen where that permission is granted.
+3. IF the Battery_Exemption is not granted, THEN THE FUGA SHALL keep detection active, show on the home screen a warning with text that says the system may stop detection, and show an action that opens the system exemption request (D12) or, if unavailable, the battery optimization list in Settings. The exemption is voluntary: it improves reliability, is not mandatory, is explained before it is requested (2.1) and, if the Person declines it, FUGA keeps working (2.11). D12 stays open until PoC-4 data confirms it.
+4. IF a granted permission is revoked while the Monitor_Service is active, THEN THE FUGA SHALL detect the revocation within 60 s and show the state of criterion 1, 2 or 3 that applies within 5 s after detecting it. The values of 60 s and 5 s are targets [PENDING: PoC-6], not guarantees. Revoking usage access may terminate the process (H6); in that case the state is shown at the next app start.
+5. WHEN the Person grants again a revoked or not granted permission, THE FUGA SHALL remove the state or notice associated with that permission within 60 s (target [PENDING: PoC-6]).
+6. IF the device has no NFC or NFC is turned off, THEN THE FUGA SHALL keep all functions that do not depend on Spaces and show on the Spaces screen a text that explains how to turn NFC on if the device has the hardware, or that the device does not support NFC if it does not.
+7. WHILE no active Intention exists, THE FUGA SHALL show on the home screen a neutral text that explains that creating an Intention enables the personal experience, with an action to create one (D16).
+
+### Requirement 4: Monitoring and Session detection (CU4)
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want FUGA to detect when I have been in an observed app for a long time in a row, so that I receive an Invitation in time.
+
+#### Acceptance Criteria
+
+1. WHILE the Usage_Permission is granted and at least one Observed_App exists, THE Monitor_Service SHALL run as a foreground service with the service type declared as required by Android 14+ (`specialUse`, D10 provisional, closed only after PoC-4). THE service notification SHALL use minimum importance and neutral text (D17; final channel value [PENDING: PoC-7]).
+2. THE Monitor_Service SHALL reconstruct Sessions exclusively from `queryEvents` events; `queryUsageStats` is excluded from detecting Sessions in progress (V6).
+3. WHILE the Monitor_Service is running, THE Monitor_Service SHALL poll events at an interval in seconds whose default, minimum and maximum are [PENDING: PoC-1, PoC-3].
+4. WHEN the continuous duration of a Session of an Observed_App reaches or exceeds the Threshold of that app, THE Monitor_Service SHALL notify the InsightEngine so that it evaluates an Invitation.
+5. WHEN the InsightEngine evaluates a Session that already received an Invitation, THE InsightEngine SHALL not generate another Invitation for that same Session.
+6. WHEN the Person changes the Threshold of an Observed_App, THE FUGA SHALL apply the new Threshold to every later evaluation and keep the History unchanged.
+7. WHEN the Monitor_Service is started again (by opening the app, by BOOT_COMPLETED or by a Person action on a FUGA notification, V3), THE Monitor_Service SHALL resume evaluation from the last persisted operating state (13.6), applying the interruption tolerance of D2 with the persisted timestamps, without duplicating Invitations for a Session already handled.
+8. THE Monitor_Service SHALL detect Sessions and notify the InsightEngine without a network connection and without issuing network requests.
+9. THE FUGA SHALL notify the InsightEngine within a maximum latency, measured from the instant the Threshold is reached, whose value in seconds is [PENDING: PoC-2].
+10. WHEN the Monitor_Service receives an event from an app that is not an Observed_App, THE Monitor_Service SHALL discard it in memory without persisting or logging it. THE Monitor_Service MAY retain only an anonymous signal that another app came to the foreground (a timestamp, with no package name or any app identifier), used solely to close or interrupt the Session in progress.
+11. IF the Usage_Permission is revoked while the Monitor_Service is running, THEN THE Monitor_Service SHALL stop evaluating Sessions, remove its notification and generate no Invitations until the Usage_Permission is granted again.
+12. IF the Monitor_Service has been terminated by the system, THEN THE FUGA SHALL, when the app is opened, detect that the service is not active, show the state "detection stopped" and offer to restart it. FUGA does not promise automatic restart or survival of the service if the manufacturer terminates it (H5; PoC-4, PoC-5); the state "detection stopped" is the fallback.
+13. WHEN the Person leaves an Observed_App and returns to the same Observed_App within 30 seconds, THE Monitor_Service SHALL treat the use as the same Session (initial target, D2, to be validated by PoC-1 and PoC-2). WHEN the Person leaves the Observed_App and does not return within 30 seconds, THE Monitor_Service SHALL end the Session.
+14. WHEN the screen turns off during a Session, THE Monitor_Service SHALL end the Session without applying any interruption tolerance (initial target, D2, option "screen off ends the Session", to be validated by PoC-1 and PoC-2).
+15. WHEN the Person switches from one Observed_App to another, THE Monitor_Service SHALL evaluate each Observed_App in its own Session, applying the tolerance of criterion 13 to each (CL1).
+16. IF the polling interval of PoC-1 is not well below the Demo_Mode Threshold of 15 seconds (11.1), THEN THE FUGA SHALL be configured with a higher Demo_Mode Threshold, decided by PoC-2 (risk recorded; the 15-second Demo_Mode Threshold is a target, not a measured fact).
+
+### Requirement 5: Intentions (CU3)
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want to define in my own words what I want to get back to, so that Invitations have a personal reason.
+
+#### Acceptance Criteria
+
+1. WHEN the Person creates an Intention with a text of 1 to 80 characters (D19), counted after removing leading and trailing spaces, THE FUGA SHALL save it as active in local storage in less than 1 s and show it in the Intentions list.
+2. IF the Intention text is empty or contains only spaces, THEN THE FUGA SHALL not create the Intention, keep the previous state and show a message that says the text is required.
+3. IF the text, counted after removing leading and trailing spaces, exceeds 80 characters (D19), THEN THE FUGA SHALL not create the Intention, keep the text the Person typed in the input field and show a message that states the maximum length.
+4. IF 5 active Intentions already exist (D19), THEN THE FUGA SHALL not create another and show a message that says an existing one can be archived or deleted.
+5. WHEN the Person edits the text of an Intention, THE FUGA SHALL apply the same length and non-empty validations of criteria 2 and 3, save the change locally in less than 1 s and show the updated text in the list. IF validation fails, THEN THE FUGA SHALL keep the previous text of the Intention.
+6. WHEN the Person archives an Intention, THE FUGA SHALL exclude it from every later InsightEngine selection, remove its associations with Observed_Apps and Spaces (D22: no association to an archived Intention) and keep it in the list of archived Intentions.
+7. WHEN the Person deletes an Intention, THE FUGA SHALL ask for confirmation before changing data. WHEN the Person confirms, THE FUGA SHALL erase the text from local storage and remove its associations with Observed_Apps and Spaces. WHEN the Person cancels the confirmation, THE FUGA SHALL keep the Intention and its associations unchanged.
+8. THE FUGA SHALL store the text of Intentions only in the private storage of the application and SHALL not transmit it off the device. The MVP baseline protection is defined in 13.11 (D13, closed); selective encryption is STRETCH (13.13 to 13.15).
+9. IF saving, editing, archiving, reactivating or deleting an Intention fails, THEN THE FUGA SHALL keep the previous state and show an error message that says the operation was not completed.
+10. WHILE no active Intention exists, THE FUGA SHALL show on the Intentions screen an empty state with an action to create the first one and a neutral text that explains that an Intention enables the personal experience (no Invitations are shown without one, D16), without text that points to a lack or fault of the Person.
+11. THE FUGA SHALL treat an Intention as a phrase without date, subtasks, completion checkbox or scheduled reminders.
+12. WHEN the Person reactivates an archived Intention and fewer than 5 active Intentions exist (D19), THE FUGA SHALL mark it as active, remove it from the archived list and include it again in the InsightEngine selection. THE FUGA SHALL not restore the associations removed when it was archived.
+13. IF the Person reactivates an archived Intention and 5 active Intentions already exist (D19), THEN THE FUGA SHALL keep it archived and show a message that says another active Intention must be archived or deleted first.
+
+### Requirement 6: Local InsightEngine (CU4)
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want the behavior of FUGA to be predictable and explainable, so that I can trust when and why it invites me.
+
+#### Acceptance Criteria
+
+1. WHEN the Monitor_Service delivers to the InsightEngine the duration of a Session and the Threshold of its Observed_App, both in minutes, THE InsightEngine SHALL classify the Session as prolonged if and only if the duration is greater than or equal to the Threshold.
+2. WHEN the InsightEngine completes an evaluation, THE InsightEngine SHALL produce at least these Verifiable_Facts: Observed_App, Session duration in minutes, applied Threshold in minutes, and a true or false value that says whether the duration reaches or exceeds the Threshold.
+3. WHEN the evaluation classifies the Session as prolonged, THE InsightEngine SHALL apply the Intervention_Limits of Requirement 8 before generating any Invitation.
+4. IF the Observed_App has an active preferred Intention (D22), THEN THE InsightEngine SHALL select that Intention as the first candidate, unless it equals the Intention offered in the previous Invitation and at least one other active Intention exists; in that case 8.9 prevails and THE InsightEngine SHALL select another active Intention following criterion 5.
+5. IF the Observed_App has no active preferred Intention and active Intentions exist, THEN THE InsightEngine SHALL select an active Intention different from the one offered in the previous Invitation when at least one other active Intention exists, and SHALL select the only active Intention when just one exists.
+6. WHEN the InsightEngine generates an Invitation, THE InsightEngine SHALL write its text with a local Template whose only variable data are the app name, the duration in minutes and the Intention.
+7. IF no active Intention exists, THEN THE InsightEngine SHALL return a Skip with the reason `NO_ACTIVE_INTENTION` and SHALL generate no Invitation (D16, RN12).
+8. FOR ALL pairs of identical inputs (Session, Threshold, Intentions, Intention associations with Observed_Apps, Intention offered in the previous Invitation, Intervention_Limits state including `pausedUntil` and the Rejection counter, and local time), THE InsightEngine SHALL produce the same decision, the same Verifiable_Facts and the same text byte for byte across repeated runs (determinism).
+9. THE InsightEngine SHALL produce its decision and text as an exclusive function of its inputs, without access to the network, the user interface or Android system APIs in its decision logic, so that FOR ALL valid inputs a JVM unit test, without a device or emulator and without a network connection, obtains the same result as on the device.
+10. THE InsightEngine SHALL write its texts without reproaches, negative comparisons, negative consequences or imperative blocking orders, and without the terms success, failure, fulfilment or penalty.
+11. THE InsightEngine SHALL decide on its own when to invite, and FOR ALL evaluations THE InsightEngine SHALL take the decisions of when to intervene, which app to block, which Intention matters most, whether time was wasted, whether an action was fulfilled and what behavior to impose without invoking any AI component.
+12. IF the Intervention_Limits of Requirement 8 do not allow an Invitation for a prolonged Session, THEN THE InsightEngine SHALL generate no Invitation, SHALL include the Verifiable_Facts of the evaluation in its result and SHALL indicate in its result that the Invitation was skipped by the limits, identifying the limit. THE FUGA SHALL not persist these Skip facts (10.17).
+
+### Requirement 7: Invitations (CU4, CU5)
+
+**Scope:** MVP (criteria 7.8 and 7.16 are STRETCH)
+
+**User Story:** As a Person, I want to receive a discreet notice and respond without pressure, so that I decide whether to go back to something that matters to me.
+
+**Template examples (English):**
+- "You have been in `<app>` for 45 minutes. Would you like to go back to '`<intention>`'?"
+- "Your intention for this moment is '`<intention>`'. Would you like to pick it up again?"
+
+#### Acceptance Criteria
+
+1. WHEN the InsightEngine decides to invite, THE FUGA SHALL publish a single Invitation notification within 2 s of the decision (target [PENDING: PoC-7]), with the text generated by the Template and the actions "View options", "Later" and "Not now".
+2. THE FUGA SHALL create the Invitation notification channel with default importance, no sound, no vibration and no reliance on heads-up (initial hypothesis, D17; final value [PENDING: PoC-7]), and SHALL let the Person change the channel in the Android system settings, without forcing the channel and without retrying to obtain heads-up.
+3. WHEN the notification body would exceed 160 characters, THE FUGA SHALL truncate the Intention text and add "…", so that the body has at most 160 characters including "…" (D19; truncation checked in PoC-7).
+4. THE FUGA SHALL write the text of Invitations without expressions that reproach device use, without negative comparisons and without announcing negative consequences, with a neutral and positive tone.
+5. WHEN the Person taps the notification or the action "View options", THE FUGA SHALL open the options screen within 2 s (target [PENDING: PoC-7]) and remove the notification.
+6. WHEN the options screen is shown, THE FUGA SHALL present at most 3 active Intentions at once as alternatives (D19), the one selected by the InsightEngine first, an action "Other options" that lists all active Intentions, an action "Later" and an action "Not now".
+7. WHEN the Person chooses an Intention, THE FUGA SHALL record the response as "accepted" with the chosen Intention, reset the Rejection counter (8.8) and, if the Intention has a Space, show the instruction "When you arrive, bring the phone close to the tag".
+8. WHERE the chosen Intention has an associated app that can be opened, THE FUGA SHALL offer a button to open it through a standard `Intent` **[STRETCH]**.
+9. WHEN the Person taps "Later", THE FUGA SHALL remove the notification, record the response "later", activate a 60-minute Pause (D18) and generate no other Invitation in the same Session. THE FUGA SHALL not count "Later" as a Rejection.
+10. WHEN the Person taps "Not now", THE FUGA SHALL remove the notification, record the response "not now", count it as a Rejection (8.7), generate no other Invitation in the same Session, block no app or device function and show no messages that attribute failure or guilt.
+11. IF the notification was published and the Person dismisses it without acting, or there is no interaction during the expiry time [PENDING: PoC-7], including the cases in which Do Not Disturb silenced it or it was not shown as heads-up, THEN THE FUGA SHALL record the response as "ignored", count it as a Rejection (8.7), show no additional notices and not retry that Invitation.
+12. IF notifications are blocked for FUGA (permission denied, notifications turned off or channel without importance), THEN THE FUGA SHALL record the Invitation as "not delivered", not count it as a Rejection, use no substitute alert mechanism and not use the response "not delivered" in any other case.
+13. THE FUGA SHALL keep the notification in the shade until the Person acts or dismisses it, without requiring heads-up presentation (H10).
+14. THE FUGA SHALL not use accessibility services, `fullScreenIntent` or overlays (`SYSTEM_ALERT_WINDOW`) (D3, closed).
+15. WHEN the Intention offered by a pending Invitation is deleted or archived, THE FUGA SHALL exclude it from the options screen. IF no alternative active Intention remains, THEN THE FUGA SHALL show a neutral message, close the Invitation without recording a Rejection and show no further notification. THE FUGA SHALL record the response of an Invitation closed this way as "closed_no_intention", and SHALL NOT count it as a Rejection.
+16. IF the `Intent` to open the associated app cannot be resolved or the app does not open, THEN THE FUGA SHALL show a message that says the app is not available, keep the options screen and keep the response "accepted" already recorded **[STRETCH]**.
+
+### Requirement 8: Intervention limits and control (CU8)
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want FUGA to limit how much it invites me and let me pause it, so that it does not become another source of interruptions.
+
+#### Acceptance Criteria
+
+1. WHEN the InsightEngine evaluates whether to generate an Invitation, THE InsightEngine SHALL apply the blocking limits before any selection or wording logic, in this evaluation order: (1) Pause in effect (criteria 5 and 6), (2) quiet hours (criterion 4), (3) daily cap (criterion 3), (4) Rejection spacing (criteria 7 and 8), (5) one Invitation per Session (criterion 2). THE InsightEngine SHALL generate no Invitation if at least one of these limits blocks it, regardless of any other rule. "No repetition of the last Intention" (criterion 9) and the D22 selection are selection rules, not blocks. The precondition of an active Intention (6.7, RN12) is evaluated after these limits and is not an Intervention_Limit.
+2. THE InsightEngine SHALL generate at most one Invitation per Session.
+3. THE FUGA SHALL apply a daily cap of Invitations, with a default of 3 and a configurable range of 1 to 6 (D18). Each Invitation is counted in the Local_Day in which it was generated. IF the number of Invitations generated in the current Local_Day is greater than or equal to the daily cap, THEN THE InsightEngine SHALL generate no more Invitations until 00:00:00 local time of the next day.
+4. THE FUGA SHALL apply quiet hours, with a default of 22:00 to 08:00 local time (D18) and a configurable duration of 1 to 12 hours. The start is included in the interval, the end is excluded, and the interval may cross midnight. WHILE the local time is within the quiet hours, THE InsightEngine SHALL generate no Invitations.
+5. WHEN the Person activates a Pause of a chosen length from 15 to 240 minutes or until the end of the day (D18), or taps "Later" on an Invitation (7.9), THE FUGA SHALL store the end of the Pause in a single `pausedUntil` instant: the chosen number of minutes after activation for a Person-chosen Pause, exactly 60 minutes after activation for "Later" (fixed, not configurable), and 00:00:00 local time of the next day for the Pause until the end of the day. IF a Pause is already in effect, THEN THE FUGA SHALL set `pausedUntil` to the later of the existing and the new instant, so that a longer Pause is never shortened. WHILE the Pause is in effect, THE InsightEngine SHALL generate no Invitations, and THE FUGA SHALL show on the home screen that a Pause is in effect and when it ends.
+6. WHEN the Person cancels a Pause in effect, THE FUGA SHALL stop blocking by Pause from the first evaluation after the cancellation, and SHALL keep applying the other Intervention_Limits in that evaluation.
+7. WHEN 3 consecutive Rejections are recorded (D18), THE InsightEngine SHALL generate no Invitations until 00:00:00 local time of the next day, and THE FUGA SHALL show a neutral text that says Invitations are spaced. A Rejection is a response "not now" or an ignored Invitation (D18). The responses "later" and "not delivered" are not Rejections: they do not add to the counter and do not reset it. Two Rejections are consecutive when no Intention choice (criterion 8) lies between them. THE FUGA SHALL reset the Rejection counter to zero at the start of the next Local_Day, so the counter is zero when the block ends.
+8. WHEN the Person chooses an Intention in an Invitation, THE FUGA SHALL reset the consecutive Rejection counter to zero.
+9. IF more than one active Intention exists, THEN THE InsightEngine SHALL not offer in an Invitation (in its text and as its first option) the same Intention offered in the Invitation generated immediately before. The options screen may list that Intention among the other alternatives chosen by the Person.
+10. THE FUGA SHALL let the Person configure the daily cap, the quiet hours and the Pause durations within these ranges (D18): daily cap 1 to 6 (default 3); quiet hours duration 1 to 12 hours (default 22:00 to 08:00); Person-chosen Pause 15 to 240 minutes, plus "until the end of the day". "Later" is fixed at 60 minutes and is not configurable. THE FUGA SHALL not allow the Intervention_Limits to be turned off completely: no allowed value can leave the daily cap, the quiet hours, the Pause or the Rejection spacing without effect.
+11. IF saving a setting of the Intervention_Limits fails or the proposed value is outside the documented range, THEN THE FUGA SHALL keep the previous values, not apply the change and show an error message that says the change was not completed.
+12. WHEN the device time or time zone changes, THE FUGA SHALL evaluate the Local_Day and the quiet hours with the local time in effect at the moment of each evaluation, and SHALL keep unchanged the Local_Day assigned to Invitations already generated (CL8).
+
+### Requirement 9: Spaces and Arrival (CU6, CU7)
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want to associate a physical place with an Intention and record when I arrive, so that going back to what matters has a concrete starting point.
+
+#### Acceptance Criteria
+
+1. WHEN the Person starts registering a Space, enters a valid name and brings a compatible NFC_Tag close, THE FUGA SHALL write a random token in NDEF format, save the Space name and the SHA-256 of the token (D15), not the token in clear, and show a confirmation that the Space was registered.
+2. THE FUGA SHALL generate each token with a cryptographically secure generator and a length of at least 128 bits.
+3. WHERE the Person chooses an Intention when registering or editing a Space, THE FUGA SHALL link the Space to that Intention; an Intention SHALL have at most one linked Space (D22). THE FUGA SHALL not allow linking a Space to an archived Intention.
+4. WHEN the Person brings the phone close to an NFC_Tag whose SHA-256 matches that of a registered Space, THE FUGA SHALL record an Arrival at that Space with date and time, and show within 2 seconds a neutral message that contains the Space name and includes no evaluations, scores or statements about whether the Person did an activity.
+5. IF a tag is read whose token matches no Space or whose format is not valid, THEN THE FUGA SHALL record no Arrival and show a message that says whether the reason is an unregistered token or an invalid format.
+6. IF writing the tag fails or the tag is not compatible, THEN THE FUGA SHALL save no Space or reference, show a message that says whether the reason is a write failure or an incompatible tag, and offer to retry or choose another tag.
+7. THE FUGA SHALL allow registering more than one Space, up to a maximum number of simultaneous Spaces [PENDING: PoC-8], and allow editing the name, changing the linked Intention and deleting each Space individually.
+8. WHEN the Person deletes a Space, THE FUGA SHALL erase its name and its SHA-256, stop accepting its token in later reads, keep the Intentions and keep the Arrivals already recorded, showing for each of them its time and the label "Space removed" instead of the Space name (A6, closed). THE FUGA SHALL not retroactively modify any other part of the History.
+9. IF the device has no NFC or NFC is turned off when a registration or a read starts, THEN THE FUGA SHALL keep the state unchanged, show a message that says NFC is not available or is turned off, and keep offering all functions that do not depend on Spaces.
+10. IF the Person brings no tag close within the registration or read wait time [PENDING: PoC-8], THEN THE FUGA SHALL cancel the operation, save and record nothing, and show a message that says the wait time ran out.
+11. THE FUGA SHALL show in the interface and include in the documentation a statement that NFC only records proximity to an object, does not verify that the Person did an activity, that tag content can be copied and that NFC is not a security mechanism.
+12. WHILE the device has no network connection, THE FUGA SHALL register Spaces and Arrivals with the same result as with a connection.
+13. WHERE an NFC_Tag is read while FUGA is closed, THE FUGA SHALL open or process the read according to what PoC-8 shows [PENDING: PoC-8, H12]; until then, recording an Arrival is guaranteed only with FUGA open.
+14. IF saving or deleting a Space fails, THEN THE FUGA SHALL keep the previous data and show an error message that says the operation was not completed.
+15. IF the name entered for a Space is empty, contains only blank space or exceeds 50 characters, THEN THE FUGA SHALL not write to the tag, not save the Space and show a message that says the name must have between 1 and 50 characters.
+16. IF the Person tries to register a Space when the maximum number of simultaneous Spaces [PENDING: PoC-8] has been reached, THEN THE FUGA SHALL not write to the tag, not save the Space and show a message that says the maximum number of Spaces was reached.
+17. WHEN an Arrival is recorded, THE FUGA SHALL apply the link rule of 10.16 (DD3) and SHALL present the Arrival as proximity to the Space only, never as proof that the Person did an activity.
+
+### Requirement 10: Neutral History and observable measures (CU9)
+
+**Scope:** MVP (criteria 10.18 to 10.20 are STRETCH)
+
+**User Story:** As a Person, I want to see my past Invitations in neutral language, so that I understand how I use FUGA without my data leaving the phone.
+
+#### Acceptance Criteria
+
+1. WHEN an Invitation ends, THE FUGA SHALL save in the local database an Invitation record with exactly these fields: date and time, Observed_App, Session duration in seconds, reference to the offered Intention, reference to the chosen Intention (if any), response (one of: accepted, not now, later, ignored, not delivered, closed_no_intention) and Demo_Mode flag, and SHALL complete the write within 500 ms [PENDING: PoC-2; also covered by a JVM unit test for 16.6]. The Arrival is not a field of this record; it is stored as its own record (criterion 16).
+2. THE FUGA SHALL store the Intentions of the record as references and not as a copy of the text (D13).
+3. WHEN the Person opens the History, THE FUGA SHALL show the records in reverse chronological order by date and time and, if there are no records, an empty state with a text that says there are no records.
+4. WHEN the Person opens the History, THE FUGA SHALL show the text label "Demo" on each record created in Demo_Mode and not show it on the others.
+5. THE FUGA SHALL write the History and the rest of the interface with neutral terms and SHALL not use the terms success, failure, fulfilment, mission completed, streak or penalty (in every shipped language, 17.6).
+6. WHEN the Person asks to delete the History, THE FUGA SHALL show a confirmation dialog with exactly two options: confirm and cancel.
+7. WHEN the Person confirms the deletion, THE FUGA SHALL delete all records and show the History in the empty state.
+8. WHEN a record is older than 90 days, THE FUGA SHALL delete it automatically; the check is done at least once when the app is opened (D14; additional frequency to be set in the design).
+9. IF writing a record fails, THEN THE FUGA SHALL keep operating, show a notice that says the record was not saved and not save a partial record.
+10. IF manual deletion or automatic removal fails, THEN THE FUGA SHALL keep all existing records without interrupting other functions, show a notice that says the deletion was not completed in the case of manual deletion, and retry the removal at the next check in the case of automatic removal.
+11. THE FUGA SHALL keep these counts computable locally from the records, without showing them as a score or a goal, to check the observable measures: Invitations decided by the engine (all Invitation records), Invitations published (records whose response is not "not delivered"), responses by type, Invitations with a chosen Intention, and Arrivals linked to Invitations whose Intention has a Space.
+12. THE FUGA SHALL allow an automated test, run on generated sequences of Sessions, configurations (daily cap, quiet hours, Pauses, active Intentions) and a simulated clock, to verify from the History records that, for all generated inputs, these properties of the engine decision hold: (a) no local date holds more Invitations than the daily cap configured in the input; (b) no Invitation has a generation time within the quiet hours or a Pause configured in the input; (c) no Session has more than one Invitation; (d) no Invitation offers as its first option the same Intention as the previous Invitation when the input had another active Intention; (e) no Invitation exists for an input with no active Intention. These properties are evaluated on engine decisions and do not depend on operating system behavior.
+13. THE FUGA SHALL limit the History to the fields of criteria 1 and 16 and SHALL exclude advanced statistics (aggregates, charts, trends) from the MVP. The 7-day descriptive view is STRETCH (criteria 18 to 20, D20).
+14. WHEN an Intention referenced by a record is deleted, THE FUGA SHALL show in that record the text "Intention deleted" instead of the Intention.
+15. IF the Person cancels the deletion confirmation dialog, THEN THE FUGA SHALL keep all records and leave the History unchanged.
+16. WHEN an Arrival is recorded (9.4), THE FUGA SHALL save it as its own Arrival record with the Space reference and the time, linked to the Invitation record when applicable (design DD3) and able to exist without an Invitation. THE FUGA SHALL link an Arrival to an Invitation only if the Invitation's response is "accepted", its chosen Intention has that Space and the Arrival happens within 60 minutes after the acceptance response (counted from the instant of the acceptance). IF more than one accepted Invitation qualifies, THEN THE FUGA SHALL link the Arrival to the most recent accepted one. WHEN an Arrival happens later than 60 minutes after the acceptance, THE FUGA SHALL keep it as an independent record. WHEN a Space is deleted, THE FUGA SHALL keep its Arrivals with their time and the label "Space removed" (9.8). THE FUGA SHALL never present an Arrival as proof of activity.
+17. THE FUGA SHALL not persist the Skip results of the InsightEngine (6.7, 6.12); the facts of a Skip are returned in the evaluation result only. Only Invitations that were decided are written to the History.
+18. WHERE the 7-day view is built, THE FUGA SHALL show a descriptive view of the last 7 days limited to Observed_Apps and to aggregated data **[STRETCH]**.
+19. WHERE the 7-day view is built, THE FUGA SHALL use descriptive language only, make no psychological claim about the Person and make no claim that FUGA improved attention **[STRETCH]**.
+20. WHERE the 7-day view is built, THE FUGA SHALL compute it from system data without persisting raw events and without adding persisted aggregates (D20; data depth depends on H11 and PoC-1) **[STRETCH]**.
+
+### Requirement 11: Demo mode (CU10)
+
+**Scope:** MVP
+
+**User Story:** As an evaluator or presenter, I want to turn on a mode with reduced Thresholds, so that I can see the complete flow in a few minutes.
+
+#### Acceptance Criteria
+
+1. WHEN the Person turns on the Demo_Mode, THE FUGA SHALL apply a Demo_Mode Threshold of 15 seconds (initial target, to be validated by PoC-1 and PoC-2, D2) from the next evaluation, without restarting the Monitor_Service or losing Sessions in progress.
+2. WHILE the Demo_Mode is active, THE FUGA SHALL show a Demo_Mode indicator on every screen and in the Monitor_Service notification, without the Person being able to hide it, and SHALL keep it after restarting the app or the device.
+3. WHEN the Person turns off the Demo_Mode, THE FUGA SHALL restore the Thresholds configured by the Person, remove the indicator and apply the restored Thresholds from the next evaluation.
+4. THE FUGA SHALL store the Demo_Mode Thresholds and the Demo_Mode limits profile (criterion 7) separately from those configured by the Person (RN4).
+5. THE FUGA SHALL label the Demo_Mode as a demonstration mode with text that says it does not represent real usage behavior.
+6. IF applying or restoring the Thresholds fails, THEN THE FUGA SHALL keep the Thresholds in effect, keep the previous Demo_Mode state and show an error message that says the mode change was not completed.
+7. WHILE the Demo_Mode is active, THE FUGA SHALL keep applying the Intervention_Limits of Requirement 8, and MAY apply a separate limits profile that is always visible, clearly marked as Demo_Mode and validated by the same rules as 8.10 and 8.11; THE FUGA SHALL never disable the limits in Demo_Mode. The values of the profile are set in the design and stay within the ranges of 8.10.
+9. THE FUGA SHALL accept the Demo_Mode Threshold of 15 seconds only while the Demo_Mode is active. This value is outside the normal Threshold range of 5 to 120 minutes (1.6) on purpose, SHALL be stored separately from the normal values (11.4), and SHALL never be applied or accepted in normal mode.
+8. WHEN the Demo_Mode is active and a Session reaches a reduced Threshold, THE FUGA SHALL mark the Invitation and its record as generated in Demo_Mode.
+
+### Requirement 12: Offline operation
+
+**Scope:** MVP
+
+**User Story:** As a Person, I want FUGA to work without internet, so that I do not depend on external services.
+
+#### Acceptance Criteria
+
+1. THE FUGA SHALL allow completing the main flow of each MVP function without a network connection, with no errors or waits caused by the absence of a network.
+2. THE FUGA SHALL not declare the `INTERNET` permission in the manifest of the main build, verifiable by inspecting the resulting manifest.
+3. THE FUGA SHALL not require user accounts, own backend or AI services for any MVP function.
+4. THE FUGA SHALL not start any outgoing network connection, verifiable by traffic capture during a test session that covers all MVP functions, with a result of 0 packets originated by FUGA.
+5. IF a function would require an external resource to operate, THEN THE FUGA SHALL exclude that function from the MVP.
+
+### Requirement 13: Privacy and security
+
+**Scope:** MVP (criteria 13.13 to 13.15 are STRETCH)
+
+**User Story:** As a Person, I want my usage data and my Intentions to stay on my device, so that my privacy is protected.
+
+#### Acceptance Criteria
+
+1. THE FUGA SHALL store the configuration, the Observed_App selection, the Thresholds, the Intentions, the Spaces (name and SHA-256, D15), the Intervention_Limits, the operating state and the History exclusively in the private internal storage of the application, without writing them to shared or external storage.
+2. THE FUGA SHALL not include code or dependencies that transmit usage data, Intentions or identifiers off the device; verifiable through 12.2 and 12.4.
+3. THE FUGA SHALL declare in its manifest only these permissions: `PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `NFC`, `RECEIVE_BOOT_COMPLETED` and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; plus `QUERY_ALL_PACKAGES` only if D11 escalates. FUGA does not declare `INTERNET`, `ACTIVITY_RECOGNITION`, `CAMERA` or `SYSTEM_ALERT_WINDOW`.
+4. THE FUGA SHALL configure the manifest to exclude its data from automatic cloud backups and device-to-device transfer (`allowBackup` disabled and data extraction rules that exclude both), verifiable by inspecting the manifest and the rules (H7).
+5. THE Monitor_Service SHALL process usage events only in memory and SHALL immediately discard events from apps that are not an Observed_App, without persisting or logging them, except for the anonymous "another app in the foreground" signal allowed by 4.10, which carries no app identifier.
+6. THE FUGA SHALL not persist raw usage events. Persisted usage-related data: (a) the fields of 10.1 and 10.16; (b) the minimum operating state: timestamp of the last processed event; per Observed_App, the start of the Session in progress, whether it already received an Invitation, and the timestamps needed to apply the interruption tolerance after a process restart (the instant the Observed_App last left the foreground and the instant of the last anonymous "another app in the foreground" signal); the number of Invitations of the Local_Day and the Local_Day it refers to; the consecutive Rejection counter and the Local_Day it refers to; `pausedUntil`; and the Intention offered in the last Invitation. The Session-related part of the operating state is deleted when the Session ends. The specific events to process depend on D2 and PoC-1.
+7. THE FUGA SHALL not write to the system logs (logcat) package names, Intention texts, Space names or usage data in the demonstration build.
+8. IF a local storage operation fails, THEN THE FUGA SHALL keep the previous data, inform the Person that the operation was not completed and not fall back to any destination off the device.
+9. THE FUGA SHALL inform the Person, in Settings or Privacy, that because there are no backups or sync, uninstalling the app or changing device means losing Intentions, Spaces, History and settings (physical tags keep their content, but Spaces must be registered again).
+10. THE FUGA SHALL include in the public documentation a statement that NFC validation is a proximity check and not a security mechanism.
+11. THE FUGA SHALL apply this MVP baseline protection to Intentions and Space names (D13, closed): private storage (13.1), backup exclusion (13.4), SHA-256 tokens (9.1) and no Intention texts or Space names in logs (13.7). SQLCipher for the whole database is outside the MVP. THE public documentation SHALL state which protection is applied in the shipped build and that Room/SQLite does not encrypt by itself.
+12. THE FUGA SHALL declare in the public documentation that Intentions are potentially sensitive data and that they are stored only on the device.
+13. WHERE selective encryption is built, THE FUGA SHALL encrypt the Intention text and the Space names at rest with a key held in the Android Keystore, and FOR ALL valid Intention texts and Space names, decrypting the stored value SHALL return the original value (round trip) **[STRETCH, priority]**.
+14. WHERE selective encryption is built, IF a stored value cannot be decrypted, THEN THE FUGA SHALL keep the stored data unchanged, show a neutral error message that says the item could not be read, and write no plaintext fallback and no value to the logs **[STRETCH]**.
+15. WHERE selective encryption is built, THE FUGA SHALL migrate existing plaintext Intentions and Space names without data loss and SHALL update the public documentation of 13.11 to state that these two fields are encrypted **[STRETCH]**.
+
+### Requirement 14: Accessibility and diverse physical abilities
+
+**Scope:** MVP
+
+**User Story:** As a Person with diverse abilities, I want to use FUGA and respond to its Invitations with my own means, so that I am not excluded.
+
+#### Acceptance Criteria
+
+1. THE FUGA SHALL provide, on all interactive controls of the MVP screens, a non-empty content label that TalkBack announces together with the control role, and a focus order that follows the visual reading order, verifiable by manual review with TalkBack and the accessibility scanner.
+2. THE FUGA SHALL use touch targets of at least 48 dp × 48 dp on all interactive controls, with a minimum separation of 8 dp between adjacent targets.
+3. THE FUGA SHALL keep a contrast ratio of at least 4.5:1 for normal text and at least 3:1 for large text and graphical components, in light and dark modes, including the Brand_Palette (17.10).
+4. WHILE the system font size is set to any value between 100 % and 200 %, THE FUGA SHALL show the text of all main actions in full, without truncating it and with the action reachable (by scrolling if needed), without overlapping other controls or text.
+5. THE FUGA SHALL ensure that the Invitation notification, its actions and the options screen can be operated with TalkBack, announcing the Invitation text and each action.
+6. WHEN an Invitation is presented, THE FUGA SHALL offer "Later" and "Not now" executable with a single tap and without intermediate confirmation screens, in the notification and on the options screen, without requiring any prior physical action.
+7. THE FUGA SHALL not convey any state, error or alert by color alone, and SHALL not depend exclusively on sound or vibration for critical information.
+8. THE FUGA SHALL let the Person place the NFC_Tag at any location the Person chooses, without requiring a minimum movement or a specific distance, and SHALL work completely with no registered Space.
+
+### Requirement 15: Platform compatibility
+
+**Scope:** MVP
+
+**User Story:** As a developer, I want a defined minimum platform, so that tests and APIs are bounded.
+
+#### Acceptance Criteria
+
+1. THE FUGA SHALL install and run its functions on Android devices from the target minimum version set in D7 (minSdk 29, API 29+). FUGA is physically validated only on API 36 (Motorola Edge 60 Fusion, D8). THE FUGA SHALL make no claim of API 29 compatibility without a specific test on that API level. IF real incompatibilities appear, THEN raising the minimum to API 33 SHALL be evaluated (D7).
+2. IF the device runs an Android version lower than the minimum set in D7, THEN THE FUGA SHALL prevent installation on that device.
+3. WHERE the device runs Android 14 (API 34) or higher, THE FUGA SHALL declare in its manifest the foreground service type required for each foreground service (`specialUse`, D10 provisional, closed only after PoC-4).
+4. WHERE the device runs Android 13 (API 33) or higher, WHEN FUGA needs to show notifications and `POST_NOTIFICATIONS` is not granted, THE FUGA SHALL request that permission at runtime through the system dialog.
+5. IF the Person denies `POST_NOTIFICATIONS`, THEN THE FUGA SHALL keep running without closing, keep the state and the data, record each Invitation as "not delivered" (7.12) and show the notice of 3.2.
+6. THE FUGA SHALL treat the Motorola Edge 60 Fusion with Android 16 (API 36) as the reference device for the PoCs and the demonstration (D8, closed); its specific behavior is checked within the other PoCs (PoC-10 is the manufacturer-settings checklist for that device).
+
+### Requirement 16: InsightProvider extensibility and AI outside the MVP
+
+**Scope:** MVP (criteria 16.7 to 16.10 describe FUTURE behavior)
+
+**User Story:** As a developer, I want the content of Invitations to be obtained through an interface, so that other providers can be added in the future without changing the main flow or offline operation.
+
+#### Acceptance Criteria
+
+1. WHEN FUGA needs the content of an Invitation, THE FUGA SHALL obtain it exclusively through the `InsightProvider` interface, without generating Invitation content by any other path.
+2. THE FUGA SHALL include `RuleBasedInsightProvider` as the only active implementation of `InsightProvider` in the MVP.
+3. THE FUGA SHALL not include in the main build any AI dependency or the `LocalAiInsightProvider` and `RemoteAiInsightProvider` implementations (D21, closed).
+4. IF no implementation of `InsightProvider` other than `RuleBasedInsightProvider` is present, THEN THE FUGA SHALL offer the same Invitations, with the same content and the same flow, without a network connection.
+5. THE FUGA SHALL not declare the `INTERNET` permission in the main build (12.2).
+6. THE FUGA SHALL apply a time-out of 500 ms [PENDING: PoC-2; also covered by a JVM unit test for 16.6] to the `RuleBasedInsightProvider` call. IF the call returns an error or times out, THEN THE FUGA SHALL continue the main flow without showing the Invitation, without closing the application, without losing the History already recorded, without writing any record and without changing any counter (daily cap, Rejection counter, `pausedUntil` or last offered Intention).
+7. WHERE an AI provider is added in the future, THE FUGA SHALL keep it off by default, activate it only through voluntary opt-in by the Person, allow turning it off at any time and invoke it only after an explicit action by the Person on each invocation **[FUTURE]**.
+8. WHERE an AI provider is added in the future, THE FUGA SHALL send it only the app, the duration, the selected Intention, the time band and aggregated statistics (no individual History records), and not send the full History nor send it automatically **[FUTURE]**.
+9. WHERE an AI provider is added in the future, THE FUGA SHALL keep out of its reach the decisions of when to invite, which Intention to prioritize and what is blocked, so that these decisions stay determined by rules RN8 and RN9 regardless of the provider response **[FUTURE]**.
+10. WHERE an online variant is added in the future, THE FUGA SHALL distribute it as a build separate from the main one, with the `INTERNET` permission declared only in it and subject to privacy, compatibility and quality tests before release **[FUTURE]**.
+
+### Requirement 17: Localization and appearance (CU11)
+
+**Scope:** MVP (Portuguese and French are FUTURE)
+
+**User Story:** As a Person, I want to use FUGA in my language and with a light or dark appearance, so that the app is comfortable and readable for me.
+
+#### Acceptance Criteria
+
+1. THE FUGA SHALL keep all user-visible text (screens, notifications, Templates, error messages and accessibility labels) in the Text_Resources of each shipped language from the start, such that a review of the source code finds 0 hard-coded user-visible text literals in the UI, notification or Template code. Templates held in the pure JVM `:domain` module count as Text_Resources: they are per-language resource files loaded from the module classpath through the template source interface of the domain, and the `:domain` module SHALL remain pure JVM with no Android API.
+2. THE FUGA SHALL use English as the main app language, meaning that English is the language shown when the system language is not a shipped language (fallback to English), and SHALL use Spanish as the second language (D9).
+3. THE FUGA SHALL offer in Settings a Language_Setting option with the values "Use system language" (default), "English" and "Español" (D9). Each value SHALL be labeled in its own language, regardless of the current app language. IF "Use system language" is selected, and the system language is neither English nor Spanish, THEN THE FUGA SHALL show English.
+4. WHEN the Person changes the Language_Setting, THE FUGA SHALL persist the choice, apply it to the visible screen within 2 seconds, and keep 100 % of the Intentions, Spaces, History, settings and Sessions in progress unchanged. The text of Intentions and Space names, written by the Person, is not translated. IF persisting the choice fails, THEN THE FUGA SHALL keep the previous language, show an error message indicating that the language could not be changed, and keep all data unchanged.
+5. THE FUGA SHALL provide the Invitation Templates and the notification texts (Invitation, service notification and permission notices) in each shipped language as Text_Resources (the Templates in the `:domain` Template files, the other texts in the `:app` Android string resources), with no string falling back to another language in any shipped language.
+6. THE FUGA SHALL apply the neutrality rules (6.10, 7.4, 10.5) to the texts of every shipped language, including the Spanish equivalents of the forbidden terms (for example "éxito", "fracaso", "cumplimiento", "racha", "penalización"). Verification: an automated check of both sets of Text_Resources (the Android string resources and the Template files) of each shipped language finds 0 occurrences of the forbidden terms of that language.
+7. THE FUGA SHALL offer in Settings a Theme_Mode option with the values light, dark and system. WHEN the Person changes the Theme_Mode, THE FUGA SHALL persist the choice and apply it to the visible screen within 2 seconds, without restarting the Monitor_Service. WHILE the Theme_Mode is system, THE FUGA SHALL follow the device's light or dark setting, including when it changes while the app is open. Default Theme_Mode on first launch: system.
+8. THE FUGA SHALL use as the Brand_Palette the owner's approved base palette: primary blue #1773CF, secondary purple #9333EA, success green #10B981, dark background #0F172A, light background #F8FAFC, dark text/slate #1E293B and deep accent #312E81, in the light, dark and system Theme_Modes, with these usage rules: (a) green is used mainly as a status or accent color and not as normal text on the light background; (b) the deep accent is used as a fill behind white text; (c) slate #1E293B on the dark background is used for surface elevation only and not for text or borders.
+9. THE FUGA SHALL not offer a free color picker; the only appearance options in Settings are Theme_Mode and Language_Setting.
+10. THE FUGA SHALL use a Brand_Palette that meets the contrast ratios of 14.3 (at least 4.5:1 for normal text and at least 3:1 for large text and graphical components) in light and dark modes; IF a palette color fails 14.3 in a mode, THEN THE FUGA SHALL use the approved variant for that color in that mode (green text on light #047857, blue text on dark #60A5FA, purple text on dark #C084FC) and only where needed for contrast, so that 100 % of the text and graphical component color pairs on the MVP screens meet 14.3 in both modes.
+11. WHERE a language other than English and Spanish is requested, THE FUGA SHALL treat Portuguese and French as outside the MVP and SHALL not offer them in the Language_Setting [FUTURE].
+12. WHEN the Person changes the Language_Setting while an Invitation is pending, THE FUGA SHALL keep the already published notification text unchanged, show the options screen and later texts in the new language, and keep the Invitation record unaffected (same state, same Session, same timestamps).
+13. WHEN the app starts, THE FUGA SHALL apply the persisted Language_Setting and Theme_Mode before showing the first screen, so that no screen is shown in a different language or mode. IF a persisted value is missing or not one of the valid values, THEN THE FUGA SHALL use the default (Use system language, with English if the system language is not shipped; Theme_Mode system) without showing an error.
+14. THE FUGA SHALL pass an automated parity check between English and Spanish for each of the two sets of Text_Resources (the Android string resources of `:app` and the Template files of `:domain`), verifying that both languages have the same keys, the same placeholders (`<app>`, `<n>`, `<intention>`) for each key, and no empty values.
+
+**Informative note: palette contrast (computed 7 Nov 2026; the contrast unit test is authoritative).** Ratios use WCAG relative luminance and are computed facts to be re-verified by the contrast unit test of 17.10. The text-on-background criterion is 4.5:1 for normal text and 3:1 for large text and graphics (14.3).
+
+| Mode | Pair | Ratio | Result |
+|---|---|---|---|
+| Light (bg #F8FAFC) | Text #1E293B | 13.98 | Pass |
+| Light | Primary #1773CF as text | 4.57 | Pass |
+| Light | White on primary #1773CF | 4.78 | Pass |
+| Light | Purple #9333EA as text | 5.14 | Pass |
+| Light | White on purple #9333EA | 5.38 | Pass |
+| Light | Deep accent #312E81 as text | 10.92 | Pass |
+| Light | White on deep accent #312E81 | 11.42 | Pass |
+| Light | Green #10B981 as text or graphic | 2.42 | Fail (4.5:1 and 3:1) |
+| Light | White on green #10B981 | 2.54 | Fail |
+| Light | Slate #1E293B on green #10B981 | 5.77 | Pass |
+| Dark (bg #0F172A) | Text #F8FAFC | 17.06 | Pass |
+| Dark | Green #10B981 | 7.04 | Pass |
+| Dark | Primary #1773CF as text | 3.73 | Fail for normal text; pass for large text and graphics |
+| Dark | Purple #9333EA as text | 3.32 | Fail for normal text; pass for large text and graphics |
+| Dark | Deep accent #312E81 as text or border | 1.56 | Fail (use only as a fill behind white text, 11.42) |
+| Dark | Slate #1E293B on the dark background | 1.22 | Surface elevation only, never text |
+
+Derived accessible variants (approved; use them only where needed for contrast; the contrast unit test is authoritative):
+
+| Mode | Use | Variant | Ratio |
+|---|---|---|---|
+| Light | Green as text or icon, where needed | #047857 | 5.24 |
+| Dark | Primary as text, links and icons | #60A5FA | 7.02 |
+| Dark | Purple as text, links and icons | #C084FC | 6.76 |
+
+In the light mode, green is otherwise used as a fill with slate text (5.77) or as a status icon next to text. Buttons keep the #1773CF fill with a white label (4.78). The deep accent #312E81 is a fill or surface behind white text in both modes.
+
+## Business rules
+
+| ID | Rule |
+|---|---|
+| RN1 | Every Invitation is voluntary. "Not now" is a valid response; it blocks nothing and carries no judgment. Its only effect is to count as a Rejection (RN11). |
+| RN2 | At most one Invitation per Session. |
+| RN3 | The intervention is limited to a notification; never accessibility services, `fullScreenIntent` or overlay. |
+| RN4 | Demo_Mode Thresholds and its limits profile are never mixed with those of normal mode. |
+| RN5 | No usage data or Intention text leaves the device. |
+| RN6 | No backup, export or sync of data in the MVP. |
+| RN7 | NFC records proximity, not activity. |
+| RN8 | The rules engine is deterministic and is the only component that decides when to invite. |
+| RN9 | AI, when it exists, does not decide. |
+| RN10 | The Intervention_Limits take priority over any other logic and cannot be turned off completely. |
+| RN11 | Rejection and "Later" semantics (D18): "not now" and an ignored Invitation are Rejections; "not delivered" and "later" are not. "Later" activates a 60-minute Pause. Three consecutive Rejections block Invitations until 00:00:00 of the next Local_Day. The Rejection counter resets at the start of the next Local_Day and when an Intention is chosen. A Pause is stored in a single `pausedUntil` and a longer Pause is never shortened. |
+| RN12 | No Invitation without an active Intention (D16). The InsightEngine returns a Skip with the reason `NO_ACTIVE_INTENTION`. |
+
+## Edge cases
+
+| ID | Case | Expected behavior |
+|---|---|---|
+| CL1 | Switch between two Observed_Apps | Each app is evaluated in its own Session (4.15); the 30-second tolerance applies to each. The limit of one Invitation per Session applies to each Session. Initial target (D2), to be validated by PoC-1 and PoC-2. |
+| CL2 | Screen off during the Session | Screen off ends the Session, with no tolerance (4.14). Initial target (D2), to be validated by PoC-1 and PoC-2. |
+| CL3 | Brief interruption (for example, a call) | Leaving the Observed_App and returning within 30 seconds does not end the Session (4.13). Initial target (D2), to be validated by PoC-1 and PoC-2. |
+| CL4 | Device restart | The Monitor_Service resumes through BOOT_COMPLETED if permissions and selection exist (behavior to verify in PoC-5). |
+| CL5 | Cloned tag | Accepted; documented as a limitation (9.11, 13.10). |
+| CL6 | Do Not Disturb or heads-up not shown | The notification is published; without interaction "ignored" is recorded, which counts as a Rejection; it is not retried (7.11). |
+| CL7 | Service terminated by the system or the manufacturer | See 4.12 and PoC-4. |
+| CL8 | Time zone or clock change | Durations use monotonic time when possible; Local_Day and quiet hours use the local time in effect (8.12). |
+| CL9 | Intention deleted or archived while an Invitation is pending | It is excluded from the options (7.15); if no alternatives remain, a neutral message is shown and the Invitation is closed without a Rejection; the record shows "Intention deleted" for a deleted Intention (10.14). |
+| CL10 | Zero active Intentions | The InsightEngine returns a Skip with the reason `NO_ACTIVE_INTENTION` and no Invitation is generated (6.7); the home screen explains how to enable the personal experience (3.7). |
+| CL11 | Tag read with FUGA closed | Depends on PoC-8 (9.13, H12). |
+| CL12 | Language change while an Invitation is pending | The published notification keeps its text; later screens use the new language; no data is lost (17.12). |
+| CL13 | "Later" while a longer Pause is in effect | `pausedUntil` keeps the later instant; the Pause is not shortened (8.5). |
+| CL14 | Provider time-out or error | No Invitation, no record and no counter change (16.6). |
+| CL15 | Process restart in the middle of a Session | The persisted timestamps allow applying the interruption tolerance (4.7, 13.6). |
+
+## Traceability matrix
+
+| Scope item | Label | Use cases | Requirements |
+|---|---|---|---|
+| 1. Observed apps and Threshold | MVP | CU1 | 1 |
+| 2. Onboarding and permissions | MVP | CU2 | 2, 3 |
+| 3. Intentions | MVP | CU3 | 5 |
+| 4. Service and Sessions | MVP | CU4 | 4 |
+| 5. InsightEngine and InsightProvider | MVP | CU4 | 6, 16 |
+| 6. Invitation | MVP | CU4, CU5 | 7 |
+| 7. Intervention limits | MVP | CU8 | 8 |
+| 8. Spaces and Arrival | MVP | CU6, CU7 | 9 |
+| 9. History | MVP | CU9 | 10 |
+| 10. Demo mode | MVP | CU10 | 11 |
+| 11. Offline operation | MVP | all | 12 |
+| 12. Localization and appearance | MVP | CU11 | 17 |
+| 13. Open associated app | STRETCH | CU5 | 7.8, 7.16 |
+| 14. 7-day descriptive view | STRETCH | CU9 | 10.18 to 10.20 |
+| 15. Selective encryption | STRETCH | CU3, CU6 | 13.13 to 13.15 |
+| 16. Own neutral demo app (`:demo-feed`, D24) | Demo infrastructure | none | None (not a requirement of FUGA) |
+| Cross-cutting | MVP | none | 13, 14, 15, 16, 17 |
+
+## Proofs of concept that condition requirements
+
+All run on the Motorola Edge 60 Fusion (Android 16, D8). **Status of all: Pending: not executed.** There are no results. Critical PoCs block the design and implementation gates; non-critical PoCs are verified during implementation with the stated fallback. Only tasks that truly depend on a critical PoC may say "Blocked by PoC-n". PoC-10 is only a checklist of Motorola manufacturer settings; its former measurements moved to PoC-7 (7.5) and PoC-2 (10.1, 16.6).
+
+| PoC | Question | Affected requirements | Critical | Fallback | Status |
+|---|---|---|---|---|---|
+| PoC-1 | Which `UsageEvents` events are needed to reconstruct Sessions and which polling interval is viable? | 4.3, 13.6, D2 | yes | Coarse detection by foreground time per window; reframe the demo | Pending: not executed |
+| PoC-2 | What is the real detection latency from the moment the Threshold is reached? | 4.9, 10.1, 11.1, 16.6 | yes | Raise the default Threshold; explain latency in the demo | Pending: not executed |
+| PoC-3 | What is the battery cost of polling and of the service? | 4.3, A3 | no | Longer interval or polling only with the screen on | Pending: not executed |
+| PoC-4 | Does the `specialUse` service survive with and without the Battery_Exemption and with the screen off? | 4.1, 4.12, 15.3, CL7 | yes | "Detection stopped" state; demo with exemption and charged device | Pending: not executed |
+| PoC-5 | Does the service resume after a device restart through BOOT_COMPLETED? | 4.7, CL4 | no | "Detection stopped" with manual restart (4.12) | Pending: not executed |
+| PoC-6 | How do the grant of the Usage_Permission, notifications and battery exemption work, and what happens when they are revoked with the service active? | 2.9, 2.10, 3.3, 3.4, 3.5 | no | State detected when the app opens | Pending: not executed |
+| PoC-7 | How does the notification behave (discretion, heads-up, Do Not Disturb, importance levels, notifications turned off, truncation) and what is its expiry time? | 4.1, 7.1, 7.2, 7.3, 7.5, 7.11, D17 | yes | The Invitation lives in the shade; the demo does not depend on heads-up | Pending: not executed |
+| PoC-8 | Is NDEF written and read reliably, with the app closed and with several tags? What wait time and maximum number of Spaces? | 9.1, 9.7, 9.10, 9.13, 9.16, H12 | yes | Arrival only with FUGA open (foreground dispatch); demo adapted | Pending: not executed |
+| PoC-9 | Does `<queries>` list the relevant apps with a launcher without `QUERY_ALL_PACKAGES`, and with what delay does it reflect uninstalls? | 1.1, 1.9, D11 | no | Escalate to `QUERY_ALL_PACKAGES` | Pending: not executed |
+| PoC-10 | Which manufacturer settings of the Motorola Edge 60 Fusion with Android 16 affect the other PoCs? (checklist only; its measurements moved to PoC-7 and PoC-2) | 15.6 | no | Document the device setup guide; revise deadlines | Pending: not executed |
+| PoC-11 | Local-AI compatibility research (ML Kit GenAI Prompt API). Research only, not a requirement. | 16, H13 | no | Local route discarded; AI stays a remote opt-in future extension | Pending: not executed |
+
+## Classification of technical claims
+
+### Verified (official or third-party source consulted)
+
+| ID | Claim | Source |
+|---|---|---|
+| V1 | Android 14+ requires declaring the foreground service type and the `FOREGROUND_SERVICE_<TYPE>` permission. | developer.android.com/develop/background-work/services/fgs/service-types |
+| V2 | `specialUse` requires `FOREGROUND_SERVICE_SPECIAL_USE`, with no runtime prerequisites, with an explanation property that Google Play reviews. | same source as V1 |
+| V3 | A foreground service can be started from the background after BOOT_COMPLETED, after a user action on a notification, or if the user disabled battery optimization. | developer.android.com/develop/background-work/services/fgs/restrictions-bg-start |
+| V4 | Google Play requires declaring foreground service types. | support.google.com/googleplay/android-developer/answer/13392821 |
+| V5 | `QUERY_ALL_PACKAGES` is subject to Google Play approval; the documentation recommends `<queries>` first. | developer.android.com/training/package-visibility |
+| V6 | `queryUsageStats` is aggregated; `queryEvents` delivers events; there is no "app opened" callback; WorkManager has a 15-minute minimum; background activity launch restrictions exist. | developer.android.com/guide/components/activities/secure-bal |
+| V7 | Deadline: 4 December 2026, 2:00 PM PT; Submission Period starts 30 October 2026, 9:00 AM PT; eligibility and delivery requirements as summarized from the official rules. | kiroween.devpost.com/rules (summary in docs/verified-rules.md); kiro.dev/events |
+| V8 | Moto Unplugged is a manufacturer feature that hides apps and notifications. | help.motorola.com |
+| V9 | Grayscale requires `WRITE_SECURE_SETTINGS` granted through ADB, according to several open-source projects (third-party source, not official documentation). | open-source projects |
+| V10 | A launcher declares the HOME category and requires consent through RoleManager. | developer.android.com (RoleManager) |
+| V11 | The ML Kit GenAI Prompt API over Gemini Nano (AICore) exists, API 26+, with availability limited to compatible devices. | developers.google.com/ml-kit/genai/prompt/android |
+
+### Hypothesis (unverified)
+
+H9 is not used.
+
+| ID | Hypothesis |
+|---|---|
+| H1 | `PACKAGE_USAGE_STATS` is granted in Settings > Usage access and checked with AppOpsManager. |
+| H2 | A `<queries>` declaration with a MAIN/LAUNCHER intent lists the apps with a launcher. |
+| H3 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` allows a direct dialog; the Settings list is the alternative. |
+| H4 | `specialUse` has no runtime limit. |
+| H5 | Since Android 12 a terminated service does not restart on its own from the background, except for the exemptions of V3. |
+| H6 | Revoking usage access may terminate the app process. |
+| H7 | `allowBackup` disabled and `dataExtractionRules` that exclude cloud and transfer prevent automatic copies. |
+| H8 | System storage encryption protects with the device locked, not against root, an unlocked device or debuggable builds. |
+| H10 | Whether the notification appears as heads-up depends on the channel, Do Not Disturb and the manufacturer. |
+| H11 | The retention of system usage data limits the query depth. |
+| H12 | An NDEF tag can open or dispatch FUGA with the app closed. |
+| H13 | The Motorola Edge 60 Fusion may not be supported by Gemini Nano (unverified, research only). |
+
+### Requires PoC
+
+| Claim | PoC | Related hypotheses |
+|---|---|---|
+| Events and Session reconstruction | PoC-1 | H11 |
+| Detection latency | PoC-2 | none |
+| Battery consumption | PoC-3 | none |
+| `specialUse` service and survival | PoC-4 | H4, H5 |
+| Resume after restart | PoC-5 | H5 |
+| Permissions and revocation | PoC-6 | H1, H3, H6 |
+| Notifications, heads-up, Do Not Disturb | PoC-7 | H10 |
+| NFC/NDEF, app closed, several tags | PoC-8 | H12 |
+| Listing with `<queries>` | PoC-9 | H2 |
+| Behavior of the Motorola Edge 60 Fusion with Android 16 | PoC-10 | none |
+| Local-AI compatibility (research only) | PoC-11 | H13 |
+
+## Decisions
+
+The detail of each decision (rationale, evidence, impact) is in `decisions.md`; its statuses are mirrored here exactly. This table only reflects the status and the requirements that depend on it. The open items are listed in "Open items" below.
+
+| ID | Decision | Status | Label | Affected requirements |
+|---|---|---|---|---|
+| D1 | Native Kotlin + Jetpack Compose, Android only | Closed | MVP | 14, 15 |
+| D2 | Definition of a prolonged Session. Initial targets: same Observed_App; default Threshold 15 minutes, range 5 to 120 minutes; 30-second tolerance for brief interruptions; screen off ends the Session; Demo_Mode Threshold 15 seconds, separate and valid only in Demo_Mode | Initial targets, to be validated by PoC-1 and PoC-2 | MVP | 1.6, 1.7, 4.13 to 4.16, 11.1, 11.9, CL1 to CL3 |
+| D3 | No overlay, accessibility service or `fullScreenIntent` | Closed | MVP | 7.14, RN3, 13.3 |
+| D4 | No steps or QR | Closed (removed) | Out of scope | 13.3 |
+| D5 | Category Frankenstein, with the thesis | Closed | MVP | Introduction |
+| D6 | Distribution by APK (GitHub Release) | Closed | MVP | Introduction |
+| D7 | Target minSdk 29 (API 29+); physically validated only on API 36 (Motorola Edge 60 Fusion); no claim of API 29 compatibility without a specific test; raising to API 33 is evaluated on real incompatibilities | Target (validated only on API 36) | MVP | 15.1, 15.2 |
+| D8 | Motorola Edge 60 Fusion, Android 16, NFC available | Closed | MVP | 15.6, PoC |
+| D9 | Language and appearance: English main, Spanish second (Portuguese and French FUTURE), all strings externalized, fallback to English for other system languages, Settings language option (Use system language [default], English, Español), Theme_Mode default System, approved base Brand_Palette, light/dark/system | Closed | MVP | 17, 14.3, all |
+| D10 | Foreground service of type `specialUse`, a provisional option closed only after PoC-4; no promise of automatic survival; "detection stopped" is the fallback | Provisional (until PoC-4) | MVP | 4.1, 4.12, 15.3 |
+| D11 | `<queries>` instead of `QUERY_ALL_PACKAGES` | Proposed | MVP | 1.1, 13.3 |
+| D12 | Voluntary battery exemption: explained before it is requested; the Person may decline; FUGA keeps working | Open (to be confirmed with PoC-4 data) | MVP | 2.1, 2.11, 3.3 |
+| D13 | Data protection: MVP baseline; STRETCH selective encryption with Android Keystore; SQLCipher out of the MVP | Closed | MVP + STRETCH | 5.8, 10.2, 13.1, 13.4, 13.7, 13.11 to 13.15 |
+| D14 | History retention of 90 days | Closed | MVP | 10.6, 10.7, 10.8 |
+| D15 | SHA-256 of the NFC token | Closed | MVP | 9.1, 13.1, 13.10 |
+| D16 | No active Intention means no Invitation | Closed | MVP | 3.7, 5.10, 6.7, 7.15, 14.6, CL10, RN12 |
+| D17 | Notification discretion (default importance, no sound, no vibration, no reliance on heads-up, the Invitation stays in the shade; service notification at minimum importance); final value depends on PoC-7 | Initial hypothesis | MVP | 4.1, 7.1, 7.2, 7.13 |
+| D18 | Intervention limits and Rejection semantics (daily cap 1 to 6, default 3; quiet hours 1 to 12 hours, default 22:00 to 08:00; Person-chosen Pause 15 to 240 minutes or until the end of the day; "Later" = fixed 60-minute Pause; "Not now" and an ignored Invitation are Rejections; "not delivered" is not; 3 consecutive Rejections block until the next Local_Day; the counter resets at the change of Local_Day or when an Intention is chosen; Demo_Mode may have a separate, always visible profile and never disables the limits) | Closed | MVP | 7.9, 8, 11.7, RN11 |
+| D19 | Intention of at most 80 characters; at most 5 active; at most 3 options shown at once; one optional preferred Intention per Observed_App | Closed | MVP | 5.1 to 5.4, 5.12, 5.13, 7.3, 7.6, 1.8 |
+| D20 | 7-day descriptive view; out of the MVP, not built before the core is complete and stable | Closed | STRETCH | 10.18 to 10.20 |
+| D21 | AI as a future extension, outside the MVP | Closed | FUTURE | 16 |
+| D22 | Optional Observed_App → preferred Intention; optional Space → Intention; rotation without preference; no associations to archived Intentions | Closed | MVP | 1.8, 1.10, 5.6, 6.4, 6.5, 7.8, 9.3 |
+| D23 | Open-source license: Apache-2.0 | Closed | MVP | Introduction |
+| D24 | Observed app shown in the demo video: own, minimal, neutral demo app (`:demo-feed`) | Closed | Demo infrastructure | Introduction |
+| D25 | Base Brand_Palette (#1773CF, #9333EA, #10B981, #0F172A, #F8FAFC, #1E293B, #312E81) and approved accessible variants (#047857, #60A5FA, #C084FC), used only where needed for contrast; the contrast unit test is authoritative | Closed | MVP | 14.3, 17.8, 17.10 |
+
+Design decisions DD1 to DD7 are detailed in `decisions.md`, section 4.10; decisions that depend on devices stay conditioned on PoC evidence, and DD1 to DD7 are reconfirmed after the critical PoCs. This document refers to DD3 only (9.17, 10.16). The link rule of DD3 is closed: 60 minutes after the acceptance response, the most recent accepted Invitation, a later Arrival independent, the label "Space removed" for deleted Spaces, and never proof of activity.
+
+### Open items
+
+These are the only open items:
+
+- D2: validate the initial targets with PoC-1 and PoC-2.
+- D10: close after PoC-4.
+- D12: confirm with PoC-4 data; PoC-6 is verified in the onboarding.
+- D17: final value, after PoC-7.
+- D7: physical validation only on API 36; decide on raising to API 33 only on real incompatibilities.
+- Reconfirmation of DD1 to DD7 after the critical PoCs.
+- D20: only if it is built.
+
+## Assumptions and verified facts
+
+**Verified facts (no longer assumptions).** The former assumptions A1 (official rules unverified) and A5 (eligibility and prior work) are closed as verified: the official rules were read (https://kiroween.devpost.com/rules); the responsible person resides in Colombia, which is not an excluded region; no repository or commits existed before 30 October 2026; solo participant, already registered, Kiro credits requested. Rules are re-read before submitting.
+
+| ID | Assumption |
+|---|---|
+| A3 | Foreground polling is acceptable in battery consumption; unmeasured (PoC-3). |
+| A4 | The Person has at least one rewritable NFC tag (NDEF) to register a Space. |
+| A6 | Closed (9.8): when a Space is deleted, the Arrivals already recorded are kept, showing their time and the label "Space removed"; the rest of the History is not modified retroactively. Applies to the Arrival record of 10.16. |
+| A7 | Closed (7.15, 10.1): an Invitation closed because no alternative Intention remains is recorded with the response "closed_no_intention" and is not a Rejection. |
+
+## Out of scope and future extensions
+
+**Out of scope for the MVP:** backend, accounts, sync, AI (any provider other than RuleBasedInsightProvider), launcher, app blocking, grayscale mode, steps, QR, gamification, streaks, advanced statistics, machine learning, complex automatic recommendations, widgets, Internet in the main build, accessibility services, overlays, `fullScreenIntent`, SQLCipher for the whole database.
+
+**Documented future extensions (not discarded):**
+1. Local AI compatible with the device (research in PoC-11).
+2. Online opt-in variant with the `INTERNET` permission.
+3. Smart pattern summaries.
+4. First-action suggestions.
+5. Tone adaptation of Invitations.
+6. Learning of explicit preferences.
+7. Discreet widget.
+8. Focus mode.
+9. Social or group experiences.
+10. Wearables integration.
+11. Portuguese and French.
+
+Launcher, grayscale and app blocking were evaluated and are outside the plan: they act before an app is opened, need special permissions or consents (V9, V10) and overlap with manufacturer features (V8).

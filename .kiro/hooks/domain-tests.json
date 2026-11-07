@@ -1,0 +1,14 @@
+﻿{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Domain tests on save",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])domain[\\\\/]src[\\\\/].*\\.kt$",
+      "action": {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .kiro/hooks/scripts/run-domain-tests.ps1"
+      }
+    }
+  ]
+}

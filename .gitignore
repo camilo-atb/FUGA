@@ -1,0 +1,39 @@
+﻿# FUGA .gitignore
+# IMPORTANT: never ignore the /.kiro directory. The hackathon requires it to be tracked.
+
+# Gradle / Android build outputs
+.gradle/
+build/
+**/build/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+output.json
+
+# Local configuration and signing material (never commit)
+local.properties
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+.env
+.env.*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.hprof
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PoC recordings and scratch files (PoC footage may show third-party branding)
+/poc/recordings/
+/scratch/
+*.mp4
+*.mov
