@@ -11,7 +11,7 @@ This document plans the work only. It contains no application code. Sources: `re
 | Phase | Dates | Tasks |
 |---|---|---|
 | Local repository files, first commit and private GitHub repository | 7 November (done; the first commit has the real date of 7 November) | 0.4 to 0.8, 0.10 |
-| Remote, push and repository checks | 7 to 8 November (pending until verified) | 0.9 (optional), 0.11 to 0.15, 0.19 |
+| Remote, push and repository checks | 7 to 8 November (0.11 and 0.12 done 7 November; the rest pending) | 0.9 (optional), 0.11 to 0.15, 0.19 |
 | Critical PoCs (and `:demo-feed`) | 8 to 11 November | 1.1 to 1.6 |
 | Decision gate | 11 November | 1.7, 1.8 |
 | Implementation | 12 to 26 November | 2 to 12, 14 (STRETCH, only after the go/no-go in 11.7) |
@@ -30,7 +30,7 @@ Fifteen days (12 to 26 November) for increments 2 to 12 is tight for one person.
 - Decision gates still open (D2 validation, D10, D12, D17 final, D7 physical validation on API 36 only, the reconfirmation of DD1 to DD7, and D20 only if built) are listed in the Gates table. D9, the approved palette variants, the default theme, the limit ranges, the DD3 link window, D18, D23, D24 and A6 are closed and are implemented as decided. The D2 values are initial targets until PoC-1 and PoC-2 validate them. This plan closes no open decision and invents no PoC result. Every PoC is "Pending: not executed".
 - Values marked `[PENDING: ID]` in `requirements.md` are injected parameters and are never hard-coded in domain code.
 - Tasks marked `*` are optional. Properties 1 to 10, 14 and 25 and the domain unit tests are required.
-- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date) and 0.10 (private GitHub repository created by the owner). Nothing else is marked done. The remote is connected and pushed in 0.11 and 0.12, which stay pending until verified. GitHub CLI (`gh`) is not installed and is optional (0.9).
+- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`). Nothing else is marked done. Tasks 0.13 to 0.15 remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
 - Each task carries `_Requirements: X.Y_` or an explicit justification (hackathon compliance, repository, documentation, video).
 
 ## Gates
@@ -108,11 +108,11 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [x] 0.10 Private GitHub repository created by the owner (MVP, done)
     - Created by the owner at https://github.com/camilo-atb/FUGA.git. The repository name is FUGA and the display name is FUGA. It stays PRIVATE during development so the work is not copied; the owner makes it public before delivery (0.17). Renaming to `fuga-android` is optional: GitHub Settings > rename, then `git remote set-url origin <new-url>`.
     - _Requirements: repository compliance_
-  - [ ] 0.11 Connect the remote (MVP)
-    - `git remote add origin https://github.com/camilo-atb/FUGA.git`; check with `git remote -v`. Pending until the assistant verifies it in the next step.
+  - [x] 0.11 Connect the remote (MVP, done 7 Nov 2026)
+    - `git remote add origin https://github.com/camilo-atb/FUGA.git`; check with `git remote -v`. Done on 7 November 2026 and verified with `git ls-remote`. The repository is named FUGA and stays private until delivery.
     - _Requirements: repository compliance_
-  - [ ] 0.12 Push (MVP)
-    - `git push -u origin main`. Pending until verified. If the push fails, the first commit (0.8) is unchanged and this task stays pending. Push at least at the end of each increment.
+  - [x] 0.12 Push (MVP, done 7 Nov 2026)
+    - `git push -u origin main`. Done on 7 November 2026 (commit a9bcdab pushed), verified with `git ls-remote`. Push at least at the end of each increment.
     - _Requirements: repository compliance_
   - [ ] 0.13 Verify GitHub detects the Apache-2.0 license (MVP)
     - After the first push, open the repository page (signed in as the owner while it is private) and confirm the About section shows Apache License 2.0. If it does not, check that `LICENSE` is unmodified at the repository root.
@@ -741,8 +741,8 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 ```json
 {
   "waves": [
-    { "id": 0, "tasks": ["0.9", "0.11", "0.14", "0.15", "1.1"] },
-    { "id": 1, "tasks": ["0.12", "1.2", "1.4", "1.5", "1.6"] },
+    { "id": 0, "tasks": ["0.9", "0.14", "0.15", "1.1"] },
+    { "id": 1, "tasks": ["1.2", "1.4", "1.5", "1.6"] },
     { "id": 2, "tasks": ["0.13", "0.19", "1.3"] },
     { "id": 3, "tasks": ["1.7"] },
     { "id": 4, "tasks": ["1.8"] },
