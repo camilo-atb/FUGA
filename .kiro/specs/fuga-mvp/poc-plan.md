@@ -152,7 +152,17 @@ Full sheet: `poc/results/poc-2-latency.md`. Screen on, AC powered, battery 79 to
 - **Failure criterion.** The service is terminated in the demo scenarios even with the exemption.
 - **Impact if it fails and fallback.** Continuous detection is not promised; "detection stopped" is shown; the demo is done with the battery exemption and a charged device; the behavior is documented in the device setup guide.
 - **Estimated effort (estimate, not verified).** 0.5 to 1 day, with waiting time (the Doze scenario can run overnight).
-- **Result.** Pending: not executed.
+- **Result.** Executed on 2026-11-08, see "Results" below. Not executed: reboot (owner's choice, PoC-5), power saving on, unplugged phone, multi-hour Doze.
+
+#### Results (PoC-4, executed 2026-11-08, provisional, D10 and D12 stay open)
+
+Full sheet: `poc/results/poc-4-service-survival.md`. Probe `poc/service-probe` (uninstalled afterwards), reference device, Android 16, AC powered over USB in every run (suspended time 0), no screen lock.
+- `specialUse` FGS started from the visible activity kept a continuous 1 s heartbeat (max gap 1 004 ms) and 10 s polling: screen on, home, observed app in front, screen off up to 25.6 min contiguous (B3, natural Doze IDLE), forced deep (491 s) and light (365 s) Doze, buckets rare and restricted (90 s), 3 swipes from recents with and 3 without the exemption (`onTaskRemoved` only). No `onTimeout`.
+- Background restriction (`RUN_ANY_IN_BACKGROUND` not `allow`): running service frozen and stopped within about 1 min; background start refused; `startForeground()` refused by the system without an exception in the app.
+- Start paths: background broadcast refused (`ForegroundServiceStartNotAllowedException`) even with `allow`; notification action allowed and stayed foreground (with `allow`).
+- `START_STICKY`: restart after kill -9 in 1.4 / 4.5 / 16.5 s, after a crash in about 65 s, none after force-stop; `am kill` no effect; `START_NOT_STICKY` no restart. Exit reasons readable afterwards.
+- Provisional: keep `specialUse` (D10); battery exemption optional, not required (D12); 4.12 based on heartbeat age, with restart from the opened app or a notification action.
+- Incidents: B3 screen-on events (cause not verified); probable adb hang after 14:26; app-op restored to `default` instead of the original `allow`, which is restrictive on this device.
 
 ### PoC-7: notifications
 
