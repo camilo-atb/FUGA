@@ -1,6 +1,6 @@
 # Design Document
 
-> Status: draft for review (7 November 2026). Design of `fuga-mvp`. Sources: `requirements.md`, `decisions.md`, `product-brief.md`, `poc-plan.md`. **Only PoC-1 and PoC-2 have provisional results** (Motorola Edge 60 Fusion, API 36, single device; see "Limitations of the PoC evidence"), and PoC-3, PoC-4, PoC-7 and PoC-8 have not been executed: every other value that depends on a PoC is either an initial target to be validated (D17), a PROVISIONAL value (D2, which stays open) or marked `[PENDING: ID]` when it has no value yet (for example PoC-2 latency, PoC-7 expiry, PoC-8 wait time). Initial targets are injected parameters, never measured facts. Closed decisions (including D5, D9, D18, D23, D24, D25 and the DD3 link rule) are applied as decided; the official rules, eligibility and prior work are verified facts (`docs/verified-rules.md`). The design decisions DD1 to DD7 are provisionally approved and are reconfirmed after the critical PoCs. This document closes no open decision and contains no implementation code, only signatures, tables and diagrams.
+> Status: draft for review (8 November 2026). Design of `fuga-mvp`. Sources: `requirements.md`, `decisions.md`, `product-brief.md`, `poc-plan.md`, `poc/results/poc-4-service-survival.md`, `poc/results/poc-7-notifications.md`. **PoC-1, PoC-2, PoC-4 and PoC-7 have provisional results** (Motorola Edge 60 Fusion, API 36, single device; see "Limitations of the PoC evidence"), and PoC-3, PoC-5 and PoC-8 have not been executed: every other value that depends on a PoC is either an initial target to be validated, a PROVISIONAL value (D2, D10, D12 and D17 stay open) or marked `[PENDING: ID]` when it has no value yet (for example PoC-8 wait time, the heartbeat staleness value, the Invitation expiry value). Initial targets are injected parameters, never measured facts. Closed decisions (including D5, D9, D18, D23, D24, D25 and the DD3 link rule) are applied as decided; the official rules, eligibility and prior work are verified facts (`docs/verified-rules.md`). The design decisions DD1 to DD7 are provisionally approved and are reconfirmed after the critical PoCs. This document closes no open decision and contains no implementation code, only signatures, tables and diagrams.
 >
 > Conventions: "R n" is Requirement n; "n.m" an acceptance criterion; "DDn" a design decision, provisionally approved (device-dependent parts conditioned on PoC evidence); "Dn" a decision of `decisions.md`; "PoC-n" a proof of concept; "RNn", "CLn" business rules and edge cases of `requirements.md`. Labels **Verified**, **Hypothesis**, **Requires PoC** follow `requirements.md`. Scope labels: **MVP** (mandatory), **STRETCH** (only if the core is stable), **FUTURE** (documented, outside this delivery); unlabeled means MVP.
 >
@@ -59,13 +59,17 @@ Only PoC-1, PoC-2, PoC-4, PoC-7 and PoC-8 are critical. The others are verified 
 | Events that reconstruct a Session; 30 s tolerance and "screen off ends the Session" (PROVISIONAL, D2 open; also depends on PoC-3 and PoC-4) | PoC-1, D2 | Coarser detection by accumulated foreground time per window (blocking product risk); revise the tolerance or the screen-off rule with the owner's approval | yes |
 | Polling intervals, detection latency; polling interval well below the 15 s Demo Threshold | PoC-2 | Raise the Demo Threshold; raise the default Threshold if latency makes "during the Session" not credible; poll only with the screen on | yes |
 | History write (500 ms) and provider time-out (500 ms) | PoC-2 + JVM unit test for 16.6 | Replace by measured values; review 10.1, 16.6 | yes |
-| Service survival; `specialUse` type (provisional until PoC-4, no promise of automatic survival) | PoC-4, D10 | "Detection stopped" state and manual restart (4.12) | yes |
-| Notification importance, heads-up, expiry, truncation, options-screen opening time (2 s) | PoC-7, D17 | The Invitation lives in the shade; an expiry sweep closes it as `ignored` | yes |
+| Service survival; `specialUse` type (PROVISIONAL, PoC-4 on one device with the USB cable connected; D10 open; no promise of automatic survival or restart time) | PoC-4, D10 | "Detection stopped" state, restart from the visible app or a notification action (4.12) | yes |
+| Service start contexts: only from the visible app or from a notification action (background starts were refused with `ForegroundServiceStartNotAllowedException`) | PoC-4, D10 | Boot start and any other background start may be refused; "Detection stopped" and restart from the app | yes |
+| Detection state from the age of a heartbeat written by the service (not from the result of `startForeground()`, which the system refused without an exception under the "Restricted" background setting) | PoC-4, D10, D12 | The state shows "Detection stopped" or "Restricted"; staleness is an injected parameter `[PENDING: implementation]` (provisional proposal: 3 × polling interval, at least 30 s in normal mode) | yes |
+| Battery optimization (default; compatible with detection in the measured runs) versus the explicit "Restricted" background setting (stopped the running service in about 1 min) | PoC-4, D12 | Detect with `isBackgroundRestricted()` (documented API, not yet tested here); explain neutrally with a path to Settings; the Battery_Exemption stays voluntary | yes |
+| `specialUse` time limit | PoC-4, official documentation (inferred) | None observed in 35 min; the documentation lists limits only for `dataSync`, `mediaProcessing` and `shortService`; a defensive `onTimeout` stays | yes |
+| Notification importance (Invitation at default importance, silent; service at minimum), heads-up not relied on, expiry through `setTimeoutAfter` plus `deleteIntent`, truncation done by FUGA, options-screen opening time (2 s) | PoC-7 (PROVISIONAL, warm process), D17 (open) | The Invitation lives in the shade; `reconcilePending` closes it as `ignored`; if the Person re-enables the default sound in channel settings, FUGA does not recreate the channel | yes |
 | NFC with the app closed, wait time, max Spaces, Arrival message time (2 s) | PoC-8, H12 | Arrival only with FUGA open (foreground dispatch) | yes |
-| Reboot resume | PoC-5 | "Detection stopped" and manual restart. Verify in the Monitor_Service task | no |
+| Reboot resume (PoC-5 was not executed; reboot resume is not promised; `BOOT_COMPLETED` was delivered without a reboot after a force-stop, cause not verified) | PoC-5 | "Detection stopped" and restart from the app. `BootReceiver` is idempotent and its start may be refused. Verify in the Monitor_Service task | no |
 | Permission timing (60 s, 5 s) | PoC-6 | Detect when the app opens. Verify in the onboarding task | no |
 | App listing, uninstall delay | PoC-9, D11 | Escalate to `QUERY_ALL_PACKAGES`. Verify in the app-catalog task | no |
-| Battery cost | PoC-3 | Longer interval or screen-on polling. Measure in the Monitor_Service task | no |
+| Battery cost and unplugged behavior (all PoC-4 runs had the USB cable connected, so the CPU never suspended; real unplugged consumption and multi-hour Doze are not measured) | PoC-3 | Longer interval or screen-on polling. Measure in the Monitor_Service task | no |
 | Threshold default 15 min, range 5 to 120 min, Demo Threshold 15 s; polling 10 s normal and 1 s Demo (PROVISIONAL, PoC-1/PoC-2) | D2 (open), PoC-3, PoC-4 | Injected parameters; no value fixed in domain code; adjusted after PoC-3 and PoC-4 | no |
 | Limit values and ranges | D18 (closed) | Values and ranges approved (see "Limit ranges"); limits cannot be turned off | no |
 | Invitation–Arrival link | DD3 (rule closed) | 60-minute window counted from the acceptance response, a parameter of the link function; later Arrivals are independent; orphan Arrivals are closed by A6 (kept, time and label "Space removed") | no |
@@ -93,6 +97,7 @@ flowchart TB
         LP[LimitsPolicy]
         TR[TemplateRenderer + TemplateCatalog via TemplateSource]
         VAL[Validators / NfcTokenCodec]
+        DSP[DetectionStatusPolicy + HeartbeatStore interface]
     end
     subgraph DATA["Data (module :app)"]
         ROOM[(Room)]
@@ -107,6 +112,7 @@ flowchart TB
         PC[PermissionChecker]
         AC[AppCatalog]
         BR[BootReceiver]
+        DSR[DetectionStatusReader + ExitReasonReader]
         CK[Clock]
         LOC[LocaleProvider]
     end
@@ -126,6 +132,10 @@ flowchart TB
     REPO --> ROOM
     REPO --> DS
     BR --> MS
+    MS --> DSP
+    DSR --> DSP
+    DSR --> PC
+    UI --> DSR
     NP --> REPO
     NFC --> REPO
     AC --> REPO
@@ -139,7 +149,7 @@ The arrow means "knows about". The domain knows nobody; platform and data know t
 
 ### DD1: pure JVM module for the domain (provisionally approved)
 
-Two Gradle modules: `:domain` (Kotlin/JVM, no Android plugin) and `:app`. `:app` depends on `:domain`; `:domain` depends on no AndroidX. A stray `import android.*` does not compile, which enforces 6.9 by the compiler; domain tests also run faster without the Android Gradle Plugin. Cost: one more `build.gradle` and a decision about what lives in `:domain`: value types, `InsightProvider` and `Clock` interfaces, engine, limits, templates and catalog, tracker, validators, `NfcTokenCodec`, `Language`. It may use `java.time`, `MessageDigest`, `SecureRandom` (available from API 26; minSdk is 29).
+Two Gradle modules: `:domain` (Kotlin/JVM, no Android plugin) and `:app`. `:app` depends on `:domain`; `:domain` depends on no AndroidX. A stray `import android.*` does not compile, which enforces 6.9 by the compiler; domain tests also run faster without the Android Gradle Plugin. Cost: one more `build.gradle` and a decision about what lives in `:domain`: value types, `InsightProvider`, `Clock` and `HeartbeatStore` interfaces, engine, limits, templates and catalog, tracker, validators, `NfcTokenCodec`, `Language`, `DetectionStatusPolicy`. It may use `java.time`, `MessageDigest`, `SecureRandom` (available from API 26; minSdk is 29).
 
 If rejected: a single `:app` with package `app.fuga.domain` and an architecture test that fails when a file in that package imports `android.*` or `androidx.*`. The compile-time guarantee is lost; the rest does not change.
 
@@ -147,14 +157,14 @@ If rejected: a single `:app` with package `app.fuga.domain` and an architecture 
 
 ```
 :domain  (app.fuga.domain)
-  model/ engine/ session/ limits/ validation/ nfc/
+  model/ engine/ session/ limits/ validation/ nfc/ detection/
   templates/    TemplateSource, TemplateCatalog, TemplateRenderer, ForbiddenTerms
                 (+ classpath resources: templates/templates_en, templates/templates_es)
 :app     (app.fuga)
   core/         AppContainer, AppScaffold, theme (FugaTheme, PaletteTokens), navigation
   home/ onboarding/ observedapps/ intentions/ invitation/ spaces/ history/ settings/
   data/         db (Room), settings (DataStore), repo, crypto (STRETCH)
-  platform/     usage, service, notifications, nfc, permissions, apps, boot, time, locale
+  platform/     usage, service (incl. detection status, heartbeat store, exit reason), notifications, nfc, permissions, apps, boot, time, locale
 :demo-feed  (Demo infrastructure, separate tiny APK; never part of :app or its manifest)
 ```
 
@@ -197,7 +207,9 @@ Signatures are design contracts, not code. Types are in "Domain Contract" and "D
 | `NfcSpaceManager` | Platform | Space registration, Arrival read | R9 | MVP |
 | `PermissionChecker` | Platform | State of the three permissions | R2, R3 | MVP |
 | `AppCatalog` | Platform | Launcher apps, labels, icons, uninstalls | R1 | MVP |
-| `BootReceiver` | Platform | Resumes the service after boot | 4.7, CL4 | MVP |
+| `BootReceiver` | Platform | Idempotent attempt to resume the service after boot; the start may be refused | 4.7, CL4 | MVP |
+| `DetectionStatusPolicy` + `HeartbeatStore` (interface) | Domain | Pure derivation of the detection state (Active, Detection stopped, Restricted, Permission missing) from heartbeat age, permissions and restriction; staleness injected | 3.4, 3.8, 4.11, 4.12, 4.26, 4.27, 4.33, 4.35 | MVP |
+| `DetectionStatusReader` + `ExitReasonReader` | Platform | Assembles the inputs (heartbeat store, `Clock`, `PermissionChecker`, service flag), exposes `StateFlow<DetectionStatus>`; reads the last process exit reason | 4.12, 4.27, 4.34 | MVP |
 | `Clock` | Domain/Platform | Abstract time source | CL8, tests | MVP |
 | Onboarding | UI | Step state machine | R2 | MVP |
 | `LocaleProvider` + `FugaTheme` | Platform/UI | Language_Setting, Theme_Mode, localized `Context` for notifications | R17 | MVP |
@@ -208,16 +220,52 @@ Signatures are design contracts, not code. Types are in "Domain Contract" and "D
 
 ### MonitorService and MonitorLoop [MVP]
 
-**MonitorService** (foreground, type `specialUse`, D10 provisional option until PoC-4; FUGA does not promise automatic survival if the manufacturer terminates the service). Started from the open app, `BootReceiver` or a notification action (V3). Shows a persistent notification on the `service` channel (minimum importance, neutral text, D17 [PENDING: PoC-7]), built in the selected language, with the Demo indicator in Demo_Mode (11.2). It starts only if the Usage_Permission is granted and at least one Observed_App exists (4.1, 1.5), and stops and removes its notification if that stops being true (4.11). If the system rejects a background start, the exception is caught, a neutral "stopped" mark is recorded and there is no retry (4.12). Automatic restart is not promised (H5); the `onStartCommand` return value is a **Hypothesis** decided after PoC-4 and PoC-5.
+**MonitorService** (foreground, type `specialUse`; D10 stays open and the choice is PROVISIONAL, source: PoC-4 on the Motorola Edge 60 Fusion, API 36, single device, USB cable connected in every run). FUGA does not promise automatic survival or recovery time if the manufacturer or the Person terminates the service.
 
-**MonitorLoop** (coroutine in the service). One cycle: (1) check permissions every N cycles (N undecided, PoC-6); (2) read screen state; (3) `UsageEventsSource.query(from = cursor)`; (3b) `dedupAtCursor` removes the boundary duplicate; (4) `SessionTracker.apply` over the **whole** batch; (5) persist `SessionState` and the cursor in one transaction **on every tick**, even if the state did not change; (6) only after the whole batch was applied, for each open Session, `InvitationCoordinator.onSessionEvaluated`; (7) wait per the adaptive strategy ("Battery and performance"). The engine runs once per open, not-yet-evaluated Session (DD2); below the Threshold it returns `Skip(NOT_PROLONGED)` with no effects and no writes.
+- **Start contexts.** The service is started only (a) from the visible app, or (b) from a valid notification action (the `ActionReceiver` of an Invitation, which may request a start when `DetectionStatus` is not Active). Background starts, including from a broadcast, were refused with `ForegroundServiceStartNotAllowedException` in PoC-4, so no other context is relied on. Every `startForegroundService` call is wrapped: on a refusal the exception is caught, nothing is retried and no message is shown beyond the `DetectionStatus` (4.12). `BootReceiver` is one more start attempt that may be refused (see "PermissionChecker, AppCatalog, BootReceiver, Clock").
+- **Persistent notification.** On the `service` channel at minimum importance (accepted by the platform for `specialUse` in PoC-7; D17 open), neutral text, built in the selected language, with the Demo indicator in Demo_Mode (11.2).
+- **Preconditions.** It runs only if the Usage_Permission is granted and at least one Observed_App exists (4.1, 1.5), and stops and removes its notification if that stops being true (4.11).
+- **`onStartCommand` returns `START_STICKY`.** With a null intent after a system restart the service re-checks the preconditions before doing anything. PoC-4 measured restarts after `kill -9` at 1.4, 4.5 and 16.5 s and about 65 s after a crash (n=3, growing backoff); this guarantees no recovery time, and a force-stop is never recovered automatically: detection resumes only when the Person opens FUGA.
+- **Never trust `startForeground()` as a success signal.** Under the "Restricted" background setting the system refused `startForeground()` without any exception in the app (silent failure). The service therefore never marks itself active after that call; the first heartbeat is written only after the loop has started, and the detection state comes from the heartbeat age (see "DetectionStatus").
+- **Defensive `onTimeout`.** The service overrides `onTimeout(startId, fgsType)` (API 35 and later): it stops the foreground state and itself, removes its notification and leaves no retry loop (a background restart would be refused). No `specialUse` time limit was observed in 35 min, and the official documentation lists limits only for `dataSync`, `mediaProcessing` and `shortService` (inferred, not tested), so this is a defensive measure and not an expected path.
+- **Why the process ended.** `ExitReasonReader` reads the last process exit reason with `ApplicationExitInfo` (`getHistoricalProcessExitReasons`, API 30 and later; below API 30 it returns "unknown"). It only explains the stop in neutral words where possible (PoC-4 showed exit reasons are readable afterwards); it never changes the state, and no package name is read or shown.
+
+**MonitorLoop** (coroutine in the service). One cycle: (0) **write the heartbeat** through `HeartbeatStore` at the start of every tick (at most once per tick, also on the immediate screen-on tick), even when the rest of the tick fails; (1) check permissions every N cycles (N undecided, PoC-6); (2) read screen state; (3) `UsageEventsSource.query(from = cursor)`; (3b) `dedupAtCursor` removes the boundary duplicate; (4) `SessionTracker.apply` over the **whole** batch; (5) persist `SessionState` and the cursor in one transaction **on every tick**, even if the state did not change; (6) only after the whole batch was applied, for each open Session, `InvitationCoordinator.onSessionEvaluated`; (7) wait per the adaptive strategy ("Battery and performance"). The engine runs once per open, not-yet-evaluated Session (DD2); below the Threshold it returns `Skip(NOT_PROLONGED)` with no effects and no writes.
 
 ```
 interface MonitorController {
     fun start(); fun stop()
-    val state: StateFlow<MonitorState>      // NoPermission, NoApps, Active, Stopped, Revoked
+    val state: StateFlow<MonitorState>      // NoPermission, NoApps, Active, Stopped, Revoked (service-side view; the Person-facing state is DetectionStatus)
 }
 ```
+
+### DetectionStatus [MVP]
+
+A small component that answers one question for the home screen: is detection working? It is based on the **age of a heartbeat written by the service**, never on the result of `startForeground()` (PoC-4: silent refusal under the "Restricted" background setting). The pure part lives in `:domain`; the Android part only gathers inputs.
+
+```
+interface HeartbeatStore {                       // :domain interface; implementation in :app
+    fun write(atMs: Long)                        // called by MonitorLoop, at most once per tick
+    fun read(): Long?                            // null if never written
+}
+data class DetectionPolicy(val stalenessMs: Long)        // injected [PENDING: implementation]
+enum class DetectionStatus { ACTIVE, DETECTION_STOPPED, RESTRICTED, PERMISSION_MISSING }
+data class DetectionInputs(
+    val usagePermissionGranted: Boolean, val backgroundRestricted: Boolean,
+    val serviceRunning: Boolean, val lastHeartbeatMs: Long?, val nowMs: Long
+)
+object DetectionStatusPolicy { fun evaluate(i: DetectionInputs, p: DetectionPolicy): DetectionStatus }
+interface DetectionStatusReader { val status: StateFlow<DetectionStatus>; val lastExit: ExitExplanation? }
+```
+
+- **States and precedence.** (1) `PERMISSION_MISSING` if the Usage_Permission is not granted. (2) `RESTRICTED` if `isBackgroundRestricted` is true. (3) `ACTIVE` if a foreground service is running **and** a heartbeat exists **and** its age `nowMs − lastHeartbeatMs` is at most `stalenessMs` (a negative age after a clock change is treated as 0, CL8). (4) Otherwise `DETECTION_STOPPED`. The status is evaluated only while detection is expected (permission or restriction aside, at least one Observed_App exists); with no Observed_App the home screen shows the `NoApps` case instead (1.5).
+- **Staleness is an injected parameter** `[PENDING: implementation]`. Provisional proposal: 3 × the polling interval, at least 30 s in normal mode (10 s polling). The Demo_Mode value is also injected and not fixed here. It is never a literal inside `:domain`.
+- **Heartbeat contents.** One timestamp. No usage data, no package name; it is operating state, not a usage event (13.5, 13.6 are unaffected). Excluded from backup like all app data. The storage is an implementation choice (for example a column written in the transaction that already persists the cursor on every tick, or a tiny separate store); the interface hides it.
+- **Heartbeat and screen off.** With the screen off there is no polling (DD6), so the heartbeat ages. The status is only read while the Person uses the app (screen on), and the immediate screen-on tick writes a fresh heartbeat first. A short stale reading right after screen-on is therefore possible and corrects itself on the next heartbeat; the reader re-evaluates when the heartbeat changes and on a timer. Whether this needs a grace period is verified in the Monitor_Service task on the device.
+- **`serviceRunning`** comes from an in-process flag set by `MonitorService`. It is false in a new process, so after process death only a fresh heartbeat from a service that is running again yields `ACTIVE`.
+- **Restart.** `DETECTION_STOPPED` offers a restart that works from the visible app (or from a notification action, see "MonitorService"). A refusal is possible; the state then stays `DETECTION_STOPPED` and the explanation below is shown.
+- **Explanation.** Where `ExitReasonReader` has an exit reason, the home screen explains the stop in neutral words (for example "the system ended the process"). It does not blame the Person or the device and shows no package name. If the reason is unknown nothing is claimed.
+- **Evidence and limits.** PoC-4 (single device, USB connected): a 1 s heartbeat from the service stayed continuous in every measured scenario that was not restricted (maximum gap 1 004 ms); the "Restricted" setting stopped the running service in about 1 min. The staleness value, the grace period and unplugged behavior are not measured.
 
 ### UsageEventsSource [MVP]
 
@@ -274,14 +322,16 @@ interface NotificationPublisher {
     fun ensureChannels()
     fun publish(invitation: PublishedInvitation, language: Language): PublishResult   // Published | Blocked
     fun cancel(invitationId: Long)
-    fun isDeliverable(): DeliveryState            // permission, notifications, channel
-    fun activeInvitationIds(): Set<Long>          // for the expiry sweep
+    fun isDeliverable(): DeliveryState            // areNotificationsEnabled + channel importance; checked BEFORE posting
+    fun activeInvitationIds(): Set<Long>          // from getActiveNotifications(); only ids FUGA posted for Invitations
 }
 ```
 
+`publish` calls `isDeliverable()` first. `notify()` is silently dropped by the system when notifications are off or the channel is blocked (PoC-7), so the result of `notify()` is never used as evidence of delivery. Details are in "Notifications".
+
 ### OptionsScreen [MVP; 7.8 and 7.16 STRETCH]
 
-Input: `invitationId`. Shows **at most 3 active Intentions** as alternatives (D19): the engine's selection first, then up to two more in stable `id` order, plus "Other options" (all active Intentions), "Later" and "Not now" (7.6). Choosing an Intention calls `onResponse(ACCEPTED, chosen)`; if it has a Space, it shows "When you arrive, bring the phone close to the tag" (7.7). **[STRETCH]** If an associated app can be opened, a button launches it with a standard `Intent`; if unresolved it says the app is not available and keeps `ACCEPTED` (7.16). If the offered Intention was deleted or archived while pending, it is excluded; with no alternative active Intention the screen shows a neutral message and the Invitation is closed as `CLOSED_NO_INTENTION`, not a Rejection (7.15). Leaving without responding keeps the record pending; `reconcilePending` closes it as `IGNORED` after the expiry [PENDING: PoC-7].
+Input: `invitationId`. Shows **at most 3 active Intentions** as alternatives (D19): the engine's selection first, then up to two more in stable `id` order, plus "Other options" (all active Intentions), "Later" and "Not now" (7.6). Choosing an Intention calls `onResponse(ACCEPTED, chosen)`; if it has a Space, it shows "When you arrive, bring the phone close to the tag" (7.7). **[STRETCH]** If an associated app can be opened, a button launches it with a standard `Intent`; if unresolved it says the app is not available and keeps `ACCEPTED` (7.16). If the offered Intention was deleted or archived while pending, it is excluded; with no alternative active Intention the screen shows a neutral message and the Invitation is closed as `CLOSED_NO_INTENTION`, not a Rejection (7.15). Leaving without responding keeps the record pending; the notification expiry (`deleteIntent`) or `reconcilePending` closes it as `IGNORED`.
 
 ### Repositories [MVP]
 
@@ -319,9 +369,9 @@ interface NfcSpaceManager {
 
 ### PermissionChecker, AppCatalog, BootReceiver, Clock [MVP]
 
-- **PermissionChecker.** Usage_Permission via `AppOpsManager`, not `checkSelfPermission` (H1), granted through the system "Usage access" screen (2.10). Notification_Permission via `areNotificationsEnabled` plus the Invitations channel; `POST_NOTIFICATIONS` at runtime from API 33 (15.4). Battery_Exemption via `isIgnoringBatteryOptimizations`, direct dialog (H3) or settings list (D12). Exposes `StateFlow<PermissionsState>`, refreshed on `ON_RESUME` and from the service cycle. The 60 s and 5 s detection times (3.4, 3.5) are targets **[PENDING: PoC-6]**.
+- **PermissionChecker.** Usage_Permission via `AppOpsManager`, not `checkSelfPermission` (H1), granted through the system "Usage access" screen (2.10). Notification_Permission via `areNotificationsEnabled` plus the Invitations channel; `POST_NOTIFICATIONS` at runtime from API 33 (15.4); on API 36 the app-level notification toggle also revokes it. Battery_Exemption via `isIgnoringBatteryOptimizations`, direct dialog (H3) or settings list (D12); it is optional, explained before it is requested and never blocks use (not needed in the measured PoC-4 scenarios; D12 stays open). **`isBackgroundRestricted()`** (`ActivityManager.isBackgroundRestricted()`; documented API, **not yet tested** on the device) is a separate signal from battery optimization: default battery optimization was compatible with detection in the measured runs, while the explicit "Restricted" background setting stopped the service about 1 min after it was applied and refused restarts from the background. When it is true, `DetectionStatus` is `RESTRICTED` and the home screen explains it in neutral words with a path to the system app settings. `PermissionsState` carries `backgroundRestricted` next to the three permissions. Exposes `StateFlow<PermissionsState>`, refreshed on `ON_RESUME` and from the service cycle. The 60 s and 5 s detection times (3.4, 3.5) are targets **[PENDING: PoC-6]**.
 - **AppCatalog.** Lists launcher apps through a `MAIN/LAUNCHER` query covered by `<queries>` (D11, H2), sorted alphabetically and case-insensitively (1.1), with label and icon (in-memory LRU, never persisted). Uninstalls (1.9): a runtime-registered `ACTION_PACKAGE_REMOVED` receiver while the service lives, plus reconciliation at app open and service start; the delay is **[PENDING: PoC-9]**. If PoC-9 shows missing apps, escalate to `QUERY_ALL_PACKAGES` (D11) and update 13.3.
-- **BootReceiver.** Exported only for `BOOT_COMPLETED` (and `MY_PACKAGE_REPLACED` if PoC-5 requires it); checks permission and a non-empty selection, then starts the service (V3). Without PoC-5, reboot resume is not promised (4.7, CL4).
+- **BootReceiver.** Exported only for `BOOT_COMPLETED` (and `MY_PACKAGE_REPLACED` if PoC-5 requires it). It is **idempotent**: `BOOT_COMPLETED` was delivered without a reboot after a force-stop in PoC-4 (cause not verified), so it may arrive at any time and must do nothing harmful twice. It checks the permission and a non-empty selection and does nothing if `DetectionStatus` is already `ACTIVE`; otherwise it attempts one start, which **may be refused** (background start): the exception is caught, nothing is retried and `DetectionStatus` shows "Detection stopped" when the app opens. PoC-5 (reboot) was not executed, so reboot resume is not promised (4.7, CL4).
 - **Clock.** `nowWallMs()`, `elapsedRealtimeMs()` (monotonic), `zone()`. It exists because CL8 and 8.12 forbid depending on system time directly and the properties of R8 and 10.12 use a simulated clock. The interface lives in the domain; the Android implementation in `platform/time`.
 
 ### Onboarding, LocaleProvider and FugaTheme [MVP]
@@ -601,12 +651,12 @@ stateDiagram-v2
     Active --> Revoked : permission revoked (stop evaluating, remove notification)
     Revoked --> Active : granted again, with apps
     Revoked --> NoApps : granted again, no apps
-    Active --> Stopped : system terminates the service (detected when the app opens)
-    Stopped --> Active : the Person restarts it, or BootReceiver
+    Active --> Stopped : service ended by the system, the Person or a restriction (seen as a stale heartbeat)
+    Stopped --> Active : START_STICKY restart, the Person restarts it from the app or a notification action, or BootReceiver (may be refused)
     Stopped --> NoPermission : permission absent on restart
 ```
 
-`Revoked` and `Stopped` show on the home screen; `Stopped` offers restart (4.12). Revocation may terminate the process (H6), so `Revoked` may be detected only at the next start. In `NoPermission` and `NoApps` the service does not run (1.5, 4.1).
+`Revoked` and `Stopped` show on the home screen through `DetectionStatus` (Permission missing, Detection stopped); `Stopped` offers restart (4.12). The explicit "Restricted" background setting is not a `MonitorState`: it is the `RESTRICTED` detection state, where a restart from the background is refused by the system. A force-stop is never recovered automatically; detection resumes only when the Person opens FUGA. Revocation may terminate the process (H6), so `Revoked` may be detected only at the next start. In `NoPermission` and `NoApps` the service does not run (1.5, 4.1).
 
 ### Session per app
 
@@ -658,7 +708,7 @@ stateDiagram-v2
 
 Counters: `Decided` increments the daily count and sets the last offered Intention; `NotNow` and `Ignored` add a date-stamped Rejection; `Later` sets `pausedUntil = max(existing, now + 60 min)` with no Rejection change; `NotDelivered` and `ClosedNoIntention` change nothing; `Accepted` resets the Rejection counter. `Arrival` is an `Arrival` row, not a record state (DD3).
 
-### At-most-once publication (DD5, provisionally approved; conditioned on PoC-7 behavior)
+### At-most-once publication (DD5, provisionally approved; PoC-7 behavior provisional)
 
 ```mermaid
 sequenceDiagram
@@ -685,7 +735,7 @@ sequenceDiagram
 - The decision is **recorded before** publishing. If the process dies after the commit and before `publish`, the Session is already invited and the counter advanced: nothing is duplicated, one Invitation is lost. Publish-then-record can duplicate after a restart and is rejected.
 - **Orphans:** a row with `response = NULL` and `publishedAtMs = NULL` is decided but never published. It is kept without a response (no new response value is invented; `not_delivered` is used only for 7.12), not shown, counted as "decided" and not "published" in 10.11, and removed by retention.
 - **Pending row:** 10.1 says to record when the Invitation ends with "exactly" its fields; DD5 needs an earlier row, so `response` is `NULL` while pending and `id`, `publishedAtMs` are technical columns. Person-visible fields are exactly those of 10.1.
-- **`reconcilePending`** (app or service start, every few cycles): a published row without response whose notification is gone and whose expiry has passed **[PENDING: PoC-7]** is finalized as `ignored` with `onResponse`.
+- **`reconcilePending`** (app or service start, every few cycles): compares the published rows without response against `NotificationManager.getActiveNotifications()`. A row whose notification id is not among the active ones, and whose `publishedAtMs` is older than a short grace period `[PENDING: implementation]` (the post is asynchronous), is finalized as `ignored` with `onResponse` (`UPDATE … WHERE response IS NULL` keeps it safe against a concurrent action). It **ignores notification ids FUGA did not post** (including the auto-group summary id 0 and the service notification): they are never matched, cancelled or counted. This is how a force-stop, which removes notifications without a callback, is recovered. The decision "which rows to finalize" is a pure function of (rows, active ids, now, grace) covered by example tests.
 
 ### Onboarding
 
@@ -753,7 +803,7 @@ stateDiagram-v2
 
 ### Home screen states
 
-`HomeStateReducer` is a pure function of `PermissionsState`, number of apps, number of active Intentions, `NfcAvailability`, `MonitorState` and `LimitState`. The state **`NoIntention`** (3.7, D16) shows a neutral text that explains that creating an Intention turns on the personal experience, with an action to create one. It coexists with the other notices and is never presented as a fault.
+`HomeStateReducer` is a pure function of `PermissionsState`, number of apps, number of active Intentions, `NfcAvailability`, `MonitorState`, `DetectionStatus` and `LimitState`. The detection area always shows one of the four `DetectionStatus` states as text (Active, Detection stopped, Restricted, Permission missing) while detection is expected, never by color alone (14.7). The state **`NoIntention`** (3.7, D16) shows a neutral text that explains that creating an Intention turns on the personal experience, with an action to create one. It coexists with the other notices and is never presented as a fault.
 
 ## Session reconstruction
 
@@ -850,6 +900,13 @@ The provisional values come from PoC-1 and PoC-2 and carry these limits:
 - A wall-clock jump during a Session was not measured.
 - One probe-own notification event was missing in repetition 5 of both reader-restart series. The cause is unexplained.
 - Single device and single OS build (Motorola Edge 60 Fusion, API 36).
+- **PoC-4:** every run had the USB cable connected, so the CPU never suspended; real unplugged consumption and multi-hour Doze are not measured (PoC-3 pending).
+- **PoC-5 (device reboot) was not executed;** reboot resume is not promised.
+- **A force-stop is never recovered automatically;** detection resumes only when the Person opens FUGA.
+- **The "Restricted" background setting** (`RUN_ANY_IN_BACKGROUND` not allow) stopped the running service about 1 minute after it was applied and refused restarts from the background; under it `startForeground()` was refused without an exception in the app (silent failure). The detection state is therefore based on heartbeat age, not on `startForeground()`.
+- **`START_STICKY`** gave restarts after `kill -9` of 1.4, 4.5 and 16.5 s and about 65 s after a crash on this device (n=3, growing backoff); it guarantees no recovery time.
+- **`specialUse` time limit:** none observed in 35 min; the official documentation lists limits only for `dataSync`, `mediaProcessing` and `shortService` (inferred), so a defensive `onTimeout` stays. `isBackgroundRestricted()` is a documented API, not yet tested on the device.
+- **PoC-7:** lock screen, audible check, the shade under Do Not Disturb, cold start and reboot were not measured; real finger taps on the notification actions still need a manual check; choosing "Default" in the system channel settings re-enables the default sound. Publication and options-screen times were measured well below 2 s with a warm process only.
 - The event retention of about 9.6 days is device-specific, and no longer History is promised.
 - The Room History write and the provider call (500 ms targets) were not measured because they are not built. Heads-up timing belongs to PoC-7.
 
@@ -868,7 +925,7 @@ Scope: MVP. All text comes from string resources of each shipped language and is
 | 1 | Welcome | FUGA notifies discreetly, offers a way back to something you chose, blocks nothing, keeps everything on the phone | No |
 | 2, 3 | Usage access: explanation, request | Why (detect time in the apps you choose), what is stored (no raw events), what if not granted; button opens the system screen, state shown on return | Yes |
 | 4, 5 | Notifications: explanation, request | Why (deliver the Invitation); system dialog (API 33+) or pointer to settings | Yes |
-| 6, 7 | Battery exemption: explanation, request | Explained first: it improves reliability but is voluntary and not mandatory; then direct dialog (H3) or battery list (D12). If the Person declines, FUGA keeps working with all functions available (2.11) | Yes |
+| 6, 7 | Battery exemption: explanation, request | Explained first: it may help reliability on some devices, but it is voluntary, was not needed in the measured scenarios and never blocks use; then direct dialog (H3) or battery list (D12). If the Person declines, FUGA keeps working with all functions available (2.11) | Yes |
 | 8 | "What would you like to get back?" | Create an Intention or skip with a visible action (2.5, 2.6) | Yes |
 | 9 | Choose apps | `observedapps` list with default Threshold 15 minutes (initial target, D2) | Yes; home shows it is missing |
 
@@ -885,10 +942,12 @@ Each permission is explained **before** it is asked and asked one at a time, in 
 
 | Condition | Home text (meaning) | Action |
 |---|---|---|
-| No usage access | Detection is inactive | Open usage access settings |
+| Detection active (`ACTIVE`) | Detection is active | None |
+| No usage access (`PERMISSION_MISSING`) | Detection is inactive | Open usage access settings |
 | No notifications | Invitations cannot be delivered | Open notification settings |
-| No battery exemption | The system may stop detection | Exemption request or battery list |
-| Service stopped | Detection stopped | Restart |
+| No battery exemption (optional hint, never blocks) | Android may limit background activity; this is optional | Exemption request or battery list |
+| Background setting "Restricted" (`RESTRICTED`) | Android's "Restricted" background setting for FUGA keeps detection from running | Open the app settings in the system |
+| Service stopped (`DETECTION_STOPPED`) | Detection stopped, with the neutral exit reason when known | Restart |
 | Pause in effect | Paused until {time} | Cancel Pause |
 | Rejection spacing active | Invitations are spaced | None |
 | **NoIntention** (no active Intention, 3.7, D16) | Creating an Intention turns on the personal experience; until then no Invitations appear | Create an Intention |
@@ -902,28 +961,32 @@ Scope: MVP (the "open associated app" action is STRETCH).
 
 | Channel | Use | Importance | Notes |
 |---|---|---|---|
-| `invitations` | Invitation | **Default importance, no sound, no vibration, no reliance on heads-up** (D17 initial hypothesis; final value **[PENDING: PoC-7]**) | Neutral name. No badge. The Invitation stays in the shade. Lock-screen visibility private with a generic public version ("An invitation from FUGA") so the Intention is not readable on a locked screen (to confirm in PoC-7) |
-| `service` | Monitor_Service | **Minimum importance** (D17; [PENDING: PoC-7]) | Fixed neutral text ("FUGA is active"); "Demo mode" added in Demo_Mode (11.2) |
+| `invitations` | Invitation | **Default importance, `setSound(null)`, `enableVibration(false)`; no reliance on heads-up** (D17 stays open; PROVISIONAL, PoC-7 on one device) | Neutral name. No badge. The Invitation stays in the shade. Heads-up was seen only at HIGH importance or with banners enabled by the user, and is suppressed by Do Not Disturb and with the screen off, so FUGA never counts on it. Lock-screen visibility private with a generic public version ("An invitation from FUGA") so the Intention is not readable on a locked screen (the lock screen was **not measured** in PoC-7) |
+| `service` | Monitor_Service | **Minimum importance** (D17 open; accepted by the platform for `specialUse` in PoC-7) | Fixed neutral text ("FUGA is active"); "Demo mode" added in Demo_Mode (11.2) |
 
-Channels are created once. **The Person can change them in Android settings**; FUGA does not recreate them, change their importance, rely on heads-up or retry to obtain it (7.2, 7.13). If PoC-7 shows default importance behaves as an alerting notification on the Motorola, the fallback is low importance. No high priority, `fullScreenIntent` or overlay (D3, 7.14).
+Channels are created once. **The Person can change them in Android settings**; FUGA does not recreate them, change their importance, rely on heads-up or retry to obtain it (7.2, 7.13). Known limit: choosing "Default" in the system channel settings re-enables the default sound; FUGA accepts this and does not override the Person's choice. If default importance behaves as an alerting notification on other devices, the fallback is low importance. No high priority, `fullScreenIntent` or overlay (D3, 7.14).
+
+**Not measured in PoC-7:** lock screen, an audible check, the shade under Do Not Disturb, cold start of the process and reboot. Real finger taps on the notification actions still need a manual check on the device.
 
 ### Invitation
 
 | Element | Design |
 |---|---|
-| Body | Template text, ≤ 160 code points (7.3), in the language selected **at publish time** (17.5) |
+| Body | Template text, ≤ 160 code points (7.3), in the language selected **at publish time** (17.5). **FUGA truncates the body itself** (`TemplateRenderer`, "Renderer rules"): the platform never cuts the text. The notification uses `BigTextStyle` so the whole body is readable when expanded. The collapsed view shows only about 40 characters, so the Intention should appear early in the body; the Template wording is reviewed against this (see "Alignment notes") |
+| Notification ids | The Invitation id (Room, never reused, greater than 0) maps to the notification id; the service notification has its own fixed id. FUGA only reads and acts on ids it posted; the system's auto-group summary (id 0 appeared with 3 or more active notifications) is ignored |
 | `contentIntent` | Opens `OptionsScreen` with `invitationId`; back stack leads to home |
 | Actions | Always "View options", "Later", "Not now" (7.1); there is no variant without an Intention |
 | "View options" | Activity `PendingIntent`; removes the notification (7.5) |
 | "Later", "Not now" | Broadcast `PendingIntent` to a non-exported `ActionReceiver`; handled with `goAsync` and a coroutine; records the response, removes the notification, **does not open the app** (14.6) |
 | `PendingIntent` | Explicit, immutable, unique request codes per Invitation and action |
-| `deleteIntent` | Records `ignored` if no earlier response (7.11) |
-| Expiry | `setTimeoutAfter(expiry)` **[PENDING: PoC-7]**; that the system delivers `deleteIntent` on expiry is a **Hypothesis (PoC-7)**; `reconcilePending` covers it |
+| `deleteIntent` | Records `ignored` if no earlier response (7.11). A swipe and an expiry both fire it (PoC-7), and both count as "ignored" |
+| Expiry | `setTimeoutAfter(expiry)` plus the `deleteIntent`. In PoC-7 the `deleteIntent` fired within 0.1 s for timeouts from 15 s to 30 min, also with the process killed and under Do Not Disturb (PROVISIONAL, one device). The expiry value is an injected parameter `[PENDING: implementation]`. `reconcilePending` covers the cases where no callback arrives |
+| Force-stop | Removes the notifications without any callback (PoC-7), so pending Invitations are reconciled when the service starts (see `reconcilePending`) |
 | Persistence | `setAutoCancel`, no `setOngoing`; stays in the shade until the Person acts or dismisses it (7.13); `setOnlyAlertOnce`; no extra alert mechanism |
 
 Actions are exposed to TalkBack by the system; each action's text is its announced label (14.5).
 
-**Blocked notifications.** `isDeliverable()` checks `areNotificationsEnabled()` (covers a denied `POST_NOTIFICATIONS` and app notifications off) and that the channel importance is not none. If not deliverable, the record is `not_delivered`, not a Rejection (7.12), with no substitute alert. Do Not Disturb and missing heads-up are not "blocked" (CL6); without interaction the record becomes `ignored`.
+**Blocked notifications.** `isDeliverable()` runs **before** `notify()`, because the system drops a blocked notification silently (PoC-7). It checks `areNotificationsEnabled()` (covers a denied `POST_NOTIFICATIONS` and app notifications off; on API 36 the app toggle also revokes `POST_NOTIFICATIONS`) and that the channel importance is not none. If not deliverable, the record is `not_delivered`, not a Rejection (7.12), with no substitute alert. Do Not Disturb and missing heads-up are not "blocked" (CL6); without interaction the record becomes `ignored`.
 
 **Options screen.** Content labels, the title marked as a heading, buttons with roles in reading order, "Not now" with the same visual weight as the others (14.6), messages in a polite live region.
 
@@ -1119,7 +1182,7 @@ Scope: MVP.
 
 PROVISIONAL values (PoC-2; D2 open): normal polling 10 s, Demo_Mode polling 1 s, both injected (see "Screen off and tolerance"). Ticks use the monotonic clock. The minimum wait and the final default, minimum and maximum interval of 4.3 stay **[PENDING: PoC-3, PoC-4]**. **Fallback** if battery use is notable (PoC-3, non-critical, measured in the Monitor_Service task): poll only with the screen on, lengthen the slow interval, then raise the default Threshold and explain the latency.
 
-Other decisions: no wake locks unless a PoC shows the need (**Hypothesis**); no `AlarmManager` or WorkManager (V6); `specialUse` service (D10, PoC-4; no time limit is H4); optional battery exemption (D12), never insisted on; Room and DataStore on the I/O dispatcher; no database reads per cycle. Measurement plan (PoC-3): reset `batterystats`, 2 to 3 hour baseline without the service, same conditions per interval with and without the exemption, record the percentage per hour; the acceptance criterion is set after measuring.
+Other decisions: no wake locks unless a PoC shows the need (**Hypothesis**); no `AlarmManager` or WorkManager (V6); `specialUse` service (D10 open, PoC-4 provisional; no time limit observed in 35 min, H4 inferred from documentation); one heartbeat write per tick (a single timestamp); optional battery exemption (D12), never insisted on; Room and DataStore on the I/O dispatcher; no database reads per cycle. Measurement plan (PoC-3): reset `batterystats`, 2 to 3 hour baseline without the service, same conditions per interval with and without the exemption, record the percentage per hour; the acceptance criterion is set after measuring.
 
 ### Time budgets (targets, not guarantees)
 
@@ -1127,8 +1190,8 @@ Other decisions: no wake locks unless a PoC shows the need (**Hypothesis**); no 
 |---|---|---|---|
 | Save a selection, Intention or setting | < 1 s | 1.2, 5.1, 5.5 | Related feature task |
 | Change Language_Setting or Theme_Mode | ≤ 2 s | 17.4, 17.7 | Localization task (UI test) |
-| Publish the Invitation after the decision | ≤ 2 s | 7.1 | PoC-7 [PENDING] |
-| Open the options screen from the notification | ≤ 2 s | 7.5 | PoC-7 [PENDING] |
+| Publish the Invitation after the decision | ≤ 2 s | 7.1 | PoC-7 (measured well below 2 s, warm process, provisional; cold start not measured) |
+| Open the options screen from the notification | ≤ 2 s | 7.5 | PoC-7 (same limits) |
 | Write the Invitation record | ≤ 500 ms | 10.1 | PoC-2 [PENDING] |
 | `RuleBasedInsightProvider` call | ≤ 500 ms | 16.6 | PoC-2 + JVM unit test [PENDING] |
 | Show the Arrival message | ≤ 2 s | 9.4 | PoC-8 |
@@ -1150,7 +1213,7 @@ D21 (closed) leaves AI out; nothing here is implemented. It only fixes where AI 
 
 Applicability: property-based testing applies to the pure logic of `:domain` (engine, limits, templates, tracker, validators, token codec, retention) and to data transformations; all properties are MVP. It does not apply to Compose UI, the manifest, physical NFC, system notifications, simple CRUD, palette contrast (closed list of pairs) or localization parity (closed list of keys), which use examples and single checks (see "Testing Strategy").
 
-Redundancy reflection: 4.5, 8.2 and 10.12(c) merge into Property 5; 8.3 and 10.12(a) into 6; 6.3, 6.12 and 8.1 into 4; 6.8 and 6.9 into 1; 5.1 to 5.3 and 5.5 into 19; 5.4, 5.12 and 5.13 into 20; 9.1, 9.2 and 9.4 into 16. Property 25 stays separate from 11 because it covers the precondition after the limits (10.12(e)). The tolerance edge rule at exactly 30 000 ms, the forced close without `ACTIVITY_PAUSED` and the timestamp-only duration extend Property 14 (earlier numbers stay stable); Properties 26 and 27 are appended because deduplication and batch ordering concern the loop, not the tracker alone. Generators include edge cases: duration equal to the Threshold, quiet intervals crossing midnight, a single active Intention, surrogate pairs, a date change between two events.
+Redundancy reflection: 4.5, 8.2 and 10.12(c) merge into Property 5; 8.3 and 10.12(a) into 6; 6.3, 6.12 and 8.1 into 4; 6.8 and 6.9 into 1; 5.1 to 5.3 and 5.5 into 19; 5.4, 5.12 and 5.13 into 20; 9.1, 9.2 and 9.4 into 16. Property 25 stays separate from 11 because it covers the precondition after the limits (10.12(e)). The tolerance edge rule at exactly 30 000 ms, the forced close without `ACTIVITY_PAUSED` and the timestamp-only duration extend Property 14 (earlier numbers stay stable); Properties 26 and 27 are appended because deduplication and batch ordering concern the loop, not the tracker alone. Property 28 is appended (the only new one; the count goes from 27 to 28) because the detection state derived from heartbeat age has boundary and precedence rules that no earlier property covers. The truncation to 160 code points of the notification body stays in Property 13; "which pending Invitations `reconcilePending` finalizes, ignoring foreign notification ids" is a small pure function covered by example tests, not a numbered property. Generators include edge cases: duration equal to the Threshold, quiet intervals crossing midnight, a single active Intention, surrogate pairs, a date change between two events.
 
 ### Property 1: Engine determinism
 
@@ -1342,6 +1405,14 @@ Related: PoC-1 cursor overlap
 
 Related: PoC-1 race repetitions
 
+### Property 28: Detection status derives from heartbeat age and permissions
+
+*For any* `DetectionInputs` and *for any* `DetectionPolicy` with `stalenessMs > 0`: the status is `PERMISSION_MISSING` if the Usage_Permission is not granted; otherwise `RESTRICTED` if the background restriction is on; otherwise `ACTIVE` if and only if the service flag is true, a heartbeat exists and its age (`nowMs − lastHeartbeatMs`, negative ages taken as 0) is at most `stalenessMs`; in every other case `DETECTION_STOPPED`. An age of exactly `stalenessMs` is `ACTIVE` and an age of `stalenessMs + 1` is `DETECTION_STOPPED`. *For any* fixed inputs other than `nowMs`, increasing `nowMs` never turns `DETECTION_STOPPED` into `ACTIVE`, and the result depends on no start-call outcome.
+
+**Validates: Requirements 3.8, 4.11, 4.12, 4.26, 4.27, 4.29, 4.33, 4.35**
+
+Related: PoC-4 heartbeat, D10 and D12 (open)
+
 ## Error Handling
 
 Principle: on failure keep the previous state, inform in neutral text from the resources of the selected language, use no destination off the device (13.8), and prefer inviting too little over duplicating. All rows are MVP unless marked.
@@ -1355,15 +1426,18 @@ Principle: on failure keep the previous state, inform in neutral text from the r
 | Saving, editing, archiving, reactivating or deleting an Intention fails | Previous state kept; "not completed" message; retry | 5.9 |
 | Limit setting invalid or not saved | Previous values kept; "not completed" message | 8.11 |
 | Usage access revoked with the service active (cycle check, or process death, H6) | Evaluation stops, service notification removed, home shows "Detection is inactive"; resumes without duplicating Invitations when granted again | 4.11, 3.4 |
-| The system terminates the service or rejects a background start | When the app opens: "Detection stopped" with restart; `BootReceiver` after reboot only if PoC-5 confirms | 4.12, 4.7, CL7 |
+| The system terminates the service, or the heartbeat is older than the staleness parameter | `DetectionStatus` = "Detection stopped" with restart from the visible app or a notification action; neutral exit reason from `ApplicationExitInfo` where known; no automatic recovery is promised (a force-stop is never recovered automatically) | 4.12, 4.7, CL7 |
+| A background start is refused (`ForegroundServiceStartNotAllowedException`, `BootReceiver` or any non-visible context) | Exception caught, no retry, no message from the receiver; "Detection stopped" when the app opens | 4.12, 4.7, CL4 |
+| `startForeground()` is refused without an exception (the "Restricted" background setting) | No heartbeat appears; `DetectionStatus` = "Restricted" if `isBackgroundRestricted()` is true, otherwise "Detection stopped"; neutral explanation with a path to Settings | 4.12 |
+| `onTimeout` is delivered to the service (defensive) | Stop foreground and service, remove its notification, no retry; "Detection stopped" | 4.12 |
 | `queryEvents` throws a security exception or returns empty | Permission case: "Detection is inactive"; empty: cycle unchanged | 4.2 |
 | Clock goes back or jumps (`checkpoint > now`) | Checkpoint adjusted, negative duration clipped, no message | CL8 |
 | Provider fails or exceeds 500 ms | No Invitation, no record, no change to daily cap, Rejection counter, `pausedUntil` or last offered Intention; the app continues | 16.6, CL14 |
 | No active Intention (`Skip(NO_ACTIVE_INTENTION)`) | No Invitation, no record; home shows `NoIntention` | 6.7, 3.7, CL10 |
 | The decision transaction fails | Nothing is published; the Session is not marked invited and may be re-evaluated next cycle | 7.1, DD5 |
 | The process dies between decision and publication | The row stays decided-not-published; not shown, not duplicated | DD5 |
-| Notifications blocked | No substitute alert; record `not_delivered` (not a Rejection); home notice | 7.12, 15.5, 3.2 |
-| The system does not deliver `deleteIntent` on expiry | `reconcilePending` finalizes `ignored` after the expiry [PENDING: PoC-7] | 7.11 |
+| Notifications blocked (detected by `isDeliverable()` before `notify()`, which the system would drop silently) | No substitute alert; record `not_delivered` (not a Rejection); home notice | 7.12, 15.5, 3.2 |
+| No `deleteIntent` arrives (force-stop removes notifications without a callback) | `reconcilePending` compares pending rows with `getActiveNotifications()` at service start, ignores ids FUGA did not post, and finalizes the missing ones as `ignored` | 7.11 |
 | An action reaches an already answered Invitation | `UPDATE … WHERE response IS NULL` affects no rows; ignored | 7.9, 7.10 |
 | The offered Intention is deleted or archived while pending | Excluded from options; with no alternative, a neutral message and the Invitation closes as `closed_no_intention` (not a Rejection) | 7.15 |
 | The `Intent` of the associated app cannot be resolved (STRETCH) | "App not available" message; `accepted` kept | 7.16 |
@@ -1393,9 +1467,9 @@ Example tests cover concrete cases, edges and integration; property-based tests 
 ### Property-based tests
 
 - **Library:** Kotest property (DD7, provisionally approved); nothing is built from scratch. At least 100 iterations per property.
-- **One test per property:** each of Properties 1 to 27 is a single property-based test, tagged in a comment **Feature: fuga-mvp, Property {n}: {property text}**.
+- **One test per property:** each of Properties 1 to 28 is a single property-based test, tagged in a comment **Feature: fuga-mvp, Property {n}: {property text}**.
 - **Where:** `:domain` (JVM) and JVM tests of `:app` (event mapper, History presentation). Clocks and zones are generated parameters.
-- **Generators:** exact-boundary durations and Thresholds; leave-to-return gaps of 29 999, 30 000 and 30 001 ms; leaves marked only by `Stopped` or another package's `Foreground`; events sharing a timestamp with different type, package or class, and with an identical key; batches that contain the leave before the Threshold; instants with DST changes and date rollovers; quiet intervals with start > end; Intention lists of size 0, 1 and N with active/archived states; response sequences including "Later", "Not delivered" and `closed_no_intention`; Unicode with emoji and surrogate pairs; random signal partitions; every shipped language.
+- **Generators:** exact-boundary durations and Thresholds; leave-to-return gaps of 29 999, 30 000 and 30 001 ms; leaves marked only by `Stopped` or another package's `Foreground`; events sharing a timestamp with different type, package or class, and with an identical key; batches that contain the leave before the Threshold; instants with DST changes and date rollovers; quiet intervals with start > end; Intention lists of size 0, 1 and N with active/archived states; response sequences including "Later", "Not delivered" and `closed_no_intention`; Unicode with emoji and surrogate pairs; random signal partitions; every shipped language; heartbeat ages of staleness − 1, staleness and staleness + 1, absent heartbeat, negative age, and all combinations of permission, restriction and service flag.
 - **Pipeline simulator:** applies `decide` + `LimitsPolicy.onDecision/onResponse` over generated Sessions, responses and a simulated clock, and checks Properties 5 to 10 and 25 on the resulting records (the five of 10.12).
 - **STRETCH:** if selective encryption is built, a round-trip test (13.13: decrypt(encrypt(x)) = x for any Intention text or Space name) runs with the fake cipher on the JVM and once with the real Keystore on the device, tagged **Feature: fuga-mvp, STRETCH round trip**; it is not part of the numbered set.
 
@@ -1409,15 +1483,16 @@ Example tests cover concrete cases, edges and integration; property-based tests 
 | Localization parity (17.14) | JVM test over the files, for both sets: Android `strings.xml` (`values` versus `values-es`, in `:app`) and `templates_en` versus `templates_es` (in `:domain`, read from the classpath). Same keys (including plural categories), same placeholders (`<app>`, `<n>`, `<intention>` for Templates; format arguments for `strings.xml`), no empty values. Fixture files with a missing key, a missing placeholder and an empty value prove the check fails when it should | JVM, `./gradlew check` |
 | Localization and neutrality | 0 forbidden terms per language in both resource sets (17.6); 0 user-visible literals outside the two sets (17.1); `TemplateCatalog` with an in-memory `TemplateSource` and with the classpath one | JVM / build check |
 | Contrast (authoritative) | WCAG ratio for **every** text and graphic pair of the token table in both modes, with 4.5:1 for normal text and 3:1 for large text and graphics; negative cases for the pairs the table forbids; completeness check against the token list | JVM |
-| Instrumentation (UI Automator) | Channels, publication, "Later" and "Not now" without opening the app, "View options", notifications off → `not_delivered`, dismissal → `ignored`, language change with a pending Invitation (17.12) | Reference device |
+| Example tests (JVM, fakes) | `reconcilePending` selection: pending row with its notification missing is finalized, row inside the grace period is kept, foreign ids (auto-group summary id 0, service notification) are ignored; `BootReceiver` idempotence with a fake starter that refuses; `HeartbeatStore` write at most once per tick with a fake clock; `isDeliverable()` with fake notification state; `ExitReasonReader` mapping to neutral text and "unknown" below API 30 | JVM |
+| Instrumentation (UI Automator) | Channels (default importance, no sound, no vibration), `isDeliverable()` before posting, expiry through `setTimeoutAfter` and `deleteIntent`, publication, "Later" and "Not now" without opening the app, "View options", notifications off → `not_delivered`, dismissal → `ignored`, language change with a pending Invitation (17.12) | Reference device |
 | Manifest and dependencies | `checkMergedManifest`: closed permission list, no `INTERNET`, `allowBackup`, extraction rules, exported components; no network or AI artifact in the `release` graph | Gradle task |
 | Hooks | `domain-tests` does nothing without the wrapper; `privacy-check` fails on a seeded `INTERNET`, URL and key-like string and ignores the online-variant path | Manual, once |
 | Architecture | `:domain` without `android.*`; `Log` only in `FugaLog` | JVM |
-| Network, NFC, accessibility, device | 0 packets from FUGA in a full session (12.4); physical NFC (write, read-back, clone, interruption, several tags, app closed); TalkBack and scanner in both languages and modes; service survival, reboot, revocation, heads-up, battery | Manual on the Motorola |
+| Network, NFC, accessibility, device | 0 packets from FUGA in a full session (12.4); physical NFC (write, read-back, clone, interruption, several tags, app closed); TalkBack and scanner in both languages and modes; service survival (including unplugged runs), `START_STICKY` restart, the "Restricted" background setting and `isBackgroundRestricted()`, force-stop recovery by `reconcilePending`, reboot, revocation, heads-up, lock screen, Do Not Disturb, finger taps on notification actions, battery | Manual on the Motorola |
 
 ### Tests that depend on PoC
 
-Written with injected parameters and completed when the PoC closes; no result is invented. Critical: `SessionTracker` table (PoC-1, D2); polling and latency (PoC-2); History write and provider time-out (PoC-2 + JVM unit test); channel importance, expiry and options-screen opening time (PoC-7, D17); wait time, maximum Spaces, closed-app read and Arrival message time (PoC-8). Non-critical, verified in the related task with a fallback: battery (PoC-3), reboot resume (PoC-5), permission timing (PoC-6), app listing (PoC-9, fallback `QUERY_ALL_PACKAGES`). Also pending: whether the per-app language APIs work with the chosen activity base (skeleton task).
+Written with injected parameters and completed when the PoC closes; no result is invented. Critical: `SessionTracker` table (PoC-1, D2); polling and latency (PoC-2); History write and provider time-out (PoC-2 + JVM unit test); heartbeat staleness, start contexts and `onTimeout` (PoC-4, D10, D12; staleness is injected, provisional proposal 3 × polling interval, at least 30 s in normal mode); channel importance, expiry value and options-screen opening time (PoC-7, D17); wait time, maximum Spaces, closed-app read and Arrival message time (PoC-8). Non-critical, verified in the related task with a fallback: battery (PoC-3), reboot resume (PoC-5), permission timing (PoC-6), app listing (PoC-9, fallback `QUERY_ALL_PACKAGES`). Also pending: whether the per-app language APIs work with the chosen activity base (skeleton task).
 
 ### What cannot be automated
 
@@ -1444,8 +1519,8 @@ Provisionally approved as recommended. Device-dependent parts stay conditioned o
 | Risk | Effect | Mitigation |
 |---|---|---|
 | `queryEvents` cannot reconstruct reliable Sessions (PoC-1) | Blocking product risk | Coarser detection; change confined to `SessionTracker`; reframe the demo |
-| The system terminates the service (PoC-4, PoC-5) | No detection | "Detection stopped", manual restart, battery exemption, device guide |
-| Heads-up does not appear (PoC-7) | Invitation goes unnoticed | It lives in the shade; the demo does not depend on heads-up |
+| The system terminates the service, or the Person sets the "Restricted" background setting (PoC-4; PoC-5 not executed) | No detection; a force-stop is not recovered automatically; background restarts are refused | Heartbeat-based "Detection stopped" or "Restricted" state, restart from the visible app, optional battery exemption, device guide |
+| Heads-up does not appear (PoC-7) | Invitation goes unnoticed | It lives in the shade; the demo does not depend on heads-up; it expires through `setTimeoutAfter` |
 | NFC read with the app closed fails (PoC-8) | Arrival only with FUGA open | Foreground dispatch; adapt the demo |
 | No Invitations until an Intention exists (D16) | A new Person sees no activity | Onboarding step 8 and the `NoIntention` home state explain how to enable it |
 | Free-text Intentions without field encryption | Sensitive data in clear on the device | Public statement; STRETCH encryption; repositories isolate the change |
@@ -1458,11 +1533,11 @@ Provisionally approved as recommended. Device-dependent parts stay conditioned o
 |---|---|---|
 | 1 | `AppCatalog`, `ObservedAppRepository`, `observedapps` | Room, Compose, Property 24, PoC-9 |
 | 2 | `onboarding`, `PermissionChecker`, DataStore | Compose, manual |
-| 3 | `HomeStateReducer`, `PermissionChecker`, `NfcSpaceManager.availability` | Truth table, manual |
-| 4 | `MonitorService`, `MonitorLoop`, `UsageEventsSource`, `SessionTracker`, `BootReceiver` | Properties 14, 15, 26, 27; PoC-1, 2, 4 |
+| 3 | `HomeStateReducer`, `PermissionChecker` (incl. `isBackgroundRestricted`), `DetectionStatus`, `NfcSpaceManager.availability` | Truth table (3.8, 4.35), Property 28 (3.8, 4.33, 4.35), manual |
+| 4 | `MonitorService`, `MonitorLoop`, `UsageEventsSource`, `SessionTracker`, `BootReceiver`, `DetectionStatusPolicy`, `DetectionStatusReader`, `HeartbeatStore` | Properties 14, 15, 26, 27, 28 (4.11, 4.12, 4.26, 4.27, 4.29, 4.33, 4.35); PoC-1, 2, 4 |
 | 5 | `IntentionValidator`, `IntentionRepository`, `intentions` | Properties 19, 20, 24; Compose |
 | 6 | `InsightEngine`, `LimitsPolicy`, `TemplateRenderer`, `RuleBasedInsightProvider` | Properties 1 to 4, 10, 11, 13, 25 |
-| 7 | `InvitationCoordinator`, `NotificationPublisher`, `ActionReceiver`, `OptionsScreen` | Properties 8, 9, 13; UI Automator |
+| 7 | `InvitationCoordinator` (`reconcilePending`), `NotificationPublisher` (`isDeliverable`), `ActionReceiver`, `OptionsScreen` | Properties 8, 9, 13; reconcile examples; UI Automator; PoC-7 |
 | 8 | `LimitsPolicy`, `LimitsSettings`, `LimitState` | Properties 4 to 10, 12, 21 |
 | 9 | `NfcSpaceManager`, `NfcTokenCodec`, `SpaceRepository`, `ArrivalRepository` | Property 16; PoC-8 |
 | 10 | `InvitationRecord`, `Arrival`, `HistoryRepository`, `RetentionJob`, `history` | Properties 5 to 10, 17, 18, 23, 25; Room |
@@ -1503,18 +1578,19 @@ minSdk 29 is the target. It is physically validated only on API 36, through the 
 
 | Decision | Design behavior until the evidence arrives |
 |---|---|
-| D10 | `specialUse` is a provisional option, closed only after PoC-4. No promise of automatic survival; the "Detection stopped" state is the fallback |
-| D12 | The Battery_Exemption is voluntary: explained before it is requested, improves reliability, not mandatory. FUGA keeps working if the Person declines. Confirmed with PoC-4 data; PoC-6 is verified in onboarding |
-| D17 | Initial hypothesis: default-importance channel, no sound, no vibration, no reliance on heads-up; the Invitation stays in the shade. The final value depends on PoC-7 |
+| D10 (OPEN) | PROVISIONAL after PoC-4: keep `specialUse`; start the service only from the visible app or a notification action; no promise of automatic restart after a force-stop; keep the "Detection stopped" state, based on heartbeat age; defensive `onTimeout`. Not closed |
+| D12 (OPEN) | PROVISIONAL after PoC-4: the Battery_Exemption stays voluntary, explained before it is requested, and never blocks use (not needed in the measured scenarios). Battery optimization (default) is distinguished from the explicit "Restricted" background setting, which is detected with `isBackgroundRestricted()` (not yet tested) and explained in neutral words. PoC-6 is verified in onboarding. Not closed |
+| D17 (OPEN) | PROVISIONAL after PoC-7: Invitation channel at default importance, silent, no reliance on heads-up; service channel at minimum importance; expiry through `setTimeoutAfter` plus `deleteIntent`; FUGA truncates to 160 code points and uses `BigTextStyle`. Not closed |
 
 ### Open items
 
 | Item | Status and design behavior |
 |---|---|
 | D2 validation | Open. PROVISIONAL values from PoC-1 and PoC-2 (tolerance 30 s, screen off ends the Session, normal Threshold 15 min with polling 10 s, range 5 to 120 min, Demo Threshold 15 s with polling 1 s); single device. They still depend on PoC-3 (battery) and PoC-4 (service survival) |
-| D10 | Close after PoC-4 |
-| D12 | Confirm with PoC-4 data; PoC-6 verified in onboarding |
-| D17 | Final value after PoC-7 |
+| D10 | Open. Provisional choices above; closing needs the owner's approval and unplugged evidence (PoC-3) |
+| D12 | Open. Provisional choices above; PoC-6 verified in onboarding; `isBackgroundRestricted()` still to be tested |
+| D17 | Open. Provisional choices above; lock screen, audible check, Do Not Disturb shade, cold start and reboot still unmeasured |
+| Heartbeat staleness, Invitation expiry value and `reconcilePending` grace period | Injected parameters `[PENDING: implementation]`; staleness proposal 3 × polling interval, at least 30 s in normal mode |
 | D7 physical validation | Only on API 36; raise to 33 only on real incompatibilities |
 | DD reconfirmation | Reconfirm DD1 to DD7 after the critical PoCs |
 | D20 if built | The 7-day view stays STRETCH; decided only if it is built |
@@ -1524,6 +1600,7 @@ minSdk 29 is the target. It is physically validated only on API 36, through the 
 | Item | Status and design behavior |
 |---|---|
 | Glossary: `RuleBasedInsightProvider` versus `InsightEngine` | Minor. The glossary says the InsightEngine "generates Invitations from Templates" and the provider is "based on" it; the design has the engine decide and the provider compose. Suggest rewording |
+| Template wording versus the collapsed notification (about 40 characters visible) | The current Templates start with the app and duration and place the Intention later. The design wants the Intention early in the body; the Template texts are not changed here and need review with the owner |
 | 7.5 versus 7.11: leaving the options screen unanswered | Not defined. Design: the record stays pending and `reconcilePending` closes it as `ignored` after the expiry [PENDING: PoC-7] |
 | 10.1 "when an Invitation ends" and the internal pending row | DD5 needs a pending row with null `response` and technical columns; Person-visible fields are exactly 10.1. Suggest allowing an internal pending state |
 | DD2 and `NO_ACTIVE_INTENTION` | Under DD2 an Intention created mid-Session triggers no Invitation for that Session. Not stated in requirements |

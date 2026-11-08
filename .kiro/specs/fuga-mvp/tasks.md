@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document plans the work only. It contains no application code. Sources: `requirements.md` (R1 to R17), `design.md` (Properties 1 to 27, "Repository, hooks and build checks"), `decisions.md`, `poc-plan.md`, `product-brief.md`, `docs/verified-rules.md`, the steering files in `.kiro/steering/` and the hooks in `.kiro/hooks/`. Date of this plan: 7 November 2026 (Saturday).
+This document plans the work only. It contains no application code. Sources: `requirements.md` (R1 to R17), `design.md` (Properties 1 to 28, "Repository, hooks and build checks"), `decisions.md`, `poc-plan.md`, `product-brief.md`, `docs/verified-rules.md`, the steering files in `.kiro/steering/` and the hooks in `.kiro/hooks/`. Date of this plan: 7 November 2026 (Saturday). Updated 8 November 2026: PoC-4 and PoC-7 executed (provisional), `:domain` implemented (commit d1c26e3), tasks derived from PoC-4 and PoC-7 added, and the "Visible increments" section added.
 
 **Deadline:** 4 December 2026, 2:00 PM PT (PST, UTC-8, equal to 22:00 UTC). **Internal target:** submit on 3 December. The Submission Period started on 30 October 2026, 9:00 AM PT. Eligibility and prior work are verified facts (`docs/verified-rules.md`), not open items.
 
@@ -12,8 +12,10 @@ This document plans the work only. It contains no application code. Sources: `re
 |---|---|---|
 | Local repository files, first commit, private GitHub repository, remote and push | 7 November (done; the first commit has the real date of 7 November) | 0.4 to 0.8, 0.10 to 0.12 |
 | Repository checks | 7 to 8 November (pending) | 0.9 (optional), 0.13 to 0.15, 0.19 |
-| Critical PoCs (and `:demo-feed`) | 8 to 10 November: PoC base project and `:demo-feed` (1.1), PoC-1 and PoC-2 on 8 November, PoC-7 on 9 November, PoC-4 on 9 and 10 November, PoC-8 on 10 November. Done 7 November: 1.1 (commit 3504158), 1.2 and 1.3 (results provisional, D2 open). Pending: 1.4 to 1.6 | 1.1 to 1.6 |
+| Critical PoCs (and `:demo-feed`) | Done 7 November: 1.1 (commit 3504158), 1.2 and 1.3 (results provisional, D2 open). Done 8 November: 1.4 (PoC-4, commit dc5bdfa) and 1.5 (PoC-7, commit 5fc7a78), executed on the reference device with provisional results (D10, D12, D17 open). Pending: 1.6 (PoC-8), because the NFC tags arrive on 9 November 2026 | 1.1 to 1.6 |
 | Decision gate | 11 November | 1.7, 1.8 |
+| Domain (`:domain`) | 8 November (done, commit d1c26e3) | most of 4 |
+| Visible increments A to H (owner order, see "Visible increments") | from 8 November, each one stops for review | subsets of 2, 3, 5, 6, 8, 9, 10, 11, 12 |
 | Implementation | 12 to 26 November | 2 to 12, 14 (STRETCH, only after the go/no-go in 11.7) |
 | Feature freeze | 26 November | end of task 14 |
 | Polish and device tests | 27 to 29 November | 13, 15 |
@@ -27,20 +29,21 @@ Fifteen days (12 to 26 November) for increments 2 to 12 is tight for one person.
 - Every task carries a scope label: **MVP**, **STRETCH**, **FUTURE** or **Demo infrastructure**. FUTURE items are never tasks; they appear only in "Not to build". Demo infrastructure (the `:demo-feed` app) is not a product feature and not STRETCH.
 - A top-level task is an increment that runs on the Motorola Edge 60 Fusion with Android 16 (D8) unless it is repository, documentation or submission work.
 - "Blocked by PoC-n" is used only for the critical PoCs: PoC-1 (SessionTracker and usage source), PoC-2 (polling interval and latency), PoC-4 (service type), PoC-7 (notification channel and expiry), PoC-8 (closed-app NFC). Every other dependency says "Verify in task X" and gives a fallback.
-- Decision gates still open (D2 validation, D10, D12, D17 final, D7 physical validation on API 36 only, the reconfirmation of DD1 to DD7, and D20 only if built) are listed in the Gates table. D9, the approved palette variants, the default theme, the limit ranges, the DD3 link window, D18, D23, D24 and A6 are closed and are implemented as decided. The D2 values are initial targets until PoC-1 and PoC-2 validate them. This plan closes no open decision and invents no PoC result. PoC-1 and PoC-2 are executed with provisional results (D2 stays open and also depends on PoC-3 and PoC-4); the other PoCs remain pending.
+- Decision gates still open (D2 validation, D10, D12, D17 final, D7 physical validation on API 36 only, the reconfirmation of DD1 to DD7, and D20 only if built) are listed in the Gates table. D9, the approved palette variants, the default theme, the limit ranges, the DD3 link window, D18, D23, D24 and A6 are closed and are implemented as decided. The D2 values are initial targets until PoC-1 and PoC-2 validate them. This plan closes no open decision and invents no PoC result. PoC-1, PoC-2, PoC-4 and PoC-7 are executed with provisional results (D2, D10, D12 and D17 stay open; D2 also depends on PoC-3); PoC-8 is pending until the NFC tags arrive on 9 November 2026, and PoC-3, PoC-5 and PoC-6 are not executed.
 - Values marked `[PENDING: ID]` in `requirements.md` are injected parameters and are never hard-coded in domain code.
-- Tasks marked `*` are optional. Properties 1 to 10, 14, 25, 26 and 27 and the domain unit tests are required.
-- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`), plus 1.1 (PoC base project and `:demo-feed`, commit 3504158), 1.2 (PoC-1) and 1.3 (PoC-2), all done 7 November 2026 (1.2 and 1.3 executed on the reference device with provisional results; D2 stays open). Nothing else is marked done. Tasks 0.13 to 0.15 remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
+- Tasks marked "HOLD" (7.10 to 7.12, 8.12 to 8.16) come from the provisional PoC-4 and PoC-7 results. They are planned but are not integrated into the build before the owner reviews the visible increments (section "Visible increments").
+- Tasks marked `*` are optional. Properties 1 to 10, 14, 25, 26, 27 and 28 and the domain unit tests are required.
+- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`), plus 1.1 (PoC base project and `:demo-feed`, commit 3504158), 1.2 (PoC-1) and 1.3 (PoC-2), all done 7 November 2026 (1.2 and 1.3 executed on the reference device with provisional results; D2 stays open), plus 1.4 (PoC-4, commit dc5bdfa) and 1.5 (PoC-7, commit 5fc7a78), done 8 November 2026 (executed on the reference device; results provisional; D10, D12 and D17 stay open), plus the `:domain` tasks 4.1 to 4.29, 4.32, 4.33 and 4.34, done 8 November 2026 in commit d1c26e3 (88 JVM tests green, including Properties 1 to 14, 26 and 27; Property 25 and the bonus Properties 16 and 19 are also covered; see `docs/domain-api.md`). Nothing else is marked done: 4.30 (Property 20), 4.31 (Property 21, only its zone part exists) and every `:app` item stay pending. Tasks 0.13 to 0.15 and 1.6 (PoC-8, NFC tags arrive on 9 November 2026) remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
 - Each task carries `_Requirements: X.Y_` or an explicit justification (hackathon compliance, repository, documentation, video).
 
 ## Gates
 
 | Gate | What is approved or decided | When | Task |
 |---|---|---|---|
-| D2 validation | Initial targets (Session = continuous use of the same Observed_App; default Threshold 15 minutes; range 5 to 120 minutes; tolerance 30 seconds; screen off ends the Session; Demo_Mode Threshold 15 seconds) validated by PoC-1 and PoC-2. Not closed until then | 11 November | 1.7 |
-| D10 | `specialUse` stays provisional; closed only after PoC-4. No promise of automatic survival; "Detection stopped" is the fallback | 11 November | 1.7 |
-| D12 | Battery exemption is voluntary and explained before it is requested; confirmed with PoC-4 data (PoC-6 verified in 5.1) | 11 November | 1.7, 5.1 |
-| D17 final | Notification channel value (initial hypothesis: default importance, no sound, no vibration, no reliance on heads-up), final after PoC-7 | 11 November, before 8.2 | 1.7, 8.1 |
+| D2 validation | Initial targets (Session = continuous use of the same Observed_App; default Threshold 15 minutes; range 5 to 120 minutes; tolerance 30 seconds; screen off ends the Session; Demo_Mode Threshold 15 seconds). PoC-1 and PoC-2 were executed with provisional evidence (7 Nov 2026). D2 also depends on PoC-3 and on PoC-4 conditions not covered (unplugged device). Stays OPEN | 11 November | 1.7 |
+| D10 | `specialUse` stays provisional. PoC-4 was executed on 8 Nov 2026 with provisional evidence (`decisions.md` 4.4), always with the USB cable connected. Stays OPEN: still needs PoC-3 (unplugged), PoC-5 (reboot) and the owner's approval. No promise of automatic survival; "Detection stopped" is the fallback | 11 November | 1.7 |
+| D12 | Battery exemption is voluntary and explained before it is requested. PoC-4 was executed on 8 Nov 2026 with provisional evidence (`decisions.md` 4.4). Stays OPEN: still needs PoC-3 and the `isBackgroundRestricted()` check on the device (PoC-6 verified in 5.1, check in 7.11) | 11 November | 1.7, 5.1, 7.11 |
+| D17 final | Notification channel value (initial hypothesis: default importance, no sound, no vibration, no reliance on heads-up). PoC-7 was executed on 8 Nov 2026 with provisional evidence (`decisions.md` 4.5). Stays OPEN: still needs the lock-screen and manual tap checks and the owner's approval | 11 November, before 8.2 | 1.7, 8.1 |
 | D7 physical validation | minSdk 29 stays the target; physically validated only on API 36 (Motorola Edge 60 Fusion). Raise to API 33 only on real incompatibilities; full API 29 compatibility is never claimed without a specific test | 11 November | 1.7 |
 | Reconfirm DD1 to DD7 | Pure JVM `:domain`, one evaluation per Session, independent `Arrival` (link window of 60 minutes is closed), manual injection, at-most-once publication, adaptive polling (conditioned on PoC-2 and PoC-3), Kotest. Provisionally approved; reconfirmed after the critical PoCs | Before task 2 | 1.8 |
 | D20 | 7-day view approval (needed only if built; STRETCH) | Before 14.3 | 14.3 |
@@ -163,23 +166,26 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Runs after PoC-1. Candidate polling intervals with repeated measurements; also time of the History write (10.1) and the provider call (16.6). Checks the risk of the D2 initial target of a 15-second Demo_Mode Threshold: the polling interval must be well below 15 seconds.
     - Fallback: raise the Demo_Mode Threshold (and, if needed, the default Threshold) and explain latency in the demo.
     - _Requirements: 4.3, 4.9, 4.16, 10.1, 11.1, 16.6_
-  - [ ] 1.4 PoC-4: `specialUse` foreground service (MVP)
-    - Schedule: 9 and 10 November (the survival observations need time with the screen off).
+  - [x] 1.4 PoC-4: `specialUse` foreground service (MVP; done 8 Nov 2026, commit dc5bdfa)
+    - Status: executed on the reference device; results provisional (poc/results/poc-4-service-survival.md); D10 and D12 stay open; limitations recorded: every run had the USB cable connected (real unplugged consumption and multi-hour Doze not measured, PoC-3 pending), PoC-5 (reboot) not executed, force-stop never recovered automatically, the "Restricted" background setting stopped the service and refused restarts (silent `startForeground()` failure).
+    - Schedule (original): 9 and 10 November (the survival observations need time with the screen off).
     - Survival with screen off, Doze, swipe from recents, with and without the Battery_Exemption. Feeds D10 and D12.
     - Fallback: no promise of continuous detection; "detection stopped" state; demo with exemption and a charged device.
     - _Requirements: 4.1, 4.12, 15.3_
-  - [ ] 1.5 PoC-7: notifications (MVP)
-    - Schedule: 9 November.
+  - [x] 1.5 PoC-7: notifications (MVP; done 8 Nov 2026, commit 5fc7a78)
+    - Status: executed on the reference device; results provisional (poc/results/poc-7-notifications.md); D17 stays open; limitations recorded: lock screen, audible check, shade under Do Not Disturb, cold start and reboot not measured; real finger taps on the actions still need a manual check; choosing "Default" in the system channel settings re-enables the default sound.
+    - Schedule (original): 9 November.
     - Importance levels, heads-up, Do Not Disturb, notifications turned off, expiry time, 160-character truncation, 2 s publication and 2 s options-screen targets. Feeds D17.
     - Fallback: the Invitation lives in the shade; the demo does not depend on heads-up.
     - _Requirements: 4.1, 7.1, 7.2, 7.3, 7.5, 7.11, 7.13_
   - [ ] 1.6 PoC-8: NFC/NDEF (MVP)
+    - Status: PENDING. The NFC tags arrive on 9 November 2026. Do not start PoC-8 and do not simulate its result before then (see "Visible increments": no physical NFC in increment F).
     - Schedule: 10 November.
     - Needs NFC tags in hand (the owner inventories type and capacity in the 1.1 owner actions first). Write, read, read with FUGA closed, several tags, wait times, maximum number of Spaces.
     - Fallback: Arrival only with FUGA open (foreground dispatch) and an adapted demo.
     - _Requirements: 9.1, 9.7, 9.10, 9.13, 9.16_
   - [ ] 1.7 Decision gate, 11 November: D2, D10, D12, D17 and D7 (MVP)
-    - Runs on 11 November, after PoC-1 and PoC-2 (8 November), PoC-7 (9 November), PoC-4 (9 and 10 November) and PoC-8 (10 November).
+    - Runs on 11 November. PoC-1 and PoC-2 were executed on 7 November, and PoC-4 and PoC-7 on 8 November (all provisional). PoC-8 runs after the NFC tags arrive on 9 November.
     - Consolidate the results log in `poc-plan.md` section 4 (including the closed-app NFC result of PoC-8, recorded as evidence for 9.3). With the owner's explicit approval: validate the D2 initial targets (default Threshold 15 minutes, range 5 to 120 minutes, tolerance 30 seconds, screen off ends the Session, Demo_Mode Threshold 15 seconds) or adjust them to the PoC-1 and PoC-2 evidence; close D10 only after PoC-4 (no promise of automatic survival); confirm D12 with the PoC-4 data (the exemption is voluntary and explained first); set the final D17 value from PoC-7 (initial hypothesis: default importance, no sound, no vibration, no reliance on heads-up). D7: record that minSdk 29 is physically validated only on API 36 (Motorola Edge 60 Fusion); evaluate raising minSdk to 33 only if real incompatibilities appear; never claim full API 29 compatibility without a specific test. If a critical PoC failed, apply its fallback and review scope before task 2.
     - D2 evidence still depends on PoC-3 and PoC-4: the PoC-1 and PoC-2 results are provisional, so D2 is not closed at this gate unless those PoCs also support it.
     - Values stay initial targets or `[PENDING]` when evidence is missing; nothing is invented.
@@ -192,6 +198,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Increment: a debug APK that opens an empty home screen in light and dark themes on the Motorola, with a Gradle wrapper so the hooks can run.
   - Not to build: Hilt (DD4), network libraries, analytics, WorkManager, SQLCipher.
   - [ ] 2.1 Gradle project with `:domain` and `:app`, and the wrapper (MVP)
+    - Status (8 Nov 2026): the `:domain` module exists (commit d1c26e3); `:app` exists since 1.1 but has no dependency on `:domain` yet. This task stays pending until that dependency, the wrapper hook check and the remaining criteria below are in place.
     - Add `:domain` and `:app` to the root Gradle build and wrapper created in 1.1 (`gradlew.bat`, so `domain-tests` can run). `:domain` is Kotlin/JVM without `android.*` or `androidx.*` (DD1). minSdk 29 (D7 target; physically validated only on API 36 through the Motorola Edge 60 Fusion, as recorded in 1.7; if real incompatibilities appear, evaluate raising it to API 33; full API 29 compatibility is never claimed without a specific test).
     - _Requirements: 6.9, 15.1, 15.2_
   - [ ] 2.2 `AppContainer`, `Application` and the `Clock` interface (MVP)
@@ -245,15 +252,16 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - **Validates: Requirements 10.1, 10.2, 10.14**
 
 - [ ] 4. Domain and local InsightEngine (MVP)
-  - Increment: the decision engine runs on the JVM with no device and no network. Required: Properties 1 to 10, 14, 25, 26 and 27 and the unit tests. Optional (`*`): Properties 11, 12, 13, 16, 19, 20, 21.
+  - Increment: the decision engine runs on the JVM with no device and no network. Required: Properties 1 to 10, 14, 25, 26, 27 and 28 and the unit tests (Property 28 is implemented in 7.10). Optional (`*`): Properties 11, 12, 13, 16, 19, 20, 21.
+  - Status (8 Nov 2026): the `:domain` module was implemented in commit d1c26e3: SessionTracker, boundary deduplication, cursor, TickScheduler, LimitsPolicy, InsightEngine, RuleBasedInsightProvider, Templates EN/ES, validators, NfcTokenCodec and ArrivalLinker; 88 JVM tests green, including Properties 1 to 14, 26 and 27 (plus 25, and the bonus 16 and 19). Source of truth for what exists: `docs/domain-api.md`. Not covered and still pending: Properties 15, 17, 18, 20, 21 (zone part only), 22, 23, 24 and every `:app` adapter (`CursorStore`, `Clock`, `UsageEventsSource`, repositories, `HomeStateReducer`, retention). `:app` does not depend on `:domain` yet (see 2.1).
   - Not to build: AI, `android.*`, `Random`, default `Locale` or direct clock access inside the domain.
-  - [ ] 4.1 Parameters: D16, D18 and D19 (MVP)
+  - [x] 4.1 Parameters: D16, D18 and D19 (MVP) (done 8 Nov 2026, d1c26e3)
     - D16 (no Intention, no Invitation), D18 (3 Invitations per day, quiet hours 22:00 to 08:00, 60-minute "Later", three consecutive Rejections, "Not delivered" is not a Rejection) and D19 (80 characters, 5 active, 3 options) are closed. Their values still enter as injected `LimitsSettings` and `LimitRanges` (configurable only within the confirmed ranges: daily cap 1 to 6, default 3; quiet hours duration 1 to 12 hours, default 22:00 to 08:00; Person-chosen Pause 15 to 240 minutes plus "until the end of the day"; "Later" fixed at 60 minutes and not configurable; limits never turned off), never as constants in domain code. D2 values are injected too, as initial targets (default Threshold 15 minutes, range 5 to 120 minutes, tolerance 30 seconds, Demo_Mode Threshold 15 seconds) until 1.7 validates them.
     - _Requirements: 5.1, 5.4, 6.7, 8.3, 8.10_
-  - [ ] 4.2 Domain models (MVP)
+  - [x] 4.2 Domain models (MVP) (done 8 Nov 2026, d1c26e3)
     - `SessionFacts`, `IntentionRef`, `LimitsState`, `LimitsSettings`, `LimitRanges`, `DecisionInput`, `Decision`, `VerifiableFacts`, `SkipReason` (including `NO_ACTIVE_INTENTION`), `InvitationContent`.
     - _Requirements: 6.2, 6.7, 6.12_
-  - [ ] 4.3 `SessionTracker` and `SessionPolicy` (MVP)
+  - [x] 4.3 `SessionTracker` and `SessionPolicy` (MVP) (done 8 Nov 2026, d1c26e3)
     - Blocked by PoC-1 (event list and ambiguity cases) and D2 (initial targets). The tolerance (30 seconds) is an injected parameter; a screen-off event ends the Session with no tolerance applied; switching between Observed_Apps gives each its own Session with its own tolerance. Fallback if PoC-1 fails: coarse tracker by accumulated foreground time per window.
     - Provisional parameters and rules (`[PROVISIONAL: PoC-1/PoC-2]`, D2 open; values injected, not hard-coded):
       - Edge rule: Leave_Gap <= 30 000 ms continues the Session (exactly 30 000 ms continues); a longer gap ends it at the leave timestamp (4.13). Exactly 30 000 ms is not measured on the device; JVM unit tests with injected timestamps verify it.
@@ -265,84 +273,85 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
       - The whole batch is processed before the Threshold check of the same tick (4.24).
       - Ticks are scheduled with the monotonic clock (`SystemClock.elapsedRealtime`), never the wall clock (4.25); this part lives in the `:app` adapter, not in `:domain`.
       - Demo_Mode pair (15 s Threshold, 1 s polling) is provisional (4.16).
+      - Scope of the 8 Nov 2026 completion: `SessionTracker`, `SessionPolicy`, `Cursor` (with the `CursorStore` interface) and `TickScheduler` in `:domain`. The `CursorStore` implementation over `MonitorCheckpoint` and the monotonic tick loop remain `:app` work in 3.2, 3.5 and 7.3.
     - _Requirements: 4.4, 4.5, 4.7, 4.13, 4.14, 4.15, 4.16, 4.17, 4.18, 4.19, 4.20, 4.21, 4.22, 4.23, 4.24, 4.25, 13.6_
-  - [ ] 4.4 `LimitsPolicy` and settings validation (MVP)
+  - [x] 4.4 `LimitsPolicy` and settings validation (MVP) (done 8 Nov 2026, d1c26e3)
     - Order: pause, quiet hours, daily cap, Rejection spacing, one per Session. Limits can never be turned off. Ranges injected as confirmed in 4.1: daily cap 1 to 6 (default 3), quiet hours duration 1 to 12 hours (default 22:00 to 08:00), Person-chosen Pause 15 to 240 minutes or until the end of the day, "Later" fixed at 60 minutes. Three consecutive Rejections block until the next local day.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.10, 8.11, 8.12_
-  - [ ] 4.5 `TemplateSource`, `TemplateRenderer`, catalog and `ForbiddenTerms` (MVP)
+  - [x] 4.5 `TemplateSource`, `TemplateRenderer`, catalog and `ForbiddenTerms` (MVP) (done 8 Nov 2026, d1c26e3)
     - Templates are per-language text resource files (`templates_en`, `templates_es`) in `:domain`, loaded from the module classpath through a `TemplateSource` interface of the domain (explicit UTF-8, no default charset, no Android API); the catalog depends only on that interface, so tests can supply a fake source. Truncation to 160 code points, forbidden-term sets for both languages. Template files count as Text_Resources for the 17.1, 17.5 and 17.6 checks. `:domain` stays pure JVM.
     - _Requirements: 6.6, 6.10, 7.3, 7.4, 10.5, 17.1, 17.5, 17.6_
-  - [ ] 4.6 `InsightProvider` and `RuleBasedInsightProvider` (MVP)
+  - [x] 4.6 `InsightProvider` and `RuleBasedInsightProvider` (MVP) (done 8 Nov 2026, d1c26e3)
     - Composes text only; it does not decide. It is the only provider (AI providers are FUTURE).
     - _Requirements: 16.1, 16.2, 16.4, 16.6_
-  - [ ] 4.7 `InsightEngine.decide` (MVP)
+  - [x] 4.7 `InsightEngine.decide` (MVP) (done 8 Nov 2026, d1c26e3)
     - Classification, limits first, then selection (preferred Intention per D22, rotation, no consecutive repeat), `Skip` with facts, `NO_ACTIVE_INTENTION` evaluated after the limits.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.7, 6.8, 6.9, 6.11, 6.12, 8.9_
-  - [ ] 4.8 Validators (MVP)
+  - [x] 4.8 Validators (MVP) (done 8 Nov 2026, d1c26e3)
     - `IntentionValidator` (1 to 80 characters after trimming), `SpaceNameValidator` (1 to 50), `ThresholdValidator` (range injected from D2: initial target 5 to 120 minutes; the 15-second Demo_Mode value is outside that range on purpose and is accepted only in Demo_Mode, 11.9).
     - _Requirements: 1.7, 5.1, 5.2, 5.3, 5.4, 9.15_
-  - [ ] 4.9 `NfcTokenCodec` (MVP)
+  - [x] 4.9 `NfcTokenCodec` (MVP) (done 8 Nov 2026, d1c26e3)
     - 16-byte random token, NDEF payload build and parse, SHA-256. Name fields so the privacy hook does not flag them.
     - _Requirements: 9.1, 9.2, 9.4, 9.5_
-  - [ ] 4.10 Unit tests: engine, limits, templates (MVP)
+  - [x] 4.10 Unit tests: engine, limits, templates (MVP) (done 8 Nov 2026, d1c26e3)
     - Literal Template examples, one test per `SkipReason`, a provider spy that is not called when a limit blocks.
     - _Requirements: 6.3, 6.6, 6.7, 7.3, 8.1_
-  - [ ] 4.11 Unit tests: tracker, validators, codec (MVP)
+  - [x] 4.11 Unit tests: tracker, validators, codec (MVP) (done 8 Nov 2026, d1c26e3)
     - _Requirements: 4.4, 5.1, 9.2, 9.15_
-  - [ ] 4.12 Kotest generators and configuration (MVP)
+  - [x] 4.12 Kotest generators and configuration (MVP) (done 8 Nov 2026, d1c26e3)
     - Generators with edge cases: duration equal to the Threshold, quiet hours across midnight, zone changes, surrogate pairs. At least 100 iterations per property (DD7).
     - _Requirements: 6.8, 10.12_
-  - [ ] 4.13 Write property test for determinism (MVP, required)
+  - [x] 4.13 Write property test for determinism (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 1: Engine determinism**
     - **Validates: Requirements 6.8, 6.9**
-  - [ ] 4.14 Write property test for classification (MVP, required)
+  - [x] 4.14 Write property test for classification (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 2: Prolonged if and only if duration >= Threshold**
     - **Validates: Requirements 6.1**
-  - [ ] 4.15 Write property test for verifiable facts (MVP, required)
+  - [x] 4.15 Write property test for verifiable facts (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 3: Verifiable facts are complete and coherent**
     - **Validates: Requirements 6.2, 6.12**
-  - [ ] 4.16 Write property test for limit order (MVP, required)
+  - [x] 4.16 Write property test for limit order (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 4: Limit order and precedence**
     - **Validates: Requirements 8.1, 6.3, 6.12**
-  - [ ] 4.17 Write property test for one Invitation per Session (MVP, required)
+  - [x] 4.17 Write property test for one Invitation per Session (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 5: At most one Invitation per Session**
     - **Validates: Requirements 4.5, 8.2, 10.12**
-  - [ ] 4.18 Write property test for the daily cap (MVP, required)
+  - [x] 4.18 Write property test for the daily cap (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 6: Daily cap**
     - **Validates: Requirements 8.3, 10.12**
-  - [ ] 4.19 Write property test for quiet hours (MVP, required)
+  - [x] 4.19 Write property test for quiet hours (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 7: Quiet hours, including midnight crossing**
     - **Validates: Requirements 8.4, 10.12**
-  - [ ] 4.20 Write property test for Pause (MVP, required)
+  - [x] 4.20 Write property test for Pause (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 8: Pause**
     - **Validates: Requirements 8.5, 8.6, 7.9, 10.12**
-  - [ ] 4.21 Write property test for Rejection spacing (MVP, required)
+  - [x] 4.21 Write property test for Rejection spacing (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 9: Rejection spacing**
     - **Validates: Requirements 8.7, 8.8, 7.9, 7.10, 7.11, 7.12, 7.15**
-  - [ ] 4.22 Write property test for no consecutive repeat (MVP, required)
+  - [x] 4.22 Write property test for no consecutive repeat (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 10: The same Intention is not repeated consecutively**
     - **Validates: Requirements 8.9, 6.5, 10.12**
-  - [ ] 4.23 Write property test for Session reconstruction (MVP, required)
+  - [x] 4.23 Write property test for Session reconstruction (MVP, required) (done 8 Nov 2026, d1c26e3)
     - Blocked by PoC-1 through 4.3.
     - **Property 14: Session reconstruction does not depend on batch slicing**
     - Property 14 also covers: the exact 30 000 ms edge (a gap of exactly 30 000 ms continues the Session), a forced close without `ACTIVITY_PAUSED` (`ACTIVITY_STOPPED` or another package's `ACTIVITY_RESUMED` marks the leave), `SCREEN_INTERACTIVE` opening no Session, and duration computed from event timestamps only.
     - **Validates: Requirements 4.4, 4.7, 4.13, 4.14, 4.17, 4.19**
-  - [ ] 4.24 Write property test for no Invitation without an Intention (MVP, required)
+  - [x] 4.24 Write property test for no Invitation without an Intention (MVP, required) (done 8 Nov 2026, d1c26e3)
     - **Property 25: No Invitation without an active Intention**
     - **Validates: Requirements 6.7, 10.12**
-  - [ ]* 4.25 Write property test for selection and preferred Intention
+  - [x]* 4.25 Write property test for selection and preferred Intention (done 8 Nov 2026, d1c26e3)
     - **Property 11: Selection offers only active Intentions and honors the preferred one**
     - **Validates: Requirements 6.4, 6.5, 5.6**
-  - [ ]* 4.26 Write property test for non-disableable limits
+  - [x]* 4.26 Write property test for non-disableable limits (done 8 Nov 2026, d1c26e3)
     - **Property 12: Limits cannot be disabled through settings**
     - **Validates: Requirements 8.10, 8.11, 11.7**
-  - [ ]* 4.27 Write property test for Templates in every language
+  - [x]* 4.27 Write property test for Templates in every language (done 8 Nov 2026, d1c26e3)
     - **Property 13: Templates respect length and forbidden terms in every language**
     - **Validates: Requirements 7.3, 7.4, 6.6, 6.10, 10.5, 17.5, 17.6**
-  - [ ]* 4.28 Write property test for the NFC token
+  - [x]* 4.28 Write property test for the NFC token (done 8 Nov 2026, d1c26e3)
     - **Property 16: NFC token: hash round trip and uniqueness**
     - **Validates: Requirements 9.1, 9.2, 9.4**
-  - [ ]* 4.29 Write property test for Intention text validation
+  - [x]* 4.29 Write property test for Intention text validation (done 8 Nov 2026, d1c26e3)
     - **Property 19: Intention text validation**
     - **Validates: Requirements 5.1, 5.2, 5.3, 5.5, 9.15**
   - [ ]* 4.30 Write property test for the active Intention maximum
@@ -351,15 +360,15 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ]* 4.31 Write property test for Local_Day and zone changes
     - **Property 21: Local_Day and time-zone change**
     - **Validates: Requirements 8.12, 8.3, 8.7**
-  - [ ] 4.32 Write property test for the cursor-boundary deduplication (MVP, required)
+  - [x] 4.32 Write property test for the cursor-boundary deduplication (MVP, required) (done 8 Nov 2026, d1c26e3)
     - Blocked by PoC-1 through 4.3.
     - **Property 26: Deduplication keeps legitimate same-timestamp events**
     - **Validates: Requirements 4.23, 4.22**
-  - [ ] 4.33 Write property test for batch-before-Threshold processing (MVP, required)
+  - [x] 4.33 Write property test for batch-before-Threshold processing (MVP, required) (done 8 Nov 2026, d1c26e3)
     - Blocked by PoC-1 through 4.3.
     - **Property 27: The whole batch is applied before the Threshold check**
     - **Validates: Requirements 4.24, 4.14, 4.17**
-  - [ ] 4.34 Checkpoint: ensure all tests pass, ask the user if questions arise
+  - [x] 4.34 Checkpoint: ensure all tests pass, ask the user if questions arise (done 8 Nov 2026, d1c26e3)
     - Run `:domain:test`; confirm `:domain` has no `android.*` or `androidx.*` import.
 
 - [ ] 5. Onboarding and permissions (MVP)
@@ -375,8 +384,8 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Purpose, one screen per permission, "What would you like to get back?" step. Battery exemption flow follows D12 as verified in 5.1: explained on screen before it is requested, presented as voluntary, and FUGA keeps working with detection active if the Person declines.
     - _Requirements: 2.1, 2.4, 2.9, 2.10, 2.11, 3.3, 15.5_
   - [ ] 5.4 `HomeStateReducer` and home screen (MVP)
-    - Notices for each missing permission with an action, the no-Intention text with a create action (D16), detection state.
-    - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.7_
+    - Notices for each missing permission with an action, the no-Intention text with a create action (D16), detection state. The detection state is one of "Active", "Detection stopped", "Restricted" or "Permission missing" (one at a time, R4.35), fed by `DetectionStatus` (7.10) and the Restricted check (7.11). Until those exist the reducer receives the state from a fake source that only ever yields "Detection stopped" or "Permission missing" (never "Active"); it never pretends the service runs.
+    - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.7, 3.8, 4.35_
   - [ ] 5.5 Permission and privacy settings (MVP)
     - State and unlimited retry; data-loss-on-uninstall text; statement that Intentions are sensitive; protection text per D13 (Room does not encrypt by itself).
     - _Requirements: 2.4, 13.9, 13.11, 13.12_
@@ -421,15 +430,18 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 4.2, 4.10, 13.5_
   - [ ] 7.2 `MonitorService` (MVP)
     - Blocked by PoC-4 for the service type (D10). Notification text and importance per D17 as closed in 1.7. Fallback: do not promise continuous detection; show "detection stopped".
-    - _Requirements: 4.1, 4.8, 4.11, 15.3_
+    - PoC-4 (provisional, D10 open): `specialUse`; service notification at minimum importance; defensive `onTimeout` handler (no `specialUse` limit observed in 35 minutes; inferred from documentation); returns `START_STICKY` with no promised recovery time; `onTaskRemoved` only logs state; the service is started only from a visible FUGA screen or a valid FUGA notification action (7.12); a refused start is caught.
+    - _Requirements: 4.1, 4.8, 4.11, 4.28, 4.30, 15.3_
   - [ ] 7.3 `MonitorLoop` with adaptive polling (MVP)
     - Blocked by PoC-1 and PoC-2 for interval and latency values (DD6). Verify in this task PoC-3 (battery): short measurement during development. Fallback: fixed longer interval, or polling only with the screen on. Session and checkpoint saved in one transaction.
     - _Requirements: 1.5, 4.3, 4.4, 4.5, 4.7, 4.9_
-  - [ ] 7.4 "Detection stopped" state and manual restart (MVP)
-    - _Requirements: 3.4, 4.12_
-  - [ ] 7.5 `BootReceiver` (MVP)
-    - Verify in this task PoC-5 (restart resume), after 7.2. Fallback: omit the receiver; show "detection stopped" with manual restart (4.12).
-    - _Requirements: 4.7, 4.12_
+  - [ ] 7.4 "Detection stopped" state and restart from the visible app or a notification action (MVP)
+    - Consumes `DetectionStatus` (7.10), the Restricted check (7.11) and the exit reason (7.12). Offers restart only from a visible FUGA screen or a valid FUGA notification action. Catches `ForegroundServiceStartNotAllowedException` and any other refusal without closing, keeps "Detection stopped" and keeps the restart offer. After a force-stop nothing is expected to recover; detection resumes only when the Person opens FUGA and restarts it. Never uses the result of `startForeground()` to decide that detection is active.
+    - _Requirements: 3.4, 4.12, 4.28, 4.29, 4.31_
+  - [ ] 7.5 `BootReceiver`, idempotent (MVP; HOLD until the owner reviews the increments)
+    - Verify in this task PoC-5 (restart resume; not executed in PoC-4), after 7.2. Fallback: omit the receiver; show "detection stopped" with manual restart (4.12).
+    - Idempotent: repeated deliveries create no duplicate service, no duplicate Invitation and no state change beyond one start attempt (BOOT_COMPLETED was delivered once without a reboot after a force-stop on the reference device, cause not verified). Attempts a start only if permissions and an Observed_App selection exist. A refused start is shown as "Detection stopped". Reboot resume is not promised until PoC-5 runs.
+    - _Requirements: 4.7, 4.12, 4.29, 4.32_
   - [ ] 7.6 Battery measurement with the real monitor (MVP)
     - Verify in this task PoC-3: a 2 to 3 hour baseline against the chosen interval; record results. Fallback: longer interval or screen-on polling. Repeated at the end in 13.8.
     - _Requirements: 4.3_
@@ -437,8 +449,20 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Verify in this task PoC-10 (checklist only): per-app battery optimization, adaptive battery, power saving, and any Moto-specific setting that stops the service or hides notifications. Output: a short device setup guide for the demo and the README. Fallback: document the behavior.
     - _Requirements: 15.6_
   - [ ] 7.8 Unit tests: `MonitorLoop` and event mapping (MVP)
-    - Fake `UsageEventsSource` and `Clock`.
-    - _Requirements: 4.4, 4.7, 4.10_
+    - Fake `UsageEventsSource` and `Clock`. Also: `DetectionStatus` truth table (fresh heartbeat, stale heartbeat, no service, Restricted, permission missing) with the staleness limit injected, and the idempotent boot handler. Device-only behavior (restart paths, Restricted, exit reasons) is verified manually on the reference device and recorded, never assumed.
+    - _Requirements: 4.4, 4.7, 4.10, 4.26, 4.27, 4.32, 4.35_
+  - [ ] 7.10 `HeartbeatStore` and `DetectionStatus` with a staleness parameter (MVP; HOLD until the owner reviews the increments)
+    - `HeartbeatStore` in `:app` (DataStore or the `MonitorCheckpoint` row): one timestamp, written by the Monitor_Service at most once per polling tick, no usage data, no package names, no Intention text. `DetectionStatus` is a pure function (JVM-testable) of heartbeat age, foreground-service-running flag, Restricted flag and permission state, with the staleness limit injected as a parameter `[PENDING: implementation]` (provisional proposal: 3 x polling interval, at least 30 s in normal mode). Detection is inactive when the heartbeat is older than the limit or no FUGA foreground service runs; it never depends on the result of `startForeground()`.
+    - Source: PoC-4 provisional (D10 open): the heartbeat age is the signal that stayed truthful when the system refused `startForeground()` without an exception.
+    - Required property test (Kotest property, at least 100 iterations): **Property 28: detection status derives from heartbeat age and permissions**. **Validates: Requirements 4.26 to 4.35, 3.8**
+    - _Requirements: 4.26, 4.27, 4.35, 3.8_
+  - [ ] 7.11 "Restricted" background setting: detection and explanation (MVP; HOLD until the owner reviews the increments)
+    - Detect the explicit "Restricted" setting (`ActivityManager.isBackgroundRestricted()`, API inferred from documentation, not yet tested on the device) behind `PermissionChecker`. Show the state "Restricted" on the home screen with a neutral explanation that the setting stops detection and an action that opens the app settings in Android Settings. Distinguish it from battery optimization (default, compatible with detection in the measured runs, voluntary exemption per D12). Never blocks use.
+    - Verify on the reference device before trusting the API result; record it. D12 stays open.
+    - _Requirements: 3.8, 4.33, 4.35_
+  - [ ] 7.12 `ApplicationExitInfo` reader (MVP; HOLD until the owner reviews the increments)
+    - When the app is opened, read the last process exit reason (`ActivityManager.getHistoricalProcessExitReasons`, inferred API, not yet tested) and use it only to explain in neutral words why detection stopped. Store no package names and no usage data; log nothing sensitive. Where the system provides no reason, show the state without an explanation.
+    - _Requirements: 4.34_
   - [ ]* 7.9 Write property test for non-observed apps
     - **Property 15: No data of non-observed apps reaches the domain**
     - **Validates: Requirements 4.10, 13.5**
@@ -450,10 +474,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - D17 final value from PoC-7 (1.7). D18 values (closed) are wired as injected parameters within the documented ranges.
     - _Requirements: 7.2, 8.3, 8.7, 8.10_
   - [ ] 8.2 `NotificationPublisher` (MVP)
-    - Blocked by PoC-7 for the channel importance and truncation behavior. Actions "View options", "Later", "Not now"; detect blocked notifications; no forced channel, no retry for heads-up.
+    - Blocked by PoC-7 for the channel importance and truncation behavior. Actions "View options", "Later", "Not now"; detect blocked notifications; no forced channel, no retry for heads-up. The PoC-7 derived behavior is split into 8.12 to 8.16 (HOLD): channel, deliverability check, truncation and BigText, expiry, reconciliation.
     - _Requirements: 7.1, 7.2, 7.3, 7.12, 7.13, 7.14_
   - [ ] 8.3 `InvitationCoordinator` (MVP)
-    - Decide, then record in a transaction, then publish (DD5). 500 ms provider budget (value from PoC-2 as closed in 1.7); provider error or timeout writes nothing and changes no counter; `reconcilePending`.
+    - Decide, then record in a transaction, then publish (DD5). 500 ms provider budget (value from PoC-2 as closed in 1.7); provider error or timeout writes nothing and changes no counter; `reconcilePending` is detailed in 8.15 (HOLD).
     - _Requirements: 4.5, 7.1, 10.1, 16.6_
   - [ ] 8.4 `ActionReceiver` (MVP)
     - "Later" (fixed 60-minute Pause, not configurable) and "Not now" (Rejection) with one tap and no confirmation.
@@ -462,7 +486,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Up to 3 alternatives, "Other options", "Later", "Not now", a neutral message and `closed_no_intention` when no alternative remains. The open-app button is STRETCH (14.4).
     - _Requirements: 7.5, 7.6, 7.7, 7.15, 14.6_
   - [ ] 8.6 Expiry of ignored Invitations (MVP)
-    - Blocked by PoC-7 for the expiry time. Fallback: a sweep that closes pending Invitations as "ignored" if the system does not deliver the dismissal.
+    - Blocked by PoC-7 for the expiry time (the system mechanism is task 8.14, HOLD). Fallback: a sweep that closes pending Invitations as "ignored" if the system does not deliver the dismissal.
     - _Requirements: 7.11, 8.7_
   - [ ] 8.7 Limits and Pause settings (MVP)
     - Daily cap (1 to 6, default 3), quiet hours duration (1 to 12 hours, default 22:00 to 08:00), Person-chosen Pause (15 to 240 minutes or until the end of the day), cancel Pause, Pause shown on home, spacing text. "Later" stays fixed at 60 minutes and is not a setting. No way to turn limits off.
@@ -470,10 +494,25 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 8.8 Wire `MonitorLoop` to `InvitationCoordinator` (MVP)
     - _Requirements: 4.4, 7.1_
   - [ ] 8.9 Unit tests: coordinator (MVP)
-    - Order decide, record, publish; "not delivered" only when notifications are blocked; provider error leaves no record.
-    - _Requirements: 7.12, 8.2, 16.6_
+    - Order decide, record, publish; "not delivered" only when notifications are blocked; provider error leaves no record. Also, with fakes: `isDeliverable` false records "not delivered" without a Rejection and posts nothing; body truncation at 160 characters with the Intention early in the body; a delete intent and a swipe both finalize "ignored"; `reconcilePending` ignores ids FUGA did not post. Heads-up, lock screen, DND and finger taps stay manual checks on the device.
+    - _Requirements: 7.3, 7.11, 7.12, 7.17, 7.18, 8.2, 16.6_
   - [ ]* 8.10 UI Automator tests for the notification
     - _Requirements: 7.1, 7.5, 14.5_
+  - [ ] 8.12 Invitation channel at DEFAULT importance, silent (MVP; HOLD until the owner reviews the increments)
+    - Create the Invitation channel at `IMPORTANCE_DEFAULT` with `setSound(null)` and `enableVibration(false)`; never rely on heads-up (seen only at HIGH or with user-enabled banners, suppressed by DND and screen off). A channel the Person changed is kept as is; FUGA does not force it back (choosing "Default" in system settings re-enables the default sound, a known platform behavior). The persistent service notification uses a separate minimum-importance channel. D17 stays open.
+    - _Requirements: 7.2, 7.13, 7.19_
+  - [ ] 8.13 `isDeliverable` check before posting (MVP; HOLD until the owner reviews the increments)
+    - Before `notify()`, check `NotificationManagerCompat.areNotificationsEnabled()` and the channel importance (`notify()` is silently dropped otherwise; on API 36 the app toggle also revokes `POST_NOTIFICATIONS`). If not deliverable, record "not delivered" (not a Rejection), post nothing and use no substitute alert.
+    - _Requirements: 7.12, 3.2_
+  - [ ] 8.14 Expiry with `setTimeoutAfter` and a delete intent (MVP; HOLD until the owner reviews the increments)
+    - Publish each Invitation with `setTimeoutAfter(expiry)` and a delete `PendingIntent` (explicit, immutable, unique request code). On the reference device the delete intent fired within 0.1 s for 15 s to 30 min, also with the process killed and under DND; a swipe fires the same intent. Both record "ignored" and count as a Rejection; only the first response is kept. The expiry value stays `[PENDING: PoC-7]`.
+    - _Requirements: 7.11, 8.7_
+  - [ ] 8.15 `reconcilePending` with `getActiveNotifications()` (MVP; HOLD until the owner reviews the increments)
+    - When the Monitor_Service starts (and in the periodic sweep), reconcile pending Invitations with `getActiveNotifications()`: a pending Invitation whose notification is gone and whose expiry has passed is finalized as "ignored" (force-stop removes notifications without a callback). Act only on notification ids FUGA posted; ignore any other id (an automatic group summary with id 0 appeared with 3 or more active notifications).
+    - _Requirements: 7.17, 7.18, 7.11_
+  - [ ] 8.16 Body truncation to 160 characters and `BigTextStyle` (MVP; HOLD until the owner reviews the increments)
+    - FUGA truncates the body to 160 characters itself (the platform never cuts) using the domain renderer, and uses `BigTextStyle` so the expanded view shows the full text. The Intention goes early in the body (the collapsed view shows about 40 characters). Publication within 2 s and options screen within 2 s stay as targets (measured well below with a warm process).
+    - _Requirements: 7.3, 7.1, 7.5_
   - [ ] 8.11 Checkpoint: ensure all tests pass, ask the user if questions arise
     - Confirm the chain detection, invitation, intention works on the device before adding NFC.
 
@@ -493,7 +532,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - List, edit name, change Intention, delete (the confirmation says previous Arrivals are kept), NFC state text, proximity-only statement.
     - _Requirements: 3.6, 9.7, 9.8, 9.11, 9.14_
   - [ ] 9.5 Arrival link and arrival message (MVP)
-    - Link rule per DD3 (closed): an Arrival within 60 minutes after the acceptance response is linked to the most recent accepted Invitation; a later Arrival is kept as an independent record. A6 behavior per 3.1 (after a Space is deleted its previous Arrivals stay, with time and "Space removed"). Neutral 2 s message with the Space name. An Arrival is never presented as proof of activity.
+    - `ArrivalLinker` exists in `:domain` (8 Nov 2026, covered by `NfcTest`); this task wires it to the repositories. Link rule per DD3 (closed): an Arrival within 60 minutes after the acceptance response is linked to the most recent accepted Invitation; a later Arrival is kept as an independent record. A6 behavior per 3.1 (after a Space is deleted its previous Arrivals stay, with time and "Space removed"). Neutral 2 s message with the Space name. An Arrival is never presented as proof of activity.
     - _Requirements: 7.7, 9.4, 9.8, 9.17, 10.16_
   - [ ] 9.6 Tests: Spaces and Arrivals (MVP)
     - Payload parsing, unregistered token, invalid format, write failure saves nothing, Arrival without an Invitation, Space deletion keeps previous Arrivals (A6).
@@ -703,6 +742,33 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Submit on 2 or 3 December and keep the confirmation. Do not change features after submission.
     - _Requirements: hackathon compliance (deadline)_
 
+## Visible increments (owner order, 8 Nov 2026)
+
+The owner wants to see the app grow in visible steps on the Motorola. The order below is the owner's order and takes precedence over the numeric order of the tasks for the work it covers. The increments reuse the task list: each row names the tasks (or the part of a task) delivered. A task is marked done only when all of its own text is covered; partial progress is written in the task text. Technical dependencies in the Task Dependency Graph still apply.
+
+**Procedure for every increment:** (1) build `:app`; (2) install on the Motorola Edge 60 Fusion; (3) show the visible screen to the owner; (4) run the related tests (`:domain:test` and the `:app` unit tests of the increment); (5) update `tasks.md` (checkboxes and notes); (6) stop for the owner's review. Do not start the next increment before the owner approves.
+
+**Rules**
+- Where the real integration does not exist yet, use a fake or in-memory repository or adapter, kept behind the interfaces of the technical conventions (`AppCatalog`, `NfcSpaceManager`, repositories). A fake is a debug or test implementation and is never presented as real.
+- Never simulate that `UsageEvents`, the foreground service or NFC work. Without a service the home screen shows "Detection stopped" (or "Permission missing"), never "Active". No physical NFC is read or written.
+- Persistence the increment promises (Intentions, Observed_Apps, Spaces, settings) is real (Room and DataStore) once task 2.4 and 3.2 exist; only the missing platform integrations are faked.
+- Any sample records for the History exist only in a debug build or a test, are marked as sample data, and never ship in `release` (task 11 forbids pre-loaded sample data in Demo_Mode).
+- Strings are externalized from the first screen (EN default, ES), no user-visible literals in code, neutral vocabulary (Intention, Invitation, Space, Arrival).
+- HOLD tasks (7.10 to 7.12, 7.5, 8.12 to 8.16, derived from PoC-4 and PoC-7) are not integrated into the build before the owner reviews these increments.
+- Not yet: 7-day statistics (14.3), AI of any kind, widget, selective encryption (14.1, 14.2). No PoC-8 (1.6) until the NFC tags arrive on 9 November 2026.
+
+| Increment | Visible result on the device | Tasks (or part) | Fakes and limits | Status |
+|---|---|---|---|---|
+| A. Domain | `:domain` implemented and tested on the JVM | 4.1 to 4.29, 4.32 to 4.34 | Not visible. 4.30 (Property 20) and 4.31 (Property 21) stay pending | Done 8 Nov 2026 (d1c26e3, 88 tests) |
+| B. `:app` structure | App opens with System, Light and Dark themes, English and Spanish, main navigation, externalized strings and accessibility basics | 2.1, 2.2, 2.3, 2.4 (empty database and DataStore), 2.5, 2.7; from task 12: 12.1, 12.2, 12.3, 12.4, 12.5 (palette and contrast test), 12.7; accessibility basics of 14.x checked later in 13.2 and 13.3 | `Clock` real; no feature screens yet; 12.6 and 12.8 follow when the strings exist | Pending |
+| C. Onboarding, permissions, Home | First launch, one screen per permission, permission states, Home with the "No active Intention" state and the "Detection stopped" state, and a button to set an Intention | 5.1, 5.2, 5.3, 5.4 (with a fake detection-status source), 5.6; part of 5.5 | Permission states are real (`PermissionChecker`); "Detection stopped" is shown because no service exists; the button opens increment D. 7.4, 7.10 to 7.12 stay on HOLD | Pending |
+| D. Intentions | Create, archive, reactivate, delete with confirmation, at most 5 active, 80 characters, persisted locally | 3.2 and 3.3 (Intention entity), 3.4 (`IntentionRepository`), 6.4, 6.6 (Intention part); optional 4.30 | Real Room; the domain `IntentionValidator` is used as is | Pending |
+| E. Observed apps | List of apps (simulated first), selection, per-app Threshold, optional preferred Intention | 6.1 (`FakeAppCatalog` first, real `<queries>` list afterwards), 6.2, 6.3, 3.4 (`ObservedAppRepository`), 6.6 (app part) | Simulated app list is labelled as such in debug; nothing is detected. 6.5 and PoC-9 wait for the real catalog | Pending |
+| F. Spaces | Register and delete a Space, name validation, NFC state text | 9.4, the registration UI part of 9.2, 3.4 (`SpaceRepository`) | `FakeNfcSpaceManager` behind `NfcSpaceManager` (9.1); no physical NFC, no write, no read. 9.3, 9.5 and PoC-8 (1.6) wait for the tags | Pending |
+| G. History | Empty state, simulated records, 90-day retention, manual delete-all with confirmation | 10.1, 10.2, 10.3, 10.4, 3.5 (History repositories), 3.6 (`RetentionJob`), 10.6 | Simulated records only in debug and marked as sample; real records come with task 8 | Pending |
+| H. Settings | Limits, quiet hours, Pause, language, theme, privacy text, demo mode | 8.7 (limits and Pause UI over `LimitsSettings.validate` and `LimitsPolicy`), 12.3 and 12.4 (language and theme), rest of 5.5 (privacy), 11.1 to 11.4 (demo-mode settings and indicator) | Demo mode changes only stored values and the indicator; no detection runs. Limits can never be turned off | Pending |
+
+After increment H and the owner's review, the HOLD tasks and the real chain (tasks 7 and 8, then 9 with the tags) are scheduled. The Cut plan and the calendar are reviewed at that point.
 ## Cut plan
 
 **Status: the order below is a proposal and awaits approval.** The demo chain (detection, invitation, intention, NFC Arrival, neutral record) and the Intervention_Limits are never cut. Any cut of an MVP requirement also needs a matching edit in `requirements.md`.
@@ -734,11 +800,11 @@ Never cut: tasks 4 (required tests), 8.2 to 8.5, 8.9, 9.3, 10.1 to 10.3, 12.4, 1
 |---|---|
 | R1 Observed apps and Threshold | 1.7, 2.5, 3.4, 3.7, 4.8, 6.1, 6.2, 6.3, 6.5, 6.6, 6.7, 6.8 |
 | R2 Onboarding and permissions | 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 16.2 |
-| R3 States without permission | 5.1, 5.3, 5.4, 5.6, 7.4, 9.1, 9.4 |
-| R4 Monitoring and Sessions | 1.2, 1.3, 1.4, 1.7, 6.2, 4.3, 4.23, 4.32, 4.33, 7.1 to 7.9, 8.3, 8.8, 13.1, 13.8 |
+| R3 States without permission | 5.1, 5.3, 5.4, 5.6, 7.4, 7.11, 8.13, 9.1, 9.4 |
+| R4 Monitoring and Sessions | 1.2, 1.3, 1.4, 1.7, 6.2, 4.3, 4.23, 4.32, 4.33, 7.1 to 7.12, 8.3, 8.8, 13.1, 13.8 |
 | R5 Intentions | 3.4, 4.8, 4.29, 4.30, 6.4, 6.6, 6.8 |
 | R6 InsightEngine | 4.1, 4.2, 4.5, 4.6, 4.7, 4.10, 4.13 to 4.16, 4.22, 4.24, 4.25, 12.6 |
-| R7 Invitations | 1.5, 4.5, 8.1 to 8.6, 8.9, 8.10, 9.5, 14.4 |
+| R7 Invitations | 1.5, 4.5, 8.1 to 8.6, 8.9, 8.10, 8.12 to 8.16, 9.5, 14.4 |
 | R8 Intervention limits | 4.4, 4.16 to 4.21, 4.26, 4.31, 8.1, 8.7, 11.2, 13.9 |
 | R9 Spaces and Arrival | 1.6, 3.1, 4.9, 4.28, 9.1 to 9.7, 13.4 |
 | R10 History | 3.1, 3.2, 3.5, 3.6, 3.8, 3.9, 10.1 to 10.7, 14.3 |
@@ -746,7 +812,7 @@ Never cut: tasks 4 (required tests), 8.2 to 8.5, 8.9, 9.3, 10.1 to 10.3, 12.4, 1
 | R12 Offline operation | 2.6, 13.4, 13.5, 13.6, 18.1 |
 | R13 Privacy and security | 2.4 to 2.7, 5.5, 7.1, 7.9, 13.5 to 13.7, 14.1, 14.2, 16.3, 0.15 |
 | R14 Accessibility | 2.3, 5.7, 6.8, 8.4, 8.5, 8.10, 9.7, 12.5, 12.8, 13.2, 13.3 |
-| R15 Platform compatibility | 1.4, 2.1, 2.5, 5.1, 5.3, 7.7, 15.5, 0.18 |
+| R15 Platform compatibility | 1.4, 2.1, 2.5, 5.1, 5.3, 7.2, 7.7, 15.5, 0.18 |
 | R16 InsightProvider, AI outside MVP | 2.6, 4.6, 8.3, 8.9, 16.5 |
 | R17 Localization and appearance | 2.3, 3.5, 4.5, 4.27, 12.1 to 12.9, 15.1 |
 
@@ -762,13 +828,14 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 
 - Tasks marked `*` are optional. Do not implement them when running the mandatory tasks.
 - Execution order differs from numbering in two places: 14 (STRETCH) runs before 13 and 15 because it must finish before the 26 November freeze, and 0.16, 0.17 and 0.18 run later than their position (after 2.5, and in the 2 to 3 December window). Within task 0, the first commit (0.8), the repository (0.10), the remote (0.11) and the push (0.12) are done; the pending checks 0.13, 0.14, 0.15 and 0.19 can run now. The owner keeps the repository private until 0.17.
-- Properties 15, 17, 18, 22, 23 and 24 are placed in the increment where the component they test exists (7, 3, 3, 11, 10, 6). Properties 1 to 10, 14, 25, 26 and 27 are required; the rest are optional. Properties 26 and 27 are required because they protect the SessionTracker input handling (cursor-boundary deduplication and batch-before-Threshold), where an error would create false or missed detections.
+- Properties 15, 17, 18, 22, 23 and 24 are placed in the increment where the component they test exists (7, 3, 3, 11, 10, 6). Properties 1 to 10, 14, 25, 26, 27 and 28 are required (Property 28 in 7.10); the rest are optional. Properties 26 and 27 are required because they protect the SessionTracker input handling (cursor-boundary deduplication and batch-before-Threshold), where an error would create false or missed detections.
 - Property 25 and R17 had no task in the earlier plan; both now have tasks.
 - Deduplication coverage: tasks 4.32 and 4.33 and the property tests (Properties 26 and 27) cover deduplication. Repeated events at the cursor boundary are removed, and legitimate events with the same timestamp but a different type, package or class are kept. These tasks are not cut.
 - Contradictions found in the source documents: the earlier plan assigned the 500 ms and 2 s measurements to PoC-10, which now only holds the manufacturer checklist (moved to PoC-2 and PoC-7); R16 is labeled MVP while 16.7 to 16.10 are FUTURE; `design.md` names `TemplateCatalog` where this plan adds a `TemplateSource` interface behind it (to be aligned in the design); `poc-plan.md` still describes the PoC project as disposable while `:demo-feed` is kept (see 1.1).
 - Interpretation recorded: "Later" is a fixed 60-minute Pause; the 15 to 240 minute range applies to Person-chosen Pauses.
 - Open assumptions: the hook scripts live in `.kiro/hooks/scripts/`; the `domain-tests` hook needs a top-level `domain/` directory; `privacy-check` scans every `src/main`, including `:demo-feed`, which must stay free of `INTERNET`, URLs and secrets (a future online variant lives in `src/online`, excluded by path); the remote is https://github.com/camilo-atb/FUGA.git (private; connected and pushed on 7 November, verified with `git ls-remote`) and `gh` is optional and not installed; dates are estimates.
 - Decision gates are listed as tasks only to stop progress without approval.
+- Dependency graph (8 Nov 2026): completed tasks (1.4, 1.5 and the done 4.x tasks) are removed from the waves, as were 0.1 to 0.8 and 1.1 to 1.3 before; the empty waves were dropped and the wave ids renumbered to stay contiguous. New tasks 7.10 to 7.12 and 8.12 to 8.16 are placed after the tasks whose files they extend (7.2, 7.3, 8.2, 8.3). 7.4 moved one wave later because it consumes 7.10 to 7.12. The graph keeps technical order; the owner order of the visible increments is a separate overlay.
 
 ## Task Dependency Graph
 
@@ -776,7 +843,7 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 {
   "waves": [
     { "id": 0, "tasks": ["0.9", "0.13", "0.14", "0.15", "0.19"] },
-    { "id": 1, "tasks": ["1.4", "1.5", "1.6"] },
+    { "id": 1, "tasks": ["1.6"] },
     { "id": 2, "tasks": ["1.7"] },
     { "id": 3, "tasks": ["1.8"] },
     { "id": 4, "tasks": ["2.1"] },
@@ -787,70 +854,64 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
     { "id": 9, "tasks": ["3.3", "3.4"] },
     { "id": 10, "tasks": ["3.5", "3.6"] },
     { "id": 11, "tasks": ["3.7", "3.8", "3.9"] },
-    { "id": 12, "tasks": ["4.1"] },
-    { "id": 13, "tasks": ["4.2"] },
-    { "id": 14, "tasks": ["4.3", "4.4", "4.5", "4.8", "4.9"] },
-    { "id": 15, "tasks": ["4.6"] },
-    { "id": 16, "tasks": ["4.7"] },
-    { "id": 17, "tasks": ["4.10", "4.11", "4.12"] },
-    { "id": 18, "tasks": ["4.13", "4.14", "4.15", "4.16", "4.17", "4.18", "4.19", "4.20", "4.21", "4.22", "4.23", "4.24", "4.25", "4.26", "4.27", "4.28", "4.29", "4.30", "4.31", "4.32", "4.33"] },
-    { "id": 19, "tasks": ["5.1", "5.2"] },
-    { "id": 20, "tasks": ["5.3"] },
-    { "id": 21, "tasks": ["5.4"] },
-    { "id": 22, "tasks": ["5.5"] },
-    { "id": 23, "tasks": ["5.6", "5.7"] },
-    { "id": 24, "tasks": ["6.1", "6.4"] },
-    { "id": 25, "tasks": ["6.2"] },
-    { "id": 26, "tasks": ["6.3", "6.5"] },
-    { "id": 27, "tasks": ["6.6", "6.7", "6.8"] },
-    { "id": 28, "tasks": ["7.1", "7.2"] },
-    { "id": 29, "tasks": ["7.3"] },
-    { "id": 30, "tasks": ["7.4", "7.5", "7.6", "7.7"] },
-    { "id": 31, "tasks": ["7.8", "7.9"] },
-    { "id": 32, "tasks": ["8.1"] },
-    { "id": 33, "tasks": ["8.2"] },
-    { "id": 34, "tasks": ["8.3"] },
-    { "id": 35, "tasks": ["8.4", "8.5"] },
-    { "id": 36, "tasks": ["8.6", "8.7"] },
-    { "id": 37, "tasks": ["8.8"] },
-    { "id": 38, "tasks": ["8.9", "8.10"] },
-    { "id": 39, "tasks": ["9.1"] },
-    { "id": 40, "tasks": ["9.2"] },
-    { "id": 41, "tasks": ["9.3"] },
-    { "id": 42, "tasks": ["9.4"] },
-    { "id": 43, "tasks": ["9.5"] },
-    { "id": 44, "tasks": ["9.6", "9.7"] },
-    { "id": 45, "tasks": ["10.1"] },
-    { "id": 46, "tasks": ["10.2", "10.5"] },
-    { "id": 47, "tasks": ["10.3", "10.4"] },
-    { "id": 48, "tasks": ["10.6", "10.7"] },
-    { "id": 49, "tasks": ["11.1"] },
-    { "id": 50, "tasks": ["11.2", "11.3"] },
-    { "id": 51, "tasks": ["11.4"] },
-    { "id": 52, "tasks": ["11.5", "11.6"] },
-    { "id": 53, "tasks": ["12.1"] },
-    { "id": 54, "tasks": ["12.2", "12.3", "12.4", "12.5"] },
-    { "id": 55, "tasks": ["12.6", "12.7", "12.8", "12.9"] },
-    { "id": 56, "tasks": ["14.1", "14.3", "14.4"] },
-    { "id": 57, "tasks": ["14.2"] },
-    { "id": 58, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] },
-    { "id": 59, "tasks": ["13.9"] },
-    { "id": 60, "tasks": ["15.1", "15.2", "15.3"] },
-    { "id": 61, "tasks": ["15.4"] },
-    { "id": 62, "tasks": ["15.5"] },
-    { "id": 63, "tasks": ["16.1", "16.2", "16.3", "16.4", "16.5", "16.6", "16.7"] },
-    { "id": 64, "tasks": ["17.1"] },
-    { "id": 65, "tasks": ["17.2"] },
-    { "id": 66, "tasks": ["17.3"] },
-    { "id": 67, "tasks": ["17.4"] },
-    { "id": 68, "tasks": ["17.5"] },
-    { "id": 69, "tasks": ["16.8"] },
-    { "id": 70, "tasks": ["18.1"] },
-    { "id": 71, "tasks": ["0.17"] },
-    { "id": 72, "tasks": ["0.18"] },
-    { "id": 73, "tasks": ["18.2", "18.3"] },
-    { "id": 74, "tasks": ["18.4"] },
-    { "id": 75, "tasks": ["18.5"] }
+    { "id": 12, "tasks": ["4.30", "4.31"] },
+    { "id": 13, "tasks": ["5.1", "5.2"] },
+    { "id": 14, "tasks": ["5.3"] },
+    { "id": 15, "tasks": ["5.4"] },
+    { "id": 16, "tasks": ["5.5"] },
+    { "id": 17, "tasks": ["5.6", "5.7"] },
+    { "id": 18, "tasks": ["6.1", "6.4"] },
+    { "id": 19, "tasks": ["6.2"] },
+    { "id": 20, "tasks": ["6.3", "6.5"] },
+    { "id": 21, "tasks": ["6.6", "6.7", "6.8"] },
+    { "id": 22, "tasks": ["7.1", "7.2"] },
+    { "id": 23, "tasks": ["7.3"] },
+    { "id": 24, "tasks": ["7.5", "7.6", "7.7", "7.10", "7.11", "7.12"] },
+    { "id": 25, "tasks": ["7.4", "7.8", "7.9"] },
+    { "id": 26, "tasks": ["8.1"] },
+    { "id": 27, "tasks": ["8.2"] },
+    { "id": 28, "tasks": ["8.3", "8.12"] },
+    { "id": 29, "tasks": ["8.4", "8.5", "8.13"] },
+    { "id": 30, "tasks": ["8.6", "8.7", "8.16"] },
+    { "id": 31, "tasks": ["8.8", "8.14"] },
+    { "id": 32, "tasks": ["8.9", "8.10", "8.15"] },
+    { "id": 33, "tasks": ["9.1"] },
+    { "id": 34, "tasks": ["9.2"] },
+    { "id": 35, "tasks": ["9.3"] },
+    { "id": 36, "tasks": ["9.4"] },
+    { "id": 37, "tasks": ["9.5"] },
+    { "id": 38, "tasks": ["9.6", "9.7"] },
+    { "id": 39, "tasks": ["10.1"] },
+    { "id": 40, "tasks": ["10.2", "10.5"] },
+    { "id": 41, "tasks": ["10.3", "10.4"] },
+    { "id": 42, "tasks": ["10.6", "10.7"] },
+    { "id": 43, "tasks": ["11.1"] },
+    { "id": 44, "tasks": ["11.2", "11.3"] },
+    { "id": 45, "tasks": ["11.4"] },
+    { "id": 46, "tasks": ["11.5", "11.6"] },
+    { "id": 47, "tasks": ["12.1"] },
+    { "id": 48, "tasks": ["12.2", "12.3", "12.4", "12.5"] },
+    { "id": 49, "tasks": ["12.6", "12.7", "12.8", "12.9"] },
+    { "id": 50, "tasks": ["14.1", "14.3", "14.4"] },
+    { "id": 51, "tasks": ["14.2"] },
+    { "id": 52, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] },
+    { "id": 53, "tasks": ["13.9"] },
+    { "id": 54, "tasks": ["15.1", "15.2", "15.3"] },
+    { "id": 55, "tasks": ["15.4"] },
+    { "id": 56, "tasks": ["15.5"] },
+    { "id": 57, "tasks": ["16.1", "16.2", "16.3", "16.4", "16.5", "16.6", "16.7"] },
+    { "id": 58, "tasks": ["17.1"] },
+    { "id": 59, "tasks": ["17.2"] },
+    { "id": 60, "tasks": ["17.3"] },
+    { "id": 61, "tasks": ["17.4"] },
+    { "id": 62, "tasks": ["17.5"] },
+    { "id": 63, "tasks": ["16.8"] },
+    { "id": 64, "tasks": ["18.1"] },
+    { "id": 65, "tasks": ["0.17"] },
+    { "id": 66, "tasks": ["0.18"] },
+    { "id": 67, "tasks": ["18.2", "18.3"] },
+    { "id": 68, "tasks": ["18.4"] },
+    { "id": 69, "tasks": ["18.5"] }
   ]
 }
 ```
