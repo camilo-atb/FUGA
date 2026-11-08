@@ -89,7 +89,17 @@ Facts observed on the development machine. They are observed, not guaranteed.
 - **Failure criterion.** A frequent scenario (app switch, screen off) cannot be reconstructed without ambiguity, or the 30-second tolerance or the screen-off rule cannot be applied from the events.
 - **Impact if it fails and fallback.** **Blocking product risk.** `queryEvents` does not reconstruct Sessions reliably: fall back to coarser detection (accumulated foreground time per window) and reframe the demo. D2 closes with the less precise rules, and the tolerance and screen-off targets are revised with the owner's approval.
 - **Estimated effort (estimate, not verified).** 0.5 to 1 day.
-- **Result.** Pending: not executed.
+- **Result.** Executed on 2026-11-07, see "Results" below. Not executed: lock-screen cases, real calls, other devices.
+
+#### Results (PoC-1, executed 2026-11-07, provisional, D2 stays open)
+
+Full sheet: `poc/results/poc-1-usage-events.md`. Reference device, Android 16, screen lock removed, only `:demo-feed` observed.
+- Delivered event types: `ACTIVITY_RESUMED/PAUSED/STOPPED`, `SCREEN_INTERACTIVE/NON_INTERACTIVE`, `STANDBY_BUCKET_CHANGED`, `NOTIFICATION_SEEN/INTERRUPTION`, `FOREGROUND_SERVICE_START/STOP`, `USER_INTERACTION`. `KEYGUARD_*` not delivered (no lock; not measured with a lock).
+- Reconstruction vs scripted ground truth: 51 sessions, duration error median 30 ms, p95 200 ms, max 204 ms. Tolerance applied from timestamps: gaps of 10, 25 and 28 s continued (3/3 each); 30.2, 32, 35 and 45 s split (3/3 each). Screen off ends the Session (PAUSED of the app arrives about 0.5 s after the screen-off event).
+- Shade and quick settings produce no leave event; recents and dialer UI do. A real incoming call cannot be simulated with adb: not measured.
+- Force-stopping the Observed_App produces `ACTIVITY_STOPPED` without `ACTIVITY_PAUSED` (5/5), so a tracker needs an extra leave rule.
+- Reader restart (clean stop and process kill, 5 each): no loss for Observed_App or screen events; exactly one boundary duplicate per resume; the cursor persisted across `am force-stop`.
+- Retention: oldest event returned 229.85 h (9.6 days); nothing older than 10 days. Single device.
 
 ### PoC-2: detection latency
 
@@ -112,7 +122,17 @@ Facts observed on the development machine. They are observed, not guaranteed.
 - **Failure criterion.** The latency at the viable interval exceeds what keeps the demo or the meaning of "during the session" credible, or no polling interval compatible with the 15-second Demo Threshold exists.
 - **Impact if it fails and fallback.** If no interval fits the 15-second Demo Threshold, raise the Demo Threshold to a value the viable interval supports. Raise the default Threshold and explain the latency in the demo if the latency also affects normal values. If the required interval is costly, see PoC-3. If a 500 ms target fails, replace it by the measured value (requirements review).
 - **Estimated effort (estimate, not verified).** 0.5 day.
-- **Result.** Pending: not executed.
+- **Result.** Executed in part on 2026-11-07, see "Results" below. Room write and provider call: not measured (not built).
+
+#### Results (PoC-2, executed 2026-11-07, provisional, D2 stays open)
+
+Full sheet: `poc/results/poc-2-latency.md`. Screen on, AC powered, battery 79 to 80 %, Doze ACTIVE.
+- Threshold 15 s, latency (ms) median / max by interval: 250: 131 / 242; 1 000: 348 / 977; 2 000: 1 459 / 1 793; 5 000: 1 842 / 4 679; 10 000: 5 517 / 9 747; 15 000: 10 170 / 14 495; 30 000: 13 458 / 26 064 (n = 7); 60 000: 39 534 / 59 740 (n = 5). n = 10 otherwise. Latency is bounded by the interval; median is about half of it.
+- Threshold 60 s surrogate: 1 000: 594 / 913; 5 000: 2 476 / 4 600; 10 000: 4 742 / 5 292 (n = 5 each).
+- Real 15-minute Threshold: one run, detected 4 091 ms late at a 5 000 ms interval (n = 1).
+- Screen off 90 s: the foreground service kept its cadence (gaps 997 to 1 004 ms at 1 s; 4 997 to 5 003 ms at 5 s). Race with screen off 1 s before the Threshold: 0 false detections in 15 reps.
+- Demo Threshold feasibility: a viable interval exists (1 000 ms, max latency 977 ms; 2 000 ms also fits). Provisional recommendation: Demo 1 000 ms, normal 10 000 ms (pending PoC-3 and PoC-4).
+- Query cost median 5 to 12 ms. Not measured: Room write, provider call, battery cost, unplugged device, wall-clock jump.
 
 ### PoC-4: `specialUse` foreground service
 

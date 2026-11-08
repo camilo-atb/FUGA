@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document plans the work only. It contains no application code. Sources: `requirements.md` (R1 to R17), `design.md` (Properties 1 to 25, "Repository, hooks and build checks"), `decisions.md`, `poc-plan.md`, `product-brief.md`, `docs/verified-rules.md`, the steering files in `.kiro/steering/` and the hooks in `.kiro/hooks/`. Date of this plan: 7 November 2026 (Saturday).
+This document plans the work only. It contains no application code. Sources: `requirements.md` (R1 to R17), `design.md` (Properties 1 to 27, "Repository, hooks and build checks"), `decisions.md`, `poc-plan.md`, `product-brief.md`, `docs/verified-rules.md`, the steering files in `.kiro/steering/` and the hooks in `.kiro/hooks/`. Date of this plan: 7 November 2026 (Saturday).
 
 **Deadline:** 4 December 2026, 2:00 PM PT (PST, UTC-8, equal to 22:00 UTC). **Internal target:** submit on 3 December. The Submission Period started on 30 October 2026, 9:00 AM PT. Eligibility and prior work are verified facts (`docs/verified-rules.md`), not open items.
 
@@ -12,7 +12,7 @@ This document plans the work only. It contains no application code. Sources: `re
 |---|---|---|
 | Local repository files, first commit, private GitHub repository, remote and push | 7 November (done; the first commit has the real date of 7 November) | 0.4 to 0.8, 0.10 to 0.12 |
 | Repository checks | 7 to 8 November (pending) | 0.9 (optional), 0.13 to 0.15, 0.19 |
-| Critical PoCs (and `:demo-feed`) | 8 to 10 November: PoC base project and `:demo-feed` (1.1), PoC-1 and PoC-2 on 8 November, PoC-7 on 9 November, PoC-4 on 9 and 10 November, PoC-8 on 10 November | 1.1 to 1.6 |
+| Critical PoCs (and `:demo-feed`) | 8 to 10 November: PoC base project and `:demo-feed` (1.1), PoC-1 and PoC-2 on 8 November, PoC-7 on 9 November, PoC-4 on 9 and 10 November, PoC-8 on 10 November. Done 7 November: 1.1 (commit 3504158), 1.2 and 1.3 (results provisional, D2 open). Pending: 1.4 to 1.6 | 1.1 to 1.6 |
 | Decision gate | 11 November | 1.7, 1.8 |
 | Implementation | 12 to 26 November | 2 to 12, 14 (STRETCH, only after the go/no-go in 11.7) |
 | Feature freeze | 26 November | end of task 14 |
@@ -27,10 +27,10 @@ Fifteen days (12 to 26 November) for increments 2 to 12 is tight for one person.
 - Every task carries a scope label: **MVP**, **STRETCH**, **FUTURE** or **Demo infrastructure**. FUTURE items are never tasks; they appear only in "Not to build". Demo infrastructure (the `:demo-feed` app) is not a product feature and not STRETCH.
 - A top-level task is an increment that runs on the Motorola Edge 60 Fusion with Android 16 (D8) unless it is repository, documentation or submission work.
 - "Blocked by PoC-n" is used only for the critical PoCs: PoC-1 (SessionTracker and usage source), PoC-2 (polling interval and latency), PoC-4 (service type), PoC-7 (notification channel and expiry), PoC-8 (closed-app NFC). Every other dependency says "Verify in task X" and gives a fallback.
-- Decision gates still open (D2 validation, D10, D12, D17 final, D7 physical validation on API 36 only, the reconfirmation of DD1 to DD7, and D20 only if built) are listed in the Gates table. D9, the approved palette variants, the default theme, the limit ranges, the DD3 link window, D18, D23, D24 and A6 are closed and are implemented as decided. The D2 values are initial targets until PoC-1 and PoC-2 validate them. This plan closes no open decision and invents no PoC result. Every PoC is "Pending: not executed".
+- Decision gates still open (D2 validation, D10, D12, D17 final, D7 physical validation on API 36 only, the reconfirmation of DD1 to DD7, and D20 only if built) are listed in the Gates table. D9, the approved palette variants, the default theme, the limit ranges, the DD3 link window, D18, D23, D24 and A6 are closed and are implemented as decided. The D2 values are initial targets until PoC-1 and PoC-2 validate them. This plan closes no open decision and invents no PoC result. PoC-1 and PoC-2 are executed with provisional results (D2 stays open and also depends on PoC-3 and PoC-4); the other PoCs remain pending.
 - Values marked `[PENDING: ID]` in `requirements.md` are injected parameters and are never hard-coded in domain code.
-- Tasks marked `*` are optional. Properties 1 to 10, 14 and 25 and the domain unit tests are required.
-- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`). Nothing else is marked done. Tasks 0.13 to 0.15 remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
+- Tasks marked `*` are optional. Properties 1 to 10, 14, 25, 26 and 27 and the domain unit tests are required.
+- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`), plus 1.1 (PoC base project and `:demo-feed`, commit 3504158), 1.2 (PoC-1) and 1.3 (PoC-2), all done 7 November 2026 (1.2 and 1.3 executed on the reference device with provisional results; D2 stays open). Nothing else is marked done. Tasks 0.13 to 0.15 remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
 - Each task carries `_Requirements: X.Y_` or an explicit justification (hackathon compliance, repository, documentation, video).
 
 ## Gates
@@ -139,8 +139,8 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
 - [ ] 1. Critical PoCs and decision gates (MVP)
   - Increment: evidence on the Motorola Edge 60 Fusion for the five critical PoCs. PoC code is disposable and lives in a separate project or an unmerged branch. No package names or Intention text in logcat. Record every run with the template in `poc-plan.md` section 1; write "not measured" for anything not measured. PoC footage is not demo material (`poc-plan.md` section 5).
   - Not covered here: PoC-3, PoC-5, PoC-6, PoC-9, PoC-10 (verified in tasks 5, 6, 7) and PoC-11 (optional research, not scheduled).
-  - [ ] 1.1 PoC base project, building `:demo-feed` first (MVP; `:demo-feed` is Demo infrastructure)
-    - Observed environment (7 November 2026; observed, not guaranteed; record it in `poc-plan.md` as "PoC environment"): Android Studio AI-261.23567.138.2611.15646644 at `C:\Program Files\Android\Android Studio` with the bundled JBR OpenJDK 21.0.10; Android SDK at `%LOCALAPPDATA%\Android\Sdk` with platforms 34, 35, 36 and 36.1, build-tools up to 37.0.0 (35.0.0, 36.0.0, 36.1.0, 37.0.0), cmdline-tools, emulator, ndk, cmake and platform-tools (adb 37.0.0, at the SDK `platform-tools` directory). The Motorola Edge 60 Fusion (serial ZY22LRP2DG, Android 16, API 36) is connected and authorized in adb (7 November 2026). `java` and `adb` are not on PATH; `JAVA_HOME` and `ANDROID_HOME` are not set. The `run-domain-tests.ps1` hook script falls back to Android Studio's JBR when `JAVA_HOME` is unset. No Gradle project exists yet.
+  - [x] 1.1 PoC base project, building `:demo-feed` first (MVP; `:demo-feed` is Demo infrastructure; done 7 Nov 2026, commit 3504158)
+    - Observed environment (7 November 2026; observed, not guaranteed; record it in `poc-plan.md` as "PoC environment"): Android Studio AI-261.23567.138.2611.15646644 at `C:\Program Files\Android\Android Studio` with the bundled JBR OpenJDK 21.0.10; Android SDK at `%LOCALAPPDATA%\Android\Sdk` with platforms 34, 35, 36 and 36.1, build-tools up to 37.0.0 (35.0.0, 36.0.0, 36.1.0, 37.0.0), cmdline-tools, emulator, ndk, cmake and platform-tools (adb 37.0.0, at the SDK `platform-tools` directory). The reference device (Android 16, API 36) is connected and authorized in adb (7 November 2026). `java` and `adb` are not on PATH; `JAVA_HOME` and `ANDROID_HOME` are not set. The `run-domain-tests.ps1` hook script falls back to Android Studio's JBR when `JAVA_HOME` is unset. No Gradle project exists yet.
     - Owner actions: (a) enable USB debugging and authorize this computer: done (7 November 2026); (b) inventory the NFC tags in hand, recording type and capacity (needed by 1.6; pending); (c) Gradle JDK: the bundled Java 21 JBR is used only if the chosen AGP officially supports it (AGP 9.x requires JDK 17 minimum). Set `JAVA_HOME` (for example to the JBR path) or run Gradle from Android Studio, and document the AGP, Gradle and JDK combination in `docs/build-environment.md`, created by this task.
     - minSdk 29 is configured, but only API 36 is physically validated. Never claim API 29 compatibility without testing on an API 29 emulator or device.
     - Schedule: 8 November, before PoC-1 and PoC-2.
@@ -149,12 +149,14 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - `:demo-feed` (D24, approved as minimal demo infrastructure): a separate app module with its own manifest and its own scrollable screen, neutral text, no third-party marks or names, no product logic, its own `applicationId`, a separate APK, never a dependency of `:app` and never declared in the main manifest. It declares no permission (so no `INTERNET`). The PoCs and the video use this same observed app. It stays in the repository (it is not disposable); 2.1 adds `:domain` and `:app` to the same build.
     - The disposable PoC code: one module per PoC so manifests are not shared, observing `:demo-feed`. Note any manufacturer settings that change behavior as they appear; they feed PoC-10 in 7.7.
     - _Requirements: PoC section of `requirements.md` (enables 4.2, 4.9, 7.2, 9.13); video compliance (no third-party trademarks, D24)_
-  - [ ] 1.2 PoC-1: `UsageEvents` and Session reconstruction (MVP)
+  - [x] 1.2 PoC-1: `UsageEvents` and Session reconstruction (MVP; done 7 Nov 2026)
+    - Status: executed on the reference device; results provisional (poc/results/poc-1-usage-events.md, poc-2-latency.md); D2 stays open; limitations recorded.
     - Schedule: 8 November (with PoC-2, 1.3).
     - Scenarios from `poc-plan.md` (app switch, screen off, call, reader restart) and retention depth (H11). Validates the D2 initial targets: Session as continuous use of the same Observed_App, tolerance of 30 seconds for leaving and returning, and screen off ending the Session. These are targets, not measured facts.
     - Fallback if it fails: blocking product risk; coarse detection by accumulated foreground time per window and a reframed demo. Only `SessionTracker` (4.3) changes.
     - _Requirements: 4.2, 4.3, 4.10, 4.13, 4.14, 4.15, 13.6_
-  - [ ] 1.3 PoC-2: detection latency (MVP)
+  - [x] 1.3 PoC-2: detection latency (MVP; done 7 Nov 2026)
+    - Status: executed on the reference device; results provisional (poc/results/poc-1-usage-events.md, poc-2-latency.md); D2 stays open; limitations recorded.
     - Schedule: 8 November, after PoC-1.
     - Runs after PoC-1. Candidate polling intervals with repeated measurements; also time of the History write (10.1) and the provider call (16.6). Checks the risk of the D2 initial target of a 15-second Demo_Mode Threshold: the polling interval must be well below 15 seconds.
     - Fallback: raise the Demo_Mode Threshold (and, if needed, the default Threshold) and explain latency in the demo.
@@ -177,6 +179,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 1.7 Decision gate, 11 November: D2, D10, D12, D17 and D7 (MVP)
     - Runs on 11 November, after PoC-1 and PoC-2 (8 November), PoC-7 (9 November), PoC-4 (9 and 10 November) and PoC-8 (10 November).
     - Consolidate the results log in `poc-plan.md` section 4 (including the closed-app NFC result of PoC-8, recorded as evidence for 9.3). With the owner's explicit approval: validate the D2 initial targets (default Threshold 15 minutes, range 5 to 120 minutes, tolerance 30 seconds, screen off ends the Session, Demo_Mode Threshold 15 seconds) or adjust them to the PoC-1 and PoC-2 evidence; close D10 only after PoC-4 (no promise of automatic survival); confirm D12 with the PoC-4 data (the exemption is voluntary and explained first); set the final D17 value from PoC-7 (initial hypothesis: default importance, no sound, no vibration, no reliance on heads-up). D7: record that minSdk 29 is physically validated only on API 36 (Motorola Edge 60 Fusion); evaluate raising minSdk to 33 only if real incompatibilities appear; never claim full API 29 compatibility without a specific test. If a critical PoC failed, apply its fallback and review scope before task 2.
+    - D2 evidence still depends on PoC-3 and PoC-4: the PoC-1 and PoC-2 results are provisional, so D2 is not closed at this gate unless those PoCs also support it.
     - Values stay initial targets or `[PENDING]` when evidence is missing; nothing is invented.
     - _Requirements: 1.6, 4.1, 4.3, 4.9, 4.13, 4.14, 7.2, 9.13, 11.1, 15.1_
   - [ ] 1.8 Reconfirm DD1 to DD7 after the critical PoCs (MVP)
@@ -240,7 +243,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - **Validates: Requirements 10.1, 10.2, 10.14**
 
 - [ ] 4. Domain and local InsightEngine (MVP)
-  - Increment: the decision engine runs on the JVM with no device and no network. Required: Properties 1 to 10, 14 and 25 and the unit tests. Optional (`*`): Properties 11, 12, 13, 16, 19, 20, 21.
+  - Increment: the decision engine runs on the JVM with no device and no network. Required: Properties 1 to 10, 14, 25, 26 and 27 and the unit tests. Optional (`*`): Properties 11, 12, 13, 16, 19, 20, 21.
   - Not to build: AI, `android.*`, `Random`, default `Locale` or direct clock access inside the domain.
   - [ ] 4.1 Parameters: D16, D18 and D19 (MVP)
     - D16 (no Intention, no Invitation), D18 (3 Invitations per day, quiet hours 22:00 to 08:00, 60-minute "Later", three consecutive Rejections, "Not delivered" is not a Rejection) and D19 (80 characters, 5 active, 3 options) are closed. Their values still enter as injected `LimitsSettings` and `LimitRanges` (configurable only within the confirmed ranges: daily cap 1 to 6, default 3; quiet hours duration 1 to 12 hours, default 22:00 to 08:00; Person-chosen Pause 15 to 240 minutes plus "until the end of the day"; "Later" fixed at 60 minutes and not configurable; limits never turned off), never as constants in domain code. D2 values are injected too, as initial targets (default Threshold 15 minutes, range 5 to 120 minutes, tolerance 30 seconds, Demo_Mode Threshold 15 seconds) until 1.7 validates them.
@@ -250,7 +253,17 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 6.2, 6.7, 6.12_
   - [ ] 4.3 `SessionTracker` and `SessionPolicy` (MVP)
     - Blocked by PoC-1 (event list and ambiguity cases) and D2 (initial targets). The tolerance (30 seconds) is an injected parameter; a screen-off event ends the Session with no tolerance applied; switching between Observed_Apps gives each its own Session with its own tolerance. Fallback if PoC-1 fails: coarse tracker by accumulated foreground time per window.
-    - _Requirements: 4.4, 4.5, 4.7, 4.13, 4.14, 4.15, 13.6_
+    - Provisional parameters and rules (`[PROVISIONAL: PoC-1/PoC-2]`, D2 open; values injected, not hard-coded):
+      - Edge rule: Leave_Gap <= 30 000 ms continues the Session (exactly 30 000 ms continues); a longer gap ends it at the leave timestamp (4.13). Exactly 30 000 ms is not measured on the device; JVM unit tests with injected timestamps verify it.
+      - Leave events: `ACTIVITY_PAUSED`, `ACTIVITY_STOPPED` of the Observed_App, or `ACTIVITY_RESUMED` of another package, even without a prior `ACTIVITY_PAUSED` (4.19). The Observed_App is decided only from the package named in the event (4.21). The notification shade and quick settings change nothing (4.20).
+      - Screen: `SCREEN_NON_INTERACTIVE` ends the Session at its timestamp; `SCREEN_INTERACTIVE` opens nothing, the next `ACTIVITY_RESUMED` of an Observed_App does (4.14). Ignored events: `STANDBY_BUCKET_CHANGED`, `NOTIFICATION_*`, `FOREGROUND_SERVICE_*`, `USER_INTERACTION`, `KEYGUARD_*` (4.18).
+      - Duration from event timestamps only, never from the poll instant (4.17).
+      - Deduplication at the cursor boundary only: key (timestamp, type, package, class), kept only for events at the Event_Cursor timestamp and cleared when the cursor advances; events that differ in any key field are kept (4.23).
+      - The Event_Cursor is persisted on every tick (4.22) through the `MonitorCheckpoint` repository.
+      - The whole batch is processed before the Threshold check of the same tick (4.24).
+      - Ticks are scheduled with the monotonic clock (`SystemClock.elapsedRealtime`), never the wall clock (4.25); this part lives in the `:app` adapter, not in `:domain`.
+      - Demo_Mode pair (15 s Threshold, 1 s polling) is provisional (4.16).
+    - _Requirements: 4.4, 4.5, 4.7, 4.13, 4.14, 4.15, 4.16, 4.17, 4.18, 4.19, 4.20, 4.21, 4.22, 4.23, 4.24, 4.25, 13.6_
   - [ ] 4.4 `LimitsPolicy` and settings validation (MVP)
     - Order: pause, quiet hours, daily cap, Rejection spacing, one per Session. Limits can never be turned off. Ranges injected as confirmed in 4.1: daily cap 1 to 6 (default 3), quiet hours duration 1 to 12 hours (default 22:00 to 08:00), Person-chosen Pause 15 to 240 minutes or until the end of the day, "Later" fixed at 60 minutes. Three consecutive Rejections block until the next local day.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.10, 8.11, 8.12_
@@ -310,7 +323,8 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 4.23 Write property test for Session reconstruction (MVP, required)
     - Blocked by PoC-1 through 4.3.
     - **Property 14: Session reconstruction does not depend on batch slicing**
-    - **Validates: Requirements 4.4, 4.7**
+    - Property 14 also covers: the exact 30 000 ms edge (a gap of exactly 30 000 ms continues the Session), a forced close without `ACTIVITY_PAUSED` (`ACTIVITY_STOPPED` or another package's `ACTIVITY_RESUMED` marks the leave), `SCREEN_INTERACTIVE` opening no Session, and duration computed from event timestamps only.
+    - **Validates: Requirements 4.4, 4.7, 4.13, 4.14, 4.17, 4.19**
   - [ ] 4.24 Write property test for no Invitation without an Intention (MVP, required)
     - **Property 25: No Invitation without an active Intention**
     - **Validates: Requirements 6.7, 10.12**
@@ -335,7 +349,15 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ]* 4.31 Write property test for Local_Day and zone changes
     - **Property 21: Local_Day and time-zone change**
     - **Validates: Requirements 8.12, 8.3, 8.7**
-  - [ ] 4.32 Checkpoint: ensure all tests pass, ask the user if questions arise
+  - [ ] 4.32 Write property test for the cursor-boundary deduplication (MVP, required)
+    - Blocked by PoC-1 through 4.3.
+    - **Property 26: Deduplication keeps legitimate same-timestamp events**
+    - **Validates: Requirements 4.23, 4.22**
+  - [ ] 4.33 Write property test for batch-before-Threshold processing (MVP, required)
+    - Blocked by PoC-1 through 4.3.
+    - **Property 27: The whole batch is applied before the Threshold check**
+    - **Validates: Requirements 4.24, 4.14, 4.17**
+  - [ ] 4.34 Checkpoint: ensure all tests pass, ask the user if questions arise
     - Run `:domain:test`; confirm `:domain` has no `android.*` or `androidx.*` import.
 
 - [ ] 5. Onboarding and permissions (MVP)
@@ -711,7 +733,7 @@ Never cut: tasks 4 (required tests), 8.2 to 8.5, 8.9, 9.3, 10.1 to 10.3, 12.4, 1
 | R1 Observed apps and Threshold | 1.7, 2.5, 3.4, 3.7, 4.8, 6.1, 6.2, 6.3, 6.5, 6.6, 6.7, 6.8 |
 | R2 Onboarding and permissions | 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 16.2 |
 | R3 States without permission | 5.1, 5.3, 5.4, 5.6, 7.4, 9.1, 9.4 |
-| R4 Monitoring and Sessions | 1.2, 1.3, 1.4, 1.7, 6.2, 4.3, 4.23, 7.1 to 7.9, 8.3, 8.8, 13.1, 13.8 |
+| R4 Monitoring and Sessions | 1.2, 1.3, 1.4, 1.7, 6.2, 4.3, 4.23, 4.32, 4.33, 7.1 to 7.9, 8.3, 8.8, 13.1, 13.8 |
 | R5 Intentions | 3.4, 4.8, 4.29, 4.30, 6.4, 6.6, 6.8 |
 | R6 InsightEngine | 4.1, 4.2, 4.5, 4.6, 4.7, 4.10, 4.13 to 4.16, 4.22, 4.24, 4.25, 12.6 |
 | R7 Invitations | 1.5, 4.5, 8.1 to 8.6, 8.9, 8.10, 9.5, 14.4 |
@@ -738,7 +760,7 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 
 - Tasks marked `*` are optional. Do not implement them when running the mandatory tasks.
 - Execution order differs from numbering in two places: 14 (STRETCH) runs before 13 and 15 because it must finish before the 26 November freeze, and 0.16, 0.17 and 0.18 run later than their position (after 2.5, and in the 2 to 3 December window). Within task 0, the first commit (0.8), the repository (0.10), the remote (0.11) and the push (0.12) are done; the pending checks 0.13, 0.14, 0.15 and 0.19 can run now. The owner keeps the repository private until 0.17.
-- Properties 15, 17, 18, 22, 23 and 24 are placed in the increment where the component they test exists (7, 3, 3, 11, 10, 6). Properties 1 to 10, 14 and 25 are required; the rest are optional.
+- Properties 15, 17, 18, 22, 23 and 24 are placed in the increment where the component they test exists (7, 3, 3, 11, 10, 6). Properties 1 to 10, 14, 25, 26 and 27 are required; the rest are optional. Properties 26 and 27 are required because they protect the SessionTracker input handling (cursor-boundary deduplication and batch-before-Threshold), where an error would create false or missed detections.
 - Property 25 and R17 had no task in the earlier plan; both now have tasks.
 - Contradictions found in the source documents: the earlier plan assigned the 500 ms and 2 s measurements to PoC-10, which now only holds the manufacturer checklist (moved to PoC-2 and PoC-7); R16 is labeled MVP while 16.7 to 16.10 are FUTURE; `design.md` names `TemplateCatalog` where this plan adds a `TemplateSource` interface behind it (to be aligned in the design); `poc-plan.md` still describes the PoC project as disposable while `:demo-feed` is kept (see 1.1).
 - Interpretation recorded: "Later" is a fixed 60-minute Pause; the 15 to 240 minute range applies to Person-chosen Pauses.
@@ -750,83 +772,82 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 ```json
 {
   "waves": [
-    { "id": 0, "tasks": ["0.9", "0.13", "0.14", "0.15", "0.19", "1.1"] },
-    { "id": 1, "tasks": ["1.2", "1.4", "1.5", "1.6"] },
-    { "id": 2, "tasks": ["1.3"] },
-    { "id": 3, "tasks": ["1.7"] },
-    { "id": 4, "tasks": ["1.8"] },
-    { "id": 5, "tasks": ["2.1"] },
-    { "id": 6, "tasks": ["2.2", "2.3", "2.4", "2.5"] },
-    { "id": 7, "tasks": ["0.16", "2.6", "2.7"] },
-    { "id": 8, "tasks": ["3.1"] },
-    { "id": 9, "tasks": ["3.2"] },
-    { "id": 10, "tasks": ["3.3", "3.4"] },
-    { "id": 11, "tasks": ["3.5", "3.6"] },
-    { "id": 12, "tasks": ["3.7", "3.8", "3.9"] },
-    { "id": 13, "tasks": ["4.1"] },
-    { "id": 14, "tasks": ["4.2"] },
-    { "id": 15, "tasks": ["4.3", "4.4", "4.5", "4.8", "4.9"] },
-    { "id": 16, "tasks": ["4.6"] },
-    { "id": 17, "tasks": ["4.7"] },
-    { "id": 18, "tasks": ["4.10", "4.11", "4.12"] },
-    { "id": 19, "tasks": ["4.13", "4.14", "4.15", "4.16", "4.17", "4.18", "4.19", "4.20", "4.21", "4.22", "4.23", "4.24", "4.25", "4.26", "4.27", "4.28", "4.29", "4.30", "4.31"] },
-    { "id": 20, "tasks": ["5.1", "5.2"] },
-    { "id": 21, "tasks": ["5.3"] },
-    { "id": 22, "tasks": ["5.4"] },
-    { "id": 23, "tasks": ["5.5"] },
-    { "id": 24, "tasks": ["5.6", "5.7"] },
-    { "id": 25, "tasks": ["6.1", "6.4"] },
-    { "id": 26, "tasks": ["6.2"] },
-    { "id": 27, "tasks": ["6.3", "6.5"] },
-    { "id": 28, "tasks": ["6.6", "6.7", "6.8"] },
-    { "id": 29, "tasks": ["7.1", "7.2"] },
-    { "id": 30, "tasks": ["7.3"] },
-    { "id": 31, "tasks": ["7.4", "7.5", "7.6", "7.7"] },
-    { "id": 32, "tasks": ["7.8", "7.9"] },
-    { "id": 33, "tasks": ["8.1"] },
-    { "id": 34, "tasks": ["8.2"] },
-    { "id": 35, "tasks": ["8.3"] },
-    { "id": 36, "tasks": ["8.4", "8.5"] },
-    { "id": 37, "tasks": ["8.6", "8.7"] },
-    { "id": 38, "tasks": ["8.8"] },
-    { "id": 39, "tasks": ["8.9", "8.10"] },
-    { "id": 40, "tasks": ["9.1"] },
-    { "id": 41, "tasks": ["9.2"] },
-    { "id": 42, "tasks": ["9.3"] },
-    { "id": 43, "tasks": ["9.4"] },
-    { "id": 44, "tasks": ["9.5"] },
-    { "id": 45, "tasks": ["9.6", "9.7"] },
-    { "id": 46, "tasks": ["10.1"] },
-    { "id": 47, "tasks": ["10.2", "10.5"] },
-    { "id": 48, "tasks": ["10.3", "10.4"] },
-    { "id": 49, "tasks": ["10.6", "10.7"] },
-    { "id": 50, "tasks": ["11.1"] },
-    { "id": 51, "tasks": ["11.2", "11.3"] },
-    { "id": 52, "tasks": ["11.4"] },
-    { "id": 53, "tasks": ["11.5", "11.6"] },
-    { "id": 54, "tasks": ["12.1"] },
-    { "id": 55, "tasks": ["12.2", "12.3", "12.4", "12.5"] },
-    { "id": 56, "tasks": ["12.6", "12.7", "12.8", "12.9"] },
-    { "id": 57, "tasks": ["14.1", "14.3", "14.4"] },
-    { "id": 58, "tasks": ["14.2"] },
-    { "id": 59, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] },
-    { "id": 60, "tasks": ["13.9"] },
-    { "id": 61, "tasks": ["15.1", "15.2", "15.3"] },
-    { "id": 62, "tasks": ["15.4"] },
-    { "id": 63, "tasks": ["15.5"] },
-    { "id": 64, "tasks": ["16.1", "16.2", "16.3", "16.4", "16.5", "16.6", "16.7"] },
-    { "id": 65, "tasks": ["17.1"] },
-    { "id": 66, "tasks": ["17.2"] },
-    { "id": 67, "tasks": ["17.3"] },
-    { "id": 68, "tasks": ["17.4"] },
-    { "id": 69, "tasks": ["17.5"] },
-    { "id": 70, "tasks": ["16.8"] },
-    { "id": 71, "tasks": ["18.1"] },
-    { "id": 72, "tasks": ["0.17"] },
-    { "id": 73, "tasks": ["0.18"] },
-    { "id": 74, "tasks": ["18.2", "18.3"] },
-    { "id": 75, "tasks": ["18.4"] },
-    { "id": 76, "tasks": ["18.5"] }
+    { "id": 0, "tasks": ["0.9", "0.13", "0.14", "0.15", "0.19"] },
+    { "id": 1, "tasks": ["1.4", "1.5", "1.6"] },
+    { "id": 2, "tasks": ["1.7"] },
+    { "id": 3, "tasks": ["1.8"] },
+    { "id": 4, "tasks": ["2.1"] },
+    { "id": 5, "tasks": ["2.2", "2.3", "2.4", "2.5"] },
+    { "id": 6, "tasks": ["0.16", "2.6", "2.7"] },
+    { "id": 7, "tasks": ["3.1"] },
+    { "id": 8, "tasks": ["3.2"] },
+    { "id": 9, "tasks": ["3.3", "3.4"] },
+    { "id": 10, "tasks": ["3.5", "3.6"] },
+    { "id": 11, "tasks": ["3.7", "3.8", "3.9"] },
+    { "id": 12, "tasks": ["4.1"] },
+    { "id": 13, "tasks": ["4.2"] },
+    { "id": 14, "tasks": ["4.3", "4.4", "4.5", "4.8", "4.9"] },
+    { "id": 15, "tasks": ["4.6"] },
+    { "id": 16, "tasks": ["4.7"] },
+    { "id": 17, "tasks": ["4.10", "4.11", "4.12"] },
+    { "id": 18, "tasks": ["4.13", "4.14", "4.15", "4.16", "4.17", "4.18", "4.19", "4.20", "4.21", "4.22", "4.23", "4.24", "4.25", "4.26", "4.27", "4.28", "4.29", "4.30", "4.31", "4.32", "4.33"] },
+    { "id": 19, "tasks": ["5.1", "5.2"] },
+    { "id": 20, "tasks": ["5.3"] },
+    { "id": 21, "tasks": ["5.4"] },
+    { "id": 22, "tasks": ["5.5"] },
+    { "id": 23, "tasks": ["5.6", "5.7"] },
+    { "id": 24, "tasks": ["6.1", "6.4"] },
+    { "id": 25, "tasks": ["6.2"] },
+    { "id": 26, "tasks": ["6.3", "6.5"] },
+    { "id": 27, "tasks": ["6.6", "6.7", "6.8"] },
+    { "id": 28, "tasks": ["7.1", "7.2"] },
+    { "id": 29, "tasks": ["7.3"] },
+    { "id": 30, "tasks": ["7.4", "7.5", "7.6", "7.7"] },
+    { "id": 31, "tasks": ["7.8", "7.9"] },
+    { "id": 32, "tasks": ["8.1"] },
+    { "id": 33, "tasks": ["8.2"] },
+    { "id": 34, "tasks": ["8.3"] },
+    { "id": 35, "tasks": ["8.4", "8.5"] },
+    { "id": 36, "tasks": ["8.6", "8.7"] },
+    { "id": 37, "tasks": ["8.8"] },
+    { "id": 38, "tasks": ["8.9", "8.10"] },
+    { "id": 39, "tasks": ["9.1"] },
+    { "id": 40, "tasks": ["9.2"] },
+    { "id": 41, "tasks": ["9.3"] },
+    { "id": 42, "tasks": ["9.4"] },
+    { "id": 43, "tasks": ["9.5"] },
+    { "id": 44, "tasks": ["9.6", "9.7"] },
+    { "id": 45, "tasks": ["10.1"] },
+    { "id": 46, "tasks": ["10.2", "10.5"] },
+    { "id": 47, "tasks": ["10.3", "10.4"] },
+    { "id": 48, "tasks": ["10.6", "10.7"] },
+    { "id": 49, "tasks": ["11.1"] },
+    { "id": 50, "tasks": ["11.2", "11.3"] },
+    { "id": 51, "tasks": ["11.4"] },
+    { "id": 52, "tasks": ["11.5", "11.6"] },
+    { "id": 53, "tasks": ["12.1"] },
+    { "id": 54, "tasks": ["12.2", "12.3", "12.4", "12.5"] },
+    { "id": 55, "tasks": ["12.6", "12.7", "12.8", "12.9"] },
+    { "id": 56, "tasks": ["14.1", "14.3", "14.4"] },
+    { "id": 57, "tasks": ["14.2"] },
+    { "id": 58, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] },
+    { "id": 59, "tasks": ["13.9"] },
+    { "id": 60, "tasks": ["15.1", "15.2", "15.3"] },
+    { "id": 61, "tasks": ["15.4"] },
+    { "id": 62, "tasks": ["15.5"] },
+    { "id": 63, "tasks": ["16.1", "16.2", "16.3", "16.4", "16.5", "16.6", "16.7"] },
+    { "id": 64, "tasks": ["17.1"] },
+    { "id": 65, "tasks": ["17.2"] },
+    { "id": 66, "tasks": ["17.3"] },
+    { "id": 67, "tasks": ["17.4"] },
+    { "id": 68, "tasks": ["17.5"] },
+    { "id": 69, "tasks": ["16.8"] },
+    { "id": 70, "tasks": ["18.1"] },
+    { "id": 71, "tasks": ["0.17"] },
+    { "id": 72, "tasks": ["0.18"] },
+    { "id": 73, "tasks": ["18.2", "18.3"] },
+    { "id": 74, "tasks": ["18.4"] },
+    { "id": 75, "tasks": ["18.5"] }
   ]
 }
 ```

@@ -1,4 +1,4 @@
-# Build environment (task 1.1)
+﻿# Build environment (task 1.1)
 
 Observed on 7 November 2026. Values marked "observed" were read from the machine; values marked "official" come from the Android developer pages listed under Sources.
 
@@ -12,7 +12,7 @@ Observed on 7 November 2026. Values marked "observed" were read from the machine
 | Android SDK | `%LOCALAPPDATA%\Android\Sdk`; platforms 34, 35, 36, 36.1; build-tools 35.0.0, 36.0.0, 36.1.0, 37.0.0 |
 | adb | 37.0.0 at `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe` (not on PATH) |
 | Cached Gradle distributions | `gradle-8.14.3-all`, `gradle-9.3.1-all` in `%USERPROFILE%\.gradle\wrapper\dists` |
-| Reference device | Motorola edge 60 fusion, serial `ZY22LRP2DG`, Android 16 (API 36), listed as `device` (authorized) by `adb devices -l` |
+| Reference device | Motorola edge 60 fusion, Android 16 (API 36), listed as `device` (authorized) by `adb devices -l` |
 
 ## Chosen combination
 

@@ -6,7 +6,7 @@
 
 **Date:** 7 November 2026 (Saturday).
 
-**Sources:** `requirements.md`, `design.md`, `tasks.md`, `poc-plan.md`, `product-brief.md`, `docs/verified-rules.md` (verified summary of the official rules) and `fuga-evaluacion-estrategica.md`. No PoC has been executed (see `poc-plan.md`), so no evidence in this document comes from tests on the device.
+**Sources:** `requirements.md`, `design.md`, `tasks.md`, `poc-plan.md`, `product-brief.md`, `docs/verified-rules.md` (verified summary of the official rules) and `fuga-evaluacion-estrategica.md`. PoC-1 and PoC-2 were run on 7 November 2026 and their results are PROVISIONAL (source: `poc/results/poc-1-usage-events.md` and `poc/results/poc-2-latency.md`, Motorola Edge 60 Fusion, API 36, single device). They are recorded in subsection 4.2 and do not close any decision. All other PoCs have not been executed (see `poc-plan.md`), so no other evidence in this document comes from tests on the device.
 
 **Legend of statuses:**
 
@@ -100,7 +100,7 @@ These facts were observed on the development machine. They are observed, not gua
 | ID | Decision | Status | Label | Rationale | Evidence needed | Impact if evidence fails | Affected requirements |
 |---|---|---|---|---|---|---|---|
 | D1 | Kotlin native + Jetpack Compose, Android only (with Room/SQLite and DataStore where enough) | Closed | MVP | NFC, foreground service, `UsageEvents`, notifications and special permissions are native APIs. A cross-platform bridge adds risk and no value. | None. | No expected impact. Reopen only if a requirement needs another platform. | 14, 15 |
-| D2 | Formal definition of "prolonged session". **Initial targets, to be validated:** a Session is continuous use of the same Observed_App; default normal Threshold 15 minutes; configurable range 5 to 120 minutes; interruption tolerance 30 seconds (leaving the app and returning within 30 s does not end the Session); screen off ends the Session (no tolerance applies to screen off); Demo_Mode Threshold 15 seconds. Demo values stay separate from normal values: the Demo value is outside the normal 5 to 120 minute range on purpose and is valid only in Demo_Mode. | Initial targets, to be validated | MVP | Gives the numeric values of R1, R4 and R11 a concrete starting point. They are targets, not measured facts. They depend on which events the system delivers and on the viable polling frequency. | PoC-1 (events, screen off, calls, app switches) and PoC-2 (latency at several intervals, including whether a polling interval compatible with the 15-second Demo Threshold exists). The decision is not closed until both PoCs validate or adjust the targets. | If PoC-1 shows that `queryEvents` cannot reconstruct Sessions reliably, this is a **blocking product risk**: switch to coarser detection (accumulated foreground time per app in a time window), accept lower precision, and reframe the demo so it does not depend on minute-level precision. If PoC-2 shows that no polling interval is well below 15 seconds at acceptable cost, raise the Demo Threshold. If PoC-1 or PoC-2 invalidate the 30-second tolerance or the screen-off rule, those values are revised with the owner's approval. | 1.6, 1.7, 4, 11, CL1 to CL3 |
+| D2 | Formal definition of "prolonged session". **Initial targets, to be validated:** a Session is continuous use of the same Observed_App; default normal Threshold 15 minutes; configurable range 5 to 120 minutes; interruption tolerance 30 seconds (leaving the app and returning within 30 s does not end the Session); screen off ends the Session (no tolerance applies to screen off); Demo_Mode Threshold 15 seconds. Demo values stay separate from normal values: the Demo value is outside the normal 5 to 120 minute range on purpose and is valid only in Demo_Mode. | Initial targets, to be validated | MVP | Gives the numeric values of R1, R4 and R11 a concrete starting point. They are targets, not measured facts. They depend on which events the system delivers and on the viable polling frequency. | PoC-1 (events, screen off, calls, app switches) and PoC-2 (latency at several intervals, including whether a polling interval compatible with the 15-second Demo Threshold exists). The decision is not closed until both PoCs validate or adjust the targets. Provisional PoC-1 and PoC-2 evidence (7 Nov 2026) is in subsection 4.2; D2 stays Open for the owner's approval at the 11 November gate and still depends on PoC-3 and PoC-4. | If PoC-1 shows that `queryEvents` cannot reconstruct Sessions reliably, this is a **blocking product risk**: switch to coarser detection (accumulated foreground time per app in a time window), accept lower precision, and reframe the demo so it does not depend on minute-level precision. If PoC-2 shows that no polling interval is well below 15 seconds at acceptable cost, raise the Demo Threshold. If PoC-1 or PoC-2 invalidate the 30-second tolerance or the screen-off rule, those values are revised with the owner's approval. | 1.6, 1.7, 4, 11, CL1 to CL3 |
 | D3 | No overlay, accessibility service or `fullScreenIntent`; the intervention is a notification | Closed | MVP | Consistent with low intrusion and user control (RN1, RN3). Background activity launch restrictions already prevent a screen over arbitrary apps (V6). | None. | No impact. The Invitation lives in the shade even without heads-up (see D17). | 7.14, RN3, 13.3 |
 | D4 | Removed: no steps or QR verification | Closed | Out of scope | NFC records proximity, not activity (RN7). Removes the `ACTIVITY_RECOGNITION` and `CAMERA` permissions. | None. | No impact. Any future verification would need a new decision. | 13.3 |
 | D5 | Hackathon category: Frankenstein, with the thesis in subsection 4.1 | Closed | MVP | The product stitches together a potentially invasive digital signal, a human intention, a physical object and a private local architecture. See subsection 4.1. | None for the choice. Re-read the official rules before submitting. | If the rules changed and the category no longer fits, choose another or rewrite the justification; the product does not change. | Introduction |
@@ -193,6 +193,69 @@ FUGA stitches together a potentially invasive digital signal, a human intention,
 - PoC-2 fails (no suitable polling interval): raise the Demo Threshold, and the default Threshold if latency makes "during the session" not credible. Explain the latency in the demo.
 
 Values are injected as parameters (`[PENDING: D2]` in the requirements). The owner approves changes to the targets after the PoCs (section 9).
+
+#### Evidence so far (provisional, PoC-1 and PoC-2, 7 Nov 2026)
+
+**Status of this block.** D2 stays Open (status "Initial targets, to be validated"). Every value below is PROVISIONAL. Source: PoC-1 and PoC-2 on the Motorola Edge 60 Fusion, API 36, single device, single OS build (`poc/results/poc-1-usage-events.md`, `poc/results/poc-2-latency.md`). Nothing here is approved by the owner.
+
+**Session definition (provisional).** A Session is continuous foreground use of the same Observed_App.
+- A leave longer than the tolerance of 30 s (provisional) ends the Session at the leave timestamp.
+- Screen off ends the Session at the screen-off timestamp.
+- Duration is computed from event timestamps only (event to event), never from poll time, so the polling interval does not change it.
+
+**Edge rule for exactly 30 000 ms.** Gap = timestamp of the return `ACTIVITY_RESUMED` minus the timestamp of the leave event (`ACTIVITY_PAUSED`, or `ACTIVITY_STOPPED` or the `ACTIVITY_RESUMED` of another package that marked the leave). A gap <= 30 000 ms continues the Session; a gap > 30 000 ms ends it. Exactly 30 000 ms was NOT measured on the device: observed gaps were 28.3 s (continued) and 30.2 s (split). The rule is a deterministic definition, tested by JVM unit tests with injected timestamps.
+
+**Provisional values.**
+
+| Parameter | Normal mode | Demo_Mode |
+|---|---|---|
+| Threshold | 15 min | 15 s |
+| Polling interval | 10 s | 1 s |
+| Interruption tolerance | 30 s | 30 s |
+
+**Supporting numbers (PoC-2).**
+
+| Measurement | Result |
+|---|---|
+| Demo polling 1 s, max detection latency | 977 ms (n=10) |
+| Polling 2 s, max latency | 1 793 ms |
+| Polling 5 s, max latency | 4 679 ms |
+| Normal polling 10 s, max latency at a 15 s Threshold | 9 747 ms |
+| Normal polling 10 s, max latency at a 60 s surrogate | 5 292 ms (n=5) |
+| One real 15-minute run (5 s interval, n=1) | detected 4 091 ms late |
+| Intervals of 30 s and 60 s | incompatible with the 15 s Demo Threshold |
+
+**What still depends on other PoCs.**
+- PoC-3 (battery cost of polling): the 10 s normal interval, the 1 s Demo interval and DD6 (adaptive polling) cannot be confirmed without it. All runs were on AC at about 80 %.
+- PoC-4 (foreground service survival, Doze, App Standby): detection while the screen is off or the app is in the background, and D10 and D12, depend on it. Doze was ACTIVE during the PoC-1 and PoC-2 runs.
+
+**Limitations (explicit).**
+- No real incoming call was measured (adb cannot simulate one; the dialer UI was only a partial proxy).
+- No screen lock was tested (the owner removed it), so `KEYGUARD_*` events were not delivered and not measured.
+- Battery was not measured without the charger (all runs on AC at about 80 %).
+- The real 15-minute run has n=1.
+- Screen off longer than 90 s was not measured.
+- A wall-clock jump during a Session was not measured.
+- One probe-own notification event was missing in repetition 5 of both reader-restart series and is not explained.
+- Single device, single OS build.
+- Retention of about 9.6 days is device-specific; no longer history is promised.
+- Room History write and provider call (500 ms targets) were not measured (not built).
+- Heads-up timing belongs to PoC-7.
+
+**Gate action, 11 November 2026 (task 1.7).** The owner reviews this block and either validates the D2 targets or adjusts them to the evidence. D2 is not closed at that gate unless the owner approves explicitly; PoC-3 and PoC-4 dependencies are recorded as open if their results are not yet available.
+
+#### Proposed sub-decisions and notes under D2 (Proposed, NOT approved)
+
+These are tracker design notes derived from the provisional evidence. They carry no new decision ID, are subject to the same gate, and are not closed.
+
+| Note | Proposal | Evidence | Open point |
+|---|---|---|---|
+| D2-N1 SessionTracker event set | Use `ACTIVITY_RESUMED` and `ACTIVITY_PAUSED` of the Observed_App; `ACTIVITY_STOPPED` of the Observed_App to detect forced closes; `ACTIVITY_RESUMED` of any other package to detect app switches; `SCREEN_NON_INTERACTIVE` to end the Session; `SCREEN_INTERACTIVE` only as a signal that the next `ACTIVITY_RESUMED` of the Observed_App opens a new Session (it does not open one by itself). Ignore `STANDBY_BUCKET_CHANGED`, `NOTIFICATION_*`, `FOREGROUND_SERVICE_*`, `USER_INTERACTION` and `KEYGUARD_*`. Notification shade and quick settings produce no leave event. Never assume the launched package equals the package named in the event. | Force-stop produced STOPPED but no PAUSED in 5/5 runs; without STOPPED the Session stayed open about 40 s until screen off. A system Settings launch produced events from a different system package. | `KEYGUARD_*` not delivered and not measured (no lock on the test device). |
+| D2-N2 Deduplication key and boundary-only rule | Key: (timeStamp, eventType, packageName, className). Keep a set of keys only for events whose timestamp equals the persisted cursor timestamp (the overlap boundary) and clear it when the cursor advances. Do not drop events elsewhere merely for sharing a timestamp. Two events with the same timestamp but different type, package or class are both kept. | `queryEvents(from, to)` is inclusive of `from`, so the event at the cursor timestamp is returned again after every resume: exactly 1 boundary duplicate per resume in 10/10 restarts. PoC-1 used the shorter key (timestamp, type, package) and found no collisions, but collisions were not specifically tested. | `className` adds safety and must be validated by unit tests. Residual risk: two truly identical events (same key) in the same millisecond would be merged. This is judged harmless for Session decisions and is to be covered by a property test. |
+| D2-N3 Cursor persistence per tick | Persist the cursor on every tick. | The cursor survived `am force-stop` (5/5 process-kill runs). | Depends on PoC-4 for behavior when the OS kills the service. |
+| D2-N4 Batch processing order | Process ALL events of the batch before checking the Threshold in the same tick. | 0 false detections in 15 race repetitions. | None recorded. |
+| D2-N5 Monotonic scheduling | Schedule ticks with the monotonic clock (`SystemClock.elapsedRealtime`), not the wall clock. Event timestamps remain wall-clock values. | Event timestamps are in the wall-clock domain; a wall-clock jump during a Session was not measured. | Wall-clock jump behavior is a listed limitation. |
+| D2-N6 Retention caveat | The system retained about 9.6 days of events on this device. No history longer than that is promised, and FUGA does not rely on `UsageEvents` for the 90-day History (D14), which FUGA stores itself without raw events. | Oldest event returned 229.85 h old; nothing older than 10 days. | Single device and single moment; other devices not measured. |
 
 ### 4.3 D7: minSdk (Proposed)
 
@@ -411,7 +474,7 @@ Dark mode (background `#0F172A`):
 | D23 | New, Proposed → Closed (Apache-2.0) in the 7 November round. |
 | D24 | New, Proposed → Closed as Demo infrastructure (own `:demo-feed` app) in the 7 November round. Moved out of STRETCH. |
 | D25 | New in the 7 November round. Closed for the base palette; the derived variants were approved in the confirmation round. |
-| D2 | Open → Initial targets, to be validated (confirmation round): concrete values, "screen off ends the Session". Closes only after PoC-1 and PoC-2. |
+| D2 | Open → Initial targets, to be validated (confirmation round): concrete values, "screen off ends the Session". Closes only after PoC-1 and PoC-2. On 7 November 2026 provisional PoC-1 and PoC-2 evidence was added (4.2) with Proposed notes D2-N1 to D2-N6. D2 stays open. |
 | D10, D12, D7 | Remain Proposed with the refinements of the confirmation round (D10 provisional until PoC-4; D12 voluntary; D7 validated only on API 36). |
 | D18 | Ranges added (4.6.1). |
 | DD3 | Arrival link window closed (60 minutes after acceptance). |
@@ -428,7 +491,7 @@ Dark mode (background `#0F172A`):
 1. **A6: fate of an Arrival whose Space was deleted. Closed.** If a Space is deleted, previous Arrivals are kept. The History shows the time and the label "Space removed" (analogous to 10.14) and the rest of the History is not modified retroactively. `requirements.md` 9.8 and 10.1 must be aligned with this outcome (remove their pending marker).
 2. **Scope of 8.1.** 8.1 lists five limits in evaluation order (pause, quiet hours, daily cap, Rejection spacing, per-Session limit). "Do not repeat the same Intention" (8.9) is a selection rule, not a block. Clarify in the design which is a block and which is selection.
 3. **"Later" activates a 60-minute pause (D18, Closed).** 7.9 and 8.1 describe it.
-4. **Nothing is invented for PoCs.** Every PoC is "Pending: not executed". Numeric values that depend on a PoC stay `[PENDING: PoC-n]`.
+4. **Nothing is invented for PoCs.** PoC-1 and PoC-2 have provisional results (7 November 2026, subsection 4.2); every other PoC is "Pending: not executed". Numeric values that depend on a PoC stay `[PENDING: PoC-n]`.
 5. **Dependency of the Session on numbers.** The numeric values of R1, R4 and R11 use the D2 initial targets as parameters until PoC-1 and PoC-2 validate or adjust them.
 6. **16.6 and the 500 ms of `RuleBasedInsightProvider`.** No critical PoC covers it. Cover it with JVM unit tests and with the PoC-2 measurement (PoC-10 is only the manufacturer-settings checklist).
 
@@ -452,7 +515,7 @@ Critical PoCs block the design and implementation gates. Non-blocking PoCs are v
 | PoC-10 Motorola behavior | Non-blocking (folded into the other PoCs) | none | none (manufacturer behavior) | D8, D12 | Document the device setup guide; revise deadlines |
 | PoC-11 Local-AI compatibility research | Non-blocking, optional, outside the critical path | V11 | H13 | D21 (no change) | Local route discarded; AI stays a remote opt-in future extension |
 
-H7 (backups) and H8 (storage encryption) have no PoC: H7 is checked by inspecting the manifest and extraction rules (13.4), and H8 is a threat analysis linked to D13. Every PoC is "Pending: not executed".
+H7 (backups) and H8 (storage encryption) have no PoC: H7 is checked by inspecting the manifest and extraction rules (13.4), and H8 is a threat analysis linked to D13. PoC-1 and PoC-2 have provisional results (7 November 2026, see 4.2; D2 stays open); every other PoC is "Pending: not executed".
 
 ---
 
@@ -464,7 +527,7 @@ Only the items below remain open. Nothing here is closed by this document.
 
 | # | Item | What is pending | Precondition |
 |---|---|---|---|
-| 1 | D2 | Validate the initial targets (section 4.2) | PoC-1 and PoC-2 |
+| 1 | D2 | Validate the initial targets (section 4.2). Provisional PoC-1 and PoC-2 evidence is recorded there; owner review at the 11 November gate (task 1.7). Also approve or reject the Proposed notes D2-N1 to D2-N6 (event set, dedup key, cursor, batch order, monotonic scheduling, retention caveat) | PoC-1 and PoC-2 (provisional results available); PoC-3 and PoC-4 dependencies remain open |
 | 2 | D10 | Close the `specialUse` foreground service type | After PoC-4 |
 | 3 | D12 | Confirm the voluntary battery exemption | PoC-4 data; PoC-6 is verified in onboarding |
 | 4 | D17 | Final notification discretion value | After PoC-7 |

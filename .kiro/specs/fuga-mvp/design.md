@@ -1,6 +1,6 @@
 # Design Document
 
-> Status: draft for review (7 November 2026). Design of `fuga-mvp`. Sources: `requirements.md`, `decisions.md`, `product-brief.md`, `poc-plan.md`. **No PoC has been executed**: every value that depends on a PoC is either an initial target to be validated (D2, D17) or marked `[PENDING: ID]` when it has no value yet (for example PoC-2 latency, PoC-7 expiry, PoC-8 wait time). Initial targets are injected parameters, never measured facts. Closed decisions (including D5, D9, D18, D23, D24, D25 and the DD3 link rule) are applied as decided; the official rules, eligibility and prior work are verified facts (`docs/verified-rules.md`). The design decisions DD1 to DD7 are provisionally approved and are reconfirmed after the critical PoCs. This document closes no open decision and contains no implementation code, only signatures, tables and diagrams.
+> Status: draft for review (7 November 2026). Design of `fuga-mvp`. Sources: `requirements.md`, `decisions.md`, `product-brief.md`, `poc-plan.md`. **Only PoC-1 and PoC-2 have provisional results** (Motorola Edge 60 Fusion, API 36, single device; see "Limitations of the PoC evidence"), and PoC-3, PoC-4, PoC-7 and PoC-8 have not been executed: every other value that depends on a PoC is either an initial target to be validated (D17), a PROVISIONAL value (D2, which stays open) or marked `[PENDING: ID]` when it has no value yet (for example PoC-2 latency, PoC-7 expiry, PoC-8 wait time). Initial targets are injected parameters, never measured facts. Closed decisions (including D5, D9, D18, D23, D24, D25 and the DD3 link rule) are applied as decided; the official rules, eligibility and prior work are verified facts (`docs/verified-rules.md`). The design decisions DD1 to DD7 are provisionally approved and are reconfirmed after the critical PoCs. This document closes no open decision and contains no implementation code, only signatures, tables and diagrams.
 >
 > Conventions: "R n" is Requirement n; "n.m" an acceptance criterion; "DDn" a design decision, provisionally approved (device-dependent parts conditioned on PoC evidence); "Dn" a decision of `decisions.md`; "PoC-n" a proof of concept; "RNn", "CLn" business rules and edge cases of `requirements.md`. Labels **Verified**, **Hypothesis**, **Requires PoC** follow `requirements.md`. Scope labels: **MVP** (mandatory), **STRETCH** (only if the core is stable), **FUTURE** (documented, outside this delivery); unlabeled means MVP.
 >
@@ -56,7 +56,7 @@ Only PoC-1, PoC-2, PoC-4, PoC-7 and PoC-8 are critical. The others are verified 
 
 | Topic | Depends on | Fallback if not confirmed | Critical |
 |---|---|---|---|
-| Events that reconstruct a Session; 30 s tolerance and "screen off ends the Session" (initial targets) | PoC-1, D2 | Coarser detection by accumulated foreground time per window (blocking product risk); revise the tolerance or the screen-off rule with the owner's approval | yes |
+| Events that reconstruct a Session; 30 s tolerance and "screen off ends the Session" (PROVISIONAL, D2 open; also depends on PoC-3 and PoC-4) | PoC-1, D2 | Coarser detection by accumulated foreground time per window (blocking product risk); revise the tolerance or the screen-off rule with the owner's approval | yes |
 | Polling intervals, detection latency; polling interval well below the 15 s Demo Threshold | PoC-2 | Raise the Demo Threshold; raise the default Threshold if latency makes "during the Session" not credible; poll only with the screen on | yes |
 | History write (500 ms) and provider time-out (500 ms) | PoC-2 + JVM unit test for 16.6 | Replace by measured values; review 10.1, 16.6 | yes |
 | Service survival; `specialUse` type (provisional until PoC-4, no promise of automatic survival) | PoC-4, D10 | "Detection stopped" state and manual restart (4.12) | yes |
@@ -66,7 +66,7 @@ Only PoC-1, PoC-2, PoC-4, PoC-7 and PoC-8 are critical. The others are verified 
 | Permission timing (60 s, 5 s) | PoC-6 | Detect when the app opens. Verify in the onboarding task | no |
 | App listing, uninstall delay | PoC-9, D11 | Escalate to `QUERY_ALL_PACKAGES`. Verify in the app-catalog task | no |
 | Battery cost | PoC-3 | Longer interval or screen-on polling. Measure in the Monitor_Service task | no |
-| Threshold default 15 min, range 5 to 120 min, Demo Threshold 15 s (initial targets) | D2 | Injected parameters; no value fixed in domain code; adjusted after PoC-1 and PoC-2 | no |
+| Threshold default 15 min, range 5 to 120 min, Demo Threshold 15 s; polling 10 s normal and 1 s Demo (PROVISIONAL, PoC-1/PoC-2) | D2 (open), PoC-3, PoC-4 | Injected parameters; no value fixed in domain code; adjusted after PoC-3 and PoC-4 | no |
 | Limit values and ranges | D18 (closed) | Values and ranges approved (see "Limit ranges"); limits cannot be turned off | no |
 | Invitation–Arrival link | DD3 (rule closed) | 60-minute window counted from the acceptance response, a parameter of the link function; later Arrivals are independent; orphan Arrivals are closed by A6 (kept, time and label "Space removed") | no |
 
@@ -210,7 +210,7 @@ Signatures are design contracts, not code. Types are in "Domain Contract" and "D
 
 **MonitorService** (foreground, type `specialUse`, D10 provisional option until PoC-4; FUGA does not promise automatic survival if the manufacturer terminates the service). Started from the open app, `BootReceiver` or a notification action (V3). Shows a persistent notification on the `service` channel (minimum importance, neutral text, D17 [PENDING: PoC-7]), built in the selected language, with the Demo indicator in Demo_Mode (11.2). It starts only if the Usage_Permission is granted and at least one Observed_App exists (4.1, 1.5), and stops and removes its notification if that stops being true (4.11). If the system rejects a background start, the exception is caught, a neutral "stopped" mark is recorded and there is no retry (4.12). Automatic restart is not promised (H5); the `onStartCommand` return value is a **Hypothesis** decided after PoC-4 and PoC-5.
 
-**MonitorLoop** (coroutine in the service). One cycle: (1) check permissions every N cycles (N undecided, PoC-6); (2) read screen state; (3) `UsageEventsSource.query(from = checkpoint)`; (4) `SessionTracker.apply`; (5) persist `SessionState` and checkpoint in one transaction when changed; (6) for each open Session, `InvitationCoordinator.onSessionEvaluated`; (7) wait per the adaptive strategy ("Battery and performance"). The engine runs once per open, not-yet-evaluated Session (DD2); below the Threshold it returns `Skip(NOT_PROLONGED)` with no effects and no writes.
+**MonitorLoop** (coroutine in the service). One cycle: (1) check permissions every N cycles (N undecided, PoC-6); (2) read screen state; (3) `UsageEventsSource.query(from = cursor)`; (3b) `dedupAtCursor` removes the boundary duplicate; (4) `SessionTracker.apply` over the **whole** batch; (5) persist `SessionState` and the cursor in one transaction **on every tick**, even if the state did not change; (6) only after the whole batch was applied, for each open Session, `InvitationCoordinator.onSessionEvaluated`; (7) wait per the adaptive strategy ("Battery and performance"). The engine runs once per open, not-yet-evaluated Session (DD2); below the Threshold it returns `Skip(NOT_PROLONGED)` with no effects and no writes.
 
 ```
 interface MonitorController {
@@ -221,7 +221,13 @@ interface MonitorController {
 
 ### UsageEventsSource [MVP]
 
-Wraps `UsageStatsManager.queryEvents` and returns `UsageSignal`s, **replacing the package of every non-observed app with `null`**, so the domain never sees an unobserved app name and 4.10 holds by construction. Events used: `ACTIVITY_RESUMED`, `ACTIVITY_PAUSED`, `SCREEN_INTERACTIVE`, `SCREEN_NON_INTERACTIVE`, candidates `KEYGUARD_SHOWN`/`KEYGUARD_HIDDEN` **[Requires PoC-1]**. Foreground events of other apps become an anonymous signal that closes the Session of the observed app (CL1).
+Wraps `UsageStatsManager.queryEvents` and returns `UsageSignal`s, **replacing the package (and class name) of every non-observed app with `null`**, so the domain never sees an unobserved app name and 4.10 holds by construction. Events used (PROVISIONAL, source: PoC-1 on the Motorola Edge 60 Fusion, API 36, single device): `ACTIVITY_RESUMED`, `ACTIVITY_PAUSED` and `ACTIVITY_STOPPED` of the Observed_App; `ACTIVITY_RESUMED` of any other package (anonymous signal that closes the Session of the observed app, CL1); `SCREEN_INTERACTIVE`, `SCREEN_NON_INTERACTIVE`. Ignored: `STANDBY_BUCKET_CHANGED`, `NOTIFICATION_*`, `FOREGROUND_SERVICE_*`, `USER_INTERACTION` and `KEYGUARD_*` (`KEYGUARD_*` were not delivered and not measured because the test device had no screen lock). The notification shade and quick settings produce no leave event. The package named in an event is not assumed to equal the package that was launched (a system Settings launch produced events from a different system package); the tracker reasons only about the package in the event.
+
+**Contract (PoC-1, provisional).**
+- `queryEvents(from, to)` is **inclusive of `from`**. After every resume of the loop the event whose timestamp equals the persisted cursor is returned again: exactly one boundary duplicate per resume in 10/10 restarts. The source does not hide it; it returns what the platform returns, in timestamp order, with a stable tie-break by arrival position.
+- `toExclusiveMs` is the query time; events later than it are returned in the next call.
+- The source applies no deduplication and keeps no state. Deduplication is done by the loop with `dedupAtCursor` (see "Cursor, overlap and deduplication").
+- Each `UsageSignal` carries `atMs`, kind, `appId` (null for non-observed apps) and `className` (null for non-observed apps), used only for the in-memory deduplication key. Neither value is logged or persisted (4.10, 13.5).
 
 ```
 interface UsageEventsSource {
@@ -231,7 +237,9 @@ interface UsageEventsSource {
 
 ### SessionTracker (domain) [MVP]
 
-Pure `apply(state, signals) -> TrackerStep` and `openSessions(state, nowMs)`; no clock, no I/O. The parameter `SessionPolicy(toleranceMs)` is injected; its initial target is 30 000 ms (D2, to be validated by PoC-1 and PoC-2). The screen-off rule is not a parameter: a `ScreenNonInteractive` signal always closes the Session immediately and no tolerance applies to it. See "Session reconstruction".
+Pure `apply(state, signals) -> TrackerStep` and `openSessions(state, nowMs)`; no clock, no I/O. The parameter `SessionPolicy(toleranceMs)` is injected; its PROVISIONAL value is 30 000 ms (PoC-1/PoC-2, single device; D2 stays open). The screen-off rule is not a parameter: a `ScreenNonInteractive` signal always closes the Session immediately and no tolerance applies to it.
+
+**Inputs** (`UsageSignal`): `Foreground(app)` (from `ACTIVITY_RESUMED` of the Observed_App), `Background(app)` (`ACTIVITY_PAUSED`), `Stopped(app)` (`ACTIVITY_STOPPED`), `Foreground(null)` (`ACTIVITY_RESUMED` of any other package), `ScreenInteractive`, `ScreenNonInteractive`. All other event types never reach the tracker. Duration is computed from signal timestamps only (event to event), never from poll time, so the polling interval does not change it. See "Session reconstruction".
 
 ### InvitationCoordinator [MVP]
 
@@ -608,8 +616,8 @@ stateDiagram-v2
     Closed --> Open : the observed app comes to the foreground
     Open --> InTolerance : the app leaves the foreground
     Open --> Closed : screen off (immediate, no tolerance)
-    InTolerance --> Open : returns within 30 s (initial target, D2)
-    InTolerance --> Closed : tolerance expires, or screen off
+    InTolerance --> Open : return gap at most 30 000 ms (PROVISIONAL, D2 open)
+    InTolerance --> Closed : gap over 30 000 ms (closed at the leave timestamp), or screen off
     Open --> Prolonged : duration at least Threshold
     Prolonged --> Invited : Invite and record committed
     Prolonged --> Skipped : Skip (any reason except NOT_PROLONGED) (DD2)
@@ -621,7 +629,7 @@ stateDiagram-v2
     Skipped --> Closed : the Session ends (including screen off)
 ```
 
-`Invited` and `Skipped` are terminal for evaluation (4.5, 8.2). Turning the screen off closes the Session at once from every state; it never enters tolerance (4.14). The 30 s tolerance is an initial target to be validated by PoC-1 and PoC-2.
+`Invited` and `Skipped` are terminal for evaluation (4.5, 8.2). Turning the screen off closes the Session at once from every state; it never enters tolerance (4.14). The 30 s tolerance is PROVISIONAL (source: PoC-1 and PoC-2 on the Motorola Edge 60 Fusion, API 36, single device). D2 stays open, and the value still depends on PoC-3 and PoC-4. The exact edge rule is in "Session reconstruction".
 
 **DD2 (provisionally approved): a Skip closes the evaluation of that Session.** Alternative: re-evaluate every cycle. That would invite at exactly 08:00 inside a long Session that began in quiet hours with no change in behavior, and run the engine every cycle. Closing invites too little (principle 3) and works less. Cost: cancelling a Pause mid-Session does not yield an Invitation for that Session (8.6 is satisfied from the next Session), and the same closing applies to `NO_ACTIVE_INTENTION` (an Intention created mid-Session does not trigger an Invitation for it; see Alignment notes). The "skipped" mark lives in memory; after a process restart the Session may be evaluated once more, which is harmless because `invited` is persisted.
 
@@ -749,13 +757,15 @@ stateDiagram-v2
 
 ## Session reconstruction
 
-Design level; the final event list depends on PoC-1, and the values are the initial targets of D2 (tolerance 30 s, screen off ends the Session), validated by PoC-1 and PoC-2. Scope: MVP.
+Design level. The event list and the values below are PROVISIONAL (source: PoC-1 and PoC-2 on the Motorola Edge 60 Fusion, API 36, single device). D2 stays open: the values do not close it, and they still depend on PoC-3 (battery cost of polling) and PoC-4 (foreground service survival, Doze, App Standby). Scope: MVP.
+
+A Session is continuous foreground use of the same Observed_App. A leave longer than the tolerance (30 s, PROVISIONAL) ends it at the leave timestamp, and screen off ends it at the screen-off timestamp.
 
 `UsageEventsSource` emits `Foreground`/`Background` (`ACTIVITY_RESUMED`/`ACTIVITY_PAUSED`, `appId` null for non-observed apps), `ScreenInteractive`/`ScreenNonInteractive` and the candidates `KeyguardShown`/`KeyguardHidden` **[Requires PoC-1]**. These events exist from API 29 (D7), so the deprecated `MOVE_TO_*` events are not used.
 
 ### Algorithm
 
-1. **Incremental window:** query from `checkpoint − overlap` to now; the overlap is **[PENDING: PoC-1]** and safe because transitions are idempotent.
+1. **Incremental window:** query from the persisted cursor (inclusive) to now. The platform returns the event at the cursor timestamp again after every resume (PoC-1: exactly one boundary duplicate in 10/10 restarts); `dedupAtCursor` removes it (see "Cursor, overlap and deduplication"). Reprocessing is also safe because transitions are idempotent.
 2. **Order:** by `atMs`, stable tie-break by arrival position.
 3. **Fold:** `SessionTracker.apply` walks the signals per Observed_App with this table (the tolerance comes from `SessionPolicy`):
 
@@ -763,40 +773,91 @@ Design level; the final event list depends on PoC-1, and the values are the init
 |---|---|---|
 | No Session | `Foreground(app)` | Open: `startedAtMs = lastActiveMs = atMs` |
 | Open | `Foreground(app)` | No change |
-| Open | `Background(app)` or `Foreground(other or null)` | `lastActiveMs = atMs`; in tolerance |
-| In tolerance | `Foreground(app)` with `atMs − lastActiveMs ≤ tolerance` (30 000 ms initial target) | Same Session continues (CL3, 4.13) |
-| In tolerance | any signal with `atMs − lastActiveMs > tolerance` | Close at `lastActiveMs`; a `Foreground(app)` opens a new one |
+| Open | `Background(app)`, `Stopped(app)` or `Foreground(other or null)` | `lastActiveMs = atMs` (the leave timestamp); in tolerance. `Stopped(app)` and `Foreground(other)` without a prior `Background(app)` are the forced-close case (force-stop produced `ACTIVITY_STOPPED` and no `ACTIVITY_PAUSED` in 5/5 PoC-1 runs) |
+| In tolerance | `Background(app)`, `Stopped(app)` or `Foreground(other or null)` | No change; `lastActiveMs` keeps the first leave timestamp |
+| In tolerance | `Foreground(app)` with gap `atMs − lastActiveMs ≤ toleranceMs` (30 000 ms, PROVISIONAL) | Same Session continues (CL3, 4.13) |
+| In tolerance | any signal with gap `atMs − lastActiveMs > toleranceMs` | Close at `lastActiveMs`; a `Foreground(app)` opens a new one |
 | Open | `ScreenNonInteractive` | Close the Session at `atMs`; no tolerance (4.14) |
 | In tolerance | `ScreenNonInteractive` | Close the Session at `lastActiveMs`; no tolerance (4.14) |
-| In tolerance | `ScreenInteractive` | No own effect; a Session closed by screen off is never reopened; a new `Foreground(app)` opens a new Session |
+| Closed or in tolerance | `ScreenInteractive` | No own effect and opens no Session; it is only the signal that the next `Foreground(app)` opens a new Session. A Session closed by screen off is never reopened |
 
    A switch between two Observed_Apps puts the previous one in tolerance and opens the new one; each is evaluated separately (CL1).
 4. **Idempotence:** applying a transition twice leaves the same state; signals older than `state.lastEventMs` are ignored. So a whole batch, a batch split in any way, or a reprocessed overlap give the same result (Property 14).
-5. **Duration:** foreground: `now − startedAtMs`; in tolerance: frozen at `lastActiveMs − startedAtMs`. When the Person returns within the tolerance, the Session continues and its duration is elapsed time since `startedAtMs`, so the interruption (at most 30 s) is included. This is a design choice that follows from "the same Session"; PoC-1 checks it against real events.
+5. **Duration:** foreground: `now − startedAtMs`; in tolerance: frozen at `lastActiveMs − startedAtMs`. When the Person returns within the tolerance, the Session continues and its duration is elapsed time since `startedAtMs`, so the interruption (at most 30 s) is included. This is a design choice that follows from "the same Session". Duration is computed from event timestamps only (event to event), never from poll time, so the polling interval does not change it.
 6. **Output:** `TrackerStep(state, closed)` and `openSessions(state, nowMs)` (no mutation). Tolerance expiry with no new signal materializes at the next `apply` or in `settle(state, nowMs)`.
 
-### Screen off and tolerance (D2, initial targets to be validated)
+### Edge rule for the tolerance (PROVISIONAL)
+
+- **Gap** = timestamp of the return `ACTIVITY_RESUMED` of the Observed_App minus the timestamp of the leave. The leave is the first of `ACTIVITY_PAUSED` of the Observed_App, `ACTIVITY_STOPPED` of the Observed_App, or `ACTIVITY_RESUMED` of another package that marked it.
+- **Gap ≤ 30 000 ms:** the Session continues. **Gap > 30 000 ms:** the Session ends at the leave timestamp, and the return opens a new Session.
+- **Evidence and limit.** The PoC observed a gap of 28.3 s that continued and a gap of 30.2 s that split. Exactly 30 000 ms was **not measured on the device**. The rule at that value is a deterministic definition covered by JVM unit tests and Property 14 with injected timestamps.
+- **Forced close.** `ACTIVITY_STOPPED` of the Observed_App, or `ACTIVITY_RESUMED` of another package, marks the leave even if no `ACTIVITY_PAUSED` arrived. Without `ACTIVITY_STOPPED` a force-stopped Session stayed open about 40 s until screen off.
+- **Screen events.** `SCREEN_NON_INTERACTIVE` ends the Session at its own timestamp. `SCREEN_INTERACTIVE` opens nothing; it only signals that the next `ACTIVITY_RESUMED` of the Observed_App opens a new Session. The notification shade and quick settings produce no leave event, so they neither end nor pause a Session.
+- **Duration** comes from event timestamps only (event to event), never from poll time.
+
+### Screen off and tolerance (D2 open; values PROVISIONAL)
 
 **Screen-off option chosen: "screen off ends the Session".** A `ScreenNonInteractive` signal closes the Session immediately, from any state, and no tolerance applies to it. The earlier alternatives (screen off enters tolerance, screen off freezes the Session, screen state ignored) are no longer under consideration, so the tracker needs no screen-off parameter.
 
-| Parameter | Initial target | Where it lives |
+| Parameter | PROVISIONAL value | Where it lives |
 |---|---|---|
-| Interruption tolerance | 30 s; leaving the app and returning within 30 s keeps the Session | `SessionPolicy.toleranceMs` (injected) |
+| Interruption tolerance | 30 s (edge rule above) | `SessionPolicy.toleranceMs` (injected) |
 | Screen off | Ends the Session; no tolerance | Fixed rule of the tracker table |
-| Default Threshold | 15 min, range 5 to 120 min | Settings and `ThresholdPolicy` (injected) |
-| Demo Threshold | 15 s, separate from the normal values and outside the 5 to 120 min range on purpose; valid only in Demo_Mode | Demo settings (DataStore) |
+| Normal mode: Threshold and polling | Threshold 15 min (range 5 to 120 min), polling 10 s | `ThresholdPolicy` and the loop schedule (injected) |
+| Demo_Mode: Threshold and polling | Threshold 15 s, polling 1 s; the Threshold is separate from the normal values and outside the 5 to 120 min range on purpose; valid only in Demo_Mode | Demo settings (DataStore) and the loop schedule (injected) |
 
-These are initial targets validated by PoC-1 and PoC-2, not measured facts. If either PoC invalidates the tolerance or the screen-off rule, the values are revised with the owner's approval.
+All of these are injected parameters and are never hard-coded in `:domain`. They are provisional values from PoC-1 and PoC-2, not measured facts about other devices. **D2 stays open.** The values still depend on PoC-3 (battery cost of polling) and PoC-4 (foreground service survival, Doze, App Standby). If any PoC invalidates the tolerance or the screen-off rule, the values are revised with the owner's approval.
 
-**Risk: polling interval against the 15 s Demo Threshold.** Detecting a 15 s Threshold needs a polling interval well below 15 s (4.16). PoC-2 decides whether such an interval exists at acceptable latency and battery cost (PoC-3 repeats the cost measurement). **Fallback:** raise the Demo Threshold; the engine already receives the Threshold in seconds, so no structure changes. With the screen off there is no polling (DD6); the screen-off signal is read from the batch processed at screen-on and closes the Session at its own timestamp.
+**Scheduling.** Ticks are scheduled with the monotonic clock (`SystemClock.elapsedRealtime` through `Clock.elapsedRealtimeMs()`), not the wall clock. Event timestamps from `UsageEvents` are wall-clock values and are used only for Session boundaries and duration.
+
+**Polling latency (PoC-2, PROVISIONAL, single device).**
+
+| Setting | Result |
+|---|---|
+| Demo polling 1 s, 15 s Threshold | Maximum detection latency 977 ms (n=10) |
+| Polling 2 s | Maximum 1 793 ms |
+| Polling 5 s | Maximum 4 679 ms |
+| Normal polling 10 s, 15 s Threshold | Maximum 9 747 ms |
+| Normal polling 10 s, 60 s surrogate Threshold | Maximum 5 292 ms (n=5) |
+| One real 15-minute run, polling 5 s | Detected 4 091 ms late (n=1) |
+| Polling 30 s and 60 s | Incompatible with the 15 s Demo Threshold |
+
+**Risk: polling interval against the 15 s Demo Threshold.** Detecting a 15 s Threshold needs a polling interval well below 15 s (4.16). PoC-2 supports 1 s for Demo_Mode on this device; the battery cost is not yet known (PoC-3). **Fallback:** raise the Demo Threshold; the engine already receives the Threshold in seconds, so no structure changes. With the screen off there is no polling (DD6); the screen-off signal is read from the batch processed at screen-on and closes the Session at its own timestamp.
 
 If PoC-1 shows `queryEvents` cannot reconstruct Sessions reliably (blocking product risk), the fallback is coarser detection by accumulated foreground time per window; the transition table changes, not the tracker interface or the engine.
+
+### Cursor, overlap and deduplication
+
+`queryEvents(from, to)` is inclusive of `from`, so the event at the cursor timestamp comes back after every resume (PoC-1: exactly one boundary duplicate per resume in 10/10 restarts). `dedupAtCursor` removes only the duplicates this overlap introduces.
+
+- **Key:** `(timeStamp, eventType, packageName, className)`.
+- **Key set:** kept only for events whose timestamp equals the persisted cursor timestamp (the overlap boundary). The set is cleared when the cursor advances.
+- **No other dropping:** an event is never dropped merely for sharing a timestamp with another event. Two legitimate events with the same timestamp but a different type, package or class are both kept. Events with a timestamp later than the cursor are never filtered.
+- **Cursor persistence:** the cursor is persisted on every tick, even if the state did not change (it survived `am force-stop` in PoC-1).
+- **Evidence:** PoC-1 used the shorter key `(timestamp, type, package)` and found no collisions, but collisions were not specifically tested. `className` adds safety and is validated by unit tests.
+- **Residual risk:** two truly identical events (same key) at the same millisecond are merged. This is judged harmless for Session decisions and is covered by Property 26.
+- **Batch order:** the loop applies the deduplicated batch to the tracker in full before any Threshold check in the same tick (0 false detections in 15 race repetitions; Property 27).
+
+### Limitations of the PoC evidence
+
+The provisional values come from PoC-1 and PoC-2 and carry these limits:
+
+- No real incoming call was measured. `adb` cannot simulate one, and the dialer UI was only a partial proxy.
+- No screen lock was tested. The owner removed it, so `KEYGUARD_*` events are unmeasured.
+- Battery was not measured without the charger. All runs were on AC at about 80 %.
+- The real 15-minute run has n=1.
+- Screen off longer than 90 s was not measured.
+- A wall-clock jump during a Session was not measured.
+- One probe-own notification event was missing in repetition 5 of both reader-restart series. The cause is unexplained.
+- Single device and single OS build (Motorola Edge 60 Fusion, API 36).
+- The event retention of about 9.6 days is device-specific, and no longer History is promised.
+- The Room History write and the provider call (500 ms targets) were not measured because they are not built. Heads-up timing belongs to PoC-7.
 
 ### Outside the tracker
 
 - **Time:** `MonitorLoop` passes `nowMs` from `Clock` and, for a Session alive while the process lives, keeps a (wall, `elapsedRealtime`) pair to compute duration with the monotonic clock (CL8); after process death it falls back to wall time (**Hypothesis**: negligible). If `checkpoint > now`, the checkpoint is adjusted and a negative duration is clipped to zero.
 - **Persistence:** `SessionState` and `MonitorCheckpoint` are written only when they change.
-- **Resume (4.7):** load both, rebuild the tracker and reprocess from `checkpoint − overlap`; the persisted `invited` flag prevents a duplicate Invitation.
+- **Resume (4.7):** load both, rebuild the tracker and reprocess from the persisted cursor with `dedupAtCursor`; the persisted `invited` flag prevents a duplicate Invitation.
 
 ## Onboarding and permissions
 
@@ -1056,7 +1117,7 @@ Scope: MVP.
 | Screen on, no observed app in foreground | Slow interval |
 | Observed app in foreground | Fast interval, with the next cycle moved up: `wait = min(fastInterval, timeRemainingToThreshold)` above a minimum |
 
-Initial values to measure (not decided): the PoC-2 candidates (5, 10, 15, 30, 60 s) and the minimum wait. The default, minimum and maximum interval of 4.3 are **[PENDING: PoC-1, PoC-3]**. **Fallback** if battery use is notable (PoC-3, non-critical, measured in the Monitor_Service task): poll only with the screen on, lengthen the slow interval, then raise the default Threshold and explain the latency.
+PROVISIONAL values (PoC-2; D2 open): normal polling 10 s, Demo_Mode polling 1 s, both injected (see "Screen off and tolerance"). Ticks use the monotonic clock. The minimum wait and the final default, minimum and maximum interval of 4.3 stay **[PENDING: PoC-3, PoC-4]**. **Fallback** if battery use is notable (PoC-3, non-critical, measured in the Monitor_Service task): poll only with the screen on, lengthen the slow interval, then raise the default Threshold and explain the latency.
 
 Other decisions: no wake locks unless a PoC shows the need (**Hypothesis**); no `AlarmManager` or WorkManager (V6); `specialUse` service (D10, PoC-4; no time limit is H4); optional battery exemption (D12), never insisted on; Room and DataStore on the I/O dispatcher; no database reads per cycle. Measurement plan (PoC-3): reset `batterystats`, 2 to 3 hour baseline without the service, same conditions per interval with and without the exemption, record the percentage per hour; the acceptance criterion is set after measuring.
 
@@ -1089,7 +1150,7 @@ D21 (closed) leaves AI out; nothing here is implemented. It only fixes where AI 
 
 Applicability: property-based testing applies to the pure logic of `:domain` (engine, limits, templates, tracker, validators, token codec, retention) and to data transformations; all properties are MVP. It does not apply to Compose UI, the manifest, physical NFC, system notifications, simple CRUD, palette contrast (closed list of pairs) or localization parity (closed list of keys), which use examples and single checks (see "Testing Strategy").
 
-Redundancy reflection: 4.5, 8.2 and 10.12(c) merge into Property 5; 8.3 and 10.12(a) into 6; 6.3, 6.12 and 8.1 into 4; 6.8 and 6.9 into 1; 5.1 to 5.3 and 5.5 into 19; 5.4, 5.12 and 5.13 into 20; 9.1, 9.2 and 9.4 into 16. Property 25 stays separate from 11 because it covers the precondition after the limits (10.12(e)). Generators include edge cases: duration equal to the Threshold, quiet intervals crossing midnight, a single active Intention, surrogate pairs, a date change between two events.
+Redundancy reflection: 4.5, 8.2 and 10.12(c) merge into Property 5; 8.3 and 10.12(a) into 6; 6.3, 6.12 and 8.1 into 4; 6.8 and 6.9 into 1; 5.1 to 5.3 and 5.5 into 19; 5.4, 5.12 and 5.13 into 20; 9.1, 9.2 and 9.4 into 16. Property 25 stays separate from 11 because it covers the precondition after the limits (10.12(e)). The tolerance edge rule at exactly 30 000 ms, the forced close without `ACTIVITY_PAUSED` and the timestamp-only duration extend Property 14 (earlier numbers stay stable); Properties 26 and 27 are appended because deduplication and batch ordering concern the loop, not the tracker alone. Generators include edge cases: duration equal to the Threshold, quiet intervals crossing midnight, a single active Intention, surrogate pairs, a date change between two events.
 
 ### Property 1: Engine determinism
 
@@ -1189,7 +1250,7 @@ Related: D19
 
 ### Property 14: Session reconstruction does not depend on batch slicing
 
-*For any* ordered sequence of signals and *for any* partition into consecutive batches, the final `SessionTracker` state and the concatenated closed Sessions equal those from processing the whole sequence at once; and *for any* signal, applying it twice in a row leaves the same state as applying it once. With the tolerance of `SessionPolicy` (initial target 30 s, injected, D2): *for any* signal sequence, leaving an Observed_App and returning within the tolerance keeps one Session, a return after more than the tolerance closes the Session at the last active instant and opens a new one, and a screen-off signal closes the open Session at once, with no tolerance applied, so that no Session contains time after a screen-off signal.
+*For any* ordered sequence of signals and *for any* partition into consecutive batches, the final `SessionTracker` state and the concatenated closed Sessions equal those from processing the whole sequence at once; and *for any* signal, applying it twice in a row leaves the same state as applying it once. With the tolerance of `SessionPolicy` (PROVISIONAL 30 000 ms, injected, D2 open): *for any* signal sequence and *for any* gap, defined as the return `Foreground(app)` timestamp minus the leave timestamp, a gap of at most the tolerance (including exactly 30 000 ms, which was not measured on the device) keeps one Session, and a gap above it closes the Session at the leave timestamp and opens a new one on return; *for any* leave marked only by `Stopped(app)` or `Foreground(other)` with no `Background(app)`, the leave is applied with the same rule (forced close); *for any* sequence, a `ScreenInteractive` signal opens no Session by itself; and a screen-off signal closes the open Session at once, with no tolerance applied, so that no Session contains time after a screen-off signal. The duration of a closed Session equals the difference of event timestamps and does not depend on when the batches were polled.
 
 **Validates: Requirements 4.4, 4.7, 4.13, 4.14**
 
@@ -1265,6 +1326,22 @@ Related: CL8
 
 Related: RN12, D16, 10.12(e)
 
+### Property 26: Deduplication at the cursor keeps legitimate events
+
+*For any* list of events in timestamp order and *for any* persisted cursor timestamp `c`, `dedupAtCursor` over the list returned by a query that starts at `c` (inclusive) removes exactly the repeats of keys `(timeStamp, eventType, packageName, className)` already processed at timestamp `c`, and removes nothing else: every event whose timestamp differs from `c` is kept, and two events that share a timestamp but differ in type, package or class are both kept. Feeding the result of a resumed query to the tracker gives the same state as feeding the events once. The key set holds only keys with timestamp `c` and is empty after the cursor advances. Two events with an identical key at the same millisecond are merged into one (documented residual risk).
+
+**Validates: Requirements 4.2, 4.7**
+
+Related: PoC-1 cursor overlap
+
+### Property 27: The whole batch is applied before the Threshold check
+
+*For any* batch of signals and *for any* split of it into the part read before and after a given instant, evaluating the Threshold only after the whole batch of one tick was applied gives the same `Invite` or `Skip` outcome as evaluating the sequence once from event timestamps; in particular, *for any* batch in which the Observed_App leaves, or the screen turns off, before the Session duration reaches the Threshold, the outcome is never `Invite`, even if the time of the poll is later than the Threshold.
+
+**Validates: Requirements 4.4, 4.5**
+
+Related: PoC-1 race repetitions
+
 ## Error Handling
 
 Principle: on failure keep the previous state, inform in neutral text from the resources of the selected language, use no destination off the device (13.8), and prefer inviting too little over duplicating. All rows are MVP unless marked.
@@ -1316,9 +1393,9 @@ Example tests cover concrete cases, edges and integration; property-based tests 
 ### Property-based tests
 
 - **Library:** Kotest property (DD7, provisionally approved); nothing is built from scratch. At least 100 iterations per property.
-- **One test per property:** each of Properties 1 to 25 is a single property-based test, tagged in a comment **Feature: fuga-mvp, Property {n}: {property text}**.
+- **One test per property:** each of Properties 1 to 27 is a single property-based test, tagged in a comment **Feature: fuga-mvp, Property {n}: {property text}**.
 - **Where:** `:domain` (JVM) and JVM tests of `:app` (event mapper, History presentation). Clocks and zones are generated parameters.
-- **Generators:** exact-boundary durations and Thresholds; instants with DST changes and date rollovers; quiet intervals with start > end; Intention lists of size 0, 1 and N with active/archived states; response sequences including "Later", "Not delivered" and `closed_no_intention`; Unicode with emoji and surrogate pairs; random signal partitions; every shipped language.
+- **Generators:** exact-boundary durations and Thresholds; leave-to-return gaps of 29 999, 30 000 and 30 001 ms; leaves marked only by `Stopped` or another package's `Foreground`; events sharing a timestamp with different type, package or class, and with an identical key; batches that contain the leave before the Threshold; instants with DST changes and date rollovers; quiet intervals with start > end; Intention lists of size 0, 1 and N with active/archived states; response sequences including "Later", "Not delivered" and `closed_no_intention`; Unicode with emoji and surrogate pairs; random signal partitions; every shipped language.
 - **Pipeline simulator:** applies `decide` + `LimitsPolicy.onDecision/onResponse` over generated Sessions, responses and a simulated clock, and checks Properties 5 to 10 and 25 on the resulting records (the five of 10.12).
 - **STRETCH:** if selective encryption is built, a round-trip test (13.13: decrypt(encrypt(x)) = x for any Intention text or Space name) runs with the fake cipher on the JVM and once with the real Keystore on the device, tagged **Feature: fuga-mvp, STRETCH round trip**; it is not part of the numbered set.
 
@@ -1382,7 +1459,7 @@ Provisionally approved as recommended. Device-dependent parts stay conditioned o
 | 1 | `AppCatalog`, `ObservedAppRepository`, `observedapps` | Room, Compose, Property 24, PoC-9 |
 | 2 | `onboarding`, `PermissionChecker`, DataStore | Compose, manual |
 | 3 | `HomeStateReducer`, `PermissionChecker`, `NfcSpaceManager.availability` | Truth table, manual |
-| 4 | `MonitorService`, `MonitorLoop`, `UsageEventsSource`, `SessionTracker`, `BootReceiver` | Properties 14, 15; PoC-1, 2, 4 |
+| 4 | `MonitorService`, `MonitorLoop`, `UsageEventsSource`, `SessionTracker`, `BootReceiver` | Properties 14, 15, 26, 27; PoC-1, 2, 4 |
 | 5 | `IntentionValidator`, `IntentionRepository`, `intentions` | Properties 19, 20, 24; Compose |
 | 6 | `InsightEngine`, `LimitsPolicy`, `TemplateRenderer`, `RuleBasedInsightProvider` | Properties 1 to 4, 10, 11, 13, 25 |
 | 7 | `InvitationCoordinator`, `NotificationPublisher`, `ActionReceiver`, `OptionsScreen` | Properties 8, 9, 13; UI Automator |
@@ -1434,7 +1511,7 @@ minSdk 29 is the target. It is physically validated only on API 36, through the 
 
 | Item | Status and design behavior |
 |---|---|
-| D2 validation | Initial targets (tolerance 30 s, screen off ends the Session, default Threshold 15 min, range 5 to 120 min, Demo Threshold 15 s) validated by PoC-1 and PoC-2 |
+| D2 validation | Open. PROVISIONAL values from PoC-1 and PoC-2 (tolerance 30 s, screen off ends the Session, normal Threshold 15 min with polling 10 s, range 5 to 120 min, Demo Threshold 15 s with polling 1 s); single device. They still depend on PoC-3 (battery) and PoC-4 (service survival) |
 | D10 | Close after PoC-4 |
 | D12 | Confirm with PoC-4 data; PoC-6 verified in onboarding |
 | D17 | Final value after PoC-7 |

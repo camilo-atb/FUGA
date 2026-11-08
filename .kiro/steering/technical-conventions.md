@@ -19,7 +19,7 @@ No Flutter, Go, backend, HTTP client, analytics, Hilt (DD4 proposed), WorkManage
 - The `/.kiro` directory is never ignored by `.gitignore`.
 
 ## Testing
-- Domain: JUnit plus property-based tests (DD7, Kotest property proposed) for the properties in `design.md` (Properties 1 to 25), at least 100 iterations, with edge cases (duration equal to Threshold, quiet hours across midnight, zone changes, surrogate pairs).
+- Domain: JUnit plus property-based tests (DD7, Kotest property proposed) for the properties in `design.md` (Properties 1 to 27), at least 100 iterations, with edge cases (duration equal to Threshold, quiet hours across midnight, zone changes, surrogate pairs).
 - Data: Room tests with an in-memory database and migration tests (exported schemas, no destructive migration).
 - UI: Compose semantics tests; manual TalkBack and 200 % font checks; notification checks with UI Automator.
 - Device-only behavior (NFC, service survival, heads-up) is verified manually on the reference device and recorded, never assumed.
