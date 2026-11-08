@@ -3,4 +3,6 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    // :domain is plain Kotlin/JVM (DD1). Same version as the Kotlin built into AGP.
+    alias(libs.plugins.kotlin.jvm) apply false
 }

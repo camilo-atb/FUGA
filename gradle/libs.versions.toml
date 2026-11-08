@@ -5,7 +5,17 @@ kotlin = "2.2.10"
 composeBom = "2026.01.00"
 activityCompose = "1.12.4"
 
+# :domain test stack (verified on Maven Central, see docs/build-environment.md)
+junit = "5.13.4"
+kotest = "5.9.1"
+coroutines = "1.10.2"
+
 [libraries]
+junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
+junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
+kotest-property = { group = "io.kotest", name = "kotest-property", version.ref = "kotest" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
@@ -13,4 +23,5 @@ androidx-activity-compose = { group = "androidx.activity", name = "activity-comp
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

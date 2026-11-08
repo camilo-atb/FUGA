@@ -22,5 +22,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "fuga"
 
+include(":domain")
 include(":app")
 include(":demo-feed")

@@ -30,6 +30,29 @@ Observed on 7 November 2026. Values marked "observed" were read from the machine
 
 AGP 9.4 and 9.5 require Gradle 9.6.0, which is not cached and would need a download. The installed Android Studio (AI-261, "Quail") is documented as supporting AGP up to 9.3 or 9.4 depending on the patch release, so 9.1.1 is inside its range. No functional reason to move up was found. Revisit only for a concrete need.
 
+## `:domain` module and test stack (task 2.1 part, 4.x)
+
+`:domain` is plain Kotlin/JVM (plugin `org.jetbrains.kotlin.jvm`, no Android plugin). `:app` does not depend on it yet. Versions were checked against Maven Central metadata (`maven-metadata.xml`) on the build date; "newest" is what the metadata listed then.
+
+| Component | Version | Why |
+|---|---|---|
+| Kotlin Gradle plugin `org.jetbrains.kotlin.jvm` | 2.2.10 | Same version as the Kotlin that AGP 9.1.1 uses and as the Compose compiler plugin. Exists on Maven Central (newest listed: 2.5.0-Beta2). Declared once in `gradle/libs.versions.toml` and loaded `apply false` in the root build so `:app` and `:demo-feed` still resolve. Both `:app:assembleDebug` and `:demo-feed:assembleDebug` build with it. |
+| JUnit Jupiter (via `junit-bom`) | 5.13.4 | Exists on Maven Central (newest listed: 6.1.3). Conservative, widely used line; not tried against 6.x. |
+| JUnit Platform launcher | from the BOM | Needed at runtime by Gradle with Jupiter. |
+| Kotest property (`io.kotest:kotest-property`) | 5.9.1 | DD7. Exists on Maven Central (newest listed: 6.2.6). 5.9.1 was chosen as the last 5.x release; 6.x was not tried. |
+| kotlinx-coroutines-core (tests only) | 1.10.2 | Exists on Maven Central (newest listed: 1.11.0). Needed to run Kotest `checkAll` from JUnit. |
+| Java/Kotlin target | 17 | Same as `:app`. JDK 21 (JBR) runs Gradle. |
+
+Run the domain tests (PowerShell, repository root; redirect output because shell output can be garbled):
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+.\gradlew.bat :domain:test --console=plain > scratch\dom-test.txt 2>&1
+```
+
+Observed: first `:domain:compileKotlin` took about 1 min 32 s (daemon start and plugin resolution); a later full `:domain:test` run took 28 s; `:app:assembleDebug :demo-feed:assembleDebug` took 6 min 34 s on that run.
+
 ## How to run Gradle
 
 PowerShell, from the repository root:

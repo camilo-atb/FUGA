@@ -1,0 +1,145 @@
+package app.fuga.domain.model
+
+import java.time.LocalTime
+
+/**
+ * Starting values for injected parameters. This is the ONLY place where such numbers are written.
+ * Domain logic never reads this object; callers pass the values in through the config classes.
+ *
+ * Status of each group:
+ * - D2 values (tolerance, Threshold, Demo Threshold, polling): PROVISIONAL, D2 open. Source: PoC-1 and PoC-2,
+ *   single device. Not measured facts about other devices.
+ * - D18 values (limits): approved by the owner (D18 closed).
+ * - D19 values (text lengths, active maximum, options): approved (D19 closed).
+ * - Values with no number yet (minimum wait between ticks, slow polling interval) are [PENDING: PoC-3, PoC-4]
+ *   and have no default here on purpose.
+ */
+object DomainDefaults {
+    // --- D2 (open, PROVISIONAL: PoC-1/PoC-2) ---
+    const val PROVISIONAL_TOLERANCE_MS: Long = 30_000
+    const val PROVISIONAL_THRESHOLD_MINUTES: Int = 15
+    const val PROVISIONAL_THRESHOLD_MIN_MINUTES: Int = 5
+    const val PROVISIONAL_THRESHOLD_MAX_MINUTES: Int = 120
+    const val PROVISIONAL_DEMO_THRESHOLD_SECONDS: Long = 15
+    const val PROVISIONAL_POLLING_NORMAL_MS: Long = 10_000
+    const val PROVISIONAL_POLLING_DEMO_MS: Long = 1_000
+
+    // --- D18 (closed) ---
+    const val DAILY_CAP: Int = 3
+    const val PAUSE_MINUTES: Int = 60
+    const val LATER_PAUSE_MINUTES: Int = 60
+    const val REJECTIONS_BEFORE_SPACING: Int = 3
+    val QUIET_START: LocalTime = LocalTime.of(22, 0)
+    val QUIET_END: LocalTime = LocalTime.of(8, 0)
+
+    // --- D19 (closed) ---
+    const val INTENTION_MAX_CODE_POINTS: Int = 80
+    const val ACTIVE_INTENTIONS_MAX: Int = 5
+    const val OPTIONS_MAX: Int = 3
+    const val SPACE_NAME_MAX_CODE_POINTS: Int = 50
+
+    // --- Design values (design.md, Template catalog / DD3) ---
+    const val BODY_MAX_CODE_POINTS: Int = 160
+    const val APP_NAME_MAX_CODE_POINTS: Int = 40
+    const val ARRIVAL_LINK_WINDOW_MINUTES: Int = 60
+}
+
+/**
+ * Interruption tolerance (D2 open). Injected. The screen-off rule is not a parameter: screen off
+ * always ends the Session with no tolerance.
+ */
+data class SessionPolicy(
+    /** PROVISIONAL D2 open: 30 000 ms (PoC-1/PoC-2, single device). */
+    val toleranceMs: Long = DomainDefaults.PROVISIONAL_TOLERANCE_MS,
+) {
+    init {
+        require(toleranceMs >= 0) { "toleranceMs must not be negative" }
+    }
+}
+
+/**
+ * Threshold configuration (D2 open, PROVISIONAL). The normal range and the Demo Threshold are kept apart on
+ * purpose: the Demo value is outside the normal range and valid only in Demo_Mode (11.9).
+ */
+data class ThresholdConfig(
+    val defaultMinutes: Int = DomainDefaults.PROVISIONAL_THRESHOLD_MINUTES,
+    val minMinutes: Int = DomainDefaults.PROVISIONAL_THRESHOLD_MIN_MINUTES,
+    val maxMinutes: Int = DomainDefaults.PROVISIONAL_THRESHOLD_MAX_MINUTES,
+    val demoThresholdSeconds: Long = DomainDefaults.PROVISIONAL_DEMO_THRESHOLD_SECONDS,
+) {
+    init {
+        require(minMinutes in 1..maxMinutes) { "invalid normal Threshold range" }
+        require(defaultMinutes in minMinutes..maxMinutes) { "default Threshold outside the range" }
+        require(demoThresholdSeconds > 0) { "demo Threshold must be positive" }
+        require(demoThresholdSeconds < minMinutes * 60L || demoThresholdSeconds > maxMinutes * 60L) {
+            "the Demo Threshold must lie outside the normal range"
+        }
+    }
+}
+
+/**
+ * Polling configuration (D2 open, DD6). Data only: the loop in :app reads it.
+ *
+ * @property intervalMs polling interval with an Observed_App in the foreground (PROVISIONAL: 10 s normal, 1 s Demo).
+ * @property slowIntervalMs interval with the screen on and no Observed_App in the foreground; null means
+ *   "same as [intervalMs]" until PoC-3/PoC-4 give a value [PENDING: PoC-3, PoC-4].
+ * @property minWaitMs lower bound for the next wait [PENDING: PoC-3, PoC-4]; 0 means no lower bound.
+ */
+data class PollingConfig(
+    val intervalMs: Long,
+    val slowIntervalMs: Long? = null,
+    val minWaitMs: Long = 0,
+) {
+    init {
+        require(intervalMs > 0) { "intervalMs must be positive" }
+        require(slowIntervalMs == null || slowIntervalMs > 0) { "slowIntervalMs must be positive" }
+        require(minWaitMs >= 0) { "minWaitMs must not be negative" }
+    }
+
+    companion object {
+        /** PROVISIONAL (D2 open): 10 s. */
+        fun provisionalNormal() = PollingConfig(DomainDefaults.PROVISIONAL_POLLING_NORMAL_MS)
+
+        /** PROVISIONAL (D2 open): 1 s. */
+        fun provisionalDemo() = PollingConfig(DomainDefaults.PROVISIONAL_POLLING_DEMO_MS)
+    }
+}
+
+/** Approved ranges for configurable limits (D18, design "Limit ranges"). The 3-Rejection rule and the Later pause are fixed in [LimitRules]. */
+data class LimitRanges(
+    val capMin: Int = 1,
+    val capMax: Int = 6,
+    val quietMinMinutes: Int = 60,
+    val quietMaxMinutes: Int = 720,
+    val pauseMinMinutes: Int = 15,
+    val pauseMaxMinutes: Int = 240,
+) {
+    init {
+        require(capMin >= 1 && capMax >= capMin) { "invalid cap range" }
+        require(quietMinMinutes >= 1 && quietMaxMinutes >= quietMinMinutes && quietMaxMinutes < 1440) { "invalid quiet range" }
+        require(pauseMinMinutes >= 1 && pauseMaxMinutes >= pauseMinMinutes) { "invalid pause range" }
+    }
+}
+
+/**
+ * Limit rules that are not configurable by the Person (D18) but are still injected, never literals in logic.
+ */
+data class LimitRules(
+    val laterPauseMinutes: Int = DomainDefaults.LATER_PAUSE_MINUTES,
+    val rejectionsBeforeSpacing: Int = DomainDefaults.REJECTIONS_BEFORE_SPACING,
+) {
+    init {
+        require(laterPauseMinutes > 0) { "laterPauseMinutes must be positive" }
+        require(rejectionsBeforeSpacing >= 1) { "rejectionsBeforeSpacing must be at least 1" }
+    }
+}
+
+/** Text and count rules (D19, design). */
+data class TextRules(
+    val intentionMaxCodePoints: Int = DomainDefaults.INTENTION_MAX_CODE_POINTS,
+    val spaceNameMaxCodePoints: Int = DomainDefaults.SPACE_NAME_MAX_CODE_POINTS,
+    val activeIntentionsMax: Int = DomainDefaults.ACTIVE_INTENTIONS_MAX,
+    val optionsMax: Int = DomainDefaults.OPTIONS_MAX,
+    val bodyMaxCodePoints: Int = DomainDefaults.BODY_MAX_CODE_POINTS,
+    val appNameMaxCodePoints: Int = DomainDefaults.APP_NAME_MAX_CODE_POINTS,
+)
