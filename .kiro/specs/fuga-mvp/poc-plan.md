@@ -179,9 +179,19 @@ Full sheet: `poc/results/poc-2-latency.md`. Screen on, AC powered, battery 79 to
 - **Failure criterion.** No combination makes the notification usefully visible in the shade, or "ignored" cannot be detected reliably.
 - **Impact if it fails and fallback.** If heads-up does not appear, the Invitation lives in the shade and D17 is fixed with that evidence; the demo does not depend on heads-up. If default importance behaves like an alerting notification on the Motorola, fall back to low importance (shade only). If "ignored" cannot be detected, D18 and 7.11 are revised with the approval of the owner.
 - **Estimated effort (estimate, not verified).** 0.5 day.
-- **Result.** Pending: not executed.
+- **Result.** Executed on 2026-11-08, see "Results" below. Not executed: lock screen (no lock on the device), audible check, visual shade under DND, cold start, reboot.
 
-### PoC-8: NFC/NDEF
+#### Results (PoC-7, executed 2026-11-08, provisional, D17 stays open)
+
+Full sheet: `poc/results/poc-7-notifications.md`. Probe `poc/notif-probe`, reference device, Android 16, AC powered, no screen lock, `:demo-feed` in the foreground.
+- Levels (silent channels, 3 actions): MIN = Minimized section, LOW = Silent group, DEFAULT = main Alerting section, HIGH = heads-up then Alerting. Heads-up only at HIGH (7 of 7 with the screen on), never at DEFAULT (0 of 7). No sound, vibration or light flagged at any level. Screen off: no heads-up, the screen was not woken.
+- D17 initial hypothesis (DEFAULT, no sound, no vibration, no reliance on heads-up): confirmed on this device. Provisional recommendation: keep it; LOW is the fallback.
+- DND priority, alarms and total silence: records intercepted but still listed in the shade; HIGH loses its heads-up. Visual check under DND not done.
+- Notifications off (app toggle, which on API 36 also revokes POST_NOTIFICATIONS; channel switch; `pm revoke`): `notify()` dropped silently; detectable before posting with `areNotificationsEnabled()` and channel importance.
+- User-changed channel: kept by the platform after the app recreates it (7.2 holds). Choosing "Default" in Settings re-enables the default sound; one unintended sound played during this test.
+- Timings: `notify()` to system enqueue median 5 ms (max 10, n = 20); visible in dumpsys at most 152 ms; tap to options screen 87 to 191 ms (warm, n = 17); "Later" and "Not now" broadcasts 56 to 95 ms (n = 9). Many injected taps were not taken by SystemUI (automation limit, manual check pending).
+- Expiry: `setTimeoutAfter` plus delete intent fired at 15 s, 60 s, 10 min and 30 min (error at most 0.1 s), also with the process killed and under DND. Swipe fires the same delete intent. Force-stop removes the notification without a callback. Longest unattended presence observed: 35.6 min without timeout.
+- Truncation: the platform never cuts the text (160 and 200 characters kept); collapsed shows 1 line, BigText expanded shows the full 160 characters. FUGA must truncate itself.
 
 - **Class.** Critical.
 - **Objective.** Check writing and reading NDEF tokens, **reading with the app closed through `NDEF_DISCOVERED`**, whether the **128-bit token fits** the available tags, and the handling of several tags.
