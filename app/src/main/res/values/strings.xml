@@ -1,5 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FUGA</string>
-    <string name="placeholder_tagline">A way back to what matters to you.</string>
+    <string name="app_name" translatable="false">FUGA</string>
+
+    <!-- Navigation labels (short, used in the bottom bar) -->
+    <string name="nav_home">Home</string>
+    <string name="nav_intentions">Intentions</string>
+    <string name="nav_observed_apps">Apps</string>
+    <string name="nav_spaces">Spaces</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Screen titles -->
+    <string name="title_home">Home</string>
+    <string name="title_intentions">Intentions</string>
+    <string name="title_observed_apps">Observed apps</string>
+    <string name="title_spaces">Spaces</string>
+    <string name="title_history">History</string>
+    <string name="title_settings">Settings</string>
+
+    <!-- Placeholder sentences: what each screen will hold -->
+    <string name="body_home">Your starting point will appear here.</string>
+    <string name="body_intentions">Your intentions will appear here.</string>
+    <string name="body_observed_apps">The apps you choose to observe will appear here.</string>
+    <string name="body_spaces">Your spaces will appear here.</string>
+    <string name="body_history">A neutral record of recent days will appear here.</string>
+    <string name="body_settings">Limits, quiet hours and privacy information will appear here.</string>
+
+    <!-- Appearance and language -->
+    <string name="settings_theme_heading">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language_heading">Language</string>
+    <string name="language_system">Use system language</string>
+    <!-- Each language is named in its own language (17.3), so these two are not translated. -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_spanish" translatable="false">Español</string>
+
+    <!-- Accessibility -->
+    <string name="cd_open_settings">Open settings</string>
 </resources>

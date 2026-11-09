@@ -1,0 +1,48 @@
+package com.fuga.app
+
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Needs a device or emulator. Texts come from the resources, so the test runs in the device language. */
+@RunWith(AndroidJUnit4::class)
+class NavigationTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    private fun string(id: Int) = rule.activity.getString(id)
+
+    // Titles and bar labels can share a text ("Home"), so the bar item is the clickable one.
+    private fun navItem(id: Int): SemanticsMatcher = hasText(string(id)) and hasClickAction()
+
+    @Test
+    fun startsAtHomeAndOpensEveryBottomBarDestination() {
+        rule.onNodeWithText(string(R.string.body_home)).assertExists()
+        listOf(
+            R.string.nav_intentions to R.string.body_intentions,
+            R.string.nav_observed_apps to R.string.body_observed_apps,
+            R.string.nav_spaces to R.string.body_spaces,
+            R.string.nav_history to R.string.body_history,
+            R.string.nav_home to R.string.body_home,
+        ).forEach { (nav, body) ->
+            rule.onNode(navItem(nav)).performClick()
+            rule.onNode(navItem(nav)).assertIsSelected()
+            rule.onNodeWithText(string(body)).assertExists()
+        }
+    }
+
+    @Test
+    fun settingsOpensFromTheTopBar() {
+        rule.onNodeWithContentDescription(string(R.string.cd_open_settings)).performClick()
+        rule.onNodeWithText(string(R.string.body_settings)).assertExists()
+    }
+}

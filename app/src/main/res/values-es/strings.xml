@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FUGA</string>
-    <string name="placeholder_tagline">Un camino de vuelta a lo que te importa.</string>
+    <!-- Navigation labels (short, used in the bottom bar) -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_intentions">Intenciones</string>
+    <string name="nav_observed_apps">Apps</string>
+    <string name="nav_spaces">Espacios</string>
+    <string name="nav_history">Historial</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Screen titles -->
+    <string name="title_home">Inicio</string>
+    <string name="title_intentions">Intenciones</string>
+    <string name="title_observed_apps">Apps observadas</string>
+    <string name="title_spaces">Espacios</string>
+    <string name="title_history">Historial</string>
+    <string name="title_settings">Ajustes</string>
+
+    <!-- Placeholder sentences: what each screen will hold -->
+    <string name="body_home">Tu punto de partida aparecerá aquí.</string>
+    <string name="body_intentions">Tus intenciones aparecerán aquí.</string>
+    <string name="body_observed_apps">Las apps que elijas observar aparecerán aquí.</string>
+    <string name="body_spaces">Tus espacios aparecerán aquí.</string>
+    <string name="body_history">Un registro neutral de los últimos días aparecerá aquí.</string>
+    <string name="body_settings">Los límites, las horas de silencio y la información de privacidad aparecerán aquí.</string>
+
+    <!-- Appearance and language -->
+    <string name="settings_theme_heading">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_language_heading">Idioma</string>
+    <string name="language_system">Usar el idioma del sistema</string>
+
+    <!-- Accessibility -->
+    <string name="cd_open_settings">Abrir ajustes</string>
 </resources>

@@ -53,6 +53,22 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 
 Observed: first `:domain:compileKotlin` took about 1 min 32 s (daemon start and plugin resolution); a later full `:domain:test` run took 28 s; `:app:assembleDebug :demo-feed:assembleDebug` took 6 min 34 s on that run.
 
+## Increment B additions (`:app`, 8 November 2026)
+
+Versions were read from `dl.google.com/dl/android/maven2/.../maven-metadata.xml` on this date and pinned in `gradle/libs.versions.toml`. Newest stable listed in brackets; the conservative line was chosen and not tried against the newer one.
+
+| Component | Version | Why |
+|---|---|---|
+| `androidx.navigation:navigation-compose` | 2.9.8 | Main navigation [newest 2.10.2]. |
+| `androidx.appcompat:appcompat` | 1.7.1 | Per-app language backport for API 29 to 32 and `AppCompatDelegate.setApplicationLocales`; `MainActivity` extends `AppCompatActivity` and uses a `Theme.AppCompat.DayNight.NoActionBar` theme [newest 1.8.0]. On API 33+ it delegates to the platform `LocaleManager`. |
+| `androidx.compose.material:material-icons-core` | from the Compose BOM | Core icon set only (no extended set). |
+| `androidx.compose.ui:ui-test-junit4`, `ui-test-manifest` | from the Compose BOM | `androidTest` navigation test (compiles; needs a device to run). |
+| `androidx.test.ext:junit` | 1.3.0 | androidTest [newest listed 1.4.0-alpha03]. |
+| `androidx.test:runner` | 1.7.0 | androidTest [newest listed 1.8.0-alpha03]. |
+| JUnit Jupiter (same BOM as `:domain`) | 5.13.4 | `:app` JVM tests. |
+
+The merged debug manifest still holds only the self-defined `com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (see Observed notes). AppCompat adds one non-exported, disabled service (`AppLocalesMetadataHolderService`).
+
 ## How to run Gradle
 
 PowerShell, from the repository root:

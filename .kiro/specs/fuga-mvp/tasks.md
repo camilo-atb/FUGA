@@ -198,13 +198,13 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Increment: a debug APK that opens an empty home screen in light and dark themes on the Motorola, with a Gradle wrapper so the hooks can run.
   - Not to build: Hilt (DD4), network libraries, analytics, WorkManager, SQLCipher.
   - [ ] 2.1 Gradle project with `:domain` and `:app`, and the wrapper (MVP)
-    - Status (8 Nov 2026): the `:domain` module exists (commit d1c26e3); `:app` exists since 1.1 but has no dependency on `:domain` yet. This task stays pending until that dependency, the wrapper hook check and the remaining criteria below are in place.
+    - Status (8 Nov 2026): the `:domain` module exists (commit d1c26e3). Increment B added `implementation(project(":domain"))` to `:app`. This task stays pending until the `domain-tests` hook run on the wrapper is checked and the remaining criteria below are in place.
     - Add `:domain` and `:app` to the root Gradle build and wrapper created in 1.1 (`gradlew.bat`, so `domain-tests` can run). `:domain` is Kotlin/JVM without `android.*` or `androidx.*` (DD1). minSdk 29 (D7 target; physically validated only on API 36 through the Motorola Edge 60 Fusion, as recorded in 1.7; if real incompatibilities appear, evaluate raising it to API 33; full API 29 compatibility is never claimed without a specific test).
     - _Requirements: 6.9, 15.1, 15.2_
-  - [ ] 2.2 `AppContainer`, `Application` and the `Clock` interface (MVP)
+  - [x] 2.2 `AppContainer`, `Application` and the `Clock` interface (MVP)
     - Manual dependency injection (DD4). Domain code gets time only through `Clock`.
     - _Requirements: 6.9, 8.12_
-  - [ ] 2.3 Theme, navigation and `AppScaffold` with externalized strings (MVP)
+  - [x] 2.3 Theme, navigation and `AppScaffold` with externalized strings (MVP)
     - Material 3 light and dark, route skeleton. English default string resources from the first screen; no user-visible literal in code. Final palette and settings come in task 12.
     - _Requirements: 14.3, 14.4, 17.1, 17.2_
   - [ ] 2.4 Room and DataStore base (MVP)
@@ -592,24 +592,28 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Increment: English and Spanish, a language setting, light/dark/system theme and the approved palette with its approved variants, on the Motorola.
   - Not to build: Portuguese, French, a free color picker.
   - [ ] 12.1 Spanish string resources and complete English set (MVP)
+    - Partial (8 Nov 2026, increment B): `:app` strings for navigation, placeholders, theme and language exist in EN and ES. Notifications, service, permissions and the `:domain` Template check are still pending.
     - `:app` Android string resources: app strings, notifications, service notification, permission notices, accessibility labels. `:domain` Template files `templates_en` and `templates_es`, loaded through the `TemplateSource` of 4.5. No string falls back to another language.
     - _Requirements: 17.1, 17.2, 17.5_
   - [ ] 12.2 Automated check for string literals (MVP)
     - Fails when user-visible literals appear outside the Text_Resources (`:app` string resources and `:domain` Template files), in UI, notification or Template code.
     - _Requirements: 17.1_
   - [ ] 12.3 Language setting (MVP; D9 closed)
+    - Partial (8 Nov 2026, increment B): `LocaleProvider` applies System/English/Español with `AppCompatDelegate.setApplicationLocales` (AppCompat 1.7.1 added for the API 29 to 32 backport; `MainActivity` is an `AppCompatActivity`; `locales_config.xml` and `AppLocalesMetadataHolderService` in the manifest). A minimal selector sits in Settings. Not yet verified on a device (not connected); DataStore persistence, the 2 s check and the notification `Context` come later.
     - Options "Use system language" (default), "English" and "Español" (each in its own language), with no conditions (D9 final). English is the main language, Español the second; systems in other languages fall back to English. Persist, apply within 2 s, keep all data, apply before the first screen, a pending Invitation keeps its published text. Technical verification in this task: how the locale is applied (per-app language API on API 33 and later versus the AppCompat backport for API 29 to 32, and whether AppCompat is needed), including that the choice is applied before the first screen.
     - _Requirements: 17.2, 17.3, 17.4, 17.12, 17.13_
   - [ ] 12.4 Theme mode (MVP; default System, closed)
+    - Partial (8 Nov 2026, increment B): System/Light/Dark with an in-memory `ThemeModeHolder` and a minimal selector in Settings; persistence is pending.
     - System (default), Light, Dark; no free color picker; follows the system live; persists; no service restart.
     - _Requirements: 17.7, 17.9, 17.13_
-  - [ ] 12.5 Approved palette, `PaletteTokens` and contrast test (MVP)
+  - [x] 12.5 Approved palette, `PaletteTokens` and contrast test (MVP)
     - Use the approved base palette (D25): primary `#1773CF`, secondary `#9333EA`, success green `#10B981`, dark background `#0F172A`, light background `#F8FAFC`, slate `#1E293B`, deep accent `#312E81`. Build the `PaletteTokens` table per mode with the usage rules of 17.8: green mainly as status or accent, never as normal text on the light background; deep accent only as a fill behind white text; slate on dark only for surface elevation. The derived variants are approved and used only where contrast needs them: green text or icon on light `#047857`, blue text on dark `#60A5FA`, purple text on dark `#C084FC`. A unit test computes the WCAG ratio over the closed list of text and graphic color pairs in both modes (4.5:1 normal text, 3:1 large text and graphics); it is authoritative over the ratios written in the documents. No color picker; Theme_Mode and Language_Setting are the only appearance options.
     - _Requirements: 14.3, 17.8, 17.9, 17.10_
   - [ ] 12.6 Neutrality check per language (MVP)
     - Apply the English and Spanish forbidden-term sets to `:app` string resources and `:domain` Template files; zero hits (includes "exito", "fracaso", "cumplimiento", "racha", "penalizacion" with accents in the Spanish set). Extends Property 13 to resource files.
     - _Requirements: 6.10, 10.5, 17.6_
   - [ ] 12.7 English and Spanish parity check (MVP)
+    - Partial (8 Nov 2026, increment B): the `:app` part exists (`StringParityTest`, including a deliberate failure case). The `:domain` Template part is pending.
     - Automated check run by `check` for both sets of Text_Resources: the `:app` string resources (`values` against `values-es`) and the `:domain` Template files (`templates_en` against `templates_es`). Fails on a key present in one language only, a different set of placeholders (`<app>`, `<n>`, `<intention>`) for the same key, or an empty value. The domain part is a JVM test through `TemplateSource`; the app part is a JVM unit test or Gradle task that reads the resource XML files.
     - _Requirements: 17.14, 17.5_
   - [ ] 12.8 Tests: language and theme (MVP)
@@ -760,7 +764,7 @@ The owner wants to see the app grow in visible steps on the Motorola. The order 
 | Increment | Visible result on the device | Tasks (or part) | Fakes and limits | Status |
 |---|---|---|---|---|
 | A. Domain | `:domain` implemented and tested on the JVM | 4.1 to 4.29, 4.32 to 4.34 | Not visible. 4.30 (Property 20) and 4.31 (Property 21) stay pending | Done 8 Nov 2026 (d1c26e3, 88 tests) |
-| B. `:app` structure | App opens with System, Light and Dark themes, English and Spanish, main navigation, externalized strings and accessibility basics | 2.1, 2.2, 2.3, 2.4 (empty database and DataStore), 2.5, 2.7; from task 12: 12.1, 12.2, 12.3, 12.4, 12.5 (palette and contrast test), 12.7; accessibility basics of 14.x checked later in 13.2 and 13.3 | `Clock` real; no feature screens yet; 12.6 and 12.8 follow when the strings exist | Pending |
+| B. `:app` structure | App opens with System, Light and Dark themes, English and Spanish, main navigation, externalized strings and accessibility basics | 2.1, 2.2, 2.3, 2.4 (empty database and DataStore), 2.5, 2.7; from task 12: 12.1, 12.2, 12.3, 12.4, 12.5 (palette and contrast test), 12.7; accessibility basics of 14.x checked later in 13.2 and 13.3 | `Clock` real; no feature screens yet; 12.6 and 12.8 follow when the strings exist | Built 8 Nov 2026, awaiting owner review on the device (not connected at build time). Done: 2.2, 2.3, 12.5. Partial: 2.1, 12.1, 12.3, 12.4, 12.7. Not started: 2.4, 2.5, 2.7, 12.2 |
 | C. Onboarding, permissions, Home | First launch, one screen per permission, permission states, Home with the "No active Intention" state and the "Detection stopped" state, and a button to set an Intention | 5.1, 5.2, 5.3, 5.4 (with a fake detection-status source), 5.6; part of 5.5 | Permission states are real (`PermissionChecker`); "Detection stopped" is shown because no service exists; the button opens increment D. 7.4, 7.10 to 7.12 stay on HOLD | Pending |
 | D. Intentions | Create, archive, reactivate, delete with confirmation, at most 5 active, 80 characters, persisted locally | 3.2 and 3.3 (Intention entity), 3.4 (`IntentionRepository`), 6.4, 6.6 (Intention part); optional 4.30 | Real Room; the domain `IntentionValidator` is used as is | Pending |
 | E. Observed apps | List of apps (simulated first), selection, per-app Threshold, optional preferred Intention | 6.1 (`FakeAppCatalog` first, real `<queries>` list afterwards), 6.2, 6.3, 3.4 (`ObservedAppRepository`), 6.6 (app part) | Simulated app list is labelled as such in debug; nothing is detected. 6.5 and PoC-9 wait for the real catalog | Pending |
