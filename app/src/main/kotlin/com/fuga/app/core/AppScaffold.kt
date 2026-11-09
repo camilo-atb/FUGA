@@ -10,6 +10,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -54,7 +57,16 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                         onClick = { navController.navigateTo(destination) },
                         // The visible label names the item, so the icon is decorative for screen readers.
                         icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(stringResource(destination.navLabel), maxLines = 2) },
+                        label = {
+                            // Five labels share the width: cap only their scale so words do not break
+                            // in the middle at 200 % font size. All other text keeps the full scale.
+                            val density = LocalDensity.current
+                            CompositionLocalProvider(
+                                LocalDensity provides Density(density.density, minOf(density.fontScale, 1.0f)),
+                            ) {
+                                Text(stringResource(destination.navLabel), maxLines = 2)
+                            }
+                        },
                         alwaysShowLabel = true,
                     )
                 }

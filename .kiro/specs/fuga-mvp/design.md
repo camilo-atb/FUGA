@@ -151,16 +151,18 @@ The arrow means "knows about". The domain knows nobody; platform and data know t
 
 Two Gradle modules: `:domain` (Kotlin/JVM, no Android plugin) and `:app`. `:app` depends on `:domain`; `:domain` depends on no AndroidX. A stray `import android.*` does not compile, which enforces 6.9 by the compiler; domain tests also run faster without the Android Gradle Plugin. Cost: one more `build.gradle` and a decision about what lives in `:domain`: value types, `InsightProvider`, `Clock` and `HeartbeatStore` interfaces, engine, limits, templates and catalog, tracker, validators, `NfcTokenCodec`, `Language`, `DetectionStatusPolicy`. It may use `java.time`, `MessageDigest`, `SecureRandom` (available from API 26; minSdk is 29).
 
-If rejected: a single `:app` with package `app.fuga.domain` and an architecture test that fails when a file in that package imports `android.*` or `androidx.*`. The compile-time guarantee is lost; the rest does not change.
+If rejected: a single `:app` (applicationId and namespace `com.fuga.app`) with the domain code kept in a sub-package `com.fuga.app.domain` (the `app.fuga.domain` root would move with it) and an architecture test that fails when a file in that package imports `android.*` or `androidx.*`. The compile-time guarantee is lost; the rest does not change.
 
 ### Package structure (by feature)
+
+The two package roots differ on purpose. `:app` uses applicationId and namespace `com.fuga.app` (approved by the owner). `:domain` keeps the package root `app.fuga.domain` (as in the code and `docs/domain-api.md`). The `:domain` package is not derived from the applicationId.
 
 ```
 :domain  (app.fuga.domain)
   model/ engine/ session/ limits/ validation/ nfc/ detection/
   templates/    TemplateSource, TemplateCatalog, TemplateRenderer, ForbiddenTerms
                 (+ classpath resources: templates/templates_en, templates/templates_es)
-:app     (app.fuga)
+:app     (com.fuga.app)
   core/         AppContainer, AppScaffold, theme (FugaTheme, PaletteTokens), navigation
   home/ onboarding/ observedapps/ intentions/ invitation/ spaces/ history/ settings/
   data/         db (Room), settings (DataStore), repo, crypto (STRETCH)
@@ -1011,6 +1013,7 @@ English is shown when the Language_Setting is unset and the system language is n
 
 **Language_Setting.** `language_setting` in DataStore: SYSTEM ("Use system language", the default), EN or ES (D9, closed). Each option is labeled in its own language (17.3). SYSTEM with a system language other than English or Spanish falls back to English.
 - **Applying the locale (technical verification in the localization task).** How the locale is applied is verified there; the options of the setting are not conditional.  The AndroidX per-app language APIs (`AppCompatDelegate.setApplicationLocales`, backed by the platform `LocaleManager` on Android 13+) are the first choice: they recreate the visible activity within the 2 s of 17.4. They may need an `AppCompatActivity` base on API 29 to 32. **Fallback:** wrap the activity and application `Context` with the selected locale (`createConfigurationContext`) in `attachBaseContext` and recreate the activity. The service is never restarted.
+- **Accepted lint notice, `UnusedAttribute` for `android:localeConfig`.** The attribute (pointing to `res/xml/locales_config.xml`) only applies on API 33+. On API 29 to 32 the in-app language selector uses the AppCompat per-app locale backport (`AppCompatDelegate.setApplicationLocales` with `AppLocalesMetadataHolderService`), so the notice does not affect language switching. Documented and accepted; see "Repository, hooks and build checks".
 - **Persistence failure (17.4):** previous language kept, error message, data unchanged.
 - **Start-up (17.13):** one small blocking read of the preferences before the first screen, so no screen shows in another language or mode. Missing or invalid values give English and Theme_Mode system, without error.
 - **Notification texts** are built with a `Context` localized to the Language_Setting **at publish time** (`LocaleProvider.localizedContext`), independent of the activity configuration; the engine receives the same `Language`.
@@ -1101,6 +1104,13 @@ No secrets in the repository (signing keys, keystores, `local.properties`, token
 ## Repository, hooks and build checks
 
 Scope: MVP (`:demo-feed` is Demo infrastructure, D24). The two hooks (`.kiro/hooks/domain-tests.json`, `.kiro/hooks/privacy-check.json`) and their scripts under `.kiro/hooks/scripts/` already exist and were tested against a temporary project. On the development machine `JAVA_HOME` is not set and `java` is not on PATH (observed 7 November 2026, not guaranteed), so `run-domain-tests.ps1` falls back to the JBR bundled with Android Studio (OpenJDK 21) when `JAVA_HOME` is unset; the merged-manifest Gradle check (`checkMergedManifest`) is created by a task. Only tools actually used count as Kiro usage.
+
+**Accepted lint notices (documented, not defects).**
+
+| Lint ID | Status | Rationale |
+|---|---|---|
+| `MissingApplicationIcon` | Accepted until final release | The launcher icon is a pending polish item that must be done before the final release. |
+| `UnusedAttribute` (`android:localeConfig`) | Accepted | The attribute only applies on API 33+. On API 29 to 32 the AppCompat per-app locale backport (`AppCompatDelegate.setApplicationLocales` with `AppLocalesMetadataHolderService`) handles the in-app language selector, so language switching is unaffected. See "Localization and appearance (R17)". |
 
 | Module | Type | Content | Scope |
 |---|---|---|---|
