@@ -5,11 +5,15 @@ import app.fuga.domain.detection.DetectionPolicy
 import app.fuga.domain.model.Clock
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.core.theme.ThemeModeHolder
-import com.fuga.app.data.repo.EmptyIntentionRepository
+import app.fuga.domain.onboarding.OnboardingStep
+import app.fuga.domain.onboarding.StepResult
+import com.fuga.app.data.db.FugaDatabase
 import com.fuga.app.data.repo.EmptyObservedAppRepository
 import com.fuga.app.data.repo.IntentionRepository
 import com.fuga.app.data.repo.ObservedAppRepository
+import com.fuga.app.data.repo.RoomIntentionRepository
 import com.fuga.app.data.settings.SettingsStore
+import com.fuga.app.intentions.IntentionsController
 import com.fuga.app.onboarding.OnboardingController
 import com.fuga.app.platform.detection.DetectionStatusReader
 import com.fuga.app.platform.detection.NeverWrittenHeartbeatStore
@@ -54,11 +58,26 @@ class AppContainer(context: Context) {
         policy = DetectionPolicy(stalenessMs = 30_000L),
     )
 
-    // Truthful empty stand-ins until Increments D and E bring storage (no sample data).
-    val intentions: IntentionRepository = EmptyIntentionRepository()
+    /** Room database (private app storage, 5.8). Opened lazily by Room on the first query, off the main thread. */
+    private val database: FugaDatabase = FugaDatabase.build(context)
+
+    // Increment D: Intentions are persisted in Room. No association cleaners yet: no table references an
+    // Intention until Increments E (Observed_Apps) and F (Spaces).
+    val intentions: IntentionRepository = RoomIntentionRepository(database, scope)
+
+    // Truthful empty stand-in until Increment E brings storage (no sample data).
     val observedApps: ObservedAppRepository = EmptyObservedAppRepository()
 
     val onboarding = OnboardingController(settings, scope, initial.progress, initial.onboardingDone)
+
+    /** Intentions screen state. Creating an Intention resolves the onboarding Intention step (2.x). */
+    val intentionsController: IntentionsController by lazy {
+        IntentionsController(intentions, scope) {
+            if (!onboarding.progress.value.isResolved(OnboardingStep.INTENTION)) {
+                onboarding.record(OnboardingStep.INTENTION, StepResult.DONE)
+            }
+        }
+    }
 
     private val navigation = MutableStateFlow<Destination?>(null)
 

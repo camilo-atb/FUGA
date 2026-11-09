@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">FUGA</string>
 
     <!-- Navigation labels (short, used in the bottom bar) -->
@@ -20,7 +20,7 @@
 
     <!-- Placeholder sentences: what each screen will hold -->
     <string name="body_home">Here is how things stand right now.</string>
-    <string name="body_intentions">Your intentions will appear here.</string>
+    <string name="body_intentions">A few words about what you would like to get back to. FUGA keeps them only on this phone.</string>
     <string name="body_observed_apps">The apps you choose to observe will appear here.</string>
     <string name="body_spaces">Your spaces will appear here.</string>
     <string name="body_history">A neutral record of recent days will appear here.</string>
@@ -113,4 +113,39 @@
     <string name="home_nointention_title">No active Intention</string>
     <string name="home_nointention_body">Creating an Intention turns on the personal experience. Until then, no Invitations appear.</string>
     <string name="home_nointention_action">Create an Intention</string>
+
+    <!-- Intentions (R5, 6.4) -->
+    <string name="intentions_loading">Loading your Intentions…</string>
+    <string name="intentions_load_failed_title">Your Intentions could not be loaded</string>
+    <string name="intentions_load_failed_body">Nothing was changed. You can try again.</string>
+    <string name="intentions_retry">Try again</string>
+    <string name="intentions_new_heading">New Intention</string>
+    <string name="intentions_field_label">What would you like to get back to?</string>
+    <!-- PluralsCandidate ignored below: the noun follows the fixed D19 maximum (80 characters, 5 active), never 1. -->
+    <string name="intentions_counter" tools:ignore="PluralsCandidate">%1$d of %2$d characters</string>
+    <string name="intentions_save">Save Intention</string>
+    <string name="intentions_empty_title">No active Intention yet</string>
+    <string name="intentions_empty_body">An Intention is a few words about something you want to return to. It turns on the personal experience: without an active Intention, no Invitations appear.</string>
+    <string name="intentions_empty_action">Create your first Intention</string>
+    <string name="intentions_active_heading">Active (%1$d of %2$d)</string>
+    <string name="intentions_archived_heading">Archived (%1$d)</string>
+    <string name="intentions_archive">Archive</string>
+    <string name="intentions_reactivate">Reactivate</string>
+    <string name="intentions_delete">Delete</string>
+    <string name="intentions_archive_cd">Archive: %1$s</string>
+    <string name="intentions_reactivate_cd">Reactivate: %1$s</string>
+    <string name="intentions_delete_cd">Delete: %1$s</string>
+    <string name="intentions_delete_title">Delete this Intention?</string>
+    <string name="intentions_delete_body">\"%1$s\" will be erased from this phone. This cannot be undone.</string>
+    <string name="intentions_delete_confirm">Delete</string>
+    <string name="intentions_delete_cancel">Cancel</string>
+    <string name="intentions_created">Intention saved.</string>
+    <string name="intentions_archived">Intention archived.</string>
+    <string name="intentions_reactivated">Intention reactivated.</string>
+    <string name="intentions_deleted">Intention deleted.</string>
+    <string name="intentions_error_required">The text is required. Write a few words for your Intention.</string>
+    <string name="intentions_error_too_long" tools:ignore="PluralsCandidate">An Intention can have up to %1$d characters.</string>
+    <string name="intentions_error_limit_create" tools:ignore="PluralsCandidate">You already have %1$d active Intentions. Archive or delete one to add another.</string>
+    <string name="intentions_error_limit_reactivate" tools:ignore="PluralsCandidate">You already have %1$d active Intentions. Archive or delete another one before reactivating this one.</string>
+    <string name="intentions_error_not_completed">The operation was not completed. Nothing was changed.</string>
 </resources>

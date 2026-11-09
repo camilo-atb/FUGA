@@ -33,7 +33,7 @@ Fifteen days (12 to 26 November) for increments 2 to 12 is tight for one person.
 - Values marked `[PENDING: ID]` in `requirements.md` are injected parameters and are never hard-coded in domain code.
 - Tasks marked "HOLD" (7.10 to 7.12, 8.12 to 8.16) come from the provisional PoC-4 and PoC-7 results. They are planned but are not integrated into the build before the owner reviews the visible increments (section "Visible increments").
 - Tasks marked `*` are optional. Properties 1 to 10, 14, 25, 26, 27 and 28 and the domain unit tests are required.
-- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`), plus 1.1 (PoC base project and `:demo-feed`, commit 3504158), 1.2 (PoC-1) and 1.3 (PoC-2), all done 7 November 2026 (1.2 and 1.3 executed on the reference device with provisional results; D2 stays open), plus 1.4 (PoC-4, commit dc5bdfa) and 1.5 (PoC-7, commit 5fc7a78), done 8 November 2026 (executed on the reference device; results provisional; D10, D12 and D17 stay open), plus the `:domain` tasks 4.1 to 4.29, 4.32, 4.33 and 4.34, done 8 November 2026 in commit d1c26e3 (88 JVM tests green, including Properties 1 to 14, 26 and 27; Property 25 and the bonus Properties 16 and 19 are also covered; see `docs/domain-api.md`). Nothing else is marked done: 4.30 (Property 20), 4.31 (Property 21, only its zone part exists) and every `:app` item stay pending. Tasks 0.13 to 0.15 and 1.6 (PoC-8, NFC tags arrive on 9 November 2026) remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
+- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`), plus 1.1 (PoC base project and `:demo-feed`, commit 3504158), 1.2 (PoC-1) and 1.3 (PoC-2), all done 7 November 2026 (1.2 and 1.3 executed on the reference device with provisional results; D2 stays open), plus 1.4 (PoC-4, commit dc5bdfa) and 1.5 (PoC-7, commit 5fc7a78), done 8 November 2026 (executed on the reference device; results provisional; D10, D12 and D17 stay open), plus the `:domain` tasks 4.1 to 4.29, 4.32, 4.33 and 4.34, done 8 November 2026 in commit d1c26e3 (88 JVM tests green, including Properties 1 to 14, 26 and 27; Property 25 and the bonus Properties 16 and 19 are also covered; see `docs/domain-api.md`). Nothing else is marked done as of 7 November: 4.31 (Property 21, only its zone part exists) stays pending, and `:app` items are marked as the visible increments deliver them. 4.30 (Property 20) was done on 9 November 2026 in Increment D (see "Visible increments"). Tasks 0.13 to 0.15 and 1.6 (PoC-8, NFC tags arrive on 9 November 2026) remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
 - Each task carries `_Requirements: X.Y_` or an explicit justification (hackathon compliance, repository, documentation, video).
 
 ## Gates
@@ -207,8 +207,9 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [x] 2.3 Theme, navigation and `AppScaffold` with externalized strings (MVP)
     - Material 3 light and dark, route skeleton. English default string resources from the first screen; no user-visible literal in code. Final palette and settings come in task 12.
     - _Requirements: 14.3, 14.4, 17.1, 17.2_
-  - [ ] 2.4 Room and DataStore base (MVP)
+  - [x] 2.4 Room and DataStore base (MVP) (done 9 Nov 2026, Increment D)
     - Empty database version 1 with exported schema and no destructive migration.
+    - Status (9 Nov 2026): DataStore exists since Increment C. Room `FugaDatabase` version 1 exists since Increment D, with its schema exported to `app/schemas` (committed) and no destructive fallback. Version 1 is not empty: it holds the Intention table (3.2). Verified by compilation and Robolectric JVM tests; not yet run on the device.
     - _Requirements: 13.1, 13.8_
   - [ ] 2.5 Manifest with the closed permission list (MVP)
     - Only `PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `NFC`, `RECEIVE_BOOT_COMPLETED`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; `<queries>` (D11); `allowBackup` off and extraction rules that exclude backup and device transfer. Service type per D10 as closed in 1.7 (fallback: the type PoC-4 supports). `QUERY_ALL_PACKAGES` only if 6.1 escalates D11.
@@ -228,12 +229,17 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 9.8, 10.1, 10.16_
   - [ ] 3.2 Minimal domain models, entities and DAOs (MVP)
     - Entities `ObservedApp`, `Intention`, `Space`, `InvitationRecord`, `Arrival`, `LimitState`, `SessionState`, `MonitorCheckpoint`; ids never reused; unique indexes; foreign keys `SET NULL` where the design says so (including the Space reference of an `Arrival`, so deleting a Space keeps the Arrival and its time). Models in `:domain` that repositories need are created here and completed in 4.2.
+    - Status (9 Nov 2026): partial. Done in Increment D: `IntentionEntity` (`id` AUTOINCREMENT, so ids are never reused, plus `text` and `is_active`), `IntentionDao`, and the `:domain` model `Intention` (`app.fuga.domain.intentions`). The other seven entities are not started.
     - _Requirements: 9.3, 10.1, 10.14, 10.16, 13.6_
   - [ ] 3.3 Migrations and exported schemas (MVP)
     - One `Migration` per version, JSON schemas committed.
+    - Status (9 Nov 2026): partial. The version 1 schema is exported to `app/schemas/com.fuga.app.data.db.FugaDatabase/1.json` through the Room Gradle plugin, and it is committed. No Migration exists yet because there is only one version. The first one comes with the Observed_App table (Increment E).
     - _Requirements: 13.8_
   - [ ] 3.4 Configuration repositories (MVP)
     - `ObservedAppRepository`, `IntentionRepository` (active maximum enforced inside the transaction) and `SpaceRepository`. A failed write keeps the previous state.
+    - Status (9 Nov 2026): partial.
+      - Done in Increment D: `IntentionRepository` / `RoomIntentionRepository`. It applies the domain `IntentionRules` (the `IntentionValidator` as is) inside one `withTransaction`, which also enforces the active maximum. A refused or failed write keeps the previous state. Archive and delete call `IntentionAssociationCleaner`s inside the same transaction; the list is empty until E and F add tables that reference an Intention. Reactivation restores nothing.
+      - Not started: `ObservedAppRepository` (E) and `SpaceRepository` (F).
     - _Requirements: 1.2, 1.3, 1.4, 5.1, 5.8, 5.9, 9.14, 13.1_
   - [ ] 3.5 Invitation, Arrival, limit and settings repositories (MVP)
     - `InvitationRepository`, `ArrivalRepository`, `LimitStateRepository`, `SettingsRepository` (DataStore, including language and theme keys).
@@ -243,6 +249,13 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 10.8, 10.10_
   - [ ] 3.7 Room tests (MVP)
     - In-memory database plus `MigrationTestHelper`: foreign keys, unique indexes, id reuse, failure keeps state, no destructive migration, deleting a Space keeps its Arrivals with their time (A6).
+    - Status (9 Nov 2026): partial, Intention part only. `RoomIntentionRepositoryTest` has 12 tests. They run on Robolectric (JVM, no device) with an in-memory database and cover:
+      - id reuse;
+      - failure keeps state, including the rollback when an association cleaner fails;
+      - the active maximum under 10 concurrent creations;
+      - persistence after closing and reopening a file database;
+      - Property 20 against the pure model.
+      Not covered yet: `MigrationTestHelper` (only one version exists), foreign keys and unique indexes (no table has them yet), and A6. A run on the device is pending.
     - _Requirements: 1.10, 5.7, 10.14, 13.8_
   - [ ]* 3.8 Write property test for 90-day retention
     - **Property 17: 90-day retention**
@@ -354,7 +367,8 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [x]* 4.29 Write property test for Intention text validation (done 8 Nov 2026, d1c26e3)
     - **Property 19: Intention text validation**
     - **Validates: Requirements 5.1, 5.2, 5.3, 5.5, 9.15**
-  - [ ]* 4.30 Write property test for the active Intention maximum
+  - [x]* 4.30 Write property test for the active Intention maximum (done 9 Nov 2026, Increment D)
+    - `IntentionsTest.property20_...` in `:domain` runs random sequences of operations over the pure `IntentionBook`, 200 iterations. `RoomIntentionRepositoryTest.property20_roomStoreMatchesThePureModel` in `:app` (Robolectric) checks that the Room store matches the pure model, 100 iterations.
     - **Property 20: Maximum of active Intentions**
     - **Validates: Requirements 5.4, 5.12, 5.13**
   - [ ]* 4.31 Write property test for Local_Day and zone changes
@@ -409,17 +423,36 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 1.8, 1.10_
   - [ ] 6.4 Intentions screen (MVP)
     - Create, edit, archive, reactivate, delete with confirmation, neutral empty state.
+    - Status (9 Nov 2026): partial.
+      - Done in Increment D (`intentions/IntentionsScreen.kt`, `IntentionsController.kt`):
+        - create, archive, reactivate, and delete with a confirmation dialog;
+        - a counter of trimmed characters;
+        - the messages for 5.2, 5.3, 5.4, 5.9 and 5.13;
+        - loading, error-with-retry and neutral empty states;
+        - EN/ES strings;
+        - actions named for screen readers, 48 dp targets, and a polite live region for results.
+        Creating an Intention resolves the onboarding Intention step.
+      - Not done: edit (5.5). It is not part of Increment D's scope.
+      - Not checked on the device: TalkBack, the 200 % font scale and the device run.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.9, 5.10, 5.11, 5.12, 5.13_
   - [ ] 6.5 Reconcile uninstalled apps (MVP)
     - Runs when the app opens and when the service starts. Timing target from PoC-9 as verified in 6.1.
     - _Requirements: 1.9_
   - [ ] 6.6 Repository and ViewModel tests (MVP)
     - Archive or delete clears app and Space associations; active maximum; a failure keeps state.
+    - Status (9 Nov 2026): partial, Intention part only.
+      - Repository tests: the active maximum, a failure keeps state, and the cleaner is called on archive and delete but not on reactivate. The real app and Space cleaners are still missing (E and F).
+      - State-holder tests: `IntentionsControllerTest` (13 JVM tests). The screen uses a plain controller, not a `ViewModel`; see the open point in `docs/current-status.md`.
     - _Requirements: 1.10, 5.4, 5.7, 5.9_
   - [ ]* 6.7 Write property test for associations
     - **Property 24: Associations never point to inactive Intentions**
     - **Validates: Requirements 1.8, 1.10, 5.6, 5.7, 5.12, 9.3**
   - [ ]* 6.8 Compose tests for apps and Intentions
+    - Status (9 Nov 2026): partial, Intentions part only. `IntentionsScreenTest` has 11 Compose tests on Robolectric (JVM, test fake behind `IntentionRepository`). They cover:
+      - create, archive, reactivate, and delete with confirm and cancel;
+      - the messages, the empty and error states, and 48 dp targets;
+      - the Spanish texts.
+      Still open: the apps part (E) and a run on the device.
     - _Requirements: 1.1, 5.10, 14.1_
 
 - [ ] 7. Monitor (MVP)
@@ -764,9 +797,9 @@ The owner wants to see the app grow in visible steps on the Motorola. The order 
 | Increment | Visible result on the device | Tasks (or part) | Fakes and limits | Status |
 |---|---|---|---|---|
 | A. Domain | `:domain` implemented and tested on the JVM | 4.1 to 4.29, 4.32 to 4.34 | Not visible. 4.30 (Property 20) and 4.31 (Property 21) stay pending | Done 8 Nov 2026 (d1c26e3, 88 tests) |
-| B. `:app` structure | App opens with System, Light and Dark themes, English and Spanish, main navigation, externalized strings and accessibility basics | 2.1, 2.2, 2.3, 2.4 (empty database and DataStore), 2.5, 2.7; from task 12: 12.1, 12.2, 12.3, 12.4, 12.5 (palette and contrast test), 12.7; accessibility basics of 14.x checked later in 13.2 and 13.3 | `Clock` real; no feature screens yet; 12.6 and 12.8 follow when the strings exist | Built and device-checked (automated) 8 Nov 2026; manual TalkBack check pending (owner); not fully validated (sheet: `docs/validation/increment-b-device.md`). Follow-up: bottom-bar labels ignore font scale above 1.0 to avoid mid-word wraps at 200 % in Spanish; the owner may prefer shorter labels. Done: 2.2, 2.3, 12.5. Partial: 2.1, 12.1, 12.3, 12.4, 12.7. Not started: 2.4, 2.5, 2.7, 12.2 |
-| C. Onboarding, permissions, Home | First launch, one screen per permission, permission states, Home with the "No active Intention" state and the "Detection stopped" state, and a button to set an Intention | 5.1, 5.2, 5.3, 5.4 (with a fake detection-status source), 5.6; part of 5.5 | Permission states are real (`PermissionChecker`); "Detection stopped" is shown because no service exists; the button opens increment D. 7.4, 7.10 to 7.12 stay on HOLD | Built and device-checked 8 Nov 2026 (sheet: `docs/validation/increment-c-device.md`); awaiting owner review. Done: 5.2, 5.6. Partial: 2.4 (DataStore only: onboarding and Theme_Mode; no Room), 2.5 (2 of 7 permissions), 5.1 (PoC-6 timings not measured), 5.3 (no Apps step; Intention create opens the placeholder), 5.4 (real detection reader with a never-written heartbeat; NoApps shown next to the detection state), 5.5 (not started). Also added in `:domain`: `DetectionStatusPolicy`, `HeartbeatStore`, Property 28 test |
-| D. Intentions | Create, archive, reactivate, delete with confirmation, at most 5 active, 80 characters, persisted locally | 3.2 and 3.3 (Intention entity), 3.4 (`IntentionRepository`), 6.4, 6.6 (Intention part); optional 4.30 | Real Room; the domain `IntentionValidator` is used as is | Pending |
+| B. `:app` structure | App opens with System, Light and Dark themes, English and Spanish, main navigation, externalized strings and accessibility basics | 2.1, 2.2, 2.3, 2.4 (empty database and DataStore), 2.5, 2.7; from task 12: 12.1, 12.2, 12.3, 12.4, 12.5 (palette and contrast test), 12.7; accessibility basics of 14.x checked later in 13.2 and 13.3 | `Clock` real; no feature screens yet; 12.6 and 12.8 follow when the strings exist | Built and device-checked (automated) 8 Nov 2026; commits and progress confirmed by the owner on 9 Nov 2026; manual TalkBack check pending (owner); not fully validated (sheet: `docs/validation/increment-b-device.md`). Follow-up: bottom-bar labels ignore font scale above 1.0 to avoid mid-word wraps at 200 % in Spanish; the owner may prefer shorter labels. Done: 2.2, 2.3, 12.5. Partial: 2.1, 12.1, 12.3, 12.4, 12.7. Not started: 2.4, 2.5, 2.7, 12.2 |
+| C. Onboarding, permissions, Home | First launch, one screen per permission, permission states, Home with the "No active Intention" state and the "Detection stopped" state, and a button to set an Intention | 5.1, 5.2, 5.3, 5.4 (with a fake detection-status source), 5.6; part of 5.5 | Permission states are real (`PermissionChecker`); "Detection stopped" is shown because no service exists; the button opens increment D. 7.4, 7.10 to 7.12 stay on HOLD | Built and device-checked 8 Nov 2026 (sheet: `docs/validation/increment-c-device.md`). On 9 Nov 2026 the owner confirmed the commits and the progress from the report; still pending: TalkBack, 200 % readability, instrumented test, PoC-6. Done: 5.2, 5.6. Partial: 2.4 (DataStore only: onboarding and Theme_Mode; no Room), 2.5 (2 of 7 permissions), 5.1 (PoC-6 timings not measured), 5.3 (no Apps step; Intention create opens the placeholder), 5.4 (real detection reader with a never-written heartbeat; NoApps shown next to the detection state), 5.5 (not started). Also added in `:domain`: `DetectionStatusPolicy`, `HeartbeatStore`, Property 28 test |
+| D. Intentions | Create, archive, reactivate, delete with confirmation, at most 5 active, 80 characters, persisted locally | 3.2 and 3.3 (Intention entity), 3.4 (`IntentionRepository`), 6.4, 6.6 (Intention part); optional 4.30 | Real Room; the domain `IntentionValidator` is used as is | Built and JVM-tested 9 Nov 2026 without the device (owner's work PC; the phone stays disconnected). `:domain:test` has 121 tests (11 new) and `:app:testDebugUnitTest` has 55 (36 new: Room 12, controller 13, Compose 11). All run on Robolectric. `assembleDebug` and `assembleDebugAndroidTest` compile. **Requires device:** install, owner review, TalkBack, 200 % font scale, instrumented tests. Done: 2.4, 4.30. Partial: 3.2, 3.3, 3.4, 3.7, 6.4 (no edit, 5.5), 6.6, 6.8. Associations: the cleaner seam runs inside the transaction; the real cleaners come with E and F. Status sheet: `docs/current-status.md` |
 | E. Observed apps | List of apps (simulated first), selection, per-app Threshold, optional preferred Intention | 6.1 (`FakeAppCatalog` first, real `<queries>` list afterwards), 6.2, 6.3, 3.4 (`ObservedAppRepository`), 6.6 (app part) | Simulated app list is labelled as such in debug; nothing is detected. 6.5 and PoC-9 wait for the real catalog | Pending |
 | F. Spaces | Register and delete a Space, name validation, NFC state text | 9.4, the registration UI part of 9.2, 3.4 (`SpaceRepository`) | `FakeNfcSpaceManager` behind `NfcSpaceManager` (9.1); no physical NFC, no write, no read. 9.3, 9.5 and PoC-8 (1.6) wait for the tags | Pending |
 | G. History | Empty state, simulated records, 90-day retention, manual delete-all with confirmation | 10.1, 10.2, 10.3, 10.4, 3.5 (History repositories), 3.6 (`RetentionJob`), 10.6 | Simulated records only in debug and marked as sample; real records come with task 8 | Pending |

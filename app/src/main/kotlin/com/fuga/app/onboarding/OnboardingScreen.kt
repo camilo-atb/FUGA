@@ -188,8 +188,9 @@ private fun BatteryStep(container: AppContainer) {
 }
 
 /**
- * Creating an Intention is Increment D. Until then "Create" leaves the flow for the Intentions screen, which is
- * honest about being empty; the step stays unresolved (no Intention was created), so Home offers to continue.
+ * "Create" leaves the flow for the Intentions screen (Increment D). The step is resolved there when an Intention is
+ * actually saved (AppContainer.intentionsController); leaving without saving keeps it unresolved, so Home offers to
+ * continue.
  */
 @Composable
 private fun IntentionStep(container: AppContainer) {

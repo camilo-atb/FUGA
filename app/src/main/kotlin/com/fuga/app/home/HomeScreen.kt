@@ -42,11 +42,14 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
         HomeInputs(
             permissions = permissions,
             observedAppCount = apps,
-            activeIntentionCount = intentions,
+            activeIntentionCount = intentions ?: 0,
             detection = detection,
             onboardingPending = !progress.isComplete(),
         ),
-    )
+    ).filterNot { notice ->
+        // While the stored count is not known yet (first read or a read error), do not claim there is none.
+        notice == HomeNotice.NoIntention && intentions == null
+    }
 
     fun open(target: SettingsTarget) {
         openFailed = !SystemSettings.open(context, target)

@@ -27,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import com.fuga.app.R
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.home.HomeScreen
+import com.fuga.app.intentions.IntentionsScreen
 import com.fuga.app.settings.AppearanceSettings
 
 /** Top bar (app name, Settings), bottom navigation bar and the route skeleton. */
@@ -91,7 +92,11 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
             composable(Destination.Home.route) {
                 HomeScreen(container) { destination -> navController.navigateTo(destination) }
             }
-            Destination.entries.filter { it != Destination.Settings && it != Destination.Home }.forEach { destination ->
+            composable(Destination.Intentions.route) {
+                IntentionsScreen(container.intentionsController)
+            }
+            val placeholders = setOf(Destination.Settings, Destination.Home, Destination.Intentions)
+            Destination.entries.filter { it !in placeholders }.forEach { destination ->
                 composable(destination.route) { PlaceholderScreen(destination.title, destination.body) }
             }
             composable(Destination.Settings.route) {

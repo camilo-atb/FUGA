@@ -18,7 +18,7 @@
 
     <!-- Placeholder sentences: what each screen will hold -->
     <string name="body_home">Así están las cosas ahora mismo.</string>
-    <string name="body_intentions">Tus intenciones aparecerán aquí.</string>
+    <string name="body_intentions">Unas pocas palabras sobre aquello a lo que te gustaría volver. FUGA las guarda solo en este teléfono.</string>
     <string name="body_observed_apps">Las apps que elijas observar aparecerán aquí.</string>
     <string name="body_spaces">Tus espacios aparecerán aquí.</string>
     <string name="body_history">Un registro neutral de los últimos días aparecerá aquí.</string>
@@ -108,4 +108,38 @@
     <string name="home_nointention_title">Ninguna Intención activa</string>
     <string name="home_nointention_body">Crear una Intención activa la experiencia personal. Hasta entonces, no aparecen Invitaciones.</string>
     <string name="home_nointention_action">Crear una Intención</string>
+
+    <!-- Intenciones (R5, 6.4) -->
+    <string name="intentions_loading">Cargando tus Intenciones…</string>
+    <string name="intentions_load_failed_title">No se pudieron cargar tus Intenciones</string>
+    <string name="intentions_load_failed_body">No se cambió nada. Puedes intentarlo de nuevo.</string>
+    <string name="intentions_retry">Intentar de nuevo</string>
+    <string name="intentions_new_heading">Nueva Intención</string>
+    <string name="intentions_field_label">¿A qué te gustaría volver?</string>
+    <string name="intentions_counter">%1$d de %2$d caracteres</string>
+    <string name="intentions_save">Guardar Intención</string>
+    <string name="intentions_empty_title">Todavía no hay ninguna Intención activa</string>
+    <string name="intentions_empty_body">Una Intención son unas pocas palabras sobre algo a lo que quieres volver. Activa la experiencia personal: sin una Intención activa, no aparecen Invitaciones.</string>
+    <string name="intentions_empty_action">Crear tu primera Intención</string>
+    <string name="intentions_active_heading">Activas (%1$d de %2$d)</string>
+    <string name="intentions_archived_heading">Archivadas (%1$d)</string>
+    <string name="intentions_archive">Archivar</string>
+    <string name="intentions_reactivate">Reactivar</string>
+    <string name="intentions_delete">Eliminar</string>
+    <string name="intentions_archive_cd">Archivar: %1$s</string>
+    <string name="intentions_reactivate_cd">Reactivar: %1$s</string>
+    <string name="intentions_delete_cd">Eliminar: %1$s</string>
+    <string name="intentions_delete_title">¿Eliminar esta Intención?</string>
+    <string name="intentions_delete_body">\"%1$s\" se borrará de este teléfono. No se puede deshacer.</string>
+    <string name="intentions_delete_confirm">Eliminar</string>
+    <string name="intentions_delete_cancel">Cancelar</string>
+    <string name="intentions_created">Intención guardada.</string>
+    <string name="intentions_archived">Intención archivada.</string>
+    <string name="intentions_reactivated">Intención reactivada.</string>
+    <string name="intentions_deleted">Intención eliminada.</string>
+    <string name="intentions_error_required">El texto es obligatorio. Escribe unas pocas palabras para tu Intención.</string>
+    <string name="intentions_error_too_long">Una Intención puede tener hasta %1$d caracteres.</string>
+    <string name="intentions_error_limit_create">Ya tienes %1$d Intenciones activas. Archiva o elimina una para añadir otra.</string>
+    <string name="intentions_error_limit_reactivate">Ya tienes %1$d Intenciones activas. Archiva o elimina otra antes de reactivar esta.</string>
+    <string name="intentions_error_not_completed">La operación no se completó. No se cambió nada.</string>
 </resources>

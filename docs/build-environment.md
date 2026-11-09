@@ -112,3 +112,37 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 | `androidx.datastore:datastore-preferences` | 1.2.1 | Onboarding progress and Theme_Mode. Google Maven metadata listed 1.3.0 as newest stable; 1.2.1 (last 1.2.x) was chosen as the conservative line and 1.3.0 was not tried. |
 
 Battery exemption: the onboarding and Home open the settings LIST (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), which needs no permission. The direct request dialog needs `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, which is not declared (D12 open). Manifest permissions now: `PACKAGE_USAGE_STATS` (`tools:ignore="ProtectedPermissions"`) and `POST_NOTIFICATIONS`.
+
+## Increment D additions (9 November 2026)
+
+Versions read from Maven metadata on this date (`repo1.maven.org` for KSP and Robolectric, `dl.google.com` for Room). Newest listed is in brackets.
+
+| Component | Version | Why |
+|---|---|---|
+| KSP plugin `com.google.devtools.ksp` | 2.3.12 | Since 2.3.0 the version no longer follows Kotlin. 2.3.1 added AGP 9 built-in Kotlin support, and 2.3.10 fixed R-class resolution with built-in Kotlin. [2.3.13 is newest, but its release notes report a regression with concurrent KSP runs, so it was skipped.] |
+| `androidx.room` (runtime, ktx, compiler, Gradle plugin) | 2.8.5 | Latest stable patch [newest stable]. The Room Gradle plugin exports the schema to `app/schemas` (task 3.3). |
+| `org.robolectric:robolectric` (tests only) | 4.16.1 | Runs the Room and Compose tests on the JVM without a device [4.17 stable and 4.18-beta-1 listed; not tried]. `robolectric.properties` pins SDK 35. |
+| `org.junit.vintage:junit-vintage-engine` (tests only) | from `junit-bom` 5.13.4 | Robolectric tests are JUnit 4; the vintage engine runs them on the JUnit Platform next to the Jupiter tests. |
+| `androidx.test:core` (tests only) | 1.7.0 | `ApplicationProvider` in Robolectric tests. |
+| `kotlinx-coroutines-test` (tests only) | 1.10.2 | Same version as the existing coroutines dependency. |
+| Compose `ui-test-junit4` (unit tests) | from the Compose BOM | Robolectric Compose tests (it was already used for androidTest). |
+
+`testOptions.unitTests.isIncludeAndroidResources = true` was added for Robolectric. The merged debug manifest keeps exactly the same permissions as in Increment C.
+
+### Second machine: owner's work PC (no Android Studio)
+
+Set up on 9 November 2026 to work without the phone:
+
+- JDK: Eclipse Temurin 17.0.21+9, installed with `winget install EclipseAdoptium.Temurin.17.JDK`, at `C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot`.
+- Android SDK: command-line tools only, at `%LOCALAPPDATA%\Android\Sdk`. Installed with `sdkmanager` and with the licenses accepted:
+  - `platform-tools`
+  - `platforms;android-36`
+  - `build-tools;36.0.0`
+- `JAVA_HOME` and `ANDROID_HOME` are set as user environment variables. `local.properties` holds `sdk.dir` (git-ignored).
+- No emulator and no system image. Instrumented tests cannot run on this PC.
+- Downloads: `Invoke-WebRequest` in Windows PowerShell 5.1 was extremely slow because of its progress bar; `curl.exe` fetched the 153 MB command-line tools in about 15 s.
+
+Observed timings:
+- Baseline before Increment D, `:domain:test :app:testDebugUnitTest :app:assembleDebug` (second run, cache warm): 58 s, green.
+- `:domain:test :app:assembleDebug` right after adding Room and KSP (their download included): 5 min 48 s.
+- `:domain:test :app:testDebugUnitTest :app:assembleDebugAndroidTest` with the cache warm: 2 min 52 s. The first Robolectric run also downloads the SDK 35 android-all jar.
