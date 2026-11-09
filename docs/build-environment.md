@@ -105,3 +105,10 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 - Built-in Kotlin in AGP 9: https://developer.android.com/build/migrate-to-built-in-kotlin
 - Compose Compiler Gradle plugin (version equals the Kotlin version): https://developer.android.com/develop/ui/compose/compiler
 - Version listings: https://dl.google.com/dl/android/maven2/ (AGP, Compose BOM, activity-compose) and https://repo1.maven.org/maven2/org/jetbrains/kotlin/plugin/compose/
+
+## Increment C additions (8 November 2026)
+| Component | Version | Why |
+|---|---|---|
+| `androidx.datastore:datastore-preferences` | 1.2.1 | Onboarding progress and Theme_Mode. Google Maven metadata listed 1.3.0 as newest stable; 1.2.1 (last 1.2.x) was chosen as the conservative line and 1.3.0 was not tried. |
+
+Battery exemption: the onboarding and Home open the settings LIST (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), which needs no permission. The direct request dialog needs `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, which is not declared (D12 open). Manifest permissions now: `PACKAGE_USAGE_STATS` (`tools:ignore="ProtectedPermissions"`) and `POST_NOTIFICATIONS`.

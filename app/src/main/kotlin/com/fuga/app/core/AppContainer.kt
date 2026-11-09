@@ -1,16 +1,81 @@
 package com.fuga.app.core
 
+import android.content.Context
+import app.fuga.domain.detection.DetectionPolicy
 import app.fuga.domain.model.Clock
+import com.fuga.app.core.navigation.Destination
 import com.fuga.app.core.theme.ThemeModeHolder
+import com.fuga.app.data.repo.EmptyIntentionRepository
+import com.fuga.app.data.repo.EmptyObservedAppRepository
+import com.fuga.app.data.repo.IntentionRepository
+import com.fuga.app.data.repo.ObservedAppRepository
+import com.fuga.app.data.settings.SettingsStore
+import com.fuga.app.onboarding.OnboardingController
+import com.fuga.app.platform.detection.DetectionStatusReader
+import com.fuga.app.platform.detection.NeverWrittenHeartbeatStore
 import com.fuga.app.platform.locale.LocaleProvider
+import com.fuga.app.platform.permissions.AndroidPermissionChecker
+import com.fuga.app.platform.permissions.PermissionChecker
 import com.fuga.app.platform.time.DeviceClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
  * Manual dependency injection (DD4): one container created in [FugaApplication.onCreate].
  * It grows with each increment; nothing here talks to the network.
  */
-class AppContainer {
+class AppContainer(context: Context) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     val clock: Clock = DeviceClock()
-    val themeModeHolder: ThemeModeHolder = ThemeModeHolder()
+    val settings = SettingsStore(context)
+
+    // One small synchronous read at start-up (a few preferences) so the first frame already has the stored values.
+    private val initial = runBlocking { settings.readInitial() }
+
+    val themeModeHolder: ThemeModeHolder = ThemeModeHolder(initial.themeMode) { mode ->
+        scope.launch { settings.setThemeMode(mode) }
+    }
     val localeProvider: LocaleProvider = LocaleProvider()
+
+    val permissions: PermissionChecker = AndroidPermissionChecker(context)
+
+    /** Never written: no Monitor_Service exists in this build (task 7.10 is on HOLD). */
+    val detectionStatus = DetectionStatusReader(
+        permissions = permissions,
+        heartbeat = NeverWrittenHeartbeatStore(),
+        clock = clock,
+        // PROVISIONAL (4.27, PENDING: implementation): 3 x the 10 s polling interval. Unused until a service writes heartbeats.
+        policy = DetectionPolicy(stalenessMs = 30_000L),
+    )
+
+    // Truthful empty stand-ins until Increments D and E bring storage (no sample data).
+    val intentions: IntentionRepository = EmptyIntentionRepository()
+    val observedApps: ObservedAppRepository = EmptyObservedAppRepository()
+
+    val onboarding = OnboardingController(settings, scope, initial.progress, initial.onboardingDone)
+
+    private val navigation = MutableStateFlow<Destination?>(null)
+
+    /** A screen another screen asked for (for example the onboarding leaving for the Intentions screen). */
+    val navigationRequest: StateFlow<Destination?> = navigation
+
+    fun requestNavigation(destination: Destination) {
+        navigation.value = destination
+    }
+
+    fun navigationHandled() {
+        navigation.value = null
+    }
+
+    /** Called when the app returns to the foreground: re-read the real states (2.3, 3.5). */
+    fun onResume() {
+        permissions.refresh()
+        detectionStatus.refresh()
+    }
 }

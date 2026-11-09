@@ -19,7 +19,7 @@
     <string name="title_settings">Settings</string>
 
     <!-- Placeholder sentences: what each screen will hold -->
-    <string name="body_home">Your starting point will appear here.</string>
+    <string name="body_home">Here is how things stand right now.</string>
     <string name="body_intentions">Your intentions will appear here.</string>
     <string name="body_observed_apps">The apps you choose to observe will appear here.</string>
     <string name="body_spaces">Your spaces will appear here.</string>
@@ -39,4 +39,78 @@
 
     <!-- Accessibility -->
     <string name="cd_open_settings">Open settings</string>
+
+    <!-- Permission states and shared actions -->
+    <string name="perm_granted">Granted</string>
+    <string name="perm_not_granted">Not granted</string>
+    <string name="perm_state_usage">Usage access: %1$s</string>
+    <string name="perm_state_notifications">Notifications: %1$s</string>
+    <string name="perm_state_battery">Battery exemption: %1$s</string>
+    <string name="settings_open_failed">The settings screen could not be opened. You can try again from the home screen.</string>
+
+    <!-- Onboarding (R2) -->
+    <string name="onb_step_progress">Step %1$d of %2$d</string>
+    <string name="onb_continue">Continue</string>
+    <string name="onb_skip_step">Skip this step</string>
+    <string name="onb_later">Set up later</string>
+    <string name="onb_welcome_title">Welcome to FUGA</string>
+    <string name="onb_welcome_body_1">FUGA notices when you have been in an app for a while and, only if you want it, offers you a way back to something you chose.</string>
+    <string name="onb_welcome_body_2">It blocks nothing and judges nothing. You can say \"not now\" at any time.</string>
+    <string name="onb_welcome_body_3">Everything stays on this phone. FUGA has no accounts and does not connect to the internet.</string>
+    <string name="onb_start">Get started</string>
+    <string name="onb_usage_title">Usage access</string>
+    <string name="onb_usage_why">FUGA needs usage access to notice how long you stay in the apps you choose.</string>
+    <string name="onb_usage_stored">It does not save a record of your app events. It only follows the apps you choose.</string>
+    <string name="onb_usage_without">Without it, FUGA cannot notice anything. The rest of the app keeps working.</string>
+    <string name="onb_usage_request_title">Allow usage access</string>
+    <string name="onb_usage_request_body">Android will open its Usage access screen. Find FUGA in the list, turn it on, then come back here.</string>
+    <string name="onb_usage_open">Open usage access settings</string>
+    <string name="onb_notif_title">Notifications</string>
+    <string name="onb_notif_why">FUGA uses a notification to deliver an Invitation, a gentle suggestion to go back to something you chose.</string>
+    <string name="onb_notif_without">Without notifications, Invitations cannot be delivered. Everything else keeps working.</string>
+    <string name="onb_notif_request_title">Allow notifications</string>
+    <string name="onb_notif_request_body">Android will ask whether FUGA may show notifications.</string>
+    <string name="onb_notif_request_body_settings">Notifications for FUGA are managed in Android settings.</string>
+    <string name="onb_notif_allow">Allow notifications</string>
+    <string name="onb_notif_open_settings">Open notification settings</string>
+    <string name="onb_notif_not_completed">The request was declined or could not be completed. You can allow notifications in Android settings whenever you like.</string>
+    <string name="onb_battery_title">Battery</string>
+    <string name="onb_battery_why">On some phones Android limits apps that run in the background. Letting FUGA skip that limit may make detection more reliable.</string>
+    <string name="onb_battery_optional">This is entirely optional. It was not needed in our tests, and FUGA keeps every function if you decline.</string>
+    <string name="onb_battery_request_title">Battery settings</string>
+    <string name="onb_battery_request_body">Android will open its list of battery optimization settings. Change FUGA there only if you want to, then come back.</string>
+    <string name="onb_battery_open">Open battery settings</string>
+    <string name="onb_intention_title">What would you like to get back?</string>
+    <string name="onb_intention_body">An Intention is something you want to return to, in a few words. FUGA uses it when it offers you an Invitation. Without one, no Invitations appear.</string>
+    <string name="onb_intention_create">Create an Intention</string>
+    <string name="onb_intention_skip">Skip for now</string>
+    <string name="onb_finish_title">All set</string>
+    <string name="onb_finish_body">You can come back to any of this later. Nothing here is required.</string>
+    <string name="onb_finish_home">Go to Home</string>
+
+    <!-- Home (R3, 4.35) -->
+    <string name="home_continue_title">Continue setup</string>
+    <string name="home_continue_body">A few steps are still open. You can continue whenever you like.</string>
+    <string name="home_continue_action">Continue setup</string>
+    <string name="home_detection_active">Detection is active</string>
+    <string name="home_detection_stopped">Detection stopped</string>
+    <string name="home_detection_stopped_body">Detection is not running yet in this version of FUGA, so nothing is being observed.</string>
+    <string name="home_detection_restricted">Restricted background setting</string>
+    <string name="home_detection_restricted_body">Android\'s \"Restricted\" background setting for FUGA keeps detection from running. You can change it in the app settings.</string>
+    <string name="home_detection_restricted_action">Open app settings</string>
+    <string name="home_detection_inactive">Detection is inactive</string>
+    <string name="home_detection_inactive_body">FUGA needs usage access to notice time in the apps you choose.</string>
+    <string name="home_usage_action">Open usage access settings</string>
+    <string name="home_noapps_title">No apps selected</string>
+    <string name="home_noapps_body">Choose the apps you would like FUGA to pay attention to.</string>
+    <string name="home_noapps_action">Choose apps</string>
+    <string name="home_notif_title">Notifications are off</string>
+    <string name="home_notif_body">Invitations cannot be delivered while notifications are off.</string>
+    <string name="home_notif_action">Open notification settings</string>
+    <string name="home_battery_title">Battery</string>
+    <string name="home_battery_body">Android may limit background activity, and the system may stop detection. This is optional: FUGA keeps working without it.</string>
+    <string name="home_battery_action">Open battery settings</string>
+    <string name="home_nointention_title">No active Intention</string>
+    <string name="home_nointention_body">Creating an Intention turns on the personal experience. Until then, no Invitations appear.</string>
+    <string name="home_nointention_action">Create an Intention</string>
 </resources>

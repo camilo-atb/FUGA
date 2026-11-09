@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Increment B: no permissions. The closed permission list (requirement 13.3) is added in task 2.5. Never INTERNET. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!--
+      Increment C (task 2.5, partial): only the two permissions whose real state C shows.
+      Not declared yet (added by the increment that needs them): FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE,
+      NFC, RECEIVE_BOOT_COMPLETED, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (the battery step opens the settings list instead).
+      Never INTERNET.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".core.FugaApplication"
@@ -20,7 +29,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <!-- AppCompat per-app language backport on API 29 to 32: stores the chosen locale. Not exported. -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
@@ -31,5 +39,4 @@
                 android:value="true" />
         </service>
     </application>
-
 </manifest>

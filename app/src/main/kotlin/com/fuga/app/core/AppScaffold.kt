@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.collectAsState
@@ -25,6 +26,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.fuga.app.R
 import com.fuga.app.core.navigation.Destination
+import com.fuga.app.home.HomeScreen
 import com.fuga.app.settings.AppearanceSettings
 
 /** Top bar (app name, Settings), bottom navigation bar and the route skeleton. */
@@ -33,6 +35,14 @@ import com.fuga.app.settings.AppearanceSettings
 fun AppScaffold(container: AppContainer, navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    // A screen another flow asked for (the onboarding leaving for Intentions). Handled once, then cleared.
+    val request by container.navigationRequest.collectAsState()
+    LaunchedEffect(request) {
+        request?.let {
+            navController.navigateTo(it)
+            container.navigationHandled()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -78,7 +88,10 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
             startDestination = Destination.Home.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            Destination.entries.filter { it != Destination.Settings }.forEach { destination ->
+            composable(Destination.Home.route) {
+                HomeScreen(container) { destination -> navController.navigateTo(destination) }
+            }
+            Destination.entries.filter { it != Destination.Settings && it != Destination.Home }.forEach { destination ->
                 composable(destination.route) { PlaceholderScreen(destination.title, destination.body) }
             }
             composable(Destination.Settings.route) {

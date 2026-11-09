@@ -12,13 +12,15 @@ fun resolveDarkTheme(mode: ThemeMode, systemDark: Boolean): Boolean = when (mode
 }
 
 /**
- * Holds the Theme_Mode in memory (default SYSTEM). Persistence arrives with the Settings increment (DataStore).
+ * Holds the Theme_Mode (default SYSTEM). [onChange] persists a new value (DataStore, Increment C); the
+ * value read at start-up is passed as [initial].
  */
-class ThemeModeHolder(initial: ThemeMode = ThemeMode.SYSTEM) {
+class ThemeModeHolder(initial: ThemeMode = ThemeMode.SYSTEM, private val onChange: (ThemeMode) -> Unit = {}) {
     private val state = MutableStateFlow(initial)
     val mode: StateFlow<ThemeMode> = state
 
     fun set(mode: ThemeMode) {
         state.value = mode
+        onChange(mode)
     }
 }

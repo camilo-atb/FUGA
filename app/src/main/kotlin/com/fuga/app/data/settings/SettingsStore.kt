@@ -1,0 +1,75 @@
+package com.fuga.app.data.settings
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import app.fuga.domain.model.ThemeMode
+import app.fuga.domain.onboarding.OnboardingProgress
+import app.fuga.domain.onboarding.OnboardingStep
+import app.fuga.domain.onboarding.StepResult
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.fugaDataStore: DataStore<Preferences> by preferencesDataStore(name = "fuga_settings")
+
+/**
+ * Preferences DataStore (task 2.4, partial): onboarding progress and Theme_Mode. Keys follow the design table:
+ * `onboarding_step` (here one entry per step, `onboarding_step_<STEP>`), `onboarding_done`, `theme_mode`.
+ * Invalid or missing values fall back to defaults without error (17.13 style). Excluded from backup by
+ * the extraction rules (domain "file"). Nothing here is a usage event or a name.
+ */
+class SettingsStore(context: Context) {
+    private val store = context.applicationContext.fugaDataStore
+
+    private fun stepKey(step: OnboardingStep) = stringPreferencesKey("onboarding_step_${step.name}")
+    private val doneKey = booleanPreferencesKey("onboarding_done")
+    private val themeKey = stringPreferencesKey("theme_mode")
+
+    val onboardingProgress: Flow<OnboardingProgress> = store.data.map { progressOf(it) }
+
+    val onboardingDone: Flow<Boolean> = store.data.map { it[doneKey] ?: false }
+
+    val themeMode: Flow<ThemeMode> = store.data.map { prefs ->
+        ThemeMode.entries.firstOrNull { it.name == prefs[themeKey] } ?: ThemeMode.SYSTEM
+    }
+
+    suspend fun recordStep(step: OnboardingStep, result: StepResult) {
+        store.edit { it[stepKey(step)] = result.name }
+    }
+
+    suspend fun setOnboardingDone(done: Boolean) {
+        store.edit { it[doneKey] = done }
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        store.edit { it[themeKey] = mode.name }
+    }
+
+    /** Test/support only: forget all stored settings. */
+    suspend fun clearAll() {
+        store.edit { it.clear() }
+    }
+
+    /** One synchronous read at start-up so the first frame already uses the stored values (small file). */
+    suspend fun readInitial(): Initial {
+        val prefs = store.data.first()
+        return Initial(
+            themeMode = ThemeMode.entries.firstOrNull { it.name == prefs[themeKey] } ?: ThemeMode.SYSTEM,
+            onboardingDone = prefs[doneKey] ?: false,
+            progress = progressOf(prefs),
+        )
+    }
+
+    private fun progressOf(prefs: Preferences) = OnboardingProgress(
+        OnboardingStep.entries.mapNotNull { step ->
+            prefs[stepKey(step)]?.let { raw -> StepResult.entries.firstOrNull { it.name == raw } }?.let { step to it }
+        }.toMap(),
+    )
+
+    data class Initial(val themeMode: ThemeMode, val onboardingDone: Boolean, val progress: OnboardingProgress)
+}

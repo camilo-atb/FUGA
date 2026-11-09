@@ -374,10 +374,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
 - [ ] 5. Onboarding and permissions (MVP)
   - Increment: guided first launch and a home screen that states each missing permission.
   - Not to build: requesting a permission before its explanation screen; blocking the app when a permission is missing.
-  - [ ] 5.1 `PermissionChecker` (MVP)
+  - [ ] 5.1 `PermissionChecker` (MVP) (partial 8 Nov 2026: implemented and device-checked, PoC-6 timings pending)
     - Usage access (`AppOpsManager`), notifications and battery exemption as `StateFlow`, refreshed on `ON_RESUME`. Verify in this task PoC-6: grant, revoke with the service active, 60 s and 5 s targets, direct exemption dialog versus list (D12). Record the result in the PoC-6 results log. Fallback: detect the state when the app opens.
     - _Requirements: 2.3, 2.10, 3.4, 3.5, 15.4_
-  - [ ] 5.2 Onboarding state machine (MVP)
+  - [x] 5.2 Onboarding state machine (MVP) (done 8 Nov 2026, without the Apps step)
     - Progress in DataStore, skippable steps, resume from the first unresolved step.
     - _Requirements: 2.1, 2.2, 2.5, 2.6, 2.8_
   - [ ] 5.3 Onboarding screens (MVP)
@@ -389,7 +389,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 5.5 Permission and privacy settings (MVP)
     - State and unlimited retry; data-loss-on-uninstall text; statement that Intentions are sensitive; protection text per D13 (Room does not encrypt by itself).
     - _Requirements: 2.4, 13.9, 13.11, 13.12_
-  - [ ] 5.6 Unit tests: `HomeStateReducer` and onboarding (MVP)
+  - [x] 5.6 Unit tests: `HomeStateReducer` and onboarding (MVP) (done 8 Nov 2026)
     - Permission truth table and resume.
     - _Requirements: 2.7, 2.8, 3.1, 3.2, 3.3_
   - [ ]* 5.7 Compose tests for onboarding
@@ -765,7 +765,7 @@ The owner wants to see the app grow in visible steps on the Motorola. The order 
 |---|---|---|---|---|
 | A. Domain | `:domain` implemented and tested on the JVM | 4.1 to 4.29, 4.32 to 4.34 | Not visible. 4.30 (Property 20) and 4.31 (Property 21) stay pending | Done 8 Nov 2026 (d1c26e3, 88 tests) |
 | B. `:app` structure | App opens with System, Light and Dark themes, English and Spanish, main navigation, externalized strings and accessibility basics | 2.1, 2.2, 2.3, 2.4 (empty database and DataStore), 2.5, 2.7; from task 12: 12.1, 12.2, 12.3, 12.4, 12.5 (palette and contrast test), 12.7; accessibility basics of 14.x checked later in 13.2 and 13.3 | `Clock` real; no feature screens yet; 12.6 and 12.8 follow when the strings exist | Built and device-checked (automated) 8 Nov 2026; manual TalkBack check pending (owner); not fully validated (sheet: `docs/validation/increment-b-device.md`). Follow-up: bottom-bar labels ignore font scale above 1.0 to avoid mid-word wraps at 200 % in Spanish; the owner may prefer shorter labels. Done: 2.2, 2.3, 12.5. Partial: 2.1, 12.1, 12.3, 12.4, 12.7. Not started: 2.4, 2.5, 2.7, 12.2 |
-| C. Onboarding, permissions, Home | First launch, one screen per permission, permission states, Home with the "No active Intention" state and the "Detection stopped" state, and a button to set an Intention | 5.1, 5.2, 5.3, 5.4 (with a fake detection-status source), 5.6; part of 5.5 | Permission states are real (`PermissionChecker`); "Detection stopped" is shown because no service exists; the button opens increment D. 7.4, 7.10 to 7.12 stay on HOLD | Pending |
+| C. Onboarding, permissions, Home | First launch, one screen per permission, permission states, Home with the "No active Intention" state and the "Detection stopped" state, and a button to set an Intention | 5.1, 5.2, 5.3, 5.4 (with a fake detection-status source), 5.6; part of 5.5 | Permission states are real (`PermissionChecker`); "Detection stopped" is shown because no service exists; the button opens increment D. 7.4, 7.10 to 7.12 stay on HOLD | Built and device-checked 8 Nov 2026 (sheet: `docs/validation/increment-c-device.md`); awaiting owner review. Done: 5.2, 5.6. Partial: 2.4 (DataStore only: onboarding and Theme_Mode; no Room), 2.5 (2 of 7 permissions), 5.1 (PoC-6 timings not measured), 5.3 (no Apps step; Intention create opens the placeholder), 5.4 (real detection reader with a never-written heartbeat; NoApps shown next to the detection state), 5.5 (not started). Also added in `:domain`: `DetectionStatusPolicy`, `HeartbeatStore`, Property 28 test |
 | D. Intentions | Create, archive, reactivate, delete with confirmation, at most 5 active, 80 characters, persisted locally | 3.2 and 3.3 (Intention entity), 3.4 (`IntentionRepository`), 6.4, 6.6 (Intention part); optional 4.30 | Real Room; the domain `IntentionValidator` is used as is | Pending |
 | E. Observed apps | List of apps (simulated first), selection, per-app Threshold, optional preferred Intention | 6.1 (`FakeAppCatalog` first, real `<queries>` list afterwards), 6.2, 6.3, 3.4 (`ObservedAppRepository`), 6.6 (app part) | Simulated app list is labelled as such in debug; nothing is detected. 6.5 and PoC-9 wait for the real catalog | Pending |
 | F. Spaces | Register and delete a Space, name validation, NFC state text | 9.4, the registration UI part of 9.2, 3.4 (`SpaceRepository`) | `FakeNfcSpaceManager` behind `NfcSpaceManager` (9.1); no physical NFC, no write, no read. 9.3, 9.5 and PoC-8 (1.6) wait for the tags | Pending |

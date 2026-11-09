@@ -56,6 +56,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     // Per-app language backport for API 29 to 32 (and AppCompatDelegate.setApplicationLocales on all levels).
     implementation(libs.androidx.appcompat)
+    // Preferences DataStore: onboarding progress and Theme_Mode (task 2.4, partial).
+    implementation(libs.androidx.datastore.preferences)
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

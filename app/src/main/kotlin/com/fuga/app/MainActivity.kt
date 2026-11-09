@@ -10,18 +10,24 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.fuga.app.core.AppContainer
 import com.fuga.app.core.AppScaffold
 import com.fuga.app.core.FugaApplication
 import com.fuga.app.core.theme.FugaTheme
 import com.fuga.app.core.theme.resolveDarkTheme
+import com.fuga.app.onboarding.OnboardingHost
 
 // AppCompatActivity (not ComponentActivity) so the per-app language backport works on API 29 to 32.
 class MainActivity : AppCompatActivity() {
+    private val container: AppContainer
+        get() = (application as FugaApplication).container
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = (application as FugaApplication).container
+        val container = container
         setContent {
             val mode by container.themeModeHolder.mode.collectAsState()
+            val onboardingVisible by container.onboarding.visible.collectAsState()
             val dark = resolveDarkTheme(mode, isSystemInDarkTheme())
             // Keep system bar icons readable in the chosen mode, not only in the system mode.
             DisposableEffect(dark) {
@@ -32,8 +38,14 @@ class MainActivity : AppCompatActivity() {
                 onDispose { }
             }
             FugaTheme(darkTheme = dark) {
-                AppScaffold(container)
+                if (onboardingVisible) OnboardingHost(container) else AppScaffold(container)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Re-read the real permission and detection states every time the app comes back (2.3, 3.5).
+        container.onResume()
     }
 }

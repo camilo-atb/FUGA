@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fuga.app.core.FugaApplication
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,6 +20,13 @@ import org.junit.runner.RunWith
 class NavigationTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
+
+    // A first launch shows the onboarding (R2). These tests are about the main navigation, so mark it finished.
+    @Before
+    fun finishOnboarding() {
+        (rule.activity.application as FugaApplication).container.onboarding.finish()
+        rule.waitForIdle()
+    }
 
     private fun string(id: Int) = rule.activity.getString(id)
 
