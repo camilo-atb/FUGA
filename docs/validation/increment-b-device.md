@@ -49,3 +49,33 @@ Also manual: subjective legibility in light and dark at normal font and at 200 %
 ## Device settings restored
 
 font_scale 1.0 (original 1.0), accelerometer_rotation 0 and user_rotation 0 (original), night mode yes (original, toggled during the theme test and restored), enabled_accessibility_services unchanged (null; TalkBack was never enabled), system locale never changed. FUGA left installed and in the foreground; screen awake.
+
+## 9 Nov 2026 re-check
+- Build: `:app:assembleDebug` at HEAD `1e33bab` (the working tree only differed in `decisions.md`, which is not product code), `adb install -r`, versionName 0.1.0. `MainActivity` confirmed resumed.
+- Device: Motorola edge 60 fusion, Android 16 (API 36), system language Spanish (es-US, never changed), night mode yes. Method: `uiautomator dump` texts and bounds, `adb input`, background pixel sampling (no screenshots kept).
+- Checked in the owner's order. Nothing in product code was changed.
+
+| Check | What was done / observed | Result |
+|---|---|---|
+| Navigation | Home, Intenciones, Apps, Espacios, Historial through the bar: each heading matched ("Intenciones" shows the new Intentions screen). Gear opens "Ajustes"; Back returns to "Inicio" and stays in FUGA. A second Back leaves the app (normal). | Pass |
+| Theme | Pixel (600,1500): Light/night yes = (248,250,252); Dark/night yes = (15,23,42); System/night yes = dark; `cmd uimode night no` with System = light, live; Dark/night no = dark; Light/night no = light; System again with night yes = dark. Night mode restored to yes. | Pass |
+| Language | English: heading, body, bar all English at once. Español: all Spanish at once. "Usar el idioma del sistema": Spanish (system is es-US). English and Español each survived `am force-stop` and relaunch. System locale untouched. | Pass |
+| Theme persistence | After `force-stop` the choice was not asserted this time (the sample was taken on a screen that is not the settings background). The 8 Nov note (theme in memory until 12.4) is unchanged. | Not verified |
+| Font 200 % | `font_scale 2.0`, all six screens dumped: no node outside 1220x2712, bar labels single-line and intact (Inicio, Intenciones, Apps, Espacios, Historial). Home and Intentions scroll; scrolled to the end, the last card/button ends at y=2306, above the bar. The populated Intentions screen is covered in the Increment D sheet. | Pass |
+| Rotation | `accelerometer_rotation` 0, `user_rotation` 1: root bounds [0,0][2712,1220], destination (Espacios) kept. `user_rotation` 0: portrait again, same screen. | Pass |
+| Legibility | `ContrastTest` (JVM) stays the authority (green on 8 Nov, not re-run today because no code changed). Subjective legibility was not judged by the automation. | Pass (JVM) / owner pending |
+| TalkBack (automatable part) | Component exists (`com.google.android.marvin.talkback/.TalkBackService`, version 17.1). Enabled with the two `settings put secure` commands. `dumpsys accessibility` showed it in "Enabled services" and "Bound services" (label TalkBack). On first start TalkBack opened its own tutorial activity over FUGA and then an Android Accessibility Suite notification-permission dialog. Both were TalkBack's, not FUGA's. | Partly verified |
+| TalkBack focus movement | Not observable: this device's `uiautomator dump` has no `accessibility-focused` attribute, and `input tap`/`input swipe` under TalkBack are touch-exploration events whose focus result cannot be read. Eight swipes and four explore taps returned no focused node. Not a FUGA defect. | Not verified (needs the owner) |
+| TalkBack disabled | `enabled_accessibility_services` back to null, `accessibility_enabled` 0, `dumpsys accessibility` "Bound services:{}". The automation stayed usable throughout. | Pass |
+
+### Issues
+| # | Severity | Issue | Status |
+|---|---|---|---|
+| 1 | Info | Enabling TalkBack made the system ask whether "Android Accessibility Suite" may send notifications. It was answered "No permitir" so the dialog would not stay over the screen. That is a permission of another app (not FUGA, not in the original-state list). | Recorded; the owner can change it in system settings if wanted. |
+| 2 | Info | Bar labels still do not scale above 1.0 (fix of 8 Nov); trade-off unchanged. | Open as noted on 8 Nov |
+
+### What still needs the owner
+Spoken TalkBack output cannot be heard by the automation. Steps (also in the 8 Nov list): turn TalkBack on in Settings > Accessibility; open FUGA; swipe right through Home and listen for "FUGA", "Abrir ajustes, botón", the heading, then the bar items with "seleccionado" on the current one; double-tap each bar item and listen for the new heading; in Ajustes check Tema and Idioma options announce as radio buttons with their state; check nothing is read twice; turn TalkBack off the same way. Also: subjective legibility in light and dark at normal and 200 % font.
+
+### Restored
+font_scale 1.0, rotation 0/0, accessibility null/0, night mode yes. Full table in the Increment D sheet.

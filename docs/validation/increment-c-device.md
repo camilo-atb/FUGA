@@ -39,3 +39,31 @@ font_scale 1.0, accelerometer_rotation 0, user_rotation 0, night mode yes (untou
 - The uiautomator tooling was slow on this device; one run advanced the Notifications step (recorded "not granted") before it could be observed, so that step was re-walked after `pm clear`.
 - Home shows the detection state next to "No apps selected" (design says "instead"); see tasks note.
 - No `android:icon` yet (lint warning, pre-existing).
+
+## 9 Nov 2026 re-check
+- Build: HEAD `1e33bab`, versionName 0.1.0, same device and method as the Increment B re-check. `pm clear com.fuga.app` was run before the onboarding walk (allowed; FUGA's own data only). Language Spanish.
+- Nothing in product code was changed.
+
+| Check | Observed | Result |
+|---|---|---|
+| Welcome (step 1) | "Paso 1 de 5", welcome text, privacy line ("no tiene cuentas y no se conecta a internet"), "Empezar" and "Configurar más tarde". | Pass |
+| Usage access (step 2) | Explanation with "Continuar" and "Omitir este paso", then the request screen with "Acceso al uso: No concedido". The link opened `Settings$AppUsageAccessSettingsActivity`; Back returned to FUGA, still "No concedido". `appops set GET_USAGE_STATS allow` while FUGA stayed in the foreground did not change the text (the state is read on resume); after Home and returning it advanced. Then restored to `default`. | Pass |
+| Notifications (step 3) | "Notificaciones: No concedido". The button opened the real system dialog ("¿Permitir que FUGA te envíe notificaciones?"). "No permitir": still "No concedido", message "La solicitud se rechazó o no se pudo completar…" and a button to notification settings (opened `Settings$AppNotificationSettingsActivity`, Back returned). `pm grant`, then Home and return: "Concedido". `pm revoke` restored it: `dumpsys package` shows `granted=false, flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]`, identical to the original, so this revoke set no extra flags. | Pass |
+| Skip a step | "Omitir este paso" on step 3 went to step 4 (Battery) without blocking. | Pass |
+| Battery (step 4) | Explanation, then "Exención de batería: No concedido". The link opened the system battery optimisation list (`Settings$spa.SpaActivity`, "Todas las aplicaciones"); Back returned. | Pass |
+| Close mid-onboarding | On step 4's request screen `am force-stop`, then relaunch: onboarding resumed at step 4 (explanation screen), not at step 1. Step 3 was skipped and not offered again. Explicit decision to note: resume goes to the first step not yet answered, skipped steps count as answered. | Pass |
+| Intention step (5) and finish | "¿A qué te gustaría volver?" with "Crear una Intención" and "Omitir por ahora"; skip leads to "Todo listo" and "Ir a Inicio" ("Nada de esto es obligatorio"). | Pass |
+| Home, usage default | "La detección está inactiva" + "Abrir ajustes de acceso al uso", "Ninguna app seleccionada", "Las notificaciones están desactivadas", Battery card. Never "Activa". | Pass |
+| Home, usage allowed | After a fresh install (no `pm clear`), usage allowed: "Detección detenida / La detección aún no se ejecuta en esta versión de FUGA…". Never "Active" (no service exists). See issue 1 for the other observation. | Pass |
+| "No active intention" card | "Ninguna Intención activa" + "Crear una Intención" on Home (seen once notifications were granted and the list was scrolled). | Pass |
+| Links on Home | Usage access: `AppUsageAccessSettingsActivity`; notification settings: `AppNotificationSettingsActivity`; battery list: `spa.SpaActivity` (optimisation list); app details ("Abrir ajustes de la app", restricted state): `spa.SpaActivity` app page. Each time Back returned to FUGA's `MainActivity`. | Pass |
+
+### Issues
+| # | Severity | Issue | Status |
+|---|---|---|---|
+| 1 | Low, unexplained | In the session after `pm clear`, with usage allowed and `RUN_ANY_IN_BACKGROUND` at `default`, Home showed "Ajuste de segundo plano restringido" (the app reads `ActivityManager.isBackgroundRestricted`). With `RUN_ANY_IN_BACKGROUND allow` set explicitly it showed "Detección detenida", and on a fresh `install -r` with the same default it also showed "Detección detenida". So the app followed the system value each time; the cause of the system value in that one session is not known (suspects: `pm clear` or the earlier `pm grant`/`pm revoke`). Not reproduced. | Open: the owner should look at Ajustes > Apps > FUGA > Batería if a "restringido" notice ever shows on a normal install. |
+| 2 | Info | The Notifications request screen goes back to its explanation page after the permission is revoked and the app returns (state is re-derived). Expected. | None |
+| 3 | Info | My first scripted tap on a heading with the same text as a button hit the heading (no dialog appeared). The tests were repeated on the button. Tool problem only. | None |
+
+### Not verified / needs the owner
+Spoken TalkBack output on the onboarding screens (same steps as the Increment B sheet), the real heads-up look of notifications (not part of Increment C), subjective legibility. The onboarding at 200 % font was not walked this time.

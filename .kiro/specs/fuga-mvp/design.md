@@ -80,7 +80,7 @@ Only PoC-1, PoC-2, PoC-4, PoC-7 and PoC-8 are critical. The others are verified 
 
 ```mermaid
 flowchart TB
-    subgraph UI["UI: Compose + ViewModels (module :app)"]
+    subgraph UI["UI: Compose + controllers (module :app)"]
         F1[home]
         F2[onboarding]
         F3[observedapps]
@@ -145,7 +145,7 @@ flowchart TB
 
 The arrow means "knows about". The domain knows nobody; platform and data know the domain; the UI knows repositories and platform interfaces, never Room or `UsageStatsManager`. The `:demo-feed` APK module (Demo infrastructure, D24) is not part of this graph (see "Repository, hooks and build checks").
 
-**Layers.** UI (Compose, one `ViewModel` per screen), domain (pure rules, 6.8, 6.9), data (Room, DataStore, repositories), platform (thin adapters behind own interfaces so `UsageEvents`, clock, notifications, NFC and locale can be faked). Rejected: a one-class-per-operation `usecase` layer; logic in `ViewModel` or `Service` (breaks 6.9); a generic repository per entity.
+**Layers.** UI (Compose plus plain controllers, or state holders, obtained from `AppContainer`; a `ViewModel` per screen is not mandatory, see DD4), domain (pure rules, 6.8, 6.9), data (Room, DataStore, repositories), platform (thin adapters behind own interfaces so `UsageEvents`, clock, notifications, NFC and locale can be faked). Rejected: a one-class-per-operation `usecase` layer; domain logic in a controller, `ViewModel` or `Service` (breaks 6.9); a generic repository per entity.
 
 ### DD1: pure JVM module for the domain (provisionally approved)
 
@@ -170,18 +170,18 @@ The two package roots differ on purpose. `:app` uses applicationId and namespace
 :demo-feed  (Demo infrastructure, separate tiny APK; never part of :app or its manifest)
 ```
 
-`home` is a screen beyond the brief's feature list: R3 requires permission notices and the `NoIntention` state (3.7), and 8.5 requires showing the Pause. Grouping is by feature because each requirement touches a screen, its `ViewModel` and its repository together.
+`home` is a screen beyond the brief's feature list: R3 requires permission notices and the `NoIntention` state (3.7), and 8.5 requires showing the Pause. Grouping is by feature because each requirement touches a screen, its controller (state holder) and its repository together.
 
 ### Process, threads and injection
 
 - **One process** shared by `MonitorService`, `ActionReceiver`, `BootReceiver` and the UI, with one `AppContainer` and one Room instance. Two processes would need cross-process invalidation and no requirement asks for it.
-- **DD4: manual injection, no Hilt (provisionally approved).** `AppContainer` is created in `Application.onCreate`; `ViewModel`s use a `ViewModelProvider.Factory` reading from it. About twenty dependencies and a flat graph; Hilt adds a plugin and code generation without solving a requirement.
-- **Coroutines.** `MonitorLoop` and `ActionReceiver` use a container-owned `CoroutineScope` (`SupervisorJob`, I/O dispatcher); the UI uses `viewModelScope` and `StateFlow`.
+- **DD4: manual injection, no Hilt; plain controllers (approved by the owner, 9 Nov 2026, amended form).** `AppContainer` is created in `Application.onCreate` and holds the dependencies. Each screen may use a plain controller (state holder) obtained from `AppContainer` (today `OnboardingController` and `IntentionsController`); controllers coordinate UI state and UI actions, expose `StateFlow`, and call domain rules and repositories without containing domain rules. A `ViewModel` per screen is not a mandatory rule; one may be used case by case where it brings a concrete benefit (for example configuration-change or `SavedStateHandle` needs). About twenty dependencies and a flat graph; Hilt adds a plugin and code generation without solving a requirement. Trade-off: controllers live as long as the process, not as long as a screen, so screen-local transient state uses `remember` / `rememberSaveable`, and process death resets in-memory controller state (persistent state lives in Room and DataStore).
+- **Coroutines.** `MonitorLoop`, `ActionReceiver` and the UI controllers use a container-owned `CoroutineScope` (`SupervisorJob`, I/O dispatcher where the work is I/O); the UI observes `StateFlow`.
 - **Shared state.** Repositories expose `Flow`s; `MonitorLoop` keeps in-memory snapshots of Intentions, associations, settings and `LimitState` so it never reads the database per cycle.
 
 ### Minimal dependencies
 
-Compose BOM with Material 3, Navigation Compose, Room (KSP), DataStore Preferences, Lifecycle, Kotlin coroutines, AndroidX Core KTX, a property-based testing library (DD7), JUnit, coroutines-test, room-testing, Compose UI test, AndroidX Test and UI Automator. AndroidX AppCompat only if the per-app language backport is needed (hypothesis, R17). No versions are fixed. Rejected: WorkManager (15 min minimum, V6), Hilt/Dagger/Koin (DD4), HTTP clients (R12), serialization and image-loading libraries (icons come from `PackageManager` into an in-memory LRU cache), Timber, SQLCipher and `security-crypto` (D13), Firebase or analytics (R12, R13), color-picker libraries (17.9).
+Compose BOM with Material 3, Navigation Compose, Room (KSP), DataStore Preferences, Lifecycle (only for lifecycle-aware collection of `StateFlow` if used; no `lifecycle-viewmodel` dependency is required), Kotlin coroutines, AndroidX Core KTX, a property-based testing library (DD7), JUnit, coroutines-test, room-testing, Compose UI test, AndroidX Test and UI Automator. AndroidX AppCompat only if the per-app language backport is needed (hypothesis, R17). No versions are fixed. Rejected: WorkManager (15 min minimum, V6), Hilt/Dagger/Koin (DD4), HTTP clients (R12), serialization and image-loading libraries (icons come from `PackageManager` into an in-memory LRU cache), Timber, SQLCipher and `security-crypto` (D13), Firebase or analytics (R12, R13), color-picker libraries (17.9).
 
 ### DD7: property-based testing library (provisionally approved)
 
@@ -1519,7 +1519,7 @@ Provisionally approved as recommended. Device-dependent parts stay conditioned o
 | DD1 | Domain in a pure JVM module | `:domain` + `:app` | One module with an architecture test | Compile-time guarantee of 6.9 lost |
 | DD2 | A Skip closes the evaluation of that Session | Evaluate once per Session | Re-evaluate every cycle | Possible Invitation when quiet hours end inside a long Session; more load |
 | DD3 | `Arrival` as own entity with optional Invitation link; link rule closed (most recent accepted Invitation within 60 minutes of the acceptance response; later Arrivals independent; window is a parameter); orphan Arrival = time + "Space removed" (A6, closed) | Own entity | Arrival columns in `InvitationRecord`; delete the Space's Arrivals | Finalized records must be modified; no Arrival without an Invitation |
-| DD4 | Manual dependency injection | `AppContainer` | Hilt | Plugin and code generation |
+| DD4 | Manual dependency injection with plain controllers (approved, amended, 9 Nov 2026) | `AppContainer` + controllers | Hilt; mandatory `ViewModel` per screen | Plugin and code generation; controllers are process-scoped, not screen-scoped |
 | DD5 | At-most-once publication: record in a transaction, then publish | Prefer inviting too little | Publish then record | Duplicate Invitations after a crash |
 | DD6 | Adaptive polling with runtime screen state | No polling with the screen off | Fixed interval | More consumption or latency |
 | DD7 | Kotest property | Kotest property | jqwik; junit-quickcheck | Dependency and generator names change |

@@ -302,7 +302,19 @@ Full sheet: `poc/results/poc-7-notifications.md`. Probe `poc/notif-probe`, refer
 - **Failure criterion.** Revocation terminates the process without a trace, or the state takes longer than a coherent experience allows.
 - **Impact if it fails and fallback.** Onboarding flows and the notices of R3 are adjusted; the state is detected when the app is opened instead of in the background.
 - **Estimated effort (estimate, not verified).** 0.5 day.
-- **Result.** Pending: not executed.
+- **Result.** Executed in part on 2026-11-09 with the real FUGA app (HEAD `1e33bab`), see "Results" below. Provisional. Not measured: anything with the Monitor_Service (revocation with the service active, 60 s background target), the direct battery dialog in FUGA, unplugged device.
+
+#### Results (PoC-6, executed 2026-11-09, provisional)
+
+Full sheet: `poc/results/poc-6-permissions.md`. Real FUGA 0.1.0 (no service), reference device, Android 16, AC powered, screen on, driven by `adb`. Timings are upper bounds with about 2.3 s resolution (a `uiautomator dump` takes about 2.2 s); start = just before BACK or `am start`, end = first dump containing the expected text.
+
+- Usage access: real toggle in the system screen; return to FUGA shows the new state in 2.3 s or less (grant median 2351 ms, revoke 2359 ms, n=5 each); process unchanged. With FUGA in the foreground and the app-op changed from the shell, no update in 57 s: refresh is on resume only.
+- POST_NOTIFICATIONS: the dialog was shown after the first and second denial and NOT shown the third time (second denial set `USER_FIXED`); FUGA showed its "declined or could not be completed" message and the settings button each time. Enabling in the app notification settings: state shown in 2258 to 2326 ms (n=5); that grant cleared `USER_FIXED`.
+- Revocation (no service): `pm revoke` or the Settings toggle of POST_NOTIFICATIONS terminated the process in every case (foreground 3/3, background 3/3 plus 5/5); the state was correct at the next start (cold start, about 3.1 to 3.2 s). Revoking usage access did not terminate the process (10/10 background, 1 foreground). H6 holds for the notification permission on this device. 'Revocation with the service active': not measured (no service).
+- Grant again: notice removed on resume in 2579 to 2666 ms (n=3), never while the app stays in the foreground.
+- Battery: no `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in FUGA, so the direct dialog was not testable (PoC-4 probe, group D2: dialog shown, Allow whitelists the app). The settings-list path opens the "all apps" battery list (FUGA not preselected); back leaves the state unchanged; an exemption added from the shell was reflected on resume in 2571 to 2640 ms (n=5), and removed again (whitelist count 0).
+- Dialog that cannot be shown: HOME 150 ms after the request or a rotation did not cancel the request (dialog still pending or shown); dismissing the dialog with BACK gave FUGA's message and left the permission flags unchanged.
+- Proposal for 3.4 and 3.5 (to be approved): the 5 s display target and 60 s removal target hold for resume-based detection (about 3.2 s at most, resolution 2.3 s); the 60 s service detection target stays `[PENDING: PoC-6]` until the service exists; 3.4 should name POST_NOTIFICATIONS as the revocation that terminated the process.
 
 ### PoC-9: app listing
 
@@ -425,7 +437,7 @@ Updated 8 November 2026. A row is filled in only for a PoC that was run. All res
 | PoC-3 | Non-blocking | | | Pending: not executed (follow-ups: unplugged consumption, multi-hour Doze) | | | |
 | PoC-4 | Critical | 2026-11-08 | `poc/service-probe` debug | Executed, provisional | `specialUse` service survived every measured scenario with the cable connected; "Restricted" background setting stopped it in about 1 min; background starts refused; `START_STICKY` restarts after kill but not after force-stop. Not measured: unplugged, multi-hour Doze, reboot, power saving, lock screen | D10, D12 (both open), 4.12 | `poc/results/poc-4-service-survival.md` |
 | PoC-5 | Non-blocking | | | Pending: not executed (follow-ups: reboot, `BOOT_COMPLETED` oddity) | | | |
-| PoC-6 | Non-blocking | | | Pending: not executed | | | |
+| PoC-6 | Non-blocking | 2026-11-09 | Real FUGA 0.1.0, HEAD `1e33bab` (no service) | Executed in part, provisional | Resume-based state shown in about 2.3 s or less (usage, notifications, battery), about 3.2 s with cold start; no periodic refresh in the foreground (57 s); dialog not shown after the second denial (`USER_FIXED`); revoking POST_NOTIFICATIONS kills the process (foreground and background), revoking usage access does not. Not measured: anything with the service (60 s target), direct battery dialog in FUGA, unplugged | 2.9, 3.4, 3.5, D12 (open), H6 | `poc/results/poc-6-permissions.md` |
 | PoC-7 | Critical | 2026-11-08 | `notif-probe` debug `poc7-0.1` | Executed, provisional | DEFAULT channel with no sound or vibration: main shade section, no heads-up (0 of 7); heads-up only at HIGH; `setTimeoutAfter` plus delete intent detects "ignored" (15 s to 30 min); FUGA must truncate to 160 characters. Not measured: lock screen, audible check, visual shade under DND, cold start, reboot; manual tap check pending | D17 (open), D18 (expiry), D19 | `poc/results/poc-7-notifications.md` |
 | PoC-8 | Critical | | | Waiting for the NFC tags (arriving 9 November 2026) | | | |
 | PoC-9 | Non-blocking | | | Pending: not executed | | | |

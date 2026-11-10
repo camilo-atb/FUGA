@@ -2,7 +2,7 @@
 
 ## 1. Header
 
-**Purpose.** This document details every decision D1 to D25, which `requirements.md` summarizes in its "Decisions" table: rationale, evidence needed, impact if the evidence does not support it, and affected requirements. It does not repeat requirement text; it refers to requirements by ID. It also records the design decisions DD1 to DD7 of `design.md`, which are provisionally approved (device-dependent parts conditioned on PoC evidence).
+**Purpose.** This document details every decision D1 to D25, which `requirements.md` summarizes in its "Decisions" table: rationale, evidence needed, impact if the evidence does not support it, and affected requirements. It does not repeat requirement text; it refers to requirements by ID. It also records the design decisions DD1 to DD7 of `design.md`, which are provisionally approved (device-dependent parts conditioned on PoC evidence). DD4 is now approved by the owner in its amended form (9 November 2026).
 
 **Date:** 7 November 2026 (Saturday). Updated 8 November 2026 with the provisional PoC-4 and PoC-7 evidence.
 
@@ -413,19 +413,29 @@ Apache-2.0 is chosen. It is OSI approved and includes an explicit patent grant. 
 
 **Scope.** It is labeled Demo infrastructure, not a product feature and not STRETCH. It is extremely small: one simple screen with scrollable content. It is a separate APK module that never affects the main app manifest (no shared permissions, no changes to the closed permission list). It is built early, in the PoC base project (task 1.1), so the PoCs and the video use the same neutral observed app. No third-party marks appear in the video.
 
-### 4.10 Design decisions DD1 to DD7 (provisionally approved)
+### 4.10 Design decisions DD1 to DD7 (provisionally approved; DD4 approved in its amended form)
 
-Defined in `design.md`. Status: **Provisionally approved, device-dependent parts conditioned on PoC evidence.** The gate task becomes "reconfirm DD1 to DD7 after the critical PoCs". DD6 (adaptive polling) depends on PoC-2 and PoC-3 and DD5 on PoC-7 behavior; the others are structural.
+Defined in `design.md`. Status: **Provisionally approved, device-dependent parts conditioned on PoC evidence.** DD4 is the exception: it is **Approved (owner, 9 Nov 2026)** in the amended form described below. The gate task becomes "reconfirm DD1 to DD7 after the critical PoCs". DD6 (adaptive polling) depends on PoC-2 and PoC-3 and DD5 on PoC-7 behavior; the others are structural.
 
 | ID | Design decision | Alternative if reversed |
 |---|---|---|
 | DD1 | Pure JVM `:domain` module separate from `:app` | One module with an architecture test that fails on `android.*` imports in the domain package |
 | DD2 | One evaluation per Session: a `Skip` by limit closes the evaluation of that Session | Re-evaluate the Session on each cycle while open |
 | DD3 | `Arrival` is an independent entity with an optional link to the invitation record. Link rule (window closed): an Arrival within 60 minutes after the Person accepted an Invitation, counted from the acceptance response, is linked to that Invitation. If several accepted Invitations qualify, the most recent one is used. A later Arrival is kept as an independent record. Deleting a Space keeps its Arrivals with their time and the label "Space removed". An Arrival is never presented as proof of activity. | Arrival columns inside the invitation record |
-| DD4 | Manual dependency injection, no Hilt | Hilt |
+| DD4 | Manual dependency injection, no Hilt, with plain controllers (state holders) obtained from `AppContainer`. Status: **Approved (owner, 9 Nov 2026)**, amended form; see the DD4 text below the table | Hilt; one `ViewModel` per screen (not a mandatory rule) |
 | DD5 | At-most-once publication: record the decision in a transaction, then publish | Publish then record (can duplicate after a restart) |
 | DD6 | Adaptive polling (no polling with the screen off, fast interval with an observed app in the foreground) | Fixed interval |
 | DD7 | Kotest property library for property-based tests | jqwik or junit-quickcheck |
+
+**DD4 text (Approved, owner, 9 Nov 2026; option (b)).**
+
+- `AppContainer` (created in `Application.onCreate`) holds the dependencies. Manual dependency injection, no Hilt (unchanged).
+- Each screen may use a plain controller (state holder) obtained from `AppContainer`. Controllers coordinate UI state and UI actions, expose `StateFlow`, and run work on a container-owned `CoroutineScope` (`SupervisorJob`).
+- The domain stays independent of Android (pure `:domain`, DD1). Controllers call domain rules and repositories; they contain no domain rules.
+- A `ViewModel` per screen is NOT a mandatory rule. A `ViewModel` may still be used where it brings a concrete benefit (for example configuration-change or `SavedStateHandle` needs), as a later, case-by-case choice.
+- **Rationale.** The current structure (`OnboardingController`, `IntentionsController`, in place since Increment C) works, is tested (`IntentionsControllerTest`, the `OnboardingController` tests and `HomeStateReducer`) and keeps domain logic separate. Migrating artificially adds code without solving a requirement.
+- **Trade-off.** Controllers live as long as the process, not as long as a screen. Screen-local transient state must be handled with `remember` / `rememberSaveable` in Compose. Process death resets in-memory controller state; persistent state lives in Room and DataStore.
+- **Replaces** the earlier text "`ViewModel`s use a `ViewModelProvider.Factory`" and "`viewModelScope`".
 
 ### 4.11 D25: palette and contrast
 
@@ -561,7 +571,7 @@ Dark mode (background `#0F172A`):
 | D18 | Ranges added (4.6.1). |
 | DD3 | Arrival link window closed (60 minutes after acceptance). |
 | A6 | Open → Closed in the 7 November round (see section 7). |
-| DD1 to DD7 | Pending → Provisionally approved in the 7 November round, device-dependent parts conditioned on PoC evidence. |
+| DD1 to DD7 | Pending → Provisionally approved in the 7 November round, device-dependent parts conditioned on PoC evidence. DD4 was then approved by the owner in its amended form on 9 November 2026. |
 | D1, D3, D4, D6, D8, D14, D15, D21 | Unchanged (Closed). |
 | D7, D10, D11, D12 | Still Proposed. |
 | A1, A5 | Removed as pending; recorded as verified facts (1.1). |
@@ -614,7 +624,7 @@ Only the items below remain open. Nothing here is closed by this document.
 | 3 | D12 | Confirm the voluntary battery exemption. Provisional PoC-4 evidence is in 4.4 | PoC-3 and the `isBackgroundRestricted()` check; PoC-6 is verified in onboarding; owner approval |
 | 4 | D17 | Final notification discretion value. Provisional PoC-7 evidence (8 Nov 2026) is in 4.5: DEFAULT, no sound, no vibration, no reliance on heads-up | Lock screen check and manual tap checks; owner approval |
 | 5 | D7 | Physical validation only on API 36; raise to API 33 only on real incompatibilities | Real incompatibilities, if any |
-| 6 | DD1 to DD7 | Reconfirmation after the critical PoCs (device-dependent parts conditioned on PoC evidence) | At the decision gate |
+| 6 | DD1 to DD7 | Reconfirmation after the critical PoCs (device-dependent parts conditioned on PoC evidence); DD4 already approved in amended form on 9 Nov 2026 | At the decision gate |
 | 7 | D20 | Stays STRETCH; approval only if it is built | Only if built |
 
 ### 9.2 Owner actions

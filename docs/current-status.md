@@ -1,98 +1,101 @@
-# Current status (9 November 2026)
+# Current status (9 November 2026, evening)
 
-This document is the short, honest state of the project. Device results are written only when they were observed on the Motorola. Anything that depends on the phone is marked **requires device**.
+This document is the short, honest state of the project. Device results are written only when they were observed on the Motorola. Anything that depends on the phone and was not observed is marked **requires device** or **needs the owner**.
 
 ## Last commit
 
-- Before this document: `42561f1` "app: increment C - onboarding, real permission states, honest detection status, home notices" (pushed, `main` equal to `origin/main`).
-- Increment D is the commit that adds this file (`git log -1 -- docs/current-status.md`).
+- HEAD during today's device session: `1e33bab` (Increment D). No product code was changed during the device session.
 
 ## Increments
 
 | Increment | State | Evidence |
 |---|---|---|
 | A. Domain | Done | `d1c26e3`; JVM tests |
-| B. `:app` structure | Implemented and pushed (`fe60b63`, `5883f2a`) | Automated device check 8 Nov 2026 (`docs/validation/increment-b-device.md`). Manual TalkBack check pending |
-| C. Onboarding, permissions, Home | Implemented and pushed (`42561f1`); APK installed on the Motorola | `docs/validation/increment-c-device.md`. Owner review done 9 Nov 2026 |
-| D. Intentions | Implemented and JVM-tested without the device (9 Nov 2026) | This document; `tasks.md` "Visible increments" row D. **Requires device:** install and owner review |
-| E to H | Not started | |
+| B. `:app` structure | Implemented and pushed. Device re-checked 9 Nov 2026: navigation, theme, language, 200 % font, rotation pass. TalkBack was enabled and bound, but focus movement and spoken output are NOT verified by automation. **Not fully validated** until the owner's TalkBack and legibility check | `docs/validation/increment-b-device.md` (section "9 Nov 2026 re-check") |
+| C. Onboarding, permissions, Home | Implemented and pushed. Device re-checked 9 Nov 2026: full onboarding, skip, resume at the first unanswered step, real permission states, Detection stopped (never Active), No active intention, links to system settings: pass. Open low issue: one unexplained "restricted background" observation after `pm clear` (not reproduced). TalkBack spoken output and onboarding at 200 % pending | `docs/validation/increment-c-device.md` (section "9 Nov 2026 re-check") |
+| D. Intentions | Device-validated 9 Nov 2026: create, empty rejected, 81 refused / 80 accepted, 5 active and sixth refused, archive, reactivate refused at 5 / allowed at 4, delete cancel and confirm, persistence after a real Recents swipe: pass. 200 % list: pass (delete dialog at 200 % not verified). Emoji input on the device not verified (domain tests cover surrogate pairs). TalkBack spoken output pending. Intention EDIT (5.5) is a separate PENDING task, not part of Increment D | `docs/validation/increment-d-device.md` |
+| E to H | **E not started** (owner's rule: start only after this report and the owner's review). F to H not started | |
 
-## Tests that pass (9 Nov 2026, owner's work PC, no device)
+Instrumented `NavigationTest`: 2/2 passed on the device (9 Nov 2026).
+
+## Tests that passed today (9 Nov 2026, owner's work PC)
 
 | Command | Result |
 |---|---|
-| `:domain:test` | 121 tests, 0 failures (11 new in D, including Property 20) |
-| `:app:testDebugUnitTest` | 55 tests, 0 failures. 19 come from B and C; 36 are new in D: `RoomIntentionRepositoryTest` 12, `IntentionsControllerTest` 13, `IntentionsScreenTest` 11 (Room and Compose on Robolectric) |
+| `:domain:test` | 121 tests, 0 failures |
+| `:app:testDebugUnitTest` | 55 tests, 0 failures |
 | `:app:assembleDebug` | Builds |
-| `:app:assembleDebugAndroidTest` | Compiles (instrumented tests not run) |
-| `:app:lintDebug` | 0 errors; 2 warnings, both already present in C (`localeConfig` is API 33+, no app icon) |
 | `.kiro/hooks/scripts/check-privacy.ps1` | OK |
-| Merged debug manifest | Same permissions as C: `PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS` and the Compose self-defined receiver permission. No INTERNET |
+| Merged debug manifest | Permissions `PACKAGE_USAGE_STATS` and `POST_NOTIFICATIONS` only (plus the Compose self-defined receiver permission). No INTERNET |
 
-Robolectric runs the real Room code and Compose UI on the JVM. It is not a substitute for the device: SQLite version, real fonts, TalkBack and the system UI were not exercised.
+Robolectric runs the real Room code and Compose UI on the JVM. It is not a substitute for the device.
 
-## Tests pending
+## Device results (Motorola edge 60 fusion, Android 16, 9 Nov 2026)
 
-- **Requires device:** manual TalkBack check of B, C and D.
-- **Requires device:** 200 % font-scale readability review (B, C and the new Intentions screen).
-- **Requires device:** instrumented tests of C (`NavigationTest`). It still compiles and still expects `body_intentions` on the Intentions screen, which D keeps.
-- **Requires device:** Increment D on the Motorola: create, archive, reactivate, delete, the 5-active limit, the 80-character limit, and persistence after closing the app from Recents and reopening it.
-- **Requires device:** PoC-6 permission timings (task 5.1).
-- **Requires device and NFC tags:** PoC-8 (task 1.6). Stays open until the tags are in hand.
-- Not started (no device needed): `MigrationTestHelper` tests. Pointless until a second schema version exists (Increment E).
+- B, C, D checks and the instrumented test: see the table above and the three sheets.
+- Observed by automation only: `uiautomator` dumps, `adb input`, `appops`, `pm`. Real TalkBack speech cannot be heard by the automation.
+
+## PoC-6 (permissions): executed in part, provisional
+
+Sheet: `poc/results/poc-6-permissions.md`. Real FUGA app, no Monitor_Service. No decision is closed.
+
+- Timings are upper bounds of about 2.3 s (the `uiautomator dump` itself takes about 2.2 s); about 3.2 s at most including a cold start.
+- Revoking POST_NOTIFICATIONS kills the process (foreground and background). Revoking usage access does not.
+- No periodic refresh in the foreground: state is read on resume (and after the notification dialog returns).
+- The system notification dialog is not shown after the second denial; FUGA shows the same "declined or could not be completed" message with a settings button.
+- Not measured: revocation with the service active (60 s and 5 s targets), unplugged device, Doze, swiped task, direct battery exemption dialog in FUGA. These need the Monitor_Service.
+- Requirement 3.4 was amended (process-termination sentence only) and keeps the 60 s and 5 s targets as `[PENDING: PoC-6]` for the service case.
+
+## What still needs the owner
+
+- Spoken TalkBack output in B, C and D (steps are in the B and D sheets).
+- Subjective legibility in light and dark, at normal font and 200 %.
+- Emoji or combining-accent input in the Intention field, to confirm the 80-character counter.
+- Onboarding at 200 % font (not walked) and the delete dialog at 200 %.
+- If a "restricted background" notice ever shows on a normal install: Ajustes > Apps > FUGA > Batería.
+
+## Device restoration
+
+All original settings were verified equal at the end of the session: locale, theme, font scale, rotation, accessibility, permissions, battery whitelist, NFC off, lock untouched (full tables in the Increment D and PoC-6 sheets).
+
+Side effects:
+- TalkBack was enabled and disabled once.
+- The Android Accessibility Suite notification dialog was answered "No permitir".
+- The owner removed the screen lock and must set it again himself.
+
+FUGA was left installed with its data cleared, so the owner sees onboarding.
+
+## Pending
+
+- **PoC-8 (task 1.6):** pending. The owner chose to run it in a later session with the NFC tags in hand.
+- PoC-3 (battery) and PoC-5 (reboot) are not executed.
+- `MigrationTestHelper` tests: pointless until a second schema version exists (Increment E).
 
 ## Open decisions
 
-- D2 (prolonged-session definition; provisional values), D10 (`specialUse` service), D12 (battery exemption) and D17 (notification discretion) stay open as the evidence stands. Increment D did not touch them.
+- D2 (prolonged-session definition; provisional values), D10 (`specialUse` service), D12 (battery exemption) and D17 (notification discretion) stay open as the evidence stands. PoC-6 data say nothing about reliability, only about detection of the exemption state.
 - Other gates listed in `tasks.md` stay as they are: D7 physical validation, DD1 to DD7 reconfirmation, D20 only if built.
-- **Point for the owner (raised by D, not changed):** `design.md` (Layers, DD4, Coroutines) says one `ViewModel` per screen with a `ViewModelProvider.Factory` and `viewModelScope`. Since Increment C, the code uses plain state holders kept in `AppContainer` (`OnboardingController`, and now `IntentionsController`) with a container scope. No `lifecycle-viewmodel` dependency exists. Behaviour is the same, but the code and the design disagree. Options:
-  - (a) move the controllers into `ViewModel`s before E;
-  - (b) amend DD4 to "plain state holders in the container".
-  Not decided here; `design.md` was not edited.
+- **DD4 decided (9 Nov 2026): option (b) approved.** The owner approved amending DD4: `AppContainer` plus plain controllers (state holders) with a container scope; a `ViewModel` per screen is not mandatory. `design.md`, `decisions.md` and `tasks.md` were aligned; no code changed.
 
 ## Known limitations
 
 - Intentions cannot be edited yet (requirement 5.5, task 6.4). Edit is not in Increment D's scope.
-- Associations: archive and delete call `IntentionAssociationCleaner`s inside the same Room transaction (a failure rolls everything back). The list is empty because no table references an Intention yet. The real Observed_App and Space cleaners come with E and F.
-- Home hides the "No active Intention" card while the count has not been read yet (first frame or a read error), so it never claims there is none without knowing.
+- Associations: archive and delete call `IntentionAssociationCleaner`s inside the same Room transaction. The list is empty because no table references an Intention yet. The real Observed_App and Space cleaners come with E and F.
+- Home hides the "No active Intention" card while the count has not been read yet, so it never claims there is none without knowing.
 - The InsightEngine is not wired to the app yet, so "archived Intentions are excluded from the selection" (5.6) is guaranteed only by the stored `is_active` flag and the domain tests.
 - Detection is still "Detection stopped" (no service; tasks 7.10 to 7.12 on HOLD). No `UsageEvents`, no notifications, no NFC.
+- Bottom-bar labels ignore font scale above 1.0 (B follow-up; the owner may prefer shorter labels).
 - No app icon yet.
-- The work PC has no emulator, so no instrumented test can run there.
+- The work PC has no emulator; instrumented tests run only on the Motorola.
 
-## Final verification of Increment D (9 Nov 2026, work PC)
-
-- Last full run, with `--rerun-tasks` and after the final string change: `RoomIntentionRepositoryTest`, `IntentionsScreenTest`, `StringParityTest` and the rest of `:app:testDebugUnitTest` are green.
-- Lint: 0 errors and 2 warnings (both from C). The 4 `PluralsCandidate` warnings are suppressed with a comment: the number is always the fixed D19 maximum.
-- The terminal output on the work PC was unreliable (PowerShell 5.1 with UTF-16 logs). Results were read from the Gradle XML reports, not from the console.
-
-## How to resume at home (PC with Android Studio)
+## How to resume
 
 1. `git pull` on `main`.
-2. Build and test: `.\gradlew.bat :domain:test :app:testDebugUnitTest :app:assembleDebug`. The first run downloads Room, KSP and Robolectric.
-3. Connect the Motorola and install `app\build\outputs\apk\debug\app-debug.apk`.
-4. Run the "Tasks that require the Motorola" list below, in this order: TalkBack, 200 %, instrumented C test (`:app:connectedDebugAndroidTest`), PoC-6, then Increment D on the device. Do PoC-8 only once the NFC tags are in hand.
-5. Write `docs/validation/increment-d-device.md` with what was observed.
-6. Decide the DD4 / `ViewModel` point, then start Increment E.
+2. Build and test: `.\gradlew.bat :domain:test :app:testDebugUnitTest :app:assembleDebug`.
+3. Owner review of today's report and sheets, including the TalkBack checks.
+4. Then Increment E (Observed apps): `ObservedApp` entity with `preferredIntentionId` (FK SET NULL), the first Room Migration (1 to 2) with `MigrationTestHelper`, and the real Observed_App association cleaner.
+5. Run PoC-8 in its own session once the tags are in hand.
 
-## Next recommended step
+## Next step
 
-1. When the Motorola is connected: install the Increment D APK, run the device checks listed below, and write `docs/validation/increment-d-device.md`.
-2. The owner reviews Increment D and decides the `ViewModel` point (DD4).
-3. Then Increment E (Observed apps): `ObservedApp` entity with `preferredIntentionId` (FK SET NULL), the first Room Migration (1 to 2) with `MigrationTestHelper`, and the real Observed_App association cleaner.
-
-## Tasks that require the Motorola
-
-1. Manual TalkBack review (B, C, D).
-2. 200 % font-scale readability review.
-3. Instrumented test of C (`:app:connectedDebugAndroidTest`).
-4. PoC-6 (permission timings).
-5. PoC-8, only once the NFC tags are in hand.
-6. Install Increment D and check it on the device, including persistence after closing from Recents.
-
-## Tasks that can run without the device
-
-- Increment E code with `FakeAppCatalog`, the Room Migration 1 to 2, `MigrationTestHelper` on Robolectric, and the Observed_App association cleaner.
-- Intention edit (5.5) if the owner wants it before E.
-- The `ViewModel` alignment (DD4), if the owner chooses option (a).
-- JVM tests, lint, the privacy check and builds on the work PC (JDK 17 and command-line SDK, see `docs/build-environment.md`).
+Owner review of this report, then Increment E. Nothing from E is started.
