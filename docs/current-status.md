@@ -2,9 +2,40 @@
 
 This document is the short, honest state of the project. Device results are written only when they were observed on the Motorola. Anything that depends on the phone and was not observed is marked **requires device** or **needs the owner**.
 
-## Last commit
+## Last commit and checkpoint
 
-- HEAD during today's device session: `1e33bab` (Increment D). No product code was changed during the device session.
+- **Checkpoint: commit `8ee7f1f`** is the checkpoint of Increments B, C, D and PoC-6 (pushed to origin/main, 9 Nov 2026).
+- HEAD during today's device session was `1e33bab` (Increment D). No product code was changed during the device session.
+- Tonight's work (9 Nov 2026) is documentation only: no code, no Gradle, no device commands.
+
+## Where things stand (summary)
+
+- B, C and D are validated on the Motorola by automated checks (see the three sheets). TalkBack spoken output is pending manual review. Legibility at 200 % font is pending manual review.
+- PoC-6 executed in part, with limitations (below). PoC-8 is pending until the next session; its sheet is prepared: `poc/results/poc-8-nfc.md` (NOT EXECUTED).
+- Increment E is not started.
+- New open point: **Intention length counting semantics (D19-N1)**. The emoji test on the device is NOT approved.
+
+## Gate before Increment E (owner rule)
+
+Increment E starts only after all four are done:
+
+1. TalkBack reviewed by the owner (B, C, D).
+2. Legibility reviewed by the owner (light and dark, normal font and 200 %).
+3. PoC-8 executed.
+4. The Unicode counting semantics of an Intention is defined (D19-N1).
+
+Files:
+- Owner checklist: `docs/validation/manual-review-checklist.md`
+- Visual review notes (record only, no UI change): `docs/validation/visual-review-notes.md`
+- PoC-8 sheet (prepared): `poc/results/poc-8-nfc.md`
+
+## Open point: Intention length counting semantics (D19-N1)
+
+- Requirements 5.1 and 5.3, the glossary and D19 say "80 characters" without defining a character. `design.md` (Property 19, Renderer rules) says code points.
+- The implementation counts Unicode code points after trim, in `:domain` (`TextValidator.validate`) and in the on-screen counter (`IntentionsScreen.kt`).
+- Options: (a) code points (current), (b) UTF-16 units, (c) graphemes. Detail, consequences and the link with the 160-unit notification body: `decisions.md` section 4.12. Test cases: `tasks.md` task 6.4 and the checklist.
+- Status OPEN. Owner decides. The value 80 does not change. Requirements 5.1 and 5.3 carry `[PENDING: D19-N1]`.
+- The emoji test on the device is NOT approved. Emoji input was not tested on 9 Nov (adb `input text` cannot type emoji).
 
 ## Increments
 
@@ -14,7 +45,7 @@ This document is the short, honest state of the project. Device results are writ
 | B. `:app` structure | Implemented and pushed. Device re-checked 9 Nov 2026: navigation, theme, language, 200 % font, rotation pass. TalkBack was enabled and bound, but focus movement and spoken output are NOT verified by automation. **Not fully validated** until the owner's TalkBack and legibility check | `docs/validation/increment-b-device.md` (section "9 Nov 2026 re-check") |
 | C. Onboarding, permissions, Home | Implemented and pushed. Device re-checked 9 Nov 2026: full onboarding, skip, resume at the first unanswered step, real permission states, Detection stopped (never Active), No active intention, links to system settings: pass. Open low issue: one unexplained "restricted background" observation after `pm clear` (not reproduced). TalkBack spoken output and onboarding at 200 % pending | `docs/validation/increment-c-device.md` (section "9 Nov 2026 re-check") |
 | D. Intentions | Device-validated 9 Nov 2026: create, empty rejected, 81 refused / 80 accepted, 5 active and sixth refused, archive, reactivate refused at 5 / allowed at 4, delete cancel and confirm, persistence after a real Recents swipe: pass. 200 % list: pass (delete dialog at 200 % not verified). Emoji input on the device not verified (domain tests cover surrogate pairs). TalkBack spoken output pending. Intention EDIT (5.5) is a separate PENDING task, not part of Increment D | `docs/validation/increment-d-device.md` |
-| E to H | **E not started** (owner's rule: start only after this report and the owner's review). F to H not started | |
+| E to H | **E not started** (gated: see "Gate before Increment E"). F to H not started | |
 
 Instrumented `NavigationTest`: 2/2 passed on the device (9 Nov 2026).
 
@@ -50,8 +81,9 @@ Sheet: `poc/results/poc-6-permissions.md`. Real FUGA app, no Monitor_Service. No
 
 - Spoken TalkBack output in B, C and D (steps are in the B and D sheets).
 - Subjective legibility in light and dark, at normal font and 200 %.
-- Emoji or combining-accent input in the Intention field, to confirm the 80-character counter.
+- Decide the counting unit (D19-N1). The emoji or combining-accent test on the device is NOT approved; do it only after approving it.
 - Onboarding at 200 % font (not walked) and the delete dialog at 200 %.
+- All of the above are laid out step by step in `docs/validation/manual-review-checklist.md`.
 - If a "restricted background" notice ever shows on a normal install: Ajustes > Apps > FUGA > Batería.
 
 ## Device restoration
@@ -67,7 +99,7 @@ FUGA was left installed with its data cleared, so the owner sees onboarding.
 
 ## Pending
 
-- **PoC-8 (task 1.6):** pending. The owner chose to run it in a later session with the NFC tags in hand.
+- **PoC-8 (task 1.6):** pending until the next session. The owner chose to run it with the NFC tags in hand. Sheet prepared, NOT EXECUTED: `poc/results/poc-8-nfc.md`.
 - PoC-3 (battery) and PoC-5 (reboot) are not executed.
 - `MigrationTestHelper` tests: pointless until a second schema version exists (Increment E).
 
@@ -90,12 +122,15 @@ FUGA was left installed with its data cleared, so the owner sees onboarding.
 
 ## How to resume
 
-1. `git pull` on `main`.
-2. Build and test: `.\gradlew.bat :domain:test :app:testDebugUnitTest :app:assembleDebug`.
-3. Owner review of today's report and sheets, including the TalkBack checks.
-4. Then Increment E (Observed apps): `ObservedApp` entity with `preferredIntentionId` (FK SET NULL), the first Room Migration (1 to 2) with `MigrationTestHelper`, and the real Observed_App association cleaner.
-5. Run PoC-8 in its own session once the tags are in hand.
+Next session plan, in this order:
+
+1. Owner manual review with `docs/validation/manual-review-checklist.md` (TalkBack, 200 % font, Spanish, delete dialog, onboarding, bottom bar). Findings go in the table at its end. Visual impressions go in `docs/validation/visual-review-notes.md` (no UI change until the owner decides).
+2. Decide the counting semantics (D19-N1).
+3. PoC-8 with `poc/results/poc-8-nfc.md`: the owner turns NFC on, holds the tags, and NFC is turned off again at the end.
+4. Only then Increment E (Observed apps): `ObservedApp` entity with `preferredIntentionId` (FK SET NULL), the first Room Migration (1 to 2) with `MigrationTestHelper`, and the real Observed_App association cleaner.
+
+Routine start: `git pull` on `main`, then `.\gradlew.bat :domain:test :app:testDebugUnitTest :app:assembleDebug`.
 
 ## Next step
 
-Owner review of this report, then Increment E. Nothing from E is started.
+Owner manual review (step 1 above). Nothing from E is started.

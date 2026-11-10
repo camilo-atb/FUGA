@@ -1,0 +1,181 @@
+# Owner manual review checklist (prepared 9 Nov 2026)
+
+For the owner, on the Motorola. Everything here needs a person: the automation cannot hear TalkBack, cannot judge legibility and cannot type emoji. Tick a box only for what you observed. Write problems in the **Findings** table at the end.
+
+This review is one of the conditions of the gate before Increment E (`docs/current-status.md`, `tasks.md` "Gate before Increment E").
+
+Nothing in this checklist changes FUGA's code. If you find something, record it; the decision comes afterwards.
+
+## 0. Before you start
+
+- [ ] FUGA is installed (debug 0.1.0). Its data was cleared on 9 Nov, so you will see onboarding first.
+- [ ] Note the current font size (it was the default, scale 1.0) and display language (Spanish, es-US) so you can restore them: ______
+- [ ] Have the sheets at hand if you want to compare: `increment-b-device.md`, `increment-c-device.md`, `increment-d-device.md`.
+
+### How to turn TalkBack on and off
+
+- On: Ajustes > Accesibilidad > TalkBack > turn the switch on, then confirm. The first time, TalkBack may open its tutorial and ask about notifications of the "Android Accessibility Suite" (on 9 Nov this was answered "No permitir"; answer as you prefer).
+- Off: Ajustes > Accesibilidad > TalkBack > switch off. With TalkBack on you need a double tap to activate and a two-finger swipe to scroll.
+- Basic gestures: one finger swipe right or left = next or previous item; double tap = activate; touch and drag = explore.
+- Headings navigation: use TalkBack's reading controls (change the reading control to "Headings", then swipe up or down) or its menu. The exact gesture depends on the TalkBack version (17.1 is installed); use whichever your version offers.
+- Turn it off at the end of the TalkBack sections. Record if you could not turn it off easily.
+
+## 1. TalkBack in Increment B (Home, bar, gear, Settings)
+
+TalkBack on. Open FUGA (finish or skip onboarding first if it is showing; onboarding is checked in section 3).
+
+- [ ] Home: swiping right reads "FUGA", then "Abrir ajustes, botón" (the gear), then the heading, then the body/cards, then the five bar items.
+- [ ] The Home heading is announced as a heading and can be reached with headings navigation.
+- [ ] The bar: each of Inicio, Intenciones, Apps, Espacios, Historial is announced with its name; the current one is announced as selected ("seleccionado").
+- [ ] Nothing is read twice (icon plus label, or label twice).
+- [ ] Double-tap each bar item: the new screen's heading is announced.
+- [ ] Gear: double-tap opens "Ajustes"; the "Ajustes" heading is announced.
+- [ ] Settings: "Tema" and "Idioma" are reachable as headings.
+- [ ] Settings, Tema: each option (sistema/claro/oscuro) is announced as a radio button, with its label and selected or not selected.
+- [ ] Settings, Idioma: each option is announced as a radio button, with its label and state.
+- [ ] Back from Settings returns to Home and does not leave the app.
+- [ ] Focus order is logical (top to bottom, no jumps, no trapped focus).
+
+## 2. TalkBack in Increment D (Intentions)
+
+Go to Intenciones.
+
+- [ ] The headings "Nueva Intención" and "Activas (n de 5)" are reachable with headings navigation.
+- [ ] The text field is announced with its label.
+- [ ] The counter ("n de 80 caracteres") is reachable and its meaning is clear. Note whether it is announced as you type.
+- [ ] Press the save button ("Guardar Intención"): the notice "Intención guardada." is read aloud when it appears (polite live region) without you having to search for it.
+- [ ] Try saving with an empty field: the "texto obligatorio" message is read.
+- [ ] With 5 active Intentions, try a sixth: the limit message is read.
+- [ ] Each "Archivar" button is announced together with the Intention's name ("Archivar: <texto>").
+- [ ] Each "Eliminar" button is announced together with the Intention's name ("Eliminar: <texto>").
+- [ ] Archived section: the "Reactivar" button is announced with the name too.
+- [ ] Delete dialog: opening it announces the title "¿Eliminar esta Intención?" and the text; "Cancelar" and "Eliminar" are announced as buttons; focus moves into the dialog; Cancel returns to the list.
+- [ ] After archive, reactivate and delete, the result notice is read.
+
+## 3. TalkBack in Increment C (onboarding, permissions, Home notices)
+
+FUGA's data was cleared on 9 Nov, so onboarding should show on first open. To see it again, clear FUGA's data yourself (Ajustes > Apps > FUGA > Almacenamiento > Borrar datos). This deletes FUGA's own data only (including any Intentions).
+
+- [ ] Step 1 (welcome): "Paso 1 de 5", the text and the privacy line are read; "Empezar" and "Configurar más tarde" are announced as buttons.
+- [ ] Step 2 (usage access): explanation then request screen; "Acceso al uso: No concedido" / "Concedido" is read; the link to system settings is announced as a button.
+- [ ] Step 3 (notifications): the state text is read. Open the request: the system dialog is TalkBack-friendly. After "No permitir", the message "La solicitud se rechazó o no se pudo completar..." is read and the settings button is announced.
+- [ ] Step 4 (battery): "Exención de batería: ..." is read; skipping works.
+- [ ] Step 5 ("¿A qué te gustaría volver?"): "Crear una Intención" and "Omitir por ahora" are announced.
+- [ ] Finish screen ("Todo listo", "Ir a Inicio") is read.
+- [ ] Permission states are never conveyed only by color: each state is read as text.
+- [ ] Home notices (each card title is read as a heading, then the body, then its button): "Continuar la configuración", "Detección detenida" (or "La detección está inactiva"), "Ninguna app seleccionada", "Las notificaciones están desactivadas", the battery card, "Ninguna Intención activa".
+- [ ] Each Home button opens the right place (usage access settings, notification settings, battery list, app details, the Intentions screen) and Back returns to FUGA.
+- [ ] Detection never says "Activa" (there is no service yet).
+
+## 4. Font 200 %
+
+Set the font size to the maximum (Ajustes > Pantalla > Tamaño de fuente; the automated checks used scale 2.0 set from the computer. If the phone's own slider does not reach 200 %, record the largest size you used).
+
+Walk every screen in light and dark if you can, in portrait:
+
+- [ ] Home: all cards readable, buttons full width, nothing cut off, the page scrolls to the last card above the bar.
+- [ ] Intenciones: heading, field, counter, "Guardar Intención", cards and their buttons are whole; the list scrolls; the last button ends above the bar.
+- [ ] Apps, Espacios, Historial (placeholders): heading and sentence fully visible.
+- [ ] Ajustes: Tema and Idioma options fully visible and tappable.
+- [ ] Onboarding walked fully (all 5 steps and the finish screen): text wraps, nothing clipped, buttons reachable. (Not walked at 200 % on 9 Nov.)
+- [ ] Delete dialog at 200 %: title, text, "Cancelar" and "Eliminar" fully visible and tappable. (Not verified on 9 Nov.)
+- [ ] Home cards: titles and bodies wrap without overlapping.
+- [ ] Bottom bar: all five labels visible and not split mid-word (see section 8).
+- [ ] Legibility: light and dark, normal font and 200 %: contrast feels fine for you; write anything hard to read.
+
+### Restore the font size afterwards
+
+- [ ] Put the font size back to the value you noted in section 0 (original: default, scale 1.0). Check the display size was not changed.
+- [ ] Confirm FUGA looks normal again at the default size.
+
+## 5. Spanish
+
+Language of FUGA set to Español (Ajustes of FUGA > Idioma), and also with "Usar el idioma del sistema".
+
+- [ ] All screens: no English text remains (except proper names).
+- [ ] Wording is neutral and natural, not translated word for word, with no reproachful tone.
+- [ ] No text is truncated (buttons, cards, bar labels, dialog).
+- [ ] Plurals and forms read correctly ("Activas (1 de 5)", "Archivadas (n)", counters with 1 and with several).
+- [ ] Vocabulary: the words "misión", "cumplimiento", "fallo", "obligación" and "penalización" must not appear anywhere; Intención, Invitación and Espacio are the terms in use.
+- [ ] The counter wording "n de 80 caracteres" is acceptable (it may change if D19-N1 changes the unit).
+
+## 6. Delete dialog (Intentions)
+
+- [ ] Open "Eliminar" on an Intention: the dialog text reads "\"<texto>\" se borrará de este teléfono. No se puede deshacer." with "Cancelar" and "Eliminar".
+- [ ] Cancel keeps the Intention.
+- [ ] Confirm deletes it and shows "Intención eliminada.".
+- [ ] With TalkBack: see section 2.
+- [ ] At 200 %: see section 4.
+- [ ] The tone feels neutral, not alarming.
+
+## 7. Onboarding (whole flow)
+
+- [ ] Whole flow, first launch: Welcome, Usage access, Notifications, Battery, Intention, Finish.
+- [ ] Skip: "Omitir este paso" on a step goes to the next one without blocking.
+- [ ] "Configurar más tarde" leaves the flow and the app works.
+- [ ] Resume: close FUGA from Recents in the middle of onboarding, reopen it: it resumes at the first step not yet answered (skipped steps count as answered).
+- [ ] After finishing, onboarding does not appear again.
+- [ ] No screen blocks the app when a permission is missing, and none uses a reproachful tone.
+
+## 8. Bottom bar
+
+- [ ] Labels at 100 %: Inicio, Intenciones, Apps, Espacios, Historial are fully visible, single line.
+- [ ] Labels at 200 %: they stay whole and are not cut or split mid-word. Note: since 8 Nov the bar labels do not grow above scale 1.0 (they are capped to avoid mid-word breaks in Spanish), so they look smaller than the rest of the text at 200 %.
+- [ ] Decision needed (record in Findings, do not change anything yet): keep the capped label scaling, or use shorter labels, or icons only at large scales.
+- [ ] Touch targets of the bar items are comfortable.
+- [ ] The selected item is clearly distinguishable in light and dark.
+
+## 9. Intention length counter test cases (D19-N1)
+
+**The emoji test on the device is NOT approved yet. Do not run this section until the project owner approves it.** The semantics (what a "character" is) is an open point: `decisions.md` section 4.12. The implementation currently counts Unicode code points.
+
+The same table is in `tasks.md` (task 6.4). Max is 80. Text = N ASCII letters + the item shown. Type 79 or 80 letters first (a quick way: type the letters, watch the counter), then add the item.
+
+| # | Text | (a) code points | (b) UTF-16 units | (c) graphemes |
+|---|---|---|---|---|
+| 1 | 79 letters + one simple emoji (U+1F44D) | 80, accept | 81, reject | 80, accept |
+| 2 | 80 letters + one simple emoji (U+1F44D) | 81, reject | 82, reject | 81, reject |
+| 3 | 79 letters + ZWJ family emoji (U+1F468 U+200D U+1F469 U+200D U+1F467) | 84, reject | 87, reject | 80, accept |
+| 4 | 79 letters + "e" + U+0301 (combining acute) | 81, reject | 81, reject | 80, accept |
+| 5 | 79 letters + a flag (two regional indicators, e.g. U+1F1EA U+1F1F8) | 81, reject | 83, reject | 80, accept |
+
+How to type them:
+
+- Cases 1, 2, 3 and 5: the Gboard emoji panel (emoji and flag tabs; a family emoji is in the people/family section). Gboard may offer variants of an emoji; note which one you used.
+- Case 4: a combining accent usually cannot be produced by long-pressing a letter (that gives a precomposed letter such as "é", which is 1 code point and is a different test). This case may need a JVM or Robolectric test instead. Say so in Findings if you cannot type it.
+- JVM tests can cover all five cases once the unit is decided.
+
+Record for each case the counter shown by FUGA and whether Save was accepted:
+
+| # | Counter shown | Accepted or refused | Matches (a)? | Notes |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+
+- [ ] Also note which unit seems natural to you for this app (this is an observation, not a decision).
+
+## Findings
+
+Fill one row per observation. Severity: blocker / high / medium / low / info. Decision: leave empty until the owner decides.
+
+| Area | Step | Observed | Severity | Decision |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+
+## End of review
+
+- [ ] TalkBack is off again.
+- [ ] Font size restored.
+- [ ] Display language of the phone unchanged.
+- [ ] Findings table filled in.
+- [ ] Tell the next session which gate conditions are met: TalkBack reviewed [ ], legibility reviewed [ ], D19-N1 decided [ ] (PoC-8 is done separately with `poc/results/poc-8-nfc.md`).
