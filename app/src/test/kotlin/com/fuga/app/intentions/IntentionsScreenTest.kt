@@ -102,6 +102,13 @@ class IntentionsScreenTest {
         rule.onNodeWithText(s(R.string.intentions_counter, 4, 80)).assertExists()
     }
 
+    // D19-N1: the counter uses the domain grapheme count. Robolectric runs on the JVM BreakIterator, not the device ICU.
+    @Test
+    fun theCounterCountsEmojiFlagFamilyAndCombiningAccentAsOneEach() {
+        show(FakeIntentionRepository())
+        field().performTextInput("\uD83D\uDC4D\uD83C\uDDEA\uD83C\uDDF8\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67e\u0301")
+        rule.onNodeWithText(s(R.string.intentions_counter, 4, 80)).assertExists()
+    }
     @Test
     fun sixthIntentionShowsTheLimitMessage() {
         val repo = FakeIntentionRepository(listOf("1", "2", "3", "4", "5"))

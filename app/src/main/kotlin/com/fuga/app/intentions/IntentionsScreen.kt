@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import app.fuga.domain.intentions.Intention
 import app.fuga.domain.model.TextRules
+import app.fuga.domain.validation.IntentionValidator
 import com.fuga.app.R
 import com.fuga.app.core.ui.NoticeCard
 import com.fuga.app.core.ui.PrimaryAction
@@ -118,8 +119,8 @@ fun IntentionsScreen(controller: IntentionsController, rules: TextRules = TextRu
 @Composable
 private fun CreateSection(state: IntentionsUiState, controller: IntentionsController, rules: TextRules, focus: FocusRequester) {
     val fieldNotice = state.notice?.takeIf { it.belongsToField }
-    val trimmed = state.draft.trim()
-    val count = trimmed.codePointCount(0, trimmed.length)
+    // Same domain function the validator uses (D19-N1): visible characters = extended grapheme clusters.
+    val count = remember(state.draft, rules) { IntentionValidator(rules).visibleLength(state.draft) }
 
     SectionHeading(stringResource(R.string.intentions_new_heading))
     OutlinedTextField(
@@ -130,7 +131,7 @@ private fun CreateSection(state: IntentionsUiState, controller: IntentionsContro
         supportingText = {
             Text(
                 if (fieldNotice != null) noticeText(fieldNotice, rules)
-                else stringResource(R.string.intentions_counter, count, rules.intentionMaxCodePoints),
+                else stringResource(R.string.intentions_counter, count, rules.intentionMaxGraphemes),
             )
         },
         isError = fieldNotice != null,
@@ -155,7 +156,7 @@ private fun StatusLine(notice: IntentionNotice?, rules: TextRules) {
 @Composable
 private fun noticeText(notice: IntentionNotice, rules: TextRules): String = when (notice) {
     IntentionNotice.TEXT_REQUIRED -> stringResource(R.string.intentions_error_required)
-    IntentionNotice.TEXT_TOO_LONG -> stringResource(R.string.intentions_error_too_long, rules.intentionMaxCodePoints)
+    IntentionNotice.TEXT_TOO_LONG -> stringResource(R.string.intentions_error_too_long, rules.intentionMaxGraphemes)
     IntentionNotice.ACTIVE_LIMIT_CREATE -> stringResource(R.string.intentions_error_limit_create, rules.activeIntentionsMax)
     IntentionNotice.ACTIVE_LIMIT_REACTIVATE -> stringResource(R.string.intentions_error_limit_reactivate, rules.activeIntentionsMax)
     IntentionNotice.NOT_COMPLETED -> stringResource(R.string.intentions_error_not_completed)

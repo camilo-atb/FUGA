@@ -69,7 +69,7 @@ Related: `docs/validation/manual-review-checklist.md` (TalkBack, 200 % font, Spa
 
 | Owner observations | Proposed follow-up (not decided) |
 |---|---|
-| | |
+| Bar fine as it is with capped labels (12 Nov, owner) | |
 | | |
 
 ## 6. Spacing
@@ -89,15 +89,15 @@ Related: `docs/validation/manual-review-checklist.md` (TalkBack, 200 % font, Spa
 **Current state (observed facts only)**
 - At font scale 2.0 no node leaves the screen on any screen checked; text wraps and buttons are full width (Increments B, C, D sheets). The delete dialog and the onboarding at 200 % were not verified.
 - Contrast: JVM `ContrastTest` green. A visual note from 8 Nov (bar crops at 200 %) said the text looked legible, marked subjective and not a substitute for the owner's check.
-- Owner review of legibility in light and dark, at normal font and 200 %, is pending (condition (b) of the gate before Increment E).
+- Owner review of legibility in light and dark, at normal font and 200 %, was pending; the owner reported on 12 Nov 2026 (condition (b) of the gate before Increment E, see the owner observation below).
 
 | Owner observations | Proposed follow-up (not decided) |
 |---|---|
-| | |
+| Legible at 200 % in the screens reviewed (12 Nov, owner) | |
 | | |
 
 ## Decision log
 
 | Date | Decision by the owner | Applies to |
 |---|---|---|
-| | | |
+| 12 Nov 2026 | Keep the capped bottom-bar labels (font scale capped at 1.0); no UI change | Bottom bar labels |

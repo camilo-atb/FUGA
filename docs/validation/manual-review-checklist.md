@@ -6,6 +6,18 @@ This review is one of the conditions of the gate before Increment E (`docs/curre
 
 Nothing in this checklist changes FUGA's code. If you find something, record it; the decision comes afterwards.
 
+## Session 12 Nov 2026 (owner)
+
+Recorded from the owner's own answers in the session. Ticks below mark only what the owner reported as observed.
+
+- Part 1 (onboarding and Home: welcome text, full walk without granting, skip, close from Recents mid-onboarding and resume, Home notices and their buttons): "all good".
+- Part 2 (Intentions with the grapheme counter): create, empty and spaces-only rejected, 5 active and the sixth refused, archive, reactivate refused at 5 and allowed at 4, delete cancel/confirm, persistence after Recents: all good. Counter on the device: see section 9.
+- Part 3 (Settings): theme Light/Dark/System (kept after closing from Recents), English/Español/System language, bottom bar labels and selected item in light and dark, rotation: all good.
+- Part 4 (font 200 %, set from the computer and restored to 1.0 afterwards): onboarding (after `pm clear`), Home, Intentions including the delete dialog, Settings: "all legible at 200 %". Bar decision: keep capped labels ("the bar is fine as it is").
+- **Part 5 (TalkBack): not reviewed (12 Nov).** The owner could not review TalkBack; TalkBack was never enabled in this session. Every TalkBack item in sections 1, 2 and 3 stays UNTICKED and is marked 'not reviewed (12 Nov)'.
+- The checklist items of sections 1 to 3 are TalkBack items: all of them are 'not reviewed (12 Nov)'. The non-TalkBack observations of parts 1 to 3 (Home notices and their buttons, Intentions flow, Settings) are recorded in the list above and in sections 7 and 8.
+- Section 5 (Spanish wording) was not itemised by the owner and stays unticked.
+
 ## 0. Before you start
 
 - [ ] FUGA is installed (debug 0.1.0). Its data was cleared on 9 Nov, so you will see onboarding first.
@@ -21,6 +33,8 @@ Nothing in this checklist changes FUGA's code. If you find something, record it;
 - Turn it off at the end of the TalkBack sections. Record if you could not turn it off easily.
 
 ## 1. TalkBack in Increment B (Home, bar, gear, Settings)
+
+**Not reviewed (12 Nov): every item in this section is unticked.**
 
 TalkBack on. Open FUGA (finish or skip onboarding first if it is showing; onboarding is checked in section 3).
 
@@ -38,6 +52,8 @@ TalkBack on. Open FUGA (finish or skip onboarding first if it is showing; onboar
 
 ## 2. TalkBack in Increment D (Intentions)
 
+**Not reviewed (12 Nov): every item in this section is unticked.**
+
 Go to Intenciones.
 
 - [ ] The headings "Nueva Intención" and "Activas (n de 5)" are reachable with headings navigation.
@@ -53,6 +69,8 @@ Go to Intenciones.
 - [ ] After archive, reactivate and delete, the result notice is read.
 
 ## 3. TalkBack in Increment C (onboarding, permissions, Home notices)
+
+**Not reviewed (12 Nov): every item in this section is unticked** (the owner walked onboarding and Home without TalkBack and reported "all good"; that is recorded in section 7 and in the session record above).
 
 FUGA's data was cleared on 9 Nov, so onboarding should show on first open. To see it again, clear FUGA's data yourself (Ajustes > Apps > FUGA > Almacenamiento > Borrar datos). This deletes FUGA's own data only (including any Intentions).
 
@@ -73,19 +91,19 @@ Set the font size to the maximum (Ajustes > Pantalla > Tamaño de fuente; the au
 
 Walk every screen in light and dark if you can, in portrait:
 
-- [ ] Home: all cards readable, buttons full width, nothing cut off, the page scrolls to the last card above the bar.
-- [ ] Intenciones: heading, field, counter, "Guardar Intención", cards and their buttons are whole; the list scrolls; the last button ends above the bar.
-- [ ] Apps, Espacios, Historial (placeholders): heading and sentence fully visible.
-- [ ] Ajustes: Tema and Idioma options fully visible and tappable.
-- [ ] Onboarding walked fully (all 5 steps and the finish screen): text wraps, nothing clipped, buttons reachable. (Not walked at 200 % on 9 Nov.)
-- [ ] Delete dialog at 200 %: title, text, "Cancelar" and "Eliminar" fully visible and tappable. (Not verified on 9 Nov.)
-- [ ] Home cards: titles and bodies wrap without overlapping.
-- [ ] Bottom bar: all five labels visible and not split mid-word (see section 8).
-- [ ] Legibility: light and dark, normal font and 200 %: contrast feels fine for you; write anything hard to read.
+- [x] Home: all cards readable, buttons full width, nothing cut off, the page scrolls to the last card above the bar. (12 Nov, owner: "all legible at 200 %")
+- [x] Intenciones: heading, field, counter, "Guardar Intención", cards and their buttons are whole; the list scrolls; the last button ends above the bar. (12 Nov, owner)
+- [ ] Apps, Espacios, Historial (placeholders): heading and sentence fully visible. (Not reported by the owner on 12 Nov.)
+- [x] Ajustes: Tema and Idioma options fully visible and tappable. (12 Nov, owner)
+- [x] Onboarding walked fully (all 5 steps and the finish screen): text wraps, nothing clipped, buttons reachable. (12 Nov, owner, after `pm clear`.)
+- [x] Delete dialog at 200 %: title, text, "Cancelar" and "Eliminar" fully visible and tappable. (12 Nov, owner)
+- [x] Home cards: titles and bodies wrap without overlapping. (12 Nov, owner: Home legible at 200 %)
+- [x] Bottom bar: all five labels visible and not split mid-word (see section 8). (12 Nov, owner: "the bar is fine as it is")
+- [ ] Legibility: light and dark, normal font and 200 %: contrast feels fine for you; write anything hard to read. (Owner reported "legible at 200 %" in the screens reviewed; light and dark at 200 % were not itemised, so left unticked.)
 
 ### Restore the font size afterwards
 
-- [ ] Put the font size back to the value you noted in section 0 (original: default, scale 1.0). Check the display size was not changed.
+- [x] Put the font size back to the value you noted in section 0 (original: default, scale 1.0). Check the display size was not changed. (12 Nov: font restored to 1.0 from the computer and verified equal at the end of the session.)
 - [ ] Confirm FUGA looks normal again at the default size.
 
 ## 5. Spanish
@@ -102,52 +120,52 @@ Language of FUGA set to Español (Ajustes of FUGA > Idioma), and also with "Usar
 ## 6. Delete dialog (Intentions)
 
 - [ ] Open "Eliminar" on an Intention: the dialog text reads "\"<texto>\" se borrará de este teléfono. No se puede deshacer." with "Cancelar" and "Eliminar".
-- [ ] Cancel keeps the Intention.
-- [ ] Confirm deletes it and shows "Intención eliminada.".
+- [x] Cancel keeps the Intention. (12 Nov, owner: delete cancel/confirm all good)
+- [x] Confirm deletes it and shows "Intención eliminada.". (12 Nov, owner)
 - [ ] With TalkBack: see section 2.
 - [ ] At 200 %: see section 4.
 - [ ] The tone feels neutral, not alarming.
 
 ## 7. Onboarding (whole flow)
 
-- [ ] Whole flow, first launch: Welcome, Usage access, Notifications, Battery, Intention, Finish.
-- [ ] Skip: "Omitir este paso" on a step goes to the next one without blocking.
-- [ ] "Configurar más tarde" leaves the flow and the app works.
-- [ ] Resume: close FUGA from Recents in the middle of onboarding, reopen it: it resumes at the first step not yet answered (skipped steps count as answered).
+- [x] Whole flow, first launch: Welcome, Usage access, Notifications, Battery, Intention, Finish. (12 Nov, owner: full walk without granting, "all good")
+- [x] Skip: "Omitir este paso" on a step goes to the next one without blocking. (12 Nov, owner)
+- [ ] "Configurar más tarde" leaves the flow and the app works. (Not reported separately on 12 Nov.)
+- [x] Resume: close FUGA from Recents in the middle of onboarding, reopen it: it resumes at the first step not yet answered (skipped steps count as answered). (12 Nov, owner)
 - [ ] After finishing, onboarding does not appear again.
 - [ ] No screen blocks the app when a permission is missing, and none uses a reproachful tone.
 
 ## 8. Bottom bar
 
-- [ ] Labels at 100 %: Inicio, Intenciones, Apps, Espacios, Historial are fully visible, single line.
-- [ ] Labels at 200 %: they stay whole and are not cut or split mid-word. Note: since 8 Nov the bar labels do not grow above scale 1.0 (they are capped to avoid mid-word breaks in Spanish), so they look smaller than the rest of the text at 200 %.
-- [ ] Decision needed (record in Findings, do not change anything yet): keep the capped label scaling, or use shorter labels, or icons only at large scales.
-- [ ] Touch targets of the bar items are comfortable.
-- [ ] The selected item is clearly distinguishable in light and dark.
+- [x] Labels at 100 %: Inicio, Intenciones, Apps, Espacios, Historial are fully visible, single line. (12 Nov, owner: bottom bar labels all good)
+- [x] Labels at 200 %: they stay whole and are not cut or split mid-word. Note: since 8 Nov the bar labels do not grow above scale 1.0 (they are capped to avoid mid-word breaks in Spanish), so they look smaller than the rest of the text at 200 %. (12 Nov, owner: "the bar is fine as it is")
+- [x] Decision needed (record in Findings, do not change anything yet): keep the capped label scaling, or use shorter labels, or icons only at large scales. **Decision 12 Nov 2026 (owner): keep the current behaviour, labels capped at font scale 1.0. No UI change.**
+- [ ] Touch targets of the bar items are comfortable. (Not reported by the owner on 12 Nov.)
+- [x] The selected item is clearly distinguishable in light and dark. (12 Nov, owner)
 
-## 9. Intention length counter test cases (D19-N1)
+## 9. Intention length counter test cases (D19-N1 decided: graphemes)
+**D19-N1 was decided by the owner on 10 Nov 2026: an Intention has at most 80 visible characters, counted as Unicode extended grapheme clusters.** The counter and the validation were implemented and JVM-tested on 12 Nov 2026. **The device check below was done by the owner on 12 Nov 2026 (cases 1, 2, 3 and 5 observed; case 4 not typed; see "Device result, 12 Nov 2026").** The JVM and the device may segment very new emoji differently (the device uses its own Unicode data), so this check is the evidence for the phone. Detail: `decisions.md` section 4.12.
 
-**The emoji test on the device is NOT approved yet. Do not run this section until the project owner approves it.** The semantics (what a "character" is) is an open point: `decisions.md` section 4.12. The implementation currently counts Unicode code points.
+Max is 80. Text = N ASCII letters + the item shown. Type 79 or 80 letters first (watch the counter), then add the item.
 
-The same table is in `tasks.md` (task 6.4). Max is 80. Text = N ASCII letters + the item shown. Type 79 or 80 letters first (a quick way: type the letters, watch the counter), then add the item.
+| # | Text | Expected counter | Expected on Save |
+|---|---|---|---|
+| 1 | 79 letters + one simple emoji (U+1F44D) | 80 | accept |
+| 2 | 80 letters + one simple emoji (U+1F44D) | 81 | reject (too long message) |
+| 3 | 79 letters + ZWJ family emoji (U+1F468 U+200D U+1F469 U+200D U+1F467) | 80 | accept |
+| 4 | 79 letters + "e" + U+0301 (combining acute) | 80 | accept |
+| 5 | 79 letters + a flag (two regional indicators, e.g. U+1F1EA U+1F1F8) | 80 | accept |
 
-| # | Text | (a) code points | (b) UTF-16 units | (c) graphemes |
-|---|---|---|---|---|
-| 1 | 79 letters + one simple emoji (U+1F44D) | 80, accept | 81, reject | 80, accept |
-| 2 | 80 letters + one simple emoji (U+1F44D) | 81, reject | 82, reject | 81, reject |
-| 3 | 79 letters + ZWJ family emoji (U+1F468 U+200D U+1F469 U+200D U+1F467) | 84, reject | 87, reject | 80, accept |
-| 4 | 79 letters + "e" + U+0301 (combining acute) | 81, reject | 81, reject | 80, accept |
-| 5 | 79 letters + a flag (two regional indicators, e.g. U+1F1EA U+1F1F8) | 81, reject | 83, reject | 80, accept |
-
+The counter must never show an emoji as 2 or 4 characters.
 How to type them:
 
 - Cases 1, 2, 3 and 5: the Gboard emoji panel (emoji and flag tabs; a family emoji is in the people/family section). Gboard may offer variants of an emoji; note which one you used.
 - Case 4: a combining accent usually cannot be produced by long-pressing a letter (that gives a precomposed letter such as "é", which is 1 code point and is a different test). This case may need a JVM or Robolectric test instead. Say so in Findings if you cannot type it.
-- JVM tests can cover all five cases once the unit is decided.
+- The JVM tests already cover all five cases (`ValidatorsTest`, `d19n1_*`); the device run checks the phone keyboard and the device Unicode data.
 
 Record for each case the counter shown by FUGA and whether Save was accepted:
 
-| # | Counter shown | Accepted or refused | Matches (a)? | Notes |
+| # | Counter shown | Accepted or refused | Matches expected? | Notes |
 |---|---|---|---|---|
 | 1 | | | | |
 | 2 | | | | |
@@ -155,7 +173,21 @@ Record for each case the counter shown by FUGA and whether Save was accepted:
 | 4 | | | | |
 | 5 | | | | |
 
-- [ ] Also note which unit seems natural to you for this app (this is an observation, not a decision).
+- [x] Note anything odd about how the counter behaves with emoji on the phone (observation). (12 Nov, owner: nothing odd reported; "80/80/80 accepted and 81 refused".)
+
+### Device result, 12 Nov 2026 (owner)
+
+The owner typed the cases on the phone with the new grapheme counter (implemented 12 Nov 2026). Only what the owner reported is recorded; the exact counter text shown on screen was not itemised beyond the values below.
+
+| # | Counter shown | Accepted or refused | Matches expected? | Notes |
+|---|---|---|---|---|
+| 1 | 80 | accepted | yes | 79 letters + thumbs-up |
+| 2 | 81 | refused | yes | 80 letters + thumbs-up |
+| 3 | 80 | accepted | yes | 79 letters + family ZWJ emoji |
+| 4 | not typed | not typed | not observed | Combining accent not typed on the device; covered by JVM tests only |
+| 5 | 80 | accepted | yes | 79 letters + flag |
+
+Result: consistent with the JVM for the thumbs-up, the flag and the family ZWJ emoji. D19-N2 (Space name unit) stays OPEN.
 
 ## Findings
 
@@ -163,8 +195,8 @@ Fill one row per observation. Severity: blocker / high / medium / low / info. De
 
 | Area | Step | Observed | Severity | Decision |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
+| Parts 1 to 4 | Whole review | No findings reported by the owner in parts 1 to 4 (12 Nov) | info | |
+| TalkBack | Sections 1 to 3 | TalkBack not reviewed (12 Nov); the gate condition stays pending | info | Pending |
 | | | | | |
 | | | | | |
 | | | | | |
@@ -178,4 +210,4 @@ Fill one row per observation. Severity: blocker / high / medium / low / info. De
 - [ ] Font size restored.
 - [ ] Display language of the phone unchanged.
 - [ ] Findings table filled in.
-- [ ] Tell the next session which gate conditions are met: TalkBack reviewed [ ], legibility reviewed [ ], D19-N1 decided [ ] (PoC-8 is done separately with `poc/results/poc-8-nfc.md`).
+- [ ] Tell the next session which gate conditions are met: TalkBack reviewed [ ] (not reviewed on 12 Nov), legibility reviewed [x] (12 Nov, owner), D19-N1 decided: graphemes [x] (done 10 Nov 2026; device check by the owner 12 Nov 2026, combining accent JVM only) (PoC-8 is done separately with `poc/results/poc-8-nfc.md`).

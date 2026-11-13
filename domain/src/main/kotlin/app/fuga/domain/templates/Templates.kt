@@ -2,6 +2,7 @@ package app.fuga.domain.templates
 
 import app.fuga.domain.model.Language
 import app.fuga.domain.model.TextRules
+import app.fuga.domain.text.Graphemes
 import java.io.IOException
 import java.text.Normalizer
 import java.util.Locale
@@ -151,14 +152,22 @@ class TemplateRenderer(private val catalog: TemplateCatalog, private val rules: 
         if (text.codePointCount(0, text.length) <= maxCodePoints) text
         else text.substring(0, text.offsetByCodePoints(0, maxCodePoints)) + ELLIPSIS
 
-    /** Keep the first `room - 1` code points, strip trailing spaces, add the ellipsis. Whole text if it fits. */
+    /**
+     * Whole text if it fits in [room] code points. Otherwise keep the longest run of whole grapheme clusters that
+     * uses at most `room - 1` code points (D19-N1: never split a flag, ZWJ sequence or combining mark), strip trailing
+     * spaces, add the ellipsis. The body limit stays in code points (7.3).
+     */
     private fun truncateIntention(text: String, room: Int): String {
-        val count = text.codePointCount(0, text.length)
-        if (count <= room) return text
-        val keep = maxOf(0, room - 1)
-        return text.substring(0, text.offsetByCodePoints(0, keep)).trimEnd() + ELLIPSIS
+        if (text.codePointCount(0, text.length) <= room) return text
+        val budget = maxOf(0, room - 1)
+        val bounds = Graphemes.boundaries(text)
+        var end = 0
+        for (b in bounds) {
+            if (text.codePointCount(0, b) > budget) break
+            end = b
+        }
+        return text.substring(0, end).trimEnd() + ELLIPSIS
     }
-
     companion object {
         /** Fixed truncation mark; not wording. */
         const val ELLIPSIS = "\u2026"

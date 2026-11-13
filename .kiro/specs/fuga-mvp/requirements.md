@@ -63,7 +63,7 @@ MVP = mandatory for the deliverable product. STRETCH = valuable, implemented onl
 |---|---|
 | Observed apps with a per-app Threshold | 1 |
 | Onboarding and permissions | 2, 3 |
-| Intentions (free text, maximum 80 characters, maximum 5 active) | 5 |
+| Intentions (free text, maximum 80 visible characters, maximum 5 active) | 5 |
 | Foreground service with Session reconstruction | 4 |
 | Local InsightEngine and RuleBasedInsightProvider | 6, 16 |
 | Invitation by notification and options screen (maximum 3 options) | 7 |
@@ -134,7 +134,7 @@ The full classification (Verified / Hypothesis / Requires PoC) is in "Classifica
 - **Leave_Gap**: the timestamp of the return `ACTIVITY_RESUMED` of the Observed_App minus the timestamp of the leave event (`ACTIVITY_PAUSED` or `ACTIVITY_STOPPED` of the Observed_App, or `ACTIVITY_RESUMED` of another package, whichever came first).
 - **Threshold**: duration of a Session from which the InsightEngine considers the Session prolonged. Defined per Observed_App. Provisional `[PROVISIONAL: PoC-1/PoC-2]` (D2 open): default 15 minutes, configurable from 5 to 120 minutes. The Demo_Mode Threshold is a separate value (11.1).
 - **Event_Cursor**: the persisted timestamp of the last event processed from `queryEvents`.
-- **Intention**: something the Person wants to get back to or prioritize; a free-text phrase of at most 80 characters, with no date, subtasks or checkbox. States: active or archived.
+- **Intention**: something the Person wants to get back to or prioritize; a free-text phrase of at most 80 visible characters (Unicode extended grapheme clusters, D19-N1), with no date, subtasks or checkbox. States: active or archived.
 - **Invitation**: a voluntary FUGA proposal, shown by notification, to go back to an Intention. An Invitation exists only when at least one active Intention exists (D16).
 - **Space**: a physical place linked to an NFC_Tag, with a name, optionally linked to one Intention.
 - **Arrival**: a read of the NFC_Tag of a Space that records proximity to that Space. It does not prove any activity was done. It is stored as its own record, optionally linked to an Invitation (DD3, 10.16).
@@ -295,11 +295,11 @@ The full classification (Verified / Hypothesis / Requires PoC) is in "Classifica
 
 #### Acceptance Criteria
 
-1. WHEN the Person creates an Intention with a text of 1 to 80 characters (D19) `[PENDING: D19-N1]`, counted after removing leading and trailing spaces, THE FUGA SHALL save it as active in local storage in less than 1 s and show it in the Intentions list. `[PENDING: D19-N1]` The counting unit of a "character" is not yet defined (the implementation counts Unicode code points); the value 80 does not change.
+1. WHEN the Person creates an Intention with a text of 1 to 80 visible characters (Unicode extended grapheme clusters, D19-N1) (D19), counted after removing leading and trailing spaces, THE FUGA SHALL save it as active in local storage in less than 1 s and show it in the Intentions list. A thumbs-up emoji, a flag, a ZWJ family sequence and a letter with a combining accent each count as 1 (decided by the owner on 10 November 2026; the value 80 does not change).
 2. IF the Intention text is empty or contains only spaces, THEN THE FUGA SHALL not create the Intention, keep the previous state and show a message that says the text is required.
-3. IF the text, counted after removing leading and trailing spaces, exceeds 80 characters (D19) `[PENDING: D19-N1]`, THEN THE FUGA SHALL not create the Intention, keep the text the Person typed in the input field and show a message that states the maximum length. `[PENDING: D19-N1]` The counting unit is the same as in 5.1 and is not yet defined (the implementation counts Unicode code points).
+3. IF the text, counted after removing leading and trailing spaces, exceeds 80 visible characters (Unicode extended grapheme clusters, D19-N1) (D19), THEN THE FUGA SHALL not create the Intention, keep the text the Person typed in the input field and show a message that states the maximum length. The counting unit is the same as in 5.1, and the on-screen counter uses the same count as this validation.
 4. IF 5 active Intentions already exist (D19), THEN THE FUGA SHALL not create another and show a message that says an existing one can be archived or deleted.
-5. WHEN the Person edits the text of an Intention, THE FUGA SHALL apply the same length and non-empty validations of criteria 2 and 3, save the change locally in less than 1 s and show the updated text in the list. IF validation fails, THEN THE FUGA SHALL keep the previous text of the Intention.
+5. WHEN the Person edits the text of an Intention, THE FUGA SHALL apply the same length (same counting unit as 5.1, D19-N1) and non-empty validations of criteria 2 and 3, save the change locally in less than 1 s and show the updated text in the list. IF validation fails, THEN THE FUGA SHALL keep the previous text of the Intention.
 6. WHEN the Person archives an Intention, THE FUGA SHALL exclude it from every later InsightEngine selection, remove its associations with Observed_Apps and Spaces (D22: no association to an archived Intention) and keep it in the list of archived Intentions.
 7. WHEN the Person deletes an Intention, THE FUGA SHALL ask for confirmation before changing data. WHEN the Person confirms, THE FUGA SHALL erase the text from local storage and remove its associations with Observed_Apps and Spaces. WHEN the Person cancels the confirmation, THE FUGA SHALL keep the Intention and its associations unchanged.
 8. THE FUGA SHALL store the text of Intentions only in the private storage of the application and SHALL not transmit it off the device. The MVP baseline protection is defined in 13.11 (D13, closed); selective encryption is STRETCH (13.13 to 13.15).

@@ -555,7 +555,8 @@ Actions are always View options, Later, Not now. There is no Template for the no
 **Renderer rules**
 - Digits are ASCII without separators. Plural categories `zero`, `one`, `other` for both shipped languages; a new language defines its own.
 - `<app>` is trimmed to 40 code points plus "…" if longer (a design value so the body can respect 160).
-- **Length (7.3):** the body has at most 160 **code points**. If longer, **only the Intention text** is truncated: keep the first `k − 1` code points, strip trailing spaces, add "…", with `k` the space left after the rest of the rendered Template. Always satisfiable with `<app>` ≤ 40. The 160 depends on D19.
+- **Length (7.3):** the body has at most 160 **code points**. If longer, **only the Intention text** is truncated: keep the longest run of whole **grapheme clusters** that fits in `k − 1` code points (never splitting a flag, ZWJ sequence or combining mark; D19-N1), strip trailing spaces, add "…", with `k` the space left after the rest of the rendered Template. Always satisfiable with `<app>` ≤ 40. The 160 is a platform limit in code points and is unchanged by D19-N1.
+- **Grapheme counting (D19-N1, closed 10 Nov 2026):** the visible length of an Intention is its number of Unicode extended grapheme clusters, from ONE function, `Graphemes.count` (`app.fuga.domain.text`, `java.text.BreakIterator.getCharacterInstance(Locale.ROOT)`). `IntentionValidator` (also used by the Room store through `IntentionRules`), the on-screen counter (`IntentionValidator.visibleLength`) and the Renderer truncation (`Graphemes.boundaries`) all call it. `TextValidator` stays generic with an explicit `LengthUnit` (`GRAPHEMES` for Intentions, `CODE_POINTS` for Space names, D19-N2 open). **Caveat:** on the JVM used for tests (JBR 21, JDK 20 or later) `BreakIterator` follows extended grapheme clusters; on a device the result depends on the platform Unicode data (ICU) and can differ from the JVM for very new emoji sequences. The official Android docs consulted do not state the implementation of `java.text.BreakIterator`, so the device behaviour is checked manually by the owner, not assumed.
 - **Forbidden terms,** two sets per language, compared after normalization (lowercase with `Locale.ROOT`, diacritics removed):
 
 | Set | English roots | Spanish roots | Applied to |
@@ -584,7 +585,7 @@ erDiagram
 | Entity | Fields and rules | Req. | Scope |
 |---|---|---|---|
 | `ObservedApp` | `packageName` (key), `displayName` (label cache), `thresholdMinutes` (the Person's; the Demo one is **not** stored here, RN4), optional `preferredIntentionId` (FK `SET NULL`, indexed). Never an archived Intention: archiving clears it | R1, 11.4 | MVP |
-| `Intention` | `id` `AUTOINCREMENT` (ids **never reused**), `text` (trimmed, 1..80, D19), `isActive`; no date, subtasks, checkbox or reminders (5.11). `encrypted` flag only if selective encryption is built | R5 | MVP (`encrypted`: STRETCH) |
+| `Intention` | `id` `AUTOINCREMENT` (ids **never reused**), `text` (trimmed, 1..80 visible characters = grapheme clusters, D19/D19-N1), `isActive`; no date, subtasks, checkbox or reminders (5.11). `encrypted` flag only if selective encryption is built | R5 | MVP (`encrypted`: STRETCH) |
 | `Space` | `id`, `name` (1..50), `tokenHash` (32 bytes, **unique**), optional `intentionId` (FK `SET NULL`, **unique**: one Space per Intention, D22). Never an archived Intention. Never the clear token. `encrypted` flag as above | R9, D15 | MVP (flag: STRETCH) |
 | `InvitationRecord` | The fields of 10.1: `decidedAtMs`, `packageName`, `sessionDurationSeconds`, `offeredIntentionId`, `chosenIntentionId`, `response` ∈ {accepted, not_now, later, ignored, not_delivered, closed_no_intention}, `demo`. **No FK** to `Intention` (10.14). Technical columns `id`, `publishedAtMs` (DD5) and `respondedAtMs` (the instant the response was recorded; the DD3 link window counts from it); `response` is `NULL` while pending. Index on `decidedAtMs` | R10 | MVP |
 | `Arrival` | Own entity (10.16, DD3): `id`, `spaceId` (**no FK**), `arrivedAtMs`, optional `invitationId` (FK `SET NULL`). Can exist without an Invitation. Indexed on `arrivedAtMs`, `invitationId` | 9.4, 9.8, 10.16 | MVP |
@@ -1315,7 +1316,7 @@ Related: RN10
 
 ### Property 13: Templates respect length and forbidden terms in every language
 
-*For any* shipped language, app label, duration and Intention text (arbitrary Unicode, including surrogate pairs), the body has at most 160 code points; if the untruncated body exceeded it, the body ends in "…" and only the Intention text was truncated; *for any* Template id, all shipped languages define the same placeholder set; and *for any* Template of any shipped language, its fixed text contains no term of that language's `INVITATION_TONE` set after normalization. The 160 depends on D19.
+*For any* shipped language, app label, duration and Intention text (arbitrary Unicode, including surrogate pairs, flags, ZWJ sequences, skin-tone modifiers and combining marks), the body has at most 160 code points; if the untruncated body exceeded it, the body ends in "…", only the Intention text was truncated, and the cut lies on a grapheme boundary of the Intention text; *for any* Template id, all shipped languages define the same placeholder set; and *for any* Template of any shipped language, its fixed text contains no term of that language's `INVITATION_TONE` set after normalization. The 160 depends on D19.
 
 **Validates: Requirements 7.3, 7.4, 6.6, 6.10, 10.5, 17.5, 17.6**
 
@@ -1355,7 +1356,7 @@ Related: CL1, CL3
 
 ### Property 19: Intention text validation
 
-*For any* string `s`, validation accepts if and only if the length of `trim(s)` in code points is between 1 and 80 (D19); the stored text is `trim(s)`; on rejection the previous state and typed text do not change. The same function with range 1 to 50 validates a Space name.
+*For any* string `s`, validation accepts if and only if the length of `trim(s)` in **Unicode extended grapheme clusters** (visible characters, D19-N1) is between 1 and 80 (D19); the stored text is `trim(s)`; on rejection the previous state and typed text do not change. The on-screen counter shows exactly that length (same function). A thumbs-up, a flag, a ZWJ family sequence and a letter with a combining accent count as 1 each. A Space name is validated by the same generic validator with range 1 to 50 in code points (unit not covered by D19-N1; D19-N2 open). Generators mix ASCII, accented letters, combining marks, flags, ZWJ sequences and skin-tone modifiers. JVM-only: device ICU may differ for very new emoji (manual check).
 
 **Validates: Requirements 5.1, 5.2, 5.3, 5.5, 9.15**
 

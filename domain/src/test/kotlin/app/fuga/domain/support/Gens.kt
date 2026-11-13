@@ -209,3 +209,24 @@ fun <T> Random.partition(list: List<T>): List<List<T>> {
     }
     return parts
 }
+
+
+/** One visible character (one extended grapheme cluster) per entry, written with escapes: ASCII, accented letters, combining marks, emoji, flags, ZWJ sequences, skin-tone modifiers. */
+val GRAPHEME_PIECES: List<String> = listOf(
+    "a", "Z", "7", "-", "\u00F1", "\u00E9", "e\u0301", "n\u0303", "a\u0301\u0302", // plain, precomposed, letter + combining marks
+    "\uD83D\uDC4D", "\uD83D\uDE00", // thumbs up, grinning face
+    "\uD83D\uDC4D\uD83C\uDFFD", // thumbs up + skin-tone modifier
+    "\uD83C\uDDEA\uD83C\uDDF8", "\uD83C\uDDFA\uD83C\uDDF8", // flags (two regional indicators)
+    "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67", "\uD83D\uDC69\u200D\uD83D\uDCBB", // ZWJ family, ZWJ technologist
+    "\u65E5", " ",
+)
+
+/** Independent oracle for [graphemeText]: the pieces whose concatenation is the text, one visible character each. */
+fun Random.graphemePieces(minG: Int, maxG: Int): List<String> = List(nextInt(minG, maxG + 1)) { GRAPHEME_PIECES.random(this) }
+
+/** Number of visible characters of [pieces] after trimming: leading and trailing space pieces do not count. */
+fun visibleCountOfTrimmed(pieces: List<String>): Int {
+    val first = pieces.indexOfFirst { it != " " }
+    if (first < 0) return 0
+    return pieces.indexOfLast { it != " " } - first + 1
+}

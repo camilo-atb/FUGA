@@ -2,6 +2,7 @@ package app.fuga.domain.validation
 
 import app.fuga.domain.model.TextRules
 import app.fuga.domain.model.ThresholdConfig
+import app.fuga.domain.text.Graphemes
 
 enum class TextProblem { EMPTY, TOO_LONG }
 
@@ -11,34 +12,57 @@ sealed interface TextValidation {
     data class Invalid(val problem: TextProblem) : TextValidation
 }
 
+/** Unit in which a text length is counted. */
+enum class LengthUnit {
+    /** Unicode code points (a surrogate pair counts as 1). */
+    CODE_POINTS,
+
+    /** Unicode extended grapheme clusters, the visible characters (D19-N1). Delegates to [Graphemes]. */
+    GRAPHEMES,
+}
+
 /**
- * Length is counted in Unicode code points after `String.trim()` (Kotlin: removes leading and trailing whitespace).
- * One emoji outside the BMP (a surrogate pair) counts as 1. The stored text is the trimmed text. Pure: a rejection
- * leaves the caller's state and typed text untouched.
+ * Length is counted after `String.trim()` (Kotlin: removes leading and trailing whitespace) in an explicit [LengthUnit].
+ * The stored text is the trimmed text. Pure: a rejection leaves the caller's state and typed text untouched.
  */
 object TextValidator {
-    fun validate(raw: String, maxCodePoints: Int): TextValidation {
+    fun length(text: String, unit: LengthUnit): Int = when (unit) {
+        LengthUnit.CODE_POINTS -> text.codePointCount(0, text.length)
+        LengthUnit.GRAPHEMES -> Graphemes.count(text)
+    }
+
+    fun validate(raw: String, max: Int, unit: LengthUnit): TextValidation {
         val trimmed = raw.trim()
-        val count = trimmed.codePointCount(0, trimmed.length)
+        val count = length(trimmed, unit)
         return when {
             count < 1 -> TextValidation.Invalid(TextProblem.EMPTY)
-            count > maxCodePoints -> TextValidation.Invalid(TextProblem.TOO_LONG)
+            count > max -> TextValidation.Invalid(TextProblem.TOO_LONG)
             else -> TextValidation.Valid(trimmed)
         }
     }
 }
 
-/** Intention text: 1 to [TextRules.intentionMaxCodePoints] (D19: 80) after trimming. */
+/**
+ * Intention text: 1 to [TextRules.intentionMaxGraphemes] (D19: 80) visible characters after trimming, counted as
+ * Unicode extended grapheme clusters (D19-N1). The on-screen counter calls [visibleLength], so the counter and the
+ * validation cannot disagree.
+ */
 class IntentionValidator(private val rules: TextRules = TextRules()) {
-    fun validate(raw: String): TextValidation = TextValidator.validate(raw, rules.intentionMaxCodePoints)
+    fun validate(raw: String): TextValidation = TextValidator.validate(raw, rules.intentionMaxGraphemes, LengthUnit.GRAPHEMES)
+
+    /** Visible characters of [raw] after trimming: the number shown by the counter and compared with the maximum. */
+    fun visibleLength(raw: String): Int = TextValidator.length(raw.trim(), LengthUnit.GRAPHEMES)
 
     /** Active Intention count limit (D19: 5). Creation or reactivation beyond it is rejected without a state change. */
     fun canActivate(currentActiveCount: Int): Boolean = currentActiveCount < rules.activeIntentionsMax
 }
 
-/** Space name: 1 to [TextRules.spaceNameMaxCodePoints] (D19: 50) after trimming. */
+/**
+ * Space name: 1 to [TextRules.spaceNameMaxCodePoints] (D19: 50) after trimming, counted in code points. D19-N1 does not
+ * cover Space names; the unit is an open note (D19-N2) and is kept unchanged.
+ */
 class SpaceNameValidator(private val rules: TextRules = TextRules()) {
-    fun validate(raw: String): TextValidation = TextValidator.validate(raw, rules.spaceNameMaxCodePoints)
+    fun validate(raw: String): TextValidation = TextValidator.validate(raw, rules.spaceNameMaxCodePoints, LengthUnit.CODE_POINTS)
 }
 
 /**

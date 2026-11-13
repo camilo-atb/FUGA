@@ -33,7 +33,8 @@ object DomainDefaults {
     val QUIET_END: LocalTime = LocalTime.of(8, 0)
 
     // --- D19 (closed) ---
-    const val INTENTION_MAX_CODE_POINTS: Int = 80
+    // Intention maximum: visible characters = Unicode extended grapheme clusters (D19-N1, closed 10 Nov 2026).
+    const val INTENTION_MAX_GRAPHEMES: Int = 80
     const val ACTIVE_INTENTIONS_MAX: Int = 5
     const val OPTIONS_MAX: Int = 3
     const val SPACE_NAME_MAX_CODE_POINTS: Int = 50
@@ -136,7 +137,7 @@ data class LimitRules(
 
 /** Text and count rules (D19, design). */
 data class TextRules(
-    val intentionMaxCodePoints: Int = DomainDefaults.INTENTION_MAX_CODE_POINTS,
+    val intentionMaxGraphemes: Int = DomainDefaults.INTENTION_MAX_GRAPHEMES,
     val spaceNameMaxCodePoints: Int = DomainDefaults.SPACE_NAME_MAX_CODE_POINTS,
     val activeIntentionsMax: Int = DomainDefaults.ACTIVE_INTENTIONS_MAX,
     val optionsMax: Int = DomainDefaults.OPTIONS_MAX,

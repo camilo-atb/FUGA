@@ -8,7 +8,9 @@ import app.fuga.domain.model.VerifiableFacts
 import app.fuga.domain.engine.RuleBasedInsightProvider
 import app.fuga.domain.support.Fixtures
 import app.fuga.domain.support.propRandom
+import app.fuga.domain.support.graphemePieces
 import app.fuga.domain.support.unicodeText
+import app.fuga.domain.text.Graphemes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -27,7 +29,8 @@ class TemplateTest {
         val language = Language.entries.random(r)
         val app = r.unicodeText(0, 120)
         val minutes = listOf(0L, 1L, 2L, r.nextLong(0, 100_000)).random(r)
-        val intention = r.unicodeText(1, 80).trim().ifEmpty { "x" }
+        // Half of the Intentions mix flags, ZWJ sequences, skin tones and combining marks (D19-N1).
+        val intention = (if (r.nextBoolean()) r.unicodeText(1, 80) else r.graphemePieces(1, 80).joinToString("")).trim().ifEmpty { "x" }
         val source = SelectionSource.entries.random(r)
         val provider = RuleBasedInsightProvider(renderer)
         val facts = VerifiableFacts("pkg.app", app, minutes * 60, minutes, 15, true)
@@ -52,6 +55,8 @@ class TemplateTest {
             val shown = body.substring(before.length, body.length - after.length)
             assertTrue(shown.endsWith("…"))
             assertTrue(intention.startsWith(shown.removeSuffix("…")))
+            // D19-N1: the cut lies on a grapheme boundary of the Intention (no split flag, ZWJ sequence or combining mark).
+            assertTrue(Graphemes.boundaries(intention).contains(shown.removeSuffix("…").length), "cut inside a grapheme")
             assertTrue(cp(body) <= 160)
         }
     }
@@ -117,6 +122,29 @@ class TemplateTest {
         assertEquals(exact, renderer.render("go_back_rotation", Language.EN, "Feed", 20, exact).body.substringAfter("go back to \"").substringBefore("\"?"))
     }
 
+    // D19-N1: truncation of the Intention text cuts only on grapheme boundaries; the 160 limit stays in code points.
+    @Test
+    fun d19n1_truncationNeverSplitsFlagZwjOrCombiningMark() {
+        val fixedLength = cp(renderer.render("go_back_rotation", Language.EN, "Feed", 20, "").body)
+        val room = 160 - fixedLength
+        val flag = "\uD83C\uDDEA\uD83C\uDDF8"
+        val family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"
+        val acute = "e\u0301"
+        for (cluster in listOf(flag, family, acute)) {
+            val clusterCp = cp(cluster)
+            // Put the cluster so that the code-point budget (room - 1) ends in the middle of it.
+            val prefix = "a".repeat(room - 1 - clusterCp + 1)
+            val intention = prefix + cluster + "z".repeat(5)
+            val shown = renderer.render("go_back_rotation", Language.EN, "Feed", 20, intention).body
+                .substringAfter("go back to \"").substringBefore("\"?")
+            assertEquals(prefix + "\u2026", shown, "cluster of ${cluster.length} units must be dropped whole")
+            assertTrue(cp(renderer.render("go_back_rotation", Language.EN, "Feed", 20, intention).body) <= 160)
+        }
+        // A cluster that fits exactly in the budget is kept whole.
+        val fits = "a".repeat(room - 1 - cp(family)) + family + "z".repeat(5)
+        val shown = renderer.render("go_back_rotation", Language.EN, "Feed", 20, fits).body.substringAfter("go back to \"").substringBefore("\"?")
+        assertEquals("a".repeat(room - 1 - cp(family)) + family + "\u2026", shown)
+    }
     @Test
     fun trailingSpacesBeforeTheMarkAreStripped() {
         val fixedLength = cp(renderer.render("go_back_rotation", Language.EN, "Feed", 20, "").body)

@@ -1,4 +1,38 @@
-# Current status (9 November 2026, evening)
+# Current status (12 November 2026)
+
+## Update 12 Nov 2026 (documentation only)
+
+- **Owner manual review, parts 1 to 4: all good.** Onboarding and Home, Intentions (with the grapheme counter), Settings (theme, language, bar, rotation) and font 200 % (onboarding, Home, Intentions including the delete dialog, Settings: "all legible at 200 %"). No individual findings were reported. Bottom bar: the owner keeps the current behaviour (labels capped at font scale 1.0), "the bar is fine as it is".
+- **Part 5, TalkBack: NOT reviewed.** The owner could not review it; TalkBack was never enabled in the session. Gate condition (a) stays pending.
+- **D19-N1 closed and checked on the device.** Owner decision 10 Nov 2026 (graphemes); implemented 12 Nov 2026; device check by the owner on 12 Nov 2026: 79 letters + thumbs-up, + flag and + family ZWJ emoji accepted at 80, 80 letters + thumbs-up (81) refused. The combining-accent case was not typed on the device (JVM tests only). **D19-N2 (Space name unit) stays OPEN.**
+- **PoC-8: prepared, NOT EXECUTED.** The probe `poc/nfc-probe` is installed on the phone (force-stopped, empty registry). Round 1 was not started: the owner had no marker to number the tags and continues tomorrow at home. Tags (as printed): 10 NTAG215 coins, 25 mm. See `poc/results/poc-8-nfc.md`.
+- Tests (verified from the XML reports on 12 Nov): `:domain` 136, `:app` 56, 0 failures; `assembleDebug` OK; privacy OK.
+- Device restored: the original state (locale es-US, font 1.0, rotation, accessibility, airplane, zen, low power, stay on, screen-off timeout, lock untouched, permissions, whitelist, NFC off) was recorded and verified equal at the end of the session.
+- FUGA data was cleared (`pm clear`) twice for the onboarding reviews; the D19-N1 build was installed with `install -r`.
+- Starting HEAD of the session: `8cfefab`. No code was changed by this documentation update.
+
+### Gate before Increment E (state 12 Nov 2026)
+
+| Condition | State |
+|---|---|
+| (a) TalkBack review (B, C, D) | **Pending** (not reviewed on 12 Nov) |
+| (b) Legibility review | **Done 12 Nov 2026 (owner)** |
+| (c) PoC-8 executed | **Pending** (probe installed, round 1 not started) |
+| (d) D19-N1 | **Closed 12 Nov 2026** (decided 10 Nov, implemented and checked on the device 12 Nov) |
+
+Increment E is not started.
+
+### Next session plan
+
+1. PoC-8, rounds R1 to R17 (`poc/results/poc-8-nfc.md`, section "Session script (next session)"), with the tags numbered 1 to 10 (tag 10 for retries).
+2. TalkBack review (`docs/validation/manual-review-checklist.md` sections 1 to 3).
+3. Owner review of the PoC-8 results, the TalkBack issues, the counter semantics (D19-N2) and the open/closed-app NFC differences, before Increment E.
+
+The sections below were written on 9 Nov 2026; where they conflict with the update above, the update above wins.
+
+---
+
+# Earlier status (9 November 2026, evening)
 
 This document is the short, honest state of the project. Device results are written only when they were observed on the Motorola. Anything that depends on the phone and was not observed is marked **requires device** or **needs the owner**.
 
@@ -13,30 +47,27 @@ This document is the short, honest state of the project. Device results are writ
 - B, C and D are validated on the Motorola by automated checks (see the three sheets). TalkBack spoken output is pending manual review. Legibility at 200 % font is pending manual review.
 - PoC-6 executed in part, with limitations (below). PoC-8 is pending until the next session; its sheet is prepared: `poc/results/poc-8-nfc.md` (NOT EXECUTED).
 - Increment E is not started.
-- New open point: **Intention length counting semantics (D19-N1)**. The emoji test on the device is NOT approved.
+- **D19-N1 closed** by the owner on 10 Nov 2026: an Intention has at most 80 visible characters (Unicode extended grapheme clusters). Implemented and JVM-tested on 12 Nov 2026 (`Graphemes`, validator, counter, Renderer truncation). Open note D19-N2 (Space name counting unit) is OPEN. The device check was done by the owner on 12 Nov 2026 (thumbs-up, flag and family emoji consistent with the JVM; combining accent not typed).
 
 ## Gate before Increment E (owner rule)
 
-Increment E starts only after all four are done:
+Increment E starts only after all of these are done (state on 12 Nov 2026):
 
-1. TalkBack reviewed by the owner (B, C, D).
-2. Legibility reviewed by the owner (light and dark, normal font and 200 %).
-3. PoC-8 executed.
-4. The Unicode counting semantics of an Intention is defined (D19-N1).
+1. TalkBack reviewed by the owner (B, C, D): PENDING.
+2. ~~Legibility reviewed by the owner (light and dark, normal font and 200 %).~~ Done 12 Nov 2026 (owner).
+3. PoC-8 executed: PENDING.
+4. ~~The Unicode counting semantics of an Intention is defined (D19-N1).~~ Closed: decided 10 Nov 2026 (graphemes), checked on the device 12 Nov 2026.
 
 Files:
 - Owner checklist: `docs/validation/manual-review-checklist.md`
 - Visual review notes (record only, no UI change): `docs/validation/visual-review-notes.md`
 - PoC-8 sheet (prepared): `poc/results/poc-8-nfc.md`
 
-## Open point: Intention length counting semantics (D19-N1)
-
-- Requirements 5.1 and 5.3, the glossary and D19 say "80 characters" without defining a character. `design.md` (Property 19, Renderer rules) says code points.
-- The implementation counts Unicode code points after trim, in `:domain` (`TextValidator.validate`) and in the on-screen counter (`IntentionsScreen.kt`).
-- Options: (a) code points (current), (b) UTF-16 units, (c) graphemes. Detail, consequences and the link with the 160-unit notification body: `decisions.md` section 4.12. Test cases: `tasks.md` task 6.4 and the checklist.
-- Status OPEN. Owner decides. The value 80 does not change. Requirements 5.1 and 5.3 carry `[PENDING: D19-N1]`.
-- The emoji test on the device is NOT approved. Emoji input was not tested on 9 Nov (adb `input text` cannot type emoji).
-
+## Closed point: Intention length counting semantics (D19-N1)
+- Owner decision, 10 Nov 2026: "An Intention can have at most 80 visible characters, defined as Unicode extended grapheme clusters." The value 80 does not change. Detail in `decisions.md` section 4.12.
+- The validator, the on-screen counter and the Renderer truncation use the same domain function (`Graphemes`). The notification body limit stays 160 code points.
+- Caveat: JVM and device Unicode data can differ for very new emoji. Device check done by the owner on 12 Nov 2026 (checklist section 9): thumbs-up, flag and family emoji consistent with the JVM; the combining accent was not typed (JVM only).
+- New open note D19-N2: Space name counting unit (still code points, 50). The owner decides.
 ## Increments
 
 | Increment | State | Evidence |
@@ -79,10 +110,10 @@ Sheet: `poc/results/poc-6-permissions.md`. Real FUGA app, no Monitor_Service. No
 
 ## What still needs the owner
 
-- Spoken TalkBack output in B, C and D (steps are in the B and D sheets).
-- Subjective legibility in light and dark, at normal font and 200 %.
-- Decide the counting unit (D19-N1). The emoji or combining-accent test on the device is NOT approved; do it only after approving it.
-- Onboarding at 200 % font (not walked) and the delete dialog at 200 %.
+- Spoken TalkBack output in B, C and D (steps are in the B and D sheets). Still pending on 12 Nov 2026.
+- ~~Subjective legibility; onboarding and delete dialog at 200 %.~~ Done 12 Nov 2026 (owner).
+- ~~D19-N1 device check.~~ Done 12 Nov 2026 except the combining accent (JVM only).
+- PoC-8 with the numbered tags.
 - All of the above are laid out step by step in `docs/validation/manual-review-checklist.md`.
 - If a "restricted background" notice ever shows on a normal install: Ajustes > Apps > FUGA > Batería.
 
@@ -99,7 +130,7 @@ FUGA was left installed with its data cleared, so the owner sees onboarding.
 
 ## Pending
 
-- **PoC-8 (task 1.6):** pending until the next session. The owner chose to run it with the NFC tags in hand. Sheet prepared, NOT EXECUTED: `poc/results/poc-8-nfc.md`.
+- **PoC-8 (task 1.6):** pending until the next session. Probe built and installed 12 Nov 2026; sheet with the round script, NOT EXECUTED: `poc/results/poc-8-nfc.md`.
 - PoC-3 (battery) and PoC-5 (reboot) are not executed.
 - `MigrationTestHelper` tests: pointless until a second schema version exists (Increment E).
 
@@ -116,7 +147,7 @@ FUGA was left installed with its data cleared, so the owner sees onboarding.
 - Home hides the "No active Intention" card while the count has not been read yet, so it never claims there is none without knowing.
 - The InsightEngine is not wired to the app yet, so "archived Intentions are excluded from the selection" (5.6) is guaranteed only by the stored `is_active` flag and the domain tests.
 - Detection is still "Detection stopped" (no service; tasks 7.10 to 7.12 on HOLD). No `UsageEvents`, no notifications, no NFC.
-- Bottom-bar labels ignore font scale above 1.0 (B follow-up; the owner may prefer shorter labels).
+- Bottom-bar labels ignore font scale above 1.0. The owner decided on 12 Nov 2026 to keep this behaviour.
 - No app icon yet.
 - The work PC has no emulator; instrumented tests run only on the Motorola.
 
@@ -125,7 +156,7 @@ FUGA was left installed with its data cleared, so the owner sees onboarding.
 Next session plan, in this order:
 
 1. Owner manual review with `docs/validation/manual-review-checklist.md` (TalkBack, 200 % font, Spanish, delete dialog, onboarding, bottom bar). Findings go in the table at its end. Visual impressions go in `docs/validation/visual-review-notes.md` (no UI change until the owner decides).
-2. Decide the counting semantics (D19-N1).
+2. ~~Decide the counting semantics (D19-N1).~~ Done (10 Nov 2026). Pending: D19-N2 (Space name unit).
 3. PoC-8 with `poc/results/poc-8-nfc.md`: the owner turns NFC on, holds the tags, and NFC is turned off again at the end.
 4. Only then Increment E (Observed apps): `ObservedApp` entity with `preferredIntentionId` (FK SET NULL), the first Room Migration (1 to 2) with `MigrationTestHelper`, and the real Observed_App association cleaner.
 

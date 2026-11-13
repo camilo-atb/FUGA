@@ -117,10 +117,10 @@ class IntentionsTest {
             s = t.state
             assertTrue(s.activeCount <= 5, "active count ${s.activeCount}")
             if (t.result is IntentionWriteResult.Rejected) assertEquals(before, s)
-            // Every stored text is trimmed and 1..80 code points.
+            // Every stored text is trimmed and 1..80 visible characters (graphemes, D19-N1).
             s.items.forEach { i ->
                 assertEquals(i.text.trim(), i.text)
-                assertTrue(i.text.codePointCount(0, i.text.length) in 1..80)
+                assertTrue(app.fuga.domain.text.Graphemes.count(i.text) in 1..80)
             }
             // Ids stay unique and increasing.
             assertEquals(s.items.map { it.id }.sorted(), s.items.map { it.id })
