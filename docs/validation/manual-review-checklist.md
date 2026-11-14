@@ -18,6 +18,22 @@ Recorded from the owner's own answers in the session. Ticks below mark only what
 - The checklist items of sections 1 to 3 are TalkBack items: all of them are 'not reviewed (12 Nov)'. The non-TalkBack observations of parts 1 to 3 (Home notices and their buttons, Intentions flow, Settings) are recorded in the list above and in sections 7 and 8.
 - Section 5 (Spanish wording) was not itemised by the owner and stays unticked.
 
+## Session 14 Nov 2026 (owner, TalkBack)
+
+Reference device. Recorded exactly as the owner reported; nothing else is claimed.
+
+- How TalkBack behaves here (owner's explanation): TalkBack reads only what is inside its focus box. On a screen change the focus goes to the title, and the rest is reached by swiping right, one element per swipe.
+- Parts 1 (onboarding) and 2 (Home, bar, Settings): **reviewed by the owner, all good reported; per-element swipe navigation not confirmed at that time.** The owner first answered "all good" and later said he was not sure he had navigated by swiping. Exception: what was re-checked by swiping (next point). Items of these parts that were not re-checked stay unticked.
+- Re-checked by swiping right (confirmed):
+  - (a) Home: starting with the focus on the bottom bar after coming from Intentions, swiping right went through the bar buttons first, then reached the "Inicio" heading and then every element in order (FUGA, the gear "Abrir ajustes, botón", the heading, each card with its button), with nothing skipped.
+  - (b) Delete dialog: focus on the title, swiping right moved to the text, then "Cancelar, botón", then "Eliminar, botón".
+- Intentions: the Archive and Delete buttons are announced with the Intention's name ("Archivar <text>", "Eliminar <text>"): confirmed.
+- **Finding (accessibility, medium, open):** saving with an empty field or with more than 80 characters, TalkBack says only "Entrada no válida" (the field's error state). The reason ("text is required" / "An Intention can have up to 80 characters") is not announced automatically; the owner had to move the focus to hear it ("one has to know where to press"). Expected (requirement 14 and the design, polite live region): the message is announced automatically and is part of the field's error semantics (for example Compose `semantics { error(message) }` or supporting text, and a polite live region for the notice). Not fixed yet. The same pattern is required for the Space name field in Increment F. Task: `tasks.md` 6.4, "Announce field error messages to screen readers".
+- Not checked with TalkBack this time: the Settings radio options' state announced by swipe (the owner reported part 2 all good; not re-checked by swipe), the "Intención guardada." live-region announcement (not reported), the counter announcement.
+- Legibility: no problems reported (consistent with the 12 Nov review). No visual issues reported.
+- TalkBack was turned on by the owner for the review. The orchestrator asked him to turn it off at the end; no later line confirms it: **owner asked to turn it off; verify at the start of the next session.**
+- Ticks in sections 1 to 3 below mark only the swipe-confirmed items. Gate condition (a): TalkBack review done 14 Nov 2026 with one open finding.
+
 ## 0. Before you start
 
 - [ ] FUGA is installed (debug 0.1.0). Its data was cleared on 9 Nov, so you will see onboarding first.
@@ -34,16 +50,18 @@ Recorded from the owner's own answers in the session. Ticks below mark only what
 
 ## 1. TalkBack in Increment B (Home, bar, gear, Settings)
 
-**Not reviewed (12 Nov): every item in this section is unticked.**
+**Reviewed 14 Nov (owner).** Not reviewed on 12 Nov. Only the items confirmed by swiping are ticked; the others are unticked with the note "all good reported, swipe navigation not confirmed (14 Nov)" or "not checked".
 
 TalkBack on. Open FUGA (finish or skip onboarding first if it is showing; onboarding is checked in section 3).
 
-- [ ] Home: swiping right reads "FUGA", then "Abrir ajustes, botón" (the gear), then the heading, then the body/cards, then the five bar items.
-- [ ] The Home heading is announced as a heading and can be reached with headings navigation.
-- [ ] The bar: each of Inicio, Intenciones, Apps, Espacios, Historial is announced with its name; the current one is announced as selected ("seleccionado").
+- [x] Home: swiping right reads "FUGA", then "Abrir ajustes, botón" (the gear), then the heading, then the body/cards, then the five bar items. (14 Nov, owner, by swiping from the bar: bar buttons first, then "Inicio" heading, FUGA, gear, heading, each card with its button, nothing skipped. The order differs from the line above in where the bar comes; nothing was skipped.)
+- [ ] The Home heading is announced as a heading and can be reached with headings navigation. (The heading was reached by swiping; headings navigation not checked.)
+- [x] The bar buttons are reached by swiping right and announced. (14 Nov, owner, re-check by swiping, Home.)
+- [ ] The bar: each of Inicio, Intenciones, Apps, Espacios, Historial is announced with its name; the current one is announced as selected ("seleccionado"). (Names of each button and the "selected" state were not itemised on 14 Nov; part 2 "all good" reported, swipe navigation not confirmed.)
 - [ ] Nothing is read twice (icon plus label, or label twice).
 - [ ] Double-tap each bar item: the new screen's heading is announced.
-- [ ] Gear: double-tap opens "Ajustes"; the "Ajustes" heading is announced.
+- [x] Gear: announced as "Abrir ajustes, botón" when swiping (14 Nov, owner).
+- [ ] Gear: double-tap opens "Ajustes"; the "Ajustes" heading is announced. (Not itemised; swipe navigation not confirmed.)
 - [ ] Settings: "Tema" and "Idioma" are reachable as headings.
 - [ ] Settings, Tema: each option (sistema/claro/oscuro) is announced as a radio button, with its label and selected or not selected.
 - [ ] Settings, Idioma: each option is announced as a radio button, with its label and state.
@@ -52,7 +70,7 @@ TalkBack on. Open FUGA (finish or skip onboarding first if it is showing; onboar
 
 ## 2. TalkBack in Increment D (Intentions)
 
-**Not reviewed (12 Nov): every item in this section is unticked.**
+**Reviewed 14 Nov (owner). Only the confirmed items are ticked.** The others were not checked or not reported.
 
 Go to Intenciones.
 
@@ -60,17 +78,17 @@ Go to Intenciones.
 - [ ] The text field is announced with its label.
 - [ ] The counter ("n de 80 caracteres") is reachable and its meaning is clear. Note whether it is announced as you type.
 - [ ] Press the save button ("Guardar Intención"): the notice "Intención guardada." is read aloud when it appears (polite live region) without you having to search for it.
-- [ ] Try saving with an empty field: the "texto obligatorio" message is read.
+- [ ] Try saving with an empty field: the "texto obligatorio" message is read. **FAILED 14 Nov (finding F-TB-1): only "Entrada no válida" is announced; the message is not read automatically.** The same for more than 80 characters.
 - [ ] With 5 active Intentions, try a sixth: the limit message is read.
-- [ ] Each "Archivar" button is announced together with the Intention's name ("Archivar: <texto>").
-- [ ] Each "Eliminar" button is announced together with the Intention's name ("Eliminar: <texto>").
+- [x] Each "Archivar" button is announced together with the Intention's name ("Archivar <texto>"). (14 Nov, owner)
+- [x] Each "Eliminar" button is announced together with the Intention's name ("Eliminar <texto>"). (14 Nov, owner)
 - [ ] Archived section: the "Reactivar" button is announced with the name too.
-- [ ] Delete dialog: opening it announces the title "¿Eliminar esta Intención?" and the text; "Cancelar" and "Eliminar" are announced as buttons; focus moves into the dialog; Cancel returns to the list.
+- [x] Delete dialog: focus on the title, swiping right moves to the text, then "Cancelar, botón", then "Eliminar, botón". (14 Nov, owner, by swiping.) Cancel returning to the list with TalkBack was not itemised.
 - [ ] After archive, reactivate and delete, the result notice is read.
 
 ## 3. TalkBack in Increment C (onboarding, permissions, Home notices)
 
-**Not reviewed (12 Nov): every item in this section is unticked** (the owner walked onboarding and Home without TalkBack and reported "all good"; that is recorded in section 7 and in the session record above).
+**Every item in this section is unticked.** 12 Nov: not reviewed with TalkBack. 14 Nov: part 1 (onboarding) reviewed by the owner, "all good" reported; per-element swipe navigation not confirmed at that time, so no item is ticked. The Home part was re-checked by swiping (section 1).
 
 FUGA's data was cleared on 9 Nov, so onboarding should show on first open. To see it again, clear FUGA's data yourself (Ajustes > Apps > FUGA > Almacenamiento > Borrar datos). This deletes FUGA's own data only (including any Intentions).
 
@@ -196,8 +214,10 @@ Fill one row per observation. Severity: blocker / high / medium / low / info. De
 | Area | Step | Observed | Severity | Decision |
 |---|---|---|---|---|
 | Parts 1 to 4 | Whole review | No findings reported by the owner in parts 1 to 4 (12 Nov) | info | |
-| TalkBack | Sections 1 to 3 | TalkBack not reviewed (12 Nov); the gate condition stays pending | info | Pending |
-| | | | | |
+| TalkBack | Sections 1 to 3 | TalkBack not reviewed (12 Nov) | info | Superseded by the 14 Nov review |
+| TalkBack (F-TB-1) | Section 2, Intentions, save with an empty field or more than 80 characters | TalkBack says only "Entrada no válida" (the field's error state). The reason ("text is required" / "An Intention can have up to 80 characters") is not announced automatically; the owner had to move the focus to hear it ("one has to know where to press"). Expected per requirement 14 / design: automatic announcement and part of the field's error semantics (polite live region). Status: open, not fixed. The same pattern is needed for the Space name field in Increment F. | medium | Fix before Increment E work on Intentions/Spaces fields (`tasks.md` 6.4) |
+| TalkBack | Parts 1 and 2 | Reviewed by the owner, all good reported; per-element swipe navigation not confirmed at that time, except the Home and delete dialog re-checks | info | Not re-checked: Settings radio state by swipe, "Intención guardada." announcement, counter announcement |
+| Visual | TalkBack review 14 Nov | No visual issues reported | info | |
 | | | | | |
 | | | | | |
 | | | | | |
@@ -206,8 +226,8 @@ Fill one row per observation. Severity: blocker / high / medium / low / info. De
 
 ## End of review
 
-- [ ] TalkBack is off again.
+- [ ] TalkBack is off again. (14 Nov: owner asked to turn it off; verify at the start of the next session.)
 - [ ] Font size restored.
 - [ ] Display language of the phone unchanged.
 - [ ] Findings table filled in.
-- [ ] Tell the next session which gate conditions are met: TalkBack reviewed [ ] (not reviewed on 12 Nov), legibility reviewed [x] (12 Nov, owner), D19-N1 decided: graphemes [x] (done 10 Nov 2026; device check by the owner 12 Nov 2026, combining accent JVM only) (PoC-8 is done separately with `poc/results/poc-8-nfc.md`).
+- [ ] Tell the next session which gate conditions are met: TalkBack reviewed [x] (14 Nov, owner, with one open finding F-TB-1), legibility reviewed [x] (12 Nov, owner), D19-N1 decided: graphemes [x] (done 10 Nov 2026; device check by the owner 12 Nov 2026, combining accent JVM only) (PoC-8 is done separately with `poc/results/poc-8-nfc.md`).

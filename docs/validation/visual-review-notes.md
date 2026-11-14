@@ -101,3 +101,9 @@ Related: `docs/validation/manual-review-checklist.md` (TalkBack, 200 % font, Spa
 | Date | Decision by the owner | Applies to |
 |---|---|---|
 | 12 Nov 2026 | Keep the capped bottom-bar labels (font scale capped at 1.0); no UI change | Bottom bar labels |
+
+## Observations log
+
+| Date | Observation |
+|---|---|
+| 14 Nov 2026 | TalkBack review 14 Nov: no visual issues reported |

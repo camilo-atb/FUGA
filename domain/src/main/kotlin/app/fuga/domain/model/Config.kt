@@ -37,7 +37,7 @@ object DomainDefaults {
     const val INTENTION_MAX_GRAPHEMES: Int = 80
     const val ACTIVE_INTENTIONS_MAX: Int = 5
     const val OPTIONS_MAX: Int = 3
-    const val SPACE_NAME_MAX_CODE_POINTS: Int = 50
+    const val SPACE_NAME_MAX_GRAPHEMES: Int = 50
 
     // --- Design values (design.md, Template catalog / DD3) ---
     const val BODY_MAX_CODE_POINTS: Int = 160
@@ -138,7 +138,7 @@ data class LimitRules(
 /** Text and count rules (D19, design). */
 data class TextRules(
     val intentionMaxGraphemes: Int = DomainDefaults.INTENTION_MAX_GRAPHEMES,
-    val spaceNameMaxCodePoints: Int = DomainDefaults.SPACE_NAME_MAX_CODE_POINTS,
+    val spaceNameMaxGraphemes: Int = DomainDefaults.SPACE_NAME_MAX_GRAPHEMES,
     val activeIntentionsMax: Int = DomainDefaults.ACTIVE_INTENTIONS_MAX,
     val optionsMax: Int = DomainDefaults.OPTIONS_MAX,
     val bodyMaxCodePoints: Int = DomainDefaults.BODY_MAX_CODE_POINTS,

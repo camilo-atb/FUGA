@@ -1,5 +1,20 @@
 # Current status (14 November 2026)
 
+## Update 14 Nov 2026 (documentation only): TalkBack review done, gate met
+
+- **TalkBack review done by the owner on 14 Nov 2026** (reference device). Parts 1 (onboarding) and 2 (Home, bar, Settings): reviewed, all good reported; per-element swipe navigation was not confirmed at that time (the owner later said he was not sure he had navigated by swiping). Re-checked by swiping right and confirmed: (a) Home, starting from the bottom bar: bar buttons, then the "Inicio" heading, then FUGA, the gear "Abrir ajustes, botón", the heading and each card with its button, nothing skipped; (b) the delete dialog: title, text, "Cancelar, botón", "Eliminar, botón". Intentions: Archive and Delete are announced with the Intention's name. Not checked: Settings radio state by swipe, the "Intención guardada." announcement, the counter announcement. No legibility or visual issues reported.
+- **One open finding (accessibility, medium).** Saving with an empty field or more than 80 characters, TalkBack says only "Entrada no válida"; the reason is not announced automatically and the owner had to move the focus to hear it. Expected: the message is part of the field's error semantics and the notice is a polite live region. Task: `tasks.md` 6.4, "Announce field error messages to screen readers (Intentions now; Space names in F)". Not fixed. It is scheduled first, before Increment E work on Intentions/Spaces fields; the Space name field in Increment F must use the same pattern.
+- **Gate before Increment E: all four conditions met** (TalkBack reviewed with an open finding; legibility done 12 Nov; PoC-8 done 14 Nov; D19-N1 closed). Increment E may start after the commit. It is not started. D2, D10, D12 and D17 stay OPEN.
+- TalkBack: the owner asked to turn it off at the end; verify at the start of the next session.
+- **Next:** commit; fix the announcement finding in `IntentionsScreen` (and re-check with TalkBack); then Increment E.
+
+## Update 14 Nov 2026 (owner decisions): D15-N1 and D19-N2 approved
+
+- **D15-N1 approved.** FUGA uses only the NFC flow validated in PoC-8: reader mode while visible plus the manifest `NDEF_DISCOVERED` filter. No dependence on the old foreground-dispatch override. When the system opens FUGA from the background, the Activity handles the launch intent and enables the reader once resumed. NFC is never presented as a security feature. Screen off is documented as not available (unlock or turn on the screen). No further NFC PoC is planned (owner: evidence sufficient).
+- **D19-N2 approved and implemented in `:domain`.** Space names: 50 visible characters (graphemes), same function as Intentions. `SpaceNameValidator` uses `LengthUnit.GRAPHEMES` and has `visibleLength`; `spaceNameMaxCodePoints` is now `spaceNameMaxGraphemes`. New tests `d19n2_*` and `property19_spaceNameValidationMatchesGraphemeCountOfTrimmedText` replace the two code-point tests. `:domain` 142 tests and `:app` 56 tests, 0 failures (XML reports). No UI or NFC code changed.
+- **Six NFC behaviours specified for Increment F** (requirements 9.9, 9.10, 9.13, 9.18 to 9.23; design NFC section; tasks 9.1 to 9.3): registration (waiting state, Cancel, 30 s initial timeout, retry, write, read back, compare, hash only), defective tag, weak read, NFC off, written data (opaque token only, clonable), dynamic Spaces (rename and re-associate without rewriting; delete removes the hash). The 30 s is `[PROVISIONAL: owner 14 Nov 2026]`, not measured. Property count unchanged (28).
+- **Gate unchanged at the time (superseded by the TalkBack update above).** TalkBack (a) was pending. D2, D10, D12 and D17 stay OPEN. Nothing committed. Increment E is not started.
+
 ## Update 14 Nov 2026 (documentation only): PoC-8 executed
 
 - **PoC-8 executed on 14 Nov 2026 (provisional).** The owner ran it with the disposable probe `poc/nfc-probe` (not FUGA), on the reference device (Android 16), one tag model (10 coins), phone case on. Sheet: `poc/results/poc-8-nfc.md`. Proposed verdict (the owner decides): success criterion met. No decision was closed.
@@ -16,18 +31,18 @@
 
 | Condition | State |
 |---|---|
-| (a) TalkBack review (B, C, D) | **Pending** (not reviewed) |
+| (a) TalkBack review (B, C, D) | **Done 14 Nov 2026 (owner), one open finding** (field error messages not announced; `tasks.md` 6.4) |
 | (b) Legibility review | **Done 12 Nov 2026 (owner)** |
 | (c) PoC-8 executed | **Done 14 Nov 2026** (provisional, probe; the owner still reviews the results) |
 | (d) D19-N1 | **Closed 12 Nov 2026** |
 
-Increment E is not started. D2, D10, D12 and D17 stay OPEN.
+All four met after the TalkBack review. Increment E is not started. D2, D10, D12 and D17 stay OPEN.
 
 ### Next step
 
-1. TalkBack review (`docs/validation/manual-review-checklist.md` sections 1 to 3).
-2. The owner's review of the PoC-8 results, the TalkBack issues, the counter semantics (D19-N2) and the open/closed-app NFC differences (including D15-N1).
-3. Only then Increment E.
+1. Commit.
+2. Fix the TalkBack finding (6.4) first, then the owner re-checks it.
+3. Increment E.
 
 The sections below are older; where they conflict with this update, this update wins.
 

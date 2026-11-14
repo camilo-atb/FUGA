@@ -58,11 +58,14 @@ class IntentionValidator(private val rules: TextRules = TextRules()) {
 }
 
 /**
- * Space name: 1 to [TextRules.spaceNameMaxCodePoints] (D19: 50) after trimming, counted in code points. D19-N1 does not
- * cover Space names; the unit is an open note (D19-N2) and is kept unchanged.
+ * Space name: 1 to [TextRules.spaceNameMaxGraphemes] (D19: 50) visible characters after trimming, counted as extended
+ * grapheme clusters like Intentions (D19-N2). The future Spaces counter calls [visibleLength].
  */
 class SpaceNameValidator(private val rules: TextRules = TextRules()) {
-    fun validate(raw: String): TextValidation = TextValidator.validate(raw, rules.spaceNameMaxCodePoints, LengthUnit.CODE_POINTS)
+    fun validate(raw: String): TextValidation = TextValidator.validate(raw, rules.spaceNameMaxGraphemes, LengthUnit.GRAPHEMES)
+
+    /** Visible characters of [raw] after trimming: the number shown by the counter and compared with the maximum. */
+    fun visibleLength(raw: String): Int = TextValidator.length(raw.trim(), LengthUnit.GRAPHEMES)
 }
 
 /**

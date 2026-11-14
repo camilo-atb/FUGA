@@ -120,7 +120,7 @@ Intention is truncated (`...` mark U+2026). App label limit 40 code points plus 
 ```kotlin
 object TextValidator { fun validate(raw, maxCodePoints): TextValidation }        // Valid(trimmed) | Invalid(EMPTY | TOO_LONG)
 class IntentionValidator(rules) { validate(raw); canActivate(currentActiveCount) }   // 80 code points, 5 active
-class SpaceNameValidator(rules) { validate(raw) }                                    // 50 code points
+class SpaceNameValidator(rules) { validate(raw) }                                    // 50 visible characters (graphemes, D19-N2); visibleLength(raw)
 class ThresholdValidator(config) { isValidNormalMinutes(m); effectiveThresholdSeconds(personMinutes, demoMode) }
 class NfcTokenCodec(random: RandomBytes, mimeType) { generate(); hash(v); hashHex(v); matches(v, storedHash); buildRecord(v); parseRecord(bytes): NdefParse }
 class ArrivalLinker(windowMinutes = 60) { fun link(arrivalAtMs, spaceIntentionId, candidates: List<LinkCandidate>): Long? }
