@@ -1,6 +1,6 @@
 # Design Document
 
-> Status: draft for review (8 November 2026). Design of `fuga-mvp`. Sources: `requirements.md`, `decisions.md`, `product-brief.md`, `poc-plan.md`, `poc/results/poc-4-service-survival.md`, `poc/results/poc-7-notifications.md`. **PoC-1, PoC-2, PoC-4 and PoC-7 have provisional results** (Motorola Edge 60 Fusion, API 36, single device; see "Limitations of the PoC evidence"), and PoC-3, PoC-5 and PoC-8 have not been executed: every other value that depends on a PoC is either an initial target to be validated, a PROVISIONAL value (D2, D10, D12 and D17 stay open) or marked `[PENDING: ID]` when it has no value yet (for example PoC-8 wait time, the heartbeat staleness value, the Invitation expiry value). Initial targets are injected parameters, never measured facts. Closed decisions (including D5, D9, D18, D23, D24, D25 and the DD3 link rule) are applied as decided; the official rules, eligibility and prior work are verified facts (`docs/verified-rules.md`). The design decisions DD1 to DD7 are provisionally approved and are reconfirmed after the critical PoCs. This document closes no open decision and contains no implementation code, only signatures, tables and diagrams.
+> Status: draft for review (8 November 2026). Design of `fuga-mvp`. Sources: `requirements.md`, `decisions.md`, `product-brief.md`, `poc-plan.md`, `poc/results/poc-4-service-survival.md`, `poc/results/poc-7-notifications.md`. **PoC-1, PoC-2, PoC-4 and PoC-7 have provisional results** (Motorola Edge 60 Fusion, API 36, single device; see "Limitations of the PoC evidence"), PoC-8 has provisional results from 14 November 2026 (disposable probe, not FUGA's own flow, phone case on, single device; `poc/results/poc-8-nfc.md`), and PoC-3 and PoC-5 have not been executed: every other value that depends on a PoC is either an initial target to be validated, a PROVISIONAL value (D2, D10, D12 and D17 stay open) or marked `[PENDING: ID]` when it has no value yet (for example PoC-8 wait time, the heartbeat staleness value, the Invitation expiry value). Initial targets are injected parameters, never measured facts. Closed decisions (including D5, D9, D18, D23, D24, D25 and the DD3 link rule) are applied as decided; the official rules, eligibility and prior work are verified facts (`docs/verified-rules.md`). The design decisions DD1 to DD7 are provisionally approved and are reconfirmed after the critical PoCs. This document closes no open decision and contains no implementation code, only signatures, tables and diagrams.
 >
 > Conventions: "R n" is Requirement n; "n.m" an acceptance criterion; "DDn" a design decision, provisionally approved (device-dependent parts conditioned on PoC evidence); "Dn" a decision of `decisions.md`; "PoC-n" a proof of concept; "RNn", "CLn" business rules and edge cases of `requirements.md`. Labels **Verified**, **Hypothesis**, **Requires PoC** follow `requirements.md`. Scope labels: **MVP** (mandatory), **STRETCH** (only if the core is stable), **FUTURE** (documented, outside this delivery); unlabeled means MVP.
 >
@@ -65,7 +65,7 @@ Only PoC-1, PoC-2, PoC-4, PoC-7 and PoC-8 are critical. The others are verified 
 | Battery optimization (default; compatible with detection in the measured runs) versus the explicit "Restricted" background setting (stopped the running service in about 1 min) | PoC-4, D12 | Detect with `isBackgroundRestricted()` (documented API, not yet tested here); explain neutrally with a path to Settings; the Battery_Exemption stays voluntary | yes |
 | `specialUse` time limit | PoC-4, official documentation (inferred) | None observed in 35 min; the documentation lists limits only for `dataSync`, `mediaProcessing` and `shortService`; a defensive `onTimeout` stays | yes |
 | Notification importance (Invitation at default importance, silent; service at minimum), heads-up not relied on, expiry through `setTimeoutAfter` plus `deleteIntent`, truncation done by FUGA, options-screen opening time (2 s) | PoC-7 (PROVISIONAL, warm process), D17 (open) | The Invitation lives in the shade; `reconcilePending` closes it as `ignored`; if the Person re-enables the default sound in channel settings, FUGA does not recreate the channel | yes |
-| NFC with the app closed, wait time, max Spaces, Arrival message time (2 s) | PoC-8, H12 | Arrival only with FUGA open (foreground dispatch) | yes |
+| NFC with the app closed (provisional: works through the manifest `NDEF_DISCOVERED` filter on the reference device), registration wait time and max Spaces (still `[PENDING: PoC-8]`), Arrival message time (2 s; probe median 75 ms) | PoC-8 (PROVISIONAL, probe), H12, D15-N1 (Proposed) | Arrival only with FUGA open (reader mode while visible); "open FUGA first" stays documented | yes |
 | Reboot resume (PoC-5 was not executed; reboot resume is not promised; `BOOT_COMPLETED` was delivered without a reboot after a force-stop, cause not verified) | PoC-5 | "Detection stopped" and restart from the app. `BootReceiver` is idempotent and its start may be refused. Verify in the Monitor_Service task | no |
 | Permission timing (60 s, 5 s) | PoC-6 | Detect when the app opens. Verify in the onboarding task | no |
 | App listing, uninstall delay | PoC-9, D11 | Escalate to `QUERY_ALL_PACKAGES`. Verify in the app-catalog task | no |
@@ -354,12 +354,15 @@ Repositories exchange domain types, not Room entities, and are the only place th
 
 States are in "State machines and lifecycles".
 
-- **App open:** foreground dispatch enabled in `onResume`, disabled in `onPause`, on the screens that need it.
-- **App closed (H12, PoC-8):** an `NDEF_DISCOVERED` filter with an own MIME type (for example `application/vnd.fuga.space`) on the single-top main `Activity`. **Hypothesis**; until PoC-8 an Arrival is guaranteed only with FUGA open (9.13).
-- **Write:** 16-byte token from `SecureRandom`, written as an NDEF MIME record, read back and compared, then the Space is saved with the SHA-256. The token is never logged or stored.
-- **Read:** validate MIME type and length, hash, look up `Space.tokenHash`. Match → Arrival; none → "unregistered token"; invalid → "invalid format" (9.5).
-- **What the hash protects:** a database copy cannot write a valid tag. It does not prevent cloning a tag (CL5, 9.11); NFC is not a security mechanism.
-- **Depends on PoC-8:** wait time, maximum Spaces, several tags, the 2 s Arrival message (9.4).
+- **App open (PoC-8, PROVISIONAL; D15-N1 Proposed):** **reader mode** (`NfcAdapter.enableReaderMode`) enabled while an NFC screen is visible (`onResume`) and disabled in `onPause`. FUGA never registers a foreground-dispatch override (`enableForegroundDispatch`). Reason: in PoC-8 the first probe build used foreground dispatch; it restarted polling around each tag (pause and resume) and broke the first writes, and its override pending intent stayed registered with the NFC service even after the process died, so Android 16 blocked the background launch ("Background activity launch blocked") until NFC was toggled off and on.
+- **App closed or in the background (H12, PoC-8, PROVISIONAL):** an `NDEF_DISCOVERED` filter with an own MIME type (`application/vnd.fuga.space`) on the single-top main `Activity` in the manifest. On the reference device the system opened the probe with this filter alone, with no chooser, token intact, cold start message in 378 ms, also with another app in the foreground. `TECH_DISCOVERED` and `TAG_DISCOVERED` were not needed. Not tested: lock screen, FUGA's own flow, other devices. Until FUGA's own flow is verified (Increment F), an Arrival is guaranteed only with FUGA open (9.13), and "open FUGA first" stays the documented fallback.
+- **Write:** 16-byte token from `SecureRandom`, written as an NDEF MIME record (45-byte message; tags in hand report 492 bytes, so about 447 remain). **Verify in the same connection** (read back through `Ndef`; if the read-back returns stale data, fall back to a raw `MifareUltralight` read) and compare; one automatic retry of the write on `IOException`; only then the Space is saved with the SHA-256 (9.20). The token is never logged or stored.
+- **Per-tag check:** the write plus verify is the test of the tag. A tag that refuses the write (2 of 10 coins did, while reading fine) leads to a message that suggests trying another tag; nothing is saved.
+- **Read:** validate MIME type and length, hash, look up `Space.tokenHash`. Match → Arrival; none → "unregistered token"; invalid → "invalid format" (9.5). **Weak read (9.18):** an empty message returned slowly (the probe saw 647 to 966 ms; genuine empty or blank tags read in 2 to 16 ms) is a weak or partial read, not an invalid format: show "could not read, hold the phone still on the tag", record no Arrival. The boundary is a parameter `[PENDING: PoC-8 follow-up]`. A card with no NDEF (for example a local transit card) is an invalid format ("this is not a FUGA Space tag").
+- **Registration wait (9.10, 9.19):** the wait for the tag is an explicit state "waiting for the tag" with the Space name, a cancel action and a timeout `[PENDING: PoC-8]`; after cancel or timeout the pending write is dropped so a tag brought later is not written (the probe had no timeout and wrote a tag tapped about 4.9 minutes after arming). Failure shows "not saved".
+- **Physical position:** the NFC antenna of the reference device works with the tag in contact on the back near the camera (about 1 to 2 cm intermittent, 4 to 5 cm none, front none; phone case on). The onboarding and the Spaces help mention it.
+- **What the hash protects:** a database copy cannot write a valid tag. It does not prevent cloning a tag (CL5, 9.11, confirmed in PoC-8); NFC is not a security mechanism. PoC-8 confirmed in the probe a hash-only registry and no token or tag id in the log; validation works offline.
+- **Depends on PoC-8:** the registration and read wait time and the maximum number of Spaces stay `[PENDING: PoC-8]` (no value chosen); the 2 s Arrival message (9.4) was met in the probe (median 75 ms, maximum 1 101 ms, n=42) and still needs measuring in FUGA.
 
 ```
 interface NfcSpaceManager {
@@ -770,9 +773,12 @@ stateDiagram-v2
         Validating --> RegError : invalid name or maximum reached
         WaitingTag --> Writing : tag detected
         WaitingTag --> RegError : time-out [PENDING: PoC-8]
+        WaitingTag --> Cancelled : Person cancels (pending write dropped)
+        Cancelled --> [*]
+        Writing --> Writing : one automatic retry on write failure
         Writing --> Verifying : write ok
-        Writing --> RegError : failure or incompatible tag
-        Verifying --> Saving : read-back matches
+        Writing --> RegError : failure after retry or incompatible tag (try another tag)
+        Verifying --> Saving : read-back in the same connection matches
         Verifying --> RegError : mismatch
         Saving --> Registered : Room commits
         Saving --> RegError : Room fails
@@ -784,10 +790,12 @@ stateDiagram-v2
         Listening --> Processing : tag read
         Processing --> ArrivalOk : hash matches
         Processing --> NotRegistered : unknown hash
-        Processing --> InvalidFormat : invalid structure
+        Processing --> InvalidFormat : invalid structure read quickly
+        Processing --> WeakRead : empty message after a slow read [PENDING: PoC-8 follow-up]
         ArrivalOk --> Listening
         NotRegistered --> Listening
         InvalidFormat --> Listening
+        WeakRead --> Listening : hold the phone still, retry
     }
 ```
 
@@ -1205,7 +1213,7 @@ Other decisions: no wake locks unless a PoC shows the need (**Hypothesis**); no 
 | Open the options screen from the notification | ≤ 2 s | 7.5 | PoC-7 (same limits) |
 | Write the Invitation record | ≤ 500 ms | 10.1 | PoC-2 [PENDING] |
 | `RuleBasedInsightProvider` call | ≤ 500 ms | 16.6 | PoC-2 + JVM unit test [PENDING] |
-| Show the Arrival message | ≤ 2 s | 9.4 | PoC-8 |
+| Show the Arrival message | ≤ 2 s | 9.4 | PoC-8 (PROVISIONAL, probe: median 75 ms, max 1 101 ms, cold 378 ms; FUGA not measured) |
 
 ## Future AI [FUTURE]
 
@@ -1458,6 +1466,8 @@ Principle: on failure keep the previous state, inform in neutral text from the r
 | Tag write fails, tag incompatible, or read-back differs | Write-failure or incompatible-tag message; nothing saved; retry or another tag | 9.6 |
 | Registration or read times out [PENDING: PoC-8] | Time-out message; nothing saved | 9.10 |
 | Unregistered tag or invalid format | Message with the reason; no Arrival | 9.5 |
+| Weak or partial read (empty message after a slow read) | "Could not read, hold the phone still on the tag"; no Arrival; not shown as invalid format | 9.18 |
+| Registration cancelled, or write refused after one retry | "Not saved"; nothing written later; "try another tag" when the tag refuses writes | 9.19, 9.20 |
 | Invalid Space name or maximum Spaces | Message; nothing written to the tag | 9.15, 9.16 |
 | Saving the Space fails after writing the tag | Message; Space not registered; retry generates another token | 9.14 |
 | The permission dialog cannot be shown | Permission "not granted"; notice; retry from settings | 2.9 |
@@ -1532,7 +1542,7 @@ Provisionally approved as recommended. Device-dependent parts stay conditioned o
 | `queryEvents` cannot reconstruct reliable Sessions (PoC-1) | Blocking product risk | Coarser detection; change confined to `SessionTracker`; reframe the demo |
 | The system terminates the service, or the Person sets the "Restricted" background setting (PoC-4; PoC-5 not executed) | No detection; a force-stop is not recovered automatically; background restarts are refused | Heartbeat-based "Detection stopped" or "Restricted" state, restart from the visible app, optional battery exemption, device guide |
 | Heads-up does not appear (PoC-7) | Invitation goes unnoticed | It lives in the shade; the demo does not depend on heads-up; it expires through `setTimeoutAfter` |
-| NFC read with the app closed fails (PoC-8) | Arrival only with FUGA open | Foreground dispatch; adapt the demo |
+| NFC read with the app closed fails in FUGA's own flow (PoC-8 provisional: it worked in the probe through `NDEF_DISCOVERED`; a stale foreground-dispatch override blocked it until NFC was toggled) | Arrival only with FUGA open | Reader mode while visible, no foreground-dispatch override (D15-N1, Proposed); "open FUGA first"; adapt the demo |
 | No Invitations until an Intention exists (D16) | A new Person sees no activity | Onboarding step 8 and the `NoIntention` home state explain how to enable it |
 | Free-text Intentions without field encryption | Sensitive data in clear on the device | Public statement; STRETCH encryption; repositories isolate the change |
 | The demo exhausts the cap or the Rejection block | Demo without Invitations | Visible validated Demo limits profile (D18) and a demo guide |

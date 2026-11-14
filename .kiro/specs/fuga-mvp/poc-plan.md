@@ -4,7 +4,7 @@
 
 **Purpose.** Obtain evidence on the real device to close or adjust the open decisions and the values marked `[PENDING: PoC-n]` in `requirements.md`. Decision IDs (D1 to D25) are detailed in `decisions.md`.
 
-**Global status (8 November 2026): PoC-1 and PoC-2 were executed on 7 November 2026, and PoC-4 and PoC-7 on 8 November 2026. Their results are PROVISIONAL (single reference device) and close no decision. PoC-8 is NOT EXECUTED (probe prepared and installed 12 November 2026; execution moved to the next session with the numbered tags). Every other PoC is "Pending: not executed".**
+**Global status (8 November 2026): PoC-1 and PoC-2 were executed on 7 November 2026, and PoC-4 and PoC-7 on 8 November 2026. Their results are PROVISIONAL (single reference device) and close no decision. PoC-8 was executed on 14 November 2026 with the disposable probe (provisional, single device, phone case on; D15 and H12 evidence recorded, nothing closed). Every other PoC is "Pending: not executed".**
 
 **Critical and non-blocking PoCs.**
 - **Critical set: PoC-1, PoC-2, PoC-4, PoC-7 and PoC-8.** These gate the design and implementation decisions D2 (formal definition of a prolonged session), D10 (`specialUse` service), D17 (notification discretion) and the closed-app NFC behavior (H12). Only tasks that truly depend on a critical PoC may say "Blocked by PoC-n".
@@ -233,8 +233,21 @@ Full sheet: `poc/results/poc-7-notifications.md`. Probe `poc/notif-probe`, refer
 - **Failure criterion.** Write or read is unreliable with the available tags, or the token does not fit.
 - **Impact if it fails and fallback.** Without closed-app reading, the Arrival is only recorded with FUGA open (foreground dispatch) and the demo adapts (open FUGA before bringing the phone close). If the token does not fit, shortening it below 128 bits needs the approval of the owner (9.2); an alternative is another tag type.
 - **Estimated effort (estimate, not verified).** 0.5 to 1 day.
-- **Result.** NOT EXECUTED. The disposable probe `poc/nfc-probe` (`com.fuga.poc.nfc`) was prepared, built and installed on the reference device on 12 Nov 2026; its registry is empty and no tag was read or written. Tag inventory as printed on the package (owner, 12 Nov 2026): "X10 Etiquetas NFC Ntag 215 Tag Moneda redondo de proximidad", chip NTAG215, 504 bytes, 13.56 MHz, white laminated PVC coin of 25 mm, quantity 10, not written before; values as reported by the phone are not read yet. The owner stopped before round 1 (no marker to number the tags) and continues at home in the next session. Script of rounds: `poc/results/poc-8-nfc.md`. No decision is closed.
-- **Result.** Pending: not executed. Waiting for the NFC tags (arriving 9 November 2026); they must also be inventoried (type and capacity).
+- **Result.** Executed on 2026-11-14 with the disposable probe `poc/nfc-probe` (not FUGA), provisional, single device, phone case on. See "Results (PoC-8)" below and `poc/results/poc-8-nfc.md`. Proposed verdict: success criterion met. No decision is closed.
+
+#### Results (PoC-8, executed 2026-11-14, provisional)
+
+Full sheet: `poc/results/poc-8-nfc.md`. Probe `poc/nfc-probe`, reference device, Android 16, phone case on, 10 coins (NTAG215 as printed; the phone reports NfcA, MifareUltralight, Ndef, type 2, 492 bytes, writable).
+- Token and capacity: the NDEF message is 45 bytes; 492 bytes reported, about 447 remain. Write time median 134 ms (13 writes); read time median 26 ms (42 Arrivals). Tags with a blank factory state hold an empty NDEF message (not unformatted).
+- Defective coins: 2 of 10 read fine and refuse every write.
+- Several tags: A and B alternated 4 and 4 times, never confused. Rewrite replaces the hash. A cloned tag is accepted (CL5). Invalid formats (text, other MIME, wrong length, empty, blank, no-NDEF card) are classified as invalid; an unregistered valid token is distinct. Registry kept after restart; validation works in airplane mode.
+- Open app: reader mode works. Foreground dispatch restarted polling and broke the first writes.
+- Background and closed app: a stale foreground-dispatch override survived process death and Android 16 blocked the background launch until NFC was toggled off and on. After that the system opened the probe through the manifest `NDEF_DISCOVERED` filter, with no chooser (cold start message in 378 ms; also with another app in the foreground). Screen off: no read; lock screen not tested.
+- Arrival message latency, intent receipt to drawn: median 75 ms, max 1101 ms; 2 s target met in the probe, not measured in FUGA.
+- Registration wait: an armed write stayed pending for about 4.9 minutes and still wrote; the probe has no timeout, so the wait time stays `[PENDING]`.
+- Distance: reliable in contact on the back near the camera; about 1 to 2 cm intermittent; 4 to 5 cm none; front none. Without the case: not tested.
+- Weak reads at the edge of range return an empty message slowly (above 500 ms): show "could not read", not "invalid format".
+- Not measured: lock screen, FUGA's own NFC-off message, tap-to-intent time, a URL record, a case-free phone, other tag models or devices.
 
 ### Non-blocking PoCs (verified during implementation)
 
@@ -440,7 +453,7 @@ Updated 8 November 2026. A row is filled in only for a PoC that was run. All res
 | PoC-5 | Non-blocking | | | Pending: not executed (follow-ups: reboot, `BOOT_COMPLETED` oddity) | | | |
 | PoC-6 | Non-blocking | 2026-11-09 | Real FUGA 0.1.0, HEAD `1e33bab` (no service) | Executed in part, provisional | Resume-based state shown in about 2.3 s or less (usage, notifications, battery), about 3.2 s with cold start; no periodic refresh in the foreground (57 s); dialog not shown after the second denial (`USER_FIXED`); revoking POST_NOTIFICATIONS kills the process (foreground and background), revoking usage access does not. Not measured: anything with the service (60 s target), direct battery dialog in FUGA, unplugged | 2.9, 3.4, 3.5, D12 (open), H6 | `poc/results/poc-6-permissions.md` |
 | PoC-7 | Critical | 2026-11-08 | `notif-probe` debug `poc7-0.1` | Executed, provisional | DEFAULT channel with no sound or vibration: main shade section, no heads-up (0 of 7); heads-up only at HIGH; `setTimeoutAfter` plus delete intent detects "ignored" (15 s to 30 min); FUGA must truncate to 160 characters. Not measured: lock screen, audible check, visual shade under DND, cold start, reboot; manual tap check pending | D17 (open), D18 (expiry), D19 | `poc/results/poc-7-notifications.md` |
-| PoC-8 | Critical | | `nfc-probe` (`com.fuga.poc.nfc`), built and installed 2026-11-12, not run | NOT EXECUTED. Probe prepared 12 Nov 2026; tags in hand (10 NTAG215 coins, as printed), not read yet; execution moved to the next session | None measured | H12, D15 (open) | `poc/results/poc-8-nfc.md` |
+| PoC-8 | Critical | 2026-11-14 | `nfc-probe` (`com.fuga.poc.nfc`), rebuilt twice during the session | Executed, provisional (single device, phone case on, probe not FUGA) | 45-byte message fits 492 bytes; write median 134 ms, read median 26 ms; 2 of 10 coins refuse writes; A and B never confused; clone accepted (CL5); open app works in reader mode; closed and background app opened through `NDEF_DISCOVERED` with no chooser once a stale foreground-dispatch override was cleared (NFC off/on); Arrival message median 75 ms (max 1101) in the probe; no registration timeout exists yet. Not measured: lock screen, FUGA's NFC-off message, tap-to-intent, without the case | H12, D15, new proposed note D15-N1; 9.13 and 9.4 provisional; 9.7 and 9.10 wait time still pending | `poc/results/poc-8-nfc.md` |
 | PoC-9 | Non-blocking | | | Pending: not executed | | | |
 | PoC-10 | Non-blocking (checklist) | | | Pending: not executed | | | |
 | PoC-11 | Non-blocking (optional) | | | Pending: not executed | | | |

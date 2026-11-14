@@ -12,7 +12,7 @@ This document plans the work only. It contains no application code. Sources: `re
 |---|---|---|
 | Local repository files, first commit, private GitHub repository, remote and push | 7 November (done; the first commit has the real date of 7 November) | 0.4 to 0.8, 0.10 to 0.12 |
 | Repository checks | 7 to 8 November (pending) | 0.9 (optional), 0.13 to 0.15, 0.19 |
-| Critical PoCs (and `:demo-feed`) | Done 7 November: 1.1 (commit 3504158), 1.2 and 1.3 (results provisional, D2 open). Done 8 November: 1.4 (PoC-4, commit dc5bdfa) and 1.5 (PoC-7, commit 5fc7a78), executed on the reference device with provisional results (D10, D12, D17 open). Pending: 1.6 (PoC-8), because the NFC tags arrive on 9 November 2026 | 1.1 to 1.6 |
+| Critical PoCs (and `:demo-feed`) | Done 7 November: 1.1 (commit 3504158), 1.2 and 1.3 (results provisional, D2 open). Done 8 November: 1.4 (PoC-4, commit dc5bdfa) and 1.5 (PoC-7, commit 5fc7a78), executed on the reference device with provisional results (D10, D12, D17 open). 1.6 (PoC-8) done 14 November 2026 with the disposable probe (provisional) | 1.1 to 1.6 |
 | Decision gate | 11 November | 1.7, 1.8 |
 | Domain (`:domain`) | 8 November (done, commit d1c26e3) | most of 4 |
 | Visible increments A to H (owner order, see "Visible increments") | from 8 November, each one stops for review | subsets of 2, 3, 5, 6, 8, 9, 10, 11, 12 |
@@ -29,11 +29,11 @@ Fifteen days (12 to 26 November) for increments 2 to 12 is tight for one person.
 - Every task carries a scope label: **MVP**, **STRETCH**, **FUTURE** or **Demo infrastructure**. FUTURE items are never tasks; they appear only in "Not to build". Demo infrastructure (the `:demo-feed` app) is not a product feature and not STRETCH.
 - A top-level task is an increment that runs on the Motorola Edge 60 Fusion with Android 16 (D8) unless it is repository, documentation or submission work.
 - "Blocked by PoC-n" is used only for the critical PoCs: PoC-1 (SessionTracker and usage source), PoC-2 (polling interval and latency), PoC-4 (service type), PoC-7 (notification channel and expiry), PoC-8 (closed-app NFC). Every other dependency says "Verify in task X" and gives a fallback.
-- Decision gates still open (D2 validation, D10, D12, D17 final, D7 physical validation on API 36 only, the reconfirmation of DD1 to DD7, and D20 only if built) are listed in the Gates table. D9, the approved palette variants, the default theme, the limit ranges, the DD3 link window, D18, D23, D24 and A6 are closed and are implemented as decided. The D2 values are initial targets until PoC-1 and PoC-2 validate them. This plan closes no open decision and invents no PoC result. PoC-1, PoC-2, PoC-4 and PoC-7 are executed with provisional results (D2, D10, D12 and D17 stay open; D2 also depends on PoC-3); PoC-6 was executed in part on 9 November 2026 (real app, no service, provisional); PoC-8 is pending (the owner will run it in a later session with the tags in hand), and PoC-3 and PoC-5 are not executed.
+- Decision gates still open (D2 validation, D10, D12, D17 final, D7 physical validation on API 36 only, the reconfirmation of DD1 to DD7, and D20 only if built) are listed in the Gates table. D9, the approved palette variants, the default theme, the limit ranges, the DD3 link window, D18, D23, D24 and A6 are closed and are implemented as decided. The D2 values are initial targets until PoC-1 and PoC-2 validate them. This plan closes no open decision and invents no PoC result. PoC-1, PoC-2, PoC-4 and PoC-7 are executed with provisional results (D2, D10, D12 and D17 stay open; D2 also depends on PoC-3); PoC-6 was executed in part on 9 November 2026 (real app, no service, provisional); PoC-8 was executed on 14 November 2026 with the disposable probe (provisional, single device, phone case on), and PoC-3 and PoC-5 are not executed.
 - Values marked `[PENDING: ID]` in `requirements.md` are injected parameters and are never hard-coded in domain code.
 - Tasks marked "HOLD" (7.10 to 7.12, 8.12 to 8.16) come from the provisional PoC-4 and PoC-7 results. They are planned but are not integrated into the build before the owner reviews the visible increments (section "Visible increments").
 - Tasks marked `*` are optional. Properties 1 to 10, 14, 25, 26, 27 and 28 and the domain unit tests are required.
-- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`), plus 1.1 (PoC base project and `:demo-feed`, commit 3504158), 1.2 (PoC-1) and 1.3 (PoC-2), all done 7 November 2026 (1.2 and 1.3 executed on the reference device with provisional results; D2 stays open), plus 1.4 (PoC-4, commit dc5bdfa) and 1.5 (PoC-7, commit 5fc7a78), done 8 November 2026 (executed on the reference device; results provisional; D10, D12 and D17 stay open), plus the `:domain` tasks 4.1 to 4.29, 4.32, 4.33 and 4.34, done 8 November 2026 in commit d1c26e3 (88 JVM tests green, including Properties 1 to 14, 26 and 27; Property 25 and the bonus Properties 16 and 19 are also covered; see `docs/domain-api.md`). Nothing else is marked done as of 7 November: 4.31 (Property 21, only its zone part exists) stays pending, and `:app` items are marked as the visible increments deliver them. 4.30 (Property 20) was done on 9 November 2026 in Increment D (see "Visible increments"). Tasks 0.13 to 0.15 and 1.6 (PoC-8: tags arrived; probe built 12 Nov 2026; not executed) remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
+- Already done (`[x]`): only what exists on disk on 7 November 2026 (0.1 to 0.7), plus 0.8 (first commit, made on 7 November 2026 with the real date), 0.10 (private GitHub repository created by the owner), and 0.11 and 0.12 (remote connected and commit pushed, done 7 November 2026, verified with `git ls-remote`), plus 1.1 (PoC base project and `:demo-feed`, commit 3504158), 1.2 (PoC-1) and 1.3 (PoC-2), all done 7 November 2026 (1.2 and 1.3 executed on the reference device with provisional results; D2 stays open), plus 1.4 (PoC-4, commit dc5bdfa) and 1.5 (PoC-7, commit 5fc7a78), done 8 November 2026 (executed on the reference device; results provisional; D10, D12 and D17 stay open), plus the `:domain` tasks 4.1 to 4.29, 4.32, 4.33 and 4.34, done 8 November 2026 in commit d1c26e3 (88 JVM tests green, including Properties 1 to 14, 26 and 27; Property 25 and the bonus Properties 16 and 19 are also covered; see `docs/domain-api.md`). Nothing else is marked done as of 7 November: 4.31 (Property 21, only its zone part exists) stays pending, and `:app` items are marked as the visible increments deliver them. 4.30 (Property 20) was done on 9 November 2026 in Increment D (see "Visible increments"). 1.6 (PoC-8) was done on 14 November 2026 (executed with the disposable probe, provisional). Tasks 0.13 to 0.15 remain pending. GitHub CLI (`gh`) is not installed and is optional (0.9).
 - Each task carries `_Requirements: X.Y_` or an explicit justification (hackathon compliance, repository, documentation, video).
 
 ## Gates
@@ -146,7 +146,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Not covered here: PoC-3, PoC-5, PoC-6, PoC-9, PoC-10 (verified in tasks 5, 6, 7) and PoC-11 (optional research, not scheduled).
   - [x] 1.1 PoC base project, building `:demo-feed` first (MVP; `:demo-feed` is Demo infrastructure; done 7 Nov 2026, commit 3504158)
     - Observed environment (7 November 2026; observed, not guaranteed; record it in `poc-plan.md` as "PoC environment"): Android Studio AI-261.23567.138.2611.15646644 at `C:\Program Files\Android\Android Studio` with the bundled JBR OpenJDK 21.0.10; Android SDK at `%LOCALAPPDATA%\Android\Sdk` with platforms 34, 35, 36 and 36.1, build-tools up to 37.0.0 (35.0.0, 36.0.0, 36.1.0, 37.0.0), cmdline-tools, emulator, ndk, cmake and platform-tools (adb 37.0.0, at the SDK `platform-tools` directory). The reference device (Android 16, API 36) is connected and authorized in adb (7 November 2026). `java` and `adb` are not on PATH; `JAVA_HOME` and `ANDROID_HOME` are not set. The `run-domain-tests.ps1` hook script falls back to Android Studio's JBR when `JAVA_HOME` is unset. The Gradle project (AGP 9.1.1, Gradle 9.3.1, see `docs/build-environment.md`) was created by this task.
-    - Owner actions: (a) enable USB debugging and authorize this computer: done (7 November 2026); (b) inventory the NFC tags in hand, recording type and capacity (needed by 1.6; pending); (c) Gradle JDK: the bundled Java 21 JBR is used only if the chosen AGP officially supports it (AGP 9.x requires JDK 17 minimum). Set `JAVA_HOME` (for example to the JBR path) or run Gradle from Android Studio, and document the AGP, Gradle and JDK combination in `docs/build-environment.md`, created by this task.
+    - Owner actions: (a) enable USB debugging and authorize this computer: done (7 November 2026); (b) inventory the NFC tags in hand, recording type and capacity (needed by 1.6; done: inventory 12 Nov 2026, phone-reported values 14 Nov 2026); (c) Gradle JDK: the bundled Java 21 JBR is used only if the chosen AGP officially supports it (AGP 9.x requires JDK 17 minimum). Set `JAVA_HOME` (for example to the JBR path) or run Gradle from Android Studio, and document the AGP, Gradle and JDK combination in `docs/build-environment.md`, created by this task.
     - minSdk 29 is configured, but only API 36 is physically validated. Never claim API 29 compatibility without testing on an API 29 emulator or device.
     - Schedule: 8 November, before PoC-1 and PoC-2.
     - Steps: (1) create the Gradle project with its wrapper, the main module and the permanent `:demo-feed` app module (D24), plus the disposable PoC modules; (2) build `:demo-feed` and install it on the Motorola; (3) re-verify the device with `adb devices`, calling `adb` by its full path under the SDK `platform-tools` directory; it must appear as authorized before 1.2 to 1.6 start; (4) write `docs/build-environment.md`.
@@ -178,15 +178,17 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Importance levels, heads-up, Do Not Disturb, notifications turned off, expiry time, 160-character truncation, 2 s publication and 2 s options-screen targets. Feeds D17.
     - Fallback: the Invitation lives in the shade; the demo does not depend on heads-up.
     - _Requirements: 4.1, 7.1, 7.2, 7.3, 7.5, 7.11, 7.13_
-  - [ ] 1.6 PoC-8: NFC/NDEF (MVP)
-    - Status: PENDING (9 Nov 2026). The owner chose to run PoC-8 in a later session, with the tags in hand. Do not simulate its result (see "Visible increments": no physical NFC in increment F). The result sheet is prepared and NOT EXECUTED: `poc/results/poc-8-nfc.md`. It is one of the four conditions of the gate before Increment E.
-    - Update 12 Nov 2026: the disposable probe `poc/nfc-probe` (`com.fuga.poc.nfc`, only `android.permission.NFC`, no INTERNET) was built and installed on the phone; **PoC-8 was NOT executed**. The owner stopped before round 1 (no marker to number the tags) and continues at home on a later day. Round script: `poc/results/poc-8-nfc.md` section "Session script (next session)". Not marked done.
-    - Schedule: 10 November (moved; see the update above).
+  - [x] 1.6 PoC-8: NFC/NDEF (MVP; done 14 Nov 2026, provisional)
+    - Status: DONE 14 Nov 2026, **provisional**: executed by the owner with the disposable probe `poc/nfc-probe` (not FUGA), on the reference device, single device, one tag model, phone case on. FUGA's own NFC flow is still to be built in Increment F (task 9). Result sheet: `poc/results/poc-8-nfc.md`. Proposed verdict (to be approved by the owner): success criterion met. No decision is closed.
+    - Summary: the 45-byte message fits the 492 bytes reported; write median 134 ms, read median 26 ms; 2 of 10 coins refuse writes; clone accepted (CL5); closed and background reads work through the manifest `NDEF_DISCOVERED` filter with no chooser once a stale foreground-dispatch override was cleared (NFC off/on); Arrival message median 75 ms (max 1 101) in the probe. Not measured: lock screen, FUGA's NFC-off message, tap-to-intent, the phone without the case, registration wait time and maximum Spaces (stay `[PENDING: PoC-8]`).
+    - Findings carried to task 9 (sub-items 9.1 to 9.3, 9.6): reader mode only while visible, no foreground-dispatch override (D15-N1, Proposed); weak-read message; registration waiting state with cancel and timeout; verify-after-write in the same connection with a raw fallback; "try another tag".
+    - History: prepared 9 Nov 2026; probe built and installed 12 Nov 2026; the owner stopped before round 1 on 12 Nov (no marker to number the tags); executed 14 Nov 2026.
+    - Schedule: executed 14 November 2026.
     - Needs NFC tags in hand (the owner inventories type and capacity in the 1.1 owner actions first). Write, read, read with FUGA closed, several tags, wait times, maximum number of Spaces.
-    - Fallback: Arrival only with FUGA open (foreground dispatch) and an adapted demo.
+    - Fallback (kept as documented fallback): Arrival only with FUGA open (reader mode while visible) and an adapted demo.
     - _Requirements: 9.1, 9.7, 9.10, 9.13, 9.16_
   - [ ] 1.7 Decision gate, 11 November: D2, D10, D12, D17 and D7 (MVP)
-    - Runs on 11 November. PoC-1 and PoC-2 were executed on 7 November, and PoC-4 and PoC-7 on 8 November (all provisional). PoC-8 runs after the NFC tags arrive on 9 November.
+    - Runs on 11 November. PoC-1 and PoC-2 were executed on 7 November, and PoC-4 and PoC-7 on 8 November (all provisional). PoC-8 was executed on 14 November 2026 (provisional, probe).
     - Consolidate the results log in `poc-plan.md` section 4 (including the closed-app NFC result of PoC-8, recorded as evidence for 9.3). With the owner's explicit approval: validate the D2 initial targets (default Threshold 15 minutes, range 5 to 120 minutes, tolerance 30 seconds, screen off ends the Session, Demo_Mode Threshold 15 seconds) or adjust them to the PoC-1 and PoC-2 evidence; close D10 only after PoC-4 (no promise of automatic survival); confirm D12 with the PoC-4 data (the exemption is voluntary and explained first); set the final D17 value from PoC-7 (initial hypothesis: default importance, no sound, no vibration, no reliance on heads-up). D7: record that minSdk 29 is physically validated only on API 36 (Motorola Edge 60 Fusion); evaluate raising minSdk to 33 only if real incompatibilities appear; never claim full API 29 compatibility without a specific test. If a critical PoC failed, apply its fallback and review scope before task 2.
     - D2 evidence still depends on PoC-3 and PoC-4: the PoC-1 and PoC-2 results are provisional, so D2 is not closed at this gate unless those PoCs also support it.
     - Values stay initial targets or `[PENDING]` when evidence is missing; nothing is invented.
@@ -568,14 +570,18 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Increment: register a tag as a Space and record an Arrival on the Motorola.
   - Not to build: NFC as a security mechanism, storing the clear token, verifying activity.
   - [ ] 9.1 `NfcSpaceManager` and NDEF filter (MVP)
-    - Hardware and enabled-state detection. Blocked by PoC-8 for the closed-app filter. Fallback: foreground dispatch only.
+    - Hardware and enabled-state detection. Manifest `NDEF_DISCOVERED` filter with the own MIME type `application/vnd.fuga.space` for the closed and background app (PoC-8, provisional: worked on the reference device with no chooser; re-verify with FUGA's own flow in Increment F and record it). Fallback: open FUGA first.
+    - PoC-8 finding (a), D15-N1 (Proposed): in the foreground use reader mode only while an NFC screen is visible; never register a foreground-dispatch override (a stale override survived process death and Android 16 blocked the background launch until NFC was toggled off and on). Also refresh the NFC state on resume.
     - _Requirements: 3.6, 9.9, 9.13_
   - [ ] 9.2 Space registration (MVP)
-    - Write, read back, store the name and SHA-256 only; name 1 to 50 characters; wait time and maximum Spaces from PoC-8 (blocked by PoC-8 for the values).
-    - _Requirements: 9.1, 9.2, 9.3, 9.6, 9.7, 9.10, 9.15, 9.16_
+    - Write, verify in the same connection (raw `MifareUltralight` fallback when the read-back is stale), store the name and SHA-256 only; name 1 to 50 characters. Wait time and maximum Spaces stay `[PENDING: PoC-8]` (no value chosen; the owner decides; inject them as parameters).
+    - PoC-8 findings (d), (e), (f): an explicit "waiting for the tag" state with the Space name, a cancel action and a timeout `[PENDING]` (a cancelled or timed-out write must not write a tag tapped later); "not saved" on failure; one automatic retry; the write plus verify is the per-tag test, and a tag that refuses writes (2 of 10 did) leads to "try another tag".
+    - _Requirements: 9.1, 9.2, 9.3, 9.6, 9.7, 9.10, 9.15, 9.16, 9.19, 9.20_
   - [ ] 9.3 Arrival read (MVP)
-    - FUGA open: foreground dispatch. FUGA closed: per PoC-8 as closed in 1.7 (blocked by PoC-8). Fallback: open FUGA first and adapt the demo.
-    - _Requirements: 9.4, 9.5, 9.13_
+    - FUGA open: reader mode while visible (not foreground dispatch; D15-N1, Proposed). FUGA closed or in the background: the manifest `NDEF_DISCOVERED` filter (PoC-8, provisional; 1.7 records it as evidence for 9.13). Fallback: open FUGA first and adapt the demo.
+    - PoC-8 finding (c): an empty message after a slow read (above 500 ms in the probe) is a weak read: show "could not read, hold the phone still on the tag", never "invalid format"; the boundary is a parameter `[PENDING]`. A no-NDEF card is an invalid format ("this is not a FUGA Space tag").
+    - PoC-8 finding (g): mention in onboarding and in the Spaces help that the NFC position is the back of the phone near the camera, in contact.
+    - _Requirements: 9.4, 9.5, 9.13, 9.18_
   - [ ] 9.4 Spaces screen (MVP)
     - List, edit name, change Intention, delete (the confirmation says previous Arrivals are kept), NFC state text, proximity-only statement.
     - _Requirements: 3.6, 9.7, 9.8, 9.11, 9.14_
@@ -583,8 +589,8 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - `ArrivalLinker` exists in `:domain` (8 Nov 2026, covered by `NfcTest`); this task wires it to the repositories. Link rule per DD3 (closed): an Arrival within 60 minutes after the acceptance response is linked to the most recent accepted Invitation; a later Arrival is kept as an independent record. A6 behavior per 3.1 (after a Space is deleted its previous Arrivals stay, with time and "Space removed"). Neutral 2 s message with the Space name. An Arrival is never presented as proof of activity.
     - _Requirements: 7.7, 9.4, 9.8, 9.17, 10.16_
   - [ ] 9.6 Tests: Spaces and Arrivals (MVP)
-    - Payload parsing, unregistered token, invalid format, write failure saves nothing, Arrival without an Invitation, Space deletion keeps previous Arrivals (A6).
-    - _Requirements: 9.1, 9.4, 9.5, 9.6, 9.12_
+    - Payload parsing, unregistered token, invalid format, write failure saves nothing, Arrival without an Invitation, Space deletion keeps previous Arrivals (A6). From PoC-8: weak read is not an invalid format; cancel drops the pending write; verification failure after one retry saves nothing; the log and the database hold no token and no tag id (hash only, finding (h)). Device-only checks (NFC, closed-app opening, no chooser, lock screen) are done manually on the reference device and recorded.
+    - _Requirements: 9.1, 9.4, 9.5, 9.6, 9.12, 9.18, 9.19, 9.20_
   - [ ]* 9.7 Compose tests for Spaces
     - _Requirements: 9.11, 14.1_
 
@@ -807,7 +813,7 @@ The owner wants to see the app grow in visible steps on the Motorola. The order 
 - Any sample records for the History exist only in a debug build or a test, are marked as sample data, and never ship in `release` (task 11 forbids pre-loaded sample data in Demo_Mode).
 - Strings are externalized from the first screen (EN default, ES), no user-visible literals in code, neutral vocabulary (Intention, Invitation, Space, Arrival).
 - HOLD tasks (7.10 to 7.12, 7.5, 8.12 to 8.16, derived from PoC-4 and PoC-7) are not integrated into the build before the owner reviews these increments.
-- Not yet: 7-day statistics (14.3), AI of any kind, widget, selective encryption (14.1, 14.2). No PoC-8 (1.6) until the NFC tags arrive on 9 November 2026.
+- Not yet: 7-day statistics (14.3), AI of any kind, widget, selective encryption (14.1, 14.2). PoC-8 (1.6) was executed on 14 November 2026 with the probe; no physical NFC in FUGA until task 9.
 
 | Increment | Visible result on the device | Tasks (or part) | Fakes and limits | Status |
 |---|---|---|---|---|
@@ -815,12 +821,12 @@ The owner wants to see the app grow in visible steps on the Motorola. The order 
 | B. `:app` structure | App opens with System, Light and Dark themes, English and Spanish, main navigation, externalized strings and accessibility basics | 2.1, 2.2, 2.3, 2.4 (empty database and DataStore), 2.5, 2.7; from task 12: 12.1, 12.2, 12.3, 12.4, 12.5 (palette and contrast test), 12.7; accessibility basics of 14.x checked later in 13.2 and 13.3 | `Clock` real; no feature screens yet; 12.6 and 12.8 follow when the strings exist | Built and device-checked (automated) 8 Nov 2026; commits and progress confirmed by the owner on 9 Nov 2026. Device re-checked 9 Nov 2026 (HEAD `1e33bab`): navigation, theme, language, 200 % font and rotation pass; TalkBack was enabled and bound, but focus movement and spoken output are NOT verified by automation and need the owner; subjective legibility needs the owner. Not fully validated until the owner's TalkBack and legibility check (sheet: `docs/validation/increment-b-device.md`, section "9 Nov 2026 re-check"). Instrumented `NavigationTest`: 2/2 passed on the device (9 Nov 2026). Follow-up: bottom-bar labels ignore font scale above 1.0 to avoid mid-word wraps at 200 % in Spanish; the owner may prefer shorter labels. Done: 2.2, 2.3, 12.5. Partial: 2.1, 12.1, 12.3, 12.4, 12.7. Not started: 2.4, 2.5, 2.7, 12.2 |
 | C. Onboarding, permissions, Home | First launch, one screen per permission, permission states, Home with the "No active Intention" state and the "Detection stopped" state, and a button to set an Intention | 5.1, 5.2, 5.3, 5.4 (with a fake detection-status source), 5.6; part of 5.5 | Permission states are real (`PermissionChecker`); "Detection stopped" is shown because no service exists; the button opens increment D. 7.4, 7.10 to 7.12 stay on HOLD | Built and device-checked 8 Nov 2026 (sheet: `docs/validation/increment-c-device.md`). On 9 Nov 2026 the owner confirmed the commits and the progress from the report; Device re-checked 9 Nov 2026: full onboarding, skip, resume at the first unanswered step, real permission states, Detection stopped (never Active), No active intention, and the links to system settings: pass. Open low issue: one unexplained "restricted background" observation after `pm clear` (not reproduced). Still pending: TalkBack spoken output and onboarding at 200 % (owner); PoC-6 executed in part on 9 Nov 2026 (see 5.1). Instrumented `NavigationTest` 2/2 passed on the device. Done: 5.2, 5.6. Partial: 2.4 (DataStore only: onboarding and Theme_Mode; no Room), 2.5 (2 of 7 permissions), 5.1 (PoC-6 timings not measured), 5.3 (no Apps step; Intention create opens the placeholder), 5.4 (real detection reader with a never-written heartbeat; NoApps shown next to the detection state), 5.5 (not started). Also added in `:domain`: `DetectionStatusPolicy`, `HeartbeatStore`, Property 28 test |
 | D. Intentions | Create, archive, reactivate, delete with confirmation, at most 5 active, 80 visible characters (graphemes), persisted locally | 3.2 and 3.3 (Intention entity), 3.4 (`IntentionRepository`), 6.4, 6.6 (Intention part); optional 4.30 | Real Room; the domain `IntentionValidator` is used as is | Built and JVM-tested 9 Nov 2026 without the device (owner's work PC; the phone stays disconnected). `:domain:test` had 121 tests (11 new) and `:app:testDebugUnitTest` had 55 (36 new: Room 12, controller 13, Compose 11); after D19-N1 (12 Nov 2026) they have 136 and 56. All run on Robolectric. `assembleDebug` and `assembleDebugAndroidTest` compile. **Device-validated 9 Nov 2026** (sheet: `docs/validation/increment-d-device.md`): create, empty rejected, 81 characters refused and 80 accepted, 5 active and the sixth refused, archive, reactivate refused at 5 and allowed at 4, delete cancel and confirm, persistence after a real Recents swipe: pass. 200 % list: pass (the delete dialog at 200 % was not verified). Emoji input on the device not verified (domain tests cover surrogate pairs). TalkBack spoken output pending (owner). Instrumented `NavigationTest` 2/2 passed. Done: 2.4, 4.30. Partial: 3.2, 3.3, 3.4, 3.7, 6.4 (no edit, 5.5), 6.6, 6.8. **Intention EDIT (requirement 5.5) is NOT part of the completed Increment D**; it is a pending task (6.4, sub-item "Pending: Intention edit (5.5)"). Associations: the cleaner seam runs inside the transaction; the real cleaners come with E and F. **D19-N1 closed by the owner (10 Nov 2026), implemented and JVM-tested 12 Nov 2026** (sub-item of 6.4; `decisions.md` 4.12; graphemes). The owner checked the counter on the device on 12 Nov 2026 (thumbs-up, flag and family emoji accepted at 80, 81 refused; combining accent not typed, JVM only). Checkpoint: commit `8ee7f1f` (Increments B, C, D and PoC-6, pushed to origin/main on 9 Nov 2026). Status sheet: `docs/current-status.md` |
-| E. Observed apps | List of apps (simulated first), selection, per-app Threshold, optional preferred Intention | 6.1 (`FakeAppCatalog` first, real `<queries>` list afterwards), 6.2, 6.3, 3.4 (`ObservedAppRepository`), 6.6 (app part) | Simulated app list is labelled as such in debug; nothing is detected. 6.5 and PoC-9 wait for the real catalog | Not started. Gated: starts only after the four conditions in "Gate before Increment E" below the table (TalkBack reviewed, legibility reviewed, PoC-8 executed, D19-N1 defined) |
-| F. Spaces | Register and delete a Space, name validation, NFC state text | 9.4, the registration UI part of 9.2, 3.4 (`SpaceRepository`) | `FakeNfcSpaceManager` behind `NfcSpaceManager` (9.1); no physical NFC, no write, no read. 9.3, 9.5 and PoC-8 (1.6) wait for the tags | Pending |
+| E. Observed apps | List of apps (simulated first), selection, per-app Threshold, optional preferred Intention | 6.1 (`FakeAppCatalog` first, real `<queries>` list afterwards), 6.2, 6.3, 3.4 (`ObservedAppRepository`), 6.6 (app part) | Simulated app list is labelled as such in debug; nothing is detected. 6.5 and PoC-9 wait for the real catalog | Not started. Gated: starts only after the four conditions in "Gate before Increment E" below the table (TalkBack reviewed: pending; legibility reviewed: done; PoC-8 executed: done 14 Nov 2026; D19-N1 defined: closed) |
+| F. Spaces | Register and delete a Space, name validation, NFC state text | 9.4, the registration UI part of 9.2, 3.4 (`SpaceRepository`) | `FakeNfcSpaceManager` behind `NfcSpaceManager` (9.1); no physical NFC, no write, no read in this increment. PoC-8 (1.6) was executed on 14 Nov 2026 with the probe; its findings are listed in 9.1 to 9.3 and 9.6 (physical NFC in FUGA stays out of increment F) | Pending |
 | G. History | Empty state, simulated records, 90-day retention, manual delete-all with confirmation | 10.1, 10.2, 10.3, 10.4, 3.5 (History repositories), 3.6 (`RetentionJob`), 10.6 | Simulated records only in debug and marked as sample; real records come with task 8 | Pending |
 | H. Settings | Limits, quiet hours, Pause, language, theme, privacy text, demo mode | 8.7 (limits and Pause UI over `LimitsSettings.validate` and `LimitsPolicy`), 12.3 and 12.4 (language and theme), rest of 5.5 (privacy), 11.1 to 11.4 (demo-mode settings and indicator) | Demo mode changes only stored values and the indicator; no detection runs. Limits can never be turned off | Pending |
 
-**Gate before Increment E (owner rule, 9 Nov 2026).** Increment E starts only after all of these conditions are met. State on 12 Nov 2026: (a) the owner reviews TalkBack (B, C, D): **PENDING** (not reviewed on 12 Nov; TalkBack was never enabled in that session); (b) the owner reviews legibility (light and dark, normal font and 200 %): **DONE 12 Nov 2026 (owner)**, parts 1 to 4 of the manual review reported "all good" and "legible at 200 %"; (c) PoC-8 (1.6) executed: **PENDING** (probe built and installed 12 Nov 2026, not executed); (d) D19-N1: **CLOSED** (owner decision 10 Nov 2026, implemented 12 Nov 2026, counter checked on the device by the owner on 12 Nov 2026). Nothing from E is started. Files: owner checklist `docs/validation/manual-review-checklist.md`; visual review notes (record only, no UI change) `docs/validation/visual-review-notes.md`; PoC-8 sheet (prepared, NOT EXECUTED) `poc/results/poc-8-nfc.md`. Status: `docs/current-status.md`.
+**Gate before Increment E (owner rule, 9 Nov 2026).** Increment E starts only after all of these conditions are met. State on 14 Nov 2026: (a) the owner reviews TalkBack (B, C, D): **PENDING** (not reviewed; TalkBack was never enabled in the 12 Nov session and was not part of the 14 Nov session); (b) the owner reviews legibility (light and dark, normal font and 200 %): **DONE 12 Nov 2026 (owner)**, parts 1 to 4 of the manual review reported "all good" and "legible at 200 %"; (c) PoC-8 (1.6) executed: **DONE 14 Nov 2026** (provisional, probe, single device, phone case on; the owner still reviews its results before Increment E, see `docs/current-status.md`); (d) D19-N1: **CLOSED** (owner decision 10 Nov 2026, implemented 12 Nov 2026, counter checked on the device by the owner on 12 Nov 2026). Nothing from E is started. Files: owner checklist `docs/validation/manual-review-checklist.md`; visual review notes (record only, no UI change) `docs/validation/visual-review-notes.md`; PoC-8 sheet (executed 14 Nov 2026, provisional) `poc/results/poc-8-nfc.md`. Increment E is not started. Status: `docs/current-status.md`.
 
 **Device session of 9 Nov 2026 (restoration).** All original device settings were verified equal at the end: locale, theme, font scale, rotation, accessibility, permissions, battery whitelist, NFC off, lock untouched (tables in the Increment D sheet and in the PoC-6 sheet). Side effects: TalkBack was enabled and disabled once; the Android Accessibility Suite notification dialog was answered "No permitir"; the owner removed the screen lock and must set it again himself. PoC-8 (1.6) was not run; the owner chose a later session with the tags in hand.
 
@@ -891,7 +897,7 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 - Interpretation recorded: "Later" is a fixed 60-minute Pause; the 15 to 240 minute range applies to Person-chosen Pauses.
 - Open assumptions: the hook scripts live in `.kiro/hooks/scripts/`; the `domain-tests` hook needs a top-level `domain/` directory; `privacy-check` scans every `src/main`, including `:demo-feed`, which must stay free of `INTERNET`, URLs and secrets (a future online variant lives in `src/online`, excluded by path); the remote is https://github.com/camilo-atb/FUGA.git (private; connected and pushed on 7 November, verified with `git ls-remote`) and `gh` is optional and not installed; dates are estimates.
 - Decision gates are listed as tasks only to stop progress without approval.
-- Dependency graph (8 Nov 2026): completed tasks (1.4, 1.5 and the done 4.x tasks) are removed from the waves, as were 0.1 to 0.8 and 1.1 to 1.3 before; the empty waves were dropped and the wave ids renumbered to stay contiguous. New tasks 7.10 to 7.12 and 8.12 to 8.16 are placed after the tasks whose files they extend (7.2, 7.3, 8.2, 8.3). 7.4 moved one wave later because it consumes 7.10 to 7.12. The graph keeps technical order; the owner order of the visible increments is a separate overlay.
+- Dependency graph (14 Nov 2026): 1.6 (PoC-8) was done and removed from the waves; the wave ids were renumbered to stay contiguous (0 to 68). Earlier (8 Nov 2026): completed tasks (1.4, 1.5 and the done 4.x tasks) are removed from the waves, as were 0.1 to 0.8 and 1.1 to 1.3 before; the empty waves were dropped and the wave ids renumbered to stay contiguous. New tasks 7.10 to 7.12 and 8.12 to 8.16 are placed after the tasks whose files they extend (7.2, 7.3, 8.2, 8.3). 7.4 moved one wave later because it consumes 7.10 to 7.12. The graph keeps technical order; the owner order of the visible increments is a separate overlay.
 
 ## Task Dependency Graph
 
@@ -899,75 +905,74 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
 {
   "waves": [
     { "id": 0, "tasks": ["0.9", "0.13", "0.14", "0.15", "0.19"] },
-    { "id": 1, "tasks": ["1.6"] },
-    { "id": 2, "tasks": ["1.7"] },
-    { "id": 3, "tasks": ["1.8"] },
-    { "id": 4, "tasks": ["2.1"] },
-    { "id": 5, "tasks": ["2.2", "2.3", "2.4", "2.5"] },
-    { "id": 6, "tasks": ["0.16", "2.6", "2.7"] },
-    { "id": 7, "tasks": ["3.1"] },
-    { "id": 8, "tasks": ["3.2"] },
-    { "id": 9, "tasks": ["3.3", "3.4"] },
-    { "id": 10, "tasks": ["3.5", "3.6"] },
-    { "id": 11, "tasks": ["3.7", "3.8", "3.9"] },
-    { "id": 12, "tasks": ["4.30", "4.31"] },
-    { "id": 13, "tasks": ["5.1", "5.2"] },
-    { "id": 14, "tasks": ["5.3"] },
-    { "id": 15, "tasks": ["5.4"] },
-    { "id": 16, "tasks": ["5.5"] },
-    { "id": 17, "tasks": ["5.6", "5.7"] },
-    { "id": 18, "tasks": ["6.1", "6.4"] },
-    { "id": 19, "tasks": ["6.2"] },
-    { "id": 20, "tasks": ["6.3", "6.5"] },
-    { "id": 21, "tasks": ["6.6", "6.7", "6.8"] },
-    { "id": 22, "tasks": ["7.1", "7.2"] },
-    { "id": 23, "tasks": ["7.3"] },
-    { "id": 24, "tasks": ["7.5", "7.6", "7.7", "7.10", "7.11", "7.12"] },
-    { "id": 25, "tasks": ["7.4", "7.8", "7.9"] },
-    { "id": 26, "tasks": ["8.1"] },
-    { "id": 27, "tasks": ["8.2"] },
-    { "id": 28, "tasks": ["8.3", "8.12"] },
-    { "id": 29, "tasks": ["8.4", "8.5", "8.13"] },
-    { "id": 30, "tasks": ["8.6", "8.7", "8.16"] },
-    { "id": 31, "tasks": ["8.8", "8.14"] },
-    { "id": 32, "tasks": ["8.9", "8.10", "8.15"] },
-    { "id": 33, "tasks": ["9.1"] },
-    { "id": 34, "tasks": ["9.2"] },
-    { "id": 35, "tasks": ["9.3"] },
-    { "id": 36, "tasks": ["9.4"] },
-    { "id": 37, "tasks": ["9.5"] },
-    { "id": 38, "tasks": ["9.6", "9.7"] },
-    { "id": 39, "tasks": ["10.1"] },
-    { "id": 40, "tasks": ["10.2", "10.5"] },
-    { "id": 41, "tasks": ["10.3", "10.4"] },
-    { "id": 42, "tasks": ["10.6", "10.7"] },
-    { "id": 43, "tasks": ["11.1"] },
-    { "id": 44, "tasks": ["11.2", "11.3"] },
-    { "id": 45, "tasks": ["11.4"] },
-    { "id": 46, "tasks": ["11.5", "11.6"] },
-    { "id": 47, "tasks": ["12.1"] },
-    { "id": 48, "tasks": ["12.2", "12.3", "12.4", "12.5"] },
-    { "id": 49, "tasks": ["12.6", "12.7", "12.8", "12.9"] },
-    { "id": 50, "tasks": ["14.1", "14.3", "14.4"] },
-    { "id": 51, "tasks": ["14.2"] },
-    { "id": 52, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] },
-    { "id": 53, "tasks": ["13.9"] },
-    { "id": 54, "tasks": ["15.1", "15.2", "15.3"] },
-    { "id": 55, "tasks": ["15.4"] },
-    { "id": 56, "tasks": ["15.5"] },
-    { "id": 57, "tasks": ["16.1", "16.2", "16.3", "16.4", "16.5", "16.6", "16.7"] },
-    { "id": 58, "tasks": ["17.1"] },
-    { "id": 59, "tasks": ["17.2"] },
-    { "id": 60, "tasks": ["17.3"] },
-    { "id": 61, "tasks": ["17.4"] },
-    { "id": 62, "tasks": ["17.5"] },
-    { "id": 63, "tasks": ["16.8"] },
-    { "id": 64, "tasks": ["18.1"] },
-    { "id": 65, "tasks": ["0.17"] },
-    { "id": 66, "tasks": ["0.18"] },
-    { "id": 67, "tasks": ["18.2", "18.3"] },
-    { "id": 68, "tasks": ["18.4"] },
-    { "id": 69, "tasks": ["18.5"] }
+    { "id": 1, "tasks": ["1.7"] },
+    { "id": 2, "tasks": ["1.8"] },
+    { "id": 3, "tasks": ["2.1"] },
+    { "id": 4, "tasks": ["2.2", "2.3", "2.4", "2.5"] },
+    { "id": 5, "tasks": ["0.16", "2.6", "2.7"] },
+    { "id": 6, "tasks": ["3.1"] },
+    { "id": 7, "tasks": ["3.2"] },
+    { "id": 8, "tasks": ["3.3", "3.4"] },
+    { "id": 9, "tasks": ["3.5", "3.6"] },
+    { "id": 10, "tasks": ["3.7", "3.8", "3.9"] },
+    { "id": 11, "tasks": ["4.30", "4.31"] },
+    { "id": 12, "tasks": ["5.1", "5.2"] },
+    { "id": 13, "tasks": ["5.3"] },
+    { "id": 14, "tasks": ["5.4"] },
+    { "id": 15, "tasks": ["5.5"] },
+    { "id": 16, "tasks": ["5.6", "5.7"] },
+    { "id": 17, "tasks": ["6.1", "6.4"] },
+    { "id": 18, "tasks": ["6.2"] },
+    { "id": 19, "tasks": ["6.3", "6.5"] },
+    { "id": 20, "tasks": ["6.6", "6.7", "6.8"] },
+    { "id": 21, "tasks": ["7.1", "7.2"] },
+    { "id": 22, "tasks": ["7.3"] },
+    { "id": 23, "tasks": ["7.5", "7.6", "7.7", "7.10", "7.11", "7.12"] },
+    { "id": 24, "tasks": ["7.4", "7.8", "7.9"] },
+    { "id": 25, "tasks": ["8.1"] },
+    { "id": 26, "tasks": ["8.2"] },
+    { "id": 27, "tasks": ["8.3", "8.12"] },
+    { "id": 28, "tasks": ["8.4", "8.5", "8.13"] },
+    { "id": 29, "tasks": ["8.6", "8.7", "8.16"] },
+    { "id": 30, "tasks": ["8.8", "8.14"] },
+    { "id": 31, "tasks": ["8.9", "8.10", "8.15"] },
+    { "id": 32, "tasks": ["9.1"] },
+    { "id": 33, "tasks": ["9.2"] },
+    { "id": 34, "tasks": ["9.3"] },
+    { "id": 35, "tasks": ["9.4"] },
+    { "id": 36, "tasks": ["9.5"] },
+    { "id": 37, "tasks": ["9.6", "9.7"] },
+    { "id": 38, "tasks": ["10.1"] },
+    { "id": 39, "tasks": ["10.2", "10.5"] },
+    { "id": 40, "tasks": ["10.3", "10.4"] },
+    { "id": 41, "tasks": ["10.6", "10.7"] },
+    { "id": 42, "tasks": ["11.1"] },
+    { "id": 43, "tasks": ["11.2", "11.3"] },
+    { "id": 44, "tasks": ["11.4"] },
+    { "id": 45, "tasks": ["11.5", "11.6"] },
+    { "id": 46, "tasks": ["12.1"] },
+    { "id": 47, "tasks": ["12.2", "12.3", "12.4", "12.5"] },
+    { "id": 48, "tasks": ["12.6", "12.7", "12.8", "12.9"] },
+    { "id": 49, "tasks": ["14.1", "14.3", "14.4"] },
+    { "id": 50, "tasks": ["14.2"] },
+    { "id": 51, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] },
+    { "id": 52, "tasks": ["13.9"] },
+    { "id": 53, "tasks": ["15.1", "15.2", "15.3"] },
+    { "id": 54, "tasks": ["15.4"] },
+    { "id": 55, "tasks": ["15.5"] },
+    { "id": 56, "tasks": ["16.1", "16.2", "16.3", "16.4", "16.5", "16.6", "16.7"] },
+    { "id": 57, "tasks": ["17.1"] },
+    { "id": 58, "tasks": ["17.2"] },
+    { "id": 59, "tasks": ["17.3"] },
+    { "id": 60, "tasks": ["17.4"] },
+    { "id": 61, "tasks": ["17.5"] },
+    { "id": 62, "tasks": ["16.8"] },
+    { "id": 63, "tasks": ["18.1"] },
+    { "id": 64, "tasks": ["0.17"] },
+    { "id": 65, "tasks": ["0.18"] },
+    { "id": 66, "tasks": ["18.2", "18.3"] },
+    { "id": 67, "tasks": ["18.4"] },
+    { "id": 68, "tasks": ["18.5"] }
   ]
 }
 ```

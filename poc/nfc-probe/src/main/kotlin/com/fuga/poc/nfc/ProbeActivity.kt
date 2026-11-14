@@ -10,6 +10,7 @@ import android.nfc.NdefMessage
 import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
 import android.nfc.Tag
+import android.nfc.tech.MifareUltralight
 import android.nfc.tech.Ndef
 import android.nfc.tech.NdefFormatable
 import android.os.Build
@@ -75,20 +76,13 @@ class ProbeActivity : Activity() {
         val a = adapter
         if (a != null) {
             try {
-                val pi = PendingIntent.getActivity(
-                    this, 0,
-                    Intent(this, ProbeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("src", "fd"),
-                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
-                val ndefMime = IntentFilter(NfcAdapter.ACTION_NDEF_DISCOVERED).apply { addDataType(Codec.MIME) }
-                val ndefAny = IntentFilter(NfcAdapter.ACTION_NDEF_DISCOVERED).apply { addDataType("*/*") }
-                val tech = IntentFilter(NfcAdapter.ACTION_TECH_DISCOVERED)
-                val tagF = IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED)
-                val techLists = arrayOf(arrayOf(Ndef::class.java.name), arrayOf(NdefFormatable::class.java.name))
-                a.enableForegroundDispatch(this, pi, arrayOf(ndefMime, ndefAny, tech, tagF), techLists)
-                Store.log("fd_enabled")
+                val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
+                    NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V
+                val extras = Bundle().apply { putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 1000) }
+                a.enableReaderMode(this, { tag -> onReaderTag(tag) }, flags, extras)
+                Store.log("rm_enabled")
             } catch (e: Exception) {
-                Store.log("fd_error", "type" to e.javaClass.simpleName)
+                Store.log("rm_error", "type" to e.javaClass.simpleName)
             }
         }
         val f = IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED)
@@ -100,13 +94,33 @@ class ProbeActivity : Activity() {
     override fun onPause() {
         try { unregisterReceiver(stateReceiver) } catch (_: Exception) {}
         try {
-            adapter?.disableForegroundDispatch(this)
-            Store.log("fd_disabled")
+            adapter?.disableReaderMode(this)
+            Store.log("rm_disabled")
         } catch (e: Exception) {
-            Store.log("fd_error", "type" to e.javaClass.simpleName)
+            Store.log("rm_error", "type" to e.javaClass.simpleName)
         }
         super.onPause()
     }
+
+    /** Called on a binder thread by reader mode. Work is handed to [io]; no Activity lifecycle change happens. */
+    private fun onReaderTag(tag: Tag) {
+        val t0 = SystemClock.elapsedRealtime()
+        Store.log(
+            "tag_discovered", "source" to "reader_mode", "action" to "none",
+            "mime" to "none", "proc_age_ms" to procAge(), "nfc" to nfcState,
+        )
+        io.execute {
+            try {
+                processTag(tag, "reader_mode", t0)
+            } catch (e: Throwable) {
+                Store.log("error", "phase" to "process", "type" to e.javaClass.simpleName)
+                show("Error: ${e.javaClass.simpleName}", t0, "error")
+            }
+        }
+    }
+
+    private fun errMsg(e: Exception): String =
+        (e.message ?: "").replace(Regex("[\\t\\r\\n]"), " ").take(80)
 
     private fun procAge() = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()
 
@@ -281,6 +295,8 @@ class ProbeActivity : Activity() {
         }
     }
 
+    @Volatile private var attempts = 0
+
     private class WriteOut(val ok: Boolean, val phase: String, val writeMs: Long, val readMs: Long, val back: NdefMessage?)
 
     /** Write [msg], then reconnect and read back. Errors are logged by class name only. */
@@ -288,6 +304,9 @@ class ProbeActivity : Activity() {
         val bytes = msg.toByteArray().size
         var phase = "start"
         var writeMs = 0L
+        attempts = 0
+        var sameBack: NdefMessage? = null
+        var sameMs = 0L
         try {
             val ndef = Ndef.get(tag)
             if (ndef != null) {
@@ -298,13 +317,33 @@ class ProbeActivity : Activity() {
                     if (!ndef.isWritable) { Store.log("write", "ok" to false, "reason" to "read_only"); return WriteOut(false, "read_only", 0, 0, null) }
                     if (ndef.maxSize < bytes) { Store.log("write", "ok" to false, "reason" to "too_big", "need" to bytes, "max" to ndef.maxSize); return WriteOut(false, "too_big", 0, 0, null) }
                     phase = "write"
+                    val mfuTimeout = try { MifareUltralight.get(tag)?.timeout } catch (_: Exception) { null }
+                    Store.log("write_pre", "mfu_timeout" to (mfuTimeout ?: "n/a"), "connected" to ndef.isConnected)
                     val s = SystemClock.elapsedRealtime()
-                    ndef.writeNdefMessage(msg)
+                    attempts = 1
+                    try {
+                        ndef.writeNdefMessage(msg)
+                    } catch (e: java.io.IOException) {
+                        Store.log("write_retry", "after_ms" to (SystemClock.elapsedRealtime() - s), "type" to e.javaClass.simpleName, "msg" to errMsg(e))
+                        try { ndef.close() } catch (_: Exception) {}
+                        ndef.connect()
+                        attempts = 2
+                        ndef.writeNdefMessage(msg)
+                    }
                     writeMs = SystemClock.elapsedRealtime() - s
+                    // Read back inside the same open connection, before close.
+                    phase = "readback_same"
+                    val rs = SystemClock.elapsedRealtime()
+                    try {
+                        sameBack = ndef.ndefMessage
+                    } catch (e: Exception) {
+                        Store.log("error", "phase" to "readback_same", "type" to e.javaClass.simpleName)
+                    }
+                    sameMs = SystemClock.elapsedRealtime() - rs
                 } finally {
                     try { ndef.close() } catch (_: Exception) {}
                 }
-                Store.log("write", "ok" to true, "msg_bytes" to bytes, "max_size" to ndef.maxSize, "write_ms" to writeMs)
+                Store.log("write", "ok" to true, "msg_bytes" to bytes, "max_size" to ndef.maxSize, "write_ms" to writeMs, "attempts" to attempts)
             } else {
                 val f = NdefFormatable.get(tag)
                 if (f == null) { Store.log("write", "ok" to false, "reason" to "no_ndef_tech"); return WriteOut(false, "no_ndef_tech", 0, 0, null) }
@@ -316,24 +355,57 @@ class ProbeActivity : Activity() {
                 Store.log("write", "ok" to true, "via" to "format", "msg_bytes" to bytes, "write_ms" to writeMs)
             }
         } catch (e: Exception) {
-            Store.log("error", "phase" to phase, "type" to e.javaClass.simpleName, "msg_bytes" to bytes)
+            Store.log("error", "phase" to phase, "type" to e.javaClass.simpleName, "msg" to errMsg(e), "msg_bytes" to bytes, "attempts" to attempts)
             return WriteOut(false, phase + ":" + e.javaClass.simpleName, writeMs, 0, null)
         }
-        // Read back on a fresh connection.
-        val rb = Ndef.get(tag) ?: return WriteOut(false, "readback_unavailable_retap", writeMs, 0, null)
-        val s = SystemClock.elapsedRealtime()
+        val want = msg.toByteArray()
+        val sb = sameBack
+        if (sb != null && sb.toByteArray().contentEquals(want)) {
+            Store.log("readback", "readback_via" to "same_connection", "readback_ms" to sameMs, "match" to true)
+            return WriteOut(true, "ok", writeMs, sameMs, sb)
+        }
+        if (sb != null) Store.log("readback", "readback_via" to "same_connection", "readback_ms" to sameMs, "match" to false)
+        // Fallback: raw pages via MifareUltralight, used only for comparison.
+        val rs = SystemClock.elapsedRealtime()
+        val raw = readRawNdef(tag)
+        val rawMs = SystemClock.elapsedRealtime() - rs
+        val rawMsg = try { raw?.let { NdefMessage(it) } } catch (_: Exception) { null }
+        val rawOk = raw != null && raw.contentEquals(want)
+        Store.log("readback", "readback_via" to "raw_mfu", "readback_ms" to rawMs, "raw_ok" to rawOk)
+        if (rawOk && rawMsg != null) return WriteOut(true, "ok", writeMs, rawMs, rawMsg)
+        // Neither matched (or unavailable): return what we have; callers compare and report the mismatch.
+        return WriteOut(true, "ok", writeMs, if (sb != null) sameMs else rawMs, sb ?: rawMsg)
+    }
+
+    /** Reads the NDEF TLV message bytes from an Ultralight-family tag, or null. Never logs content. */
+    private fun readRawNdef(tag: Tag): ByteArray? {
+        val mfu = MifareUltralight.get(tag) ?: return null
         return try {
-            rb.connect()
-            try {
-                val back = rb.ndefMessage
-                val ms = SystemClock.elapsedRealtime() - s
-                WriteOut(true, "ok", writeMs, ms, back)
-            } finally {
-                try { rb.close() } catch (_: Exception) {}
+            mfu.connect()
+            val buf = java.io.ByteArrayOutputStream()
+            var page = 4
+            var need = -1 // total bytes needed from start of buffer (TLV header + message)
+            var hdr = 0
+            while (page <= 130) {
+                buf.write(mfu.readPages(page))
+                page += 4
+                val b = buf.toByteArray()
+                // Skip leading NULL TLVs (0x00) conservatively: expect 0x03 first.
+                if (b.isNotEmpty() && b[0] != 0x03.toByte()) return null
+                if (need < 0 && b.size >= 2) {
+                    val l = b[1].toInt() and 0xFF
+                    if (l == 0xFF) {
+                        if (b.size >= 4) { hdr = 4; need = 4 + (((b[2].toInt() and 0xFF) shl 8) or (b[3].toInt() and 0xFF)) }
+                    } else { hdr = 2; need = 2 + l }
+                }
+                if (need in 0..b.size) return b.copyOfRange(hdr, need)
             }
+            null
         } catch (e: Exception) {
-            Store.log("error", "phase" to "readback", "type" to e.javaClass.simpleName)
-            WriteOut(false, "readback:" + e.javaClass.simpleName, writeMs, 0, null)
+            Store.log("error", "phase" to "raw_mfu", "type" to e.javaClass.simpleName)
+            null
+        } finally {
+            try { mfu.close() } catch (_: Exception) {}
         }
     }
 
@@ -350,7 +422,7 @@ class ProbeActivity : Activity() {
         val backValue = if (w.ok) classify(w.back).first else null
         val match = backValue != null && backValue.contentEquals(value)
         Store.log(mode.lowercase(), "space" to name, "write_ok" to w.ok, "phase" to w.phase, "write_ms" to w.writeMs,
-            "readback_ms" to w.readMs, "readback_match" to match, "layout_matches_codec" to layoutOk, "hash8" to Codec.hashHex(value).take(8))
+            "attempts" to attempts, "readback_ms" to w.readMs, "readback_match" to match, "layout_matches_codec" to layoutOk, "hash8" to Codec.hashHex(value).take(8))
         if (match) {
             Store.putSpace(name, Codec.hashHex(value))
             show(if (mode == "REGISTER") "Space registered: $name" else "Space updated: $name", t0, mode + "_OK")

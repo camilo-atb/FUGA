@@ -1,4 +1,37 @@
-# Current status (12 November 2026)
+# Current status (14 November 2026)
+
+## Update 14 Nov 2026 (documentation only): PoC-8 executed
+
+- **PoC-8 executed on 14 Nov 2026 (provisional).** The owner ran it with the disposable probe `poc/nfc-probe` (not FUGA), on the reference device (Android 16), one tag model (10 coins), phone case on. Sheet: `poc/results/poc-8-nfc.md`. Proposed verdict (the owner decides): success criterion met. No decision was closed.
+- **Results.** The 45-byte message fits the 492 bytes the tags report (about 447 bytes remain). Write time median 134 ms, read time median 26 ms. Tags A and B were never confused (4 and 4 alternating reads). A rewrite replaces the stored hash. A cloned tag is accepted (CL5). Invalid formats (text, other MIME type, wrong length, empty, blank, a local transit card) are classified as invalid; an unregistered valid token is a separate result. The registry survived a restart and validation works in airplane mode. Arrival message, intent receipt to drawn: median 75 ms, max 1 101 ms (probe; 2 s target met; FUGA not measured).
+- **Defective tags.** 2 of the 10 coins (tags 2 and 7) read fine and refuse every write.
+- **Open app against closed app.** Open = reader mode. Background or closed (swiped from Recents) = the system opens the app through the manifest `NDEF_DISCOVERED` filter, with no chooser, token intact, also with another app in the foreground (cold start message 378 ms). Screen off: no read. Lock screen: not tested.
+- **The stale-override problem and its fix.** The first probe build used foreground dispatch. Its override stayed registered with the NFC service, survived the death of the process, and Android 16 blocked the background launch until the owner toggled NFC off and on. After that the manifest filter worked. The fix for FUGA is proposed as D15-N1 (reader mode only, no foreground dispatch; status Proposed, for the owner). Foreground dispatch also restarted polling during writes; reader mode fixed it.
+- **Other findings for FUGA.** A weak read at the edge of range returns an empty message slowly (above 500 ms) and must not be shown as "invalid format". The registration needs an explicit "waiting for the tag" state, a cancel action and a timeout (the probe had none: an armed write stayed pending about 4.9 minutes and still wrote). Verify the write in the same connection, with a raw fallback, and tell the person to try another tag when a coin refuses writes. NFC position: back of the phone near the camera, in contact (about 1 to 2 cm intermittent, 4 to 5 cm none, front none).
+- **Spec updates.** `requirements.md` (9.4, 9.13 provisional; 9.7 and 9.10 values still `[PENDING: PoC-8]`; new 9.18 to 9.20), `design.md` (NFC section and states), `decisions.md` (4.13, D15-N1 Proposed), `poc-plan.md` (PoC-8 results), `tasks.md` (1.6 done; findings added to 9.1 to 9.3 and 9.6).
+- **Not measured.** Lock screen; FUGA's own NFC-off message; tap-to-intent time; the phone without the case; a URL record; other tag models and devices; the registration wait time and the maximum number of Spaces (no values chosen).
+- **Device restored.** NFC off (turned off by the owner), airplane mode 0, font 1.0, night yes, rotation, accessibility, locale es-US, zen, low power, stay awake, screen-off timeout, lock (untouched), FUGA permissions and whitelist unchanged. Wi-Fi is on; its original state was not recorded because the owner toggled it himself. The probe is force-stopped and kept installed (registry: 4 Spaces, hashes only). No code in FUGA changed.
+
+### Gate before Increment E (state 14 Nov 2026)
+
+| Condition | State |
+|---|---|
+| (a) TalkBack review (B, C, D) | **Pending** (not reviewed) |
+| (b) Legibility review | **Done 12 Nov 2026 (owner)** |
+| (c) PoC-8 executed | **Done 14 Nov 2026** (provisional, probe; the owner still reviews the results) |
+| (d) D19-N1 | **Closed 12 Nov 2026** |
+
+Increment E is not started. D2, D10, D12 and D17 stay OPEN.
+
+### Next step
+
+1. TalkBack review (`docs/validation/manual-review-checklist.md` sections 1 to 3).
+2. The owner's review of the PoC-8 results, the TalkBack issues, the counter semantics (D19-N2) and the open/closed-app NFC differences (including D15-N1).
+3. Only then Increment E.
+
+The sections below are older; where they conflict with this update, this update wins.
+
+---
 
 ## Update 12 Nov 2026 (documentation only)
 
