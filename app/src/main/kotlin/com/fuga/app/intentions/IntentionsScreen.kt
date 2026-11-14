@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -120,6 +121,7 @@ fun IntentionsScreen(controller: IntentionsController, rules: TextRules = TextRu
 private fun CreateSection(state: IntentionsUiState, controller: IntentionsController, rules: TextRules, focus: FocusRequester) {
     val fieldNotice = state.notice?.takeIf { it.belongsToField }
     // Same domain function the validator uses (D19-N1): visible characters = extended grapheme clusters.
+    val errorMessage = fieldNotice?.let { noticeText(it, rules) }
     val count = remember(state.draft, rules) { IntentionValidator(rules).visibleLength(state.draft) }
 
     SectionHeading(stringResource(R.string.intentions_new_heading))
@@ -129,15 +131,22 @@ private fun CreateSection(state: IntentionsUiState, controller: IntentionsContro
         label = { Text(stringResource(R.string.intentions_field_label)) },
         // The counter is always visible; on a refusal the message replaces it and the typed text stays (5.3).
         supportingText = {
-            Text(
-                if (fieldNotice != null) noticeText(fieldNotice, rules)
-                else stringResource(R.string.intentions_counter, count, rules.intentionMaxGraphemes),
-            )
+            // Only the error is a live region, so the counter is not announced on every keystroke.
+            if (errorMessage != null) {
+                Text(errorMessage, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            } else {
+                Text(stringResource(R.string.intentions_counter, count, rules.intentionMaxGraphemes))
+            }
         },
-        isError = fieldNotice != null,
+        isError = errorMessage != null,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { controller.create() }),
-        modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag(INTENTION_FIELD_TAG),
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(focus)
+            .testTag(INTENTION_FIELD_TAG)
+            // Replaces the generic "invalid input" that the field announces by default.
+            .semantics { if (errorMessage != null) error(errorMessage) },
     )
     PrimaryAction(stringResource(R.string.intentions_save), controller::create)
 }

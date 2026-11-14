@@ -12,6 +12,14 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- D11: the launcher-app list (R1) needs only this MAIN/LAUNCHER query (no broad package-visibility permission). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".core.FugaApplication"
         android:allowBackup="false"

@@ -1,7 +1,11 @@
 package com.fuga.app.intentions
 
 import android.content.Context
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -93,6 +97,42 @@ class IntentionsScreenTest {
         rule.onNodeWithText(s(R.string.intentions_error_too_long, 80)).assertExists()
         rule.onNodeWithText(typed).assertExists()
         assertTrue(repo.items.isEmpty())
+    }
+
+    // F-TB-1: TalkBack must read the reason, not the generic "invalid input".
+    @Test
+    fun emptyTextSetsTheFieldSemanticsErrorToTheRequiredMessage() {
+        show(FakeIntentionRepository())
+        field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
+        field().performTextInput("   ")
+        save()
+        val message = s(R.string.intentions_error_required)
+        field().assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, message))
+        rule.onNode(
+            hasText(message) and SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
+        ).assertExists()
+    }
+
+    @Test
+    fun tooLongTextSetsTheFieldSemanticsErrorToTheTooLongMessage() {
+        show(FakeIntentionRepository())
+        field().performTextInput("c".repeat(81))
+        save()
+        val message = s(R.string.intentions_error_too_long, 80)
+        field().assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, message))
+        rule.onNode(
+            hasText(message) and SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
+        ).assertExists()
+    }
+
+    @Test
+    fun theCounterIsNotALiveRegionAndTheFieldHasNoErrorWhileTyping() {
+        show(FakeIntentionRepository())
+        field().performTextInput("Walk")
+        field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
+        rule.onNode(
+            hasText(s(R.string.intentions_counter, 4, 80)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion),
+        ).assertDoesNotExist()
     }
 
     @Test

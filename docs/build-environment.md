@@ -1,4 +1,4 @@
-﻿# Build environment (task 1.1)
+# Build environment (task 1.1)
 
 Observed on 7 November 2026. Values marked "observed" were read from the machine; values marked "official" come from the Android developer pages listed under Sources.
 
@@ -126,6 +126,9 @@ Versions read from Maven metadata on this date (`repo1.maven.org` for KSP and Ro
 | `androidx.test:core` (tests only) | 1.7.0 | `ApplicationProvider` in Robolectric tests. |
 | `kotlinx-coroutines-test` (tests only) | 1.10.2 | Same version as the existing coroutines dependency. |
 | Compose `ui-test-junit4` (unit tests) | from the Compose BOM | Robolectric Compose tests (it was already used for androidTest). |
+
+
+No new dependency in Increment E. `androidx.room:room-testing` 2.8.5 (`MigrationTestHelper`) was tried on 14 Nov 2026 and not kept: on Robolectric the unit-test source set cannot see the exported schema JSON as assets, and adding the schemas to the main assets would ship them in the APK. The migration test uses a real SQLite database instead (see `MigrationTest`).
 
 `testOptions.unitTests.isIncludeAndroidResources = true` was added for Robolectric. The merged debug manifest keeps exactly the same permissions as in Increment C.
 

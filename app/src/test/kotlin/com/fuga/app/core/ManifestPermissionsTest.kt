@@ -23,4 +23,12 @@ class ManifestPermissionsTest {
         assertFalse(manifest.contains("android.permission.INTERNET"))
         assertEquals(true, manifest.contains("""android:allowBackup="false""""))
     }
+
+    @Test
+    fun declaresOnlyTheLauncherQueryOfD11AndNeverQueryAllPackages() {
+        assertFalse(manifest.contains("QUERY_ALL_PACKAGES"))
+        val queries = Regex("""<queries>(.*?)</queries>""", RegexOption.DOT_MATCHES_ALL).find(manifest)?.groupValues?.get(1) ?: error("no <queries>")
+        assertEquals(true, queries.contains("android.intent.action.MAIN") && queries.contains("android.intent.category.LAUNCHER"))
+        assertEquals(false, queries.contains("<package") || queries.contains("<provider"))
+    }
 }

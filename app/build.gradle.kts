@@ -25,6 +25,8 @@ android {
         unitTests.all {
             it.useJUnitPlatform()
             it.systemProperty("app.res.dir", layout.projectDirectory.dir("src/main/res").asFile.absolutePath)
+            // Migration test: the committed Room schemas (task 3.3).
+            it.systemProperty("app.schema.dir", layout.projectDirectory.dir("schemas").asFile.absolutePath)
         }
     }
 
@@ -54,6 +56,7 @@ kotlin {
 room {
     schemaDirectory("$projectDir/schemas")
 }
+
 
 dependencies {
     implementation(project(":domain"))

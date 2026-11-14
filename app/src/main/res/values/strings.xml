@@ -21,7 +21,7 @@
     <!-- Placeholder sentences: what each screen will hold -->
     <string name="body_home">Here is how things stand right now.</string>
     <string name="body_intentions">A few words about what you would like to get back to. FUGA keeps them only on this phone.</string>
-    <string name="body_observed_apps">The apps you choose to observe will appear here.</string>
+    <string name="body_observed_apps">Choose the apps FUGA pays attention to. Each one has its own Threshold.</string>
     <string name="body_spaces">Your spaces will appear here.</string>
     <string name="body_history">A neutral record of recent days will appear here.</string>
     <string name="body_settings">Limits, quiet hours and privacy information will appear here.</string>
@@ -148,4 +148,31 @@
     <string name="intentions_error_limit_create" tools:ignore="PluralsCandidate">You already have %1$d active Intentions. Archive or delete one to add another.</string>
     <string name="intentions_error_limit_reactivate" tools:ignore="PluralsCandidate">You already have %1$d active Intentions. Archive or delete another one before reactivating this one.</string>
     <string name="intentions_error_not_completed">The operation was not completed. Nothing was changed.</string>
+    <string name="apps_simulated_label">Simulated list</string>
+    <string name="apps_simulated_body">These apps are examples. They are not the apps installed on your phone.</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="apps_load_failed_title">The apps could not be listed</string>
+    <string name="apps_load_failed_body">Nothing was changed. You can try again.</string>
+    <string name="apps_retry">Try again</string>
+    <string name="apps_empty_title">No apps available</string>
+    <string name="apps_empty_body">No installed app with a launcher was found, so there is nothing to select.</string>
+    <string name="apps_list_heading">Installed apps</string>
+    <string name="apps_state_selected">Observed</string>
+    <string name="apps_state_unselected">Not observed</string>
+    <string name="apps_select_cd">Observe %1$s</string>
+    <string name="apps_threshold_label">Threshold in minutes</string>
+    <string name="apps_threshold_help" tools:ignore="PluralsCandidate">Time in a row in this app before FUGA may offer an Invitation. From %1$d to %2$d minutes.</string>
+    <string name="apps_threshold_field_cd">Threshold in minutes for %1$s</string>
+    <string name="apps_threshold_save">Set Threshold</string>
+    <string name="apps_threshold_save_cd">Set the Threshold for %1$s</string>
+    <string name="apps_threshold_error" tools:ignore="PluralsCandidate">The Threshold must be a whole number from %1$d to %2$d minutes. The previous one is kept.</string>
+    <string name="apps_threshold_saved">Threshold saved.</string>
+    <string name="apps_selection_not_saved">The selection could not be saved. The list shows the last saved selection.</string>
+    <string name="apps_not_completed">That could not be completed. Nothing was changed.</string>
+    <string name="apps_intention_not_active">That Intention is not active, so it cannot be linked.</string>
+    <string name="apps_pref_heading">Preferred Intention</string>
+    <string name="apps_pref_none">None</string>
+    <string name="apps_pref_none_cd">No preferred Intention for %1$s</string>
+    <string name="apps_pref_option_cd">Preferred Intention for %1$s: %2$s</string>
+    <string name="apps_pref_no_active">You have no active Intentions to link.</string>
 </resources>

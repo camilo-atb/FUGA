@@ -1,0 +1,116 @@
+package com.fuga.app.data.db
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * Migration test (task 3.3, 13.8). `MigrationTestHelper` (room-testing) was tried and dropped: on Robolectric the unit-test
+ * source set cannot see the exported schema JSON as assets, and putting the schemas in the main assets would ship them in
+ * the APK. Equivalent test with a real SQLite database:
+ *
+ * 1. a version 1 database is built from the committed `1.json` (its `createSql`, `setupQueries`, `identityHash`, and
+ *    `PRAGMA user_version = 1`), with Intentions in it;
+ * 2. the real Room database is opened on it with the real [FugaDatabase.ALL_MIGRATIONS] and no destructive fallback.
+ *    Room runs the migration and then validates the resulting tables, columns, foreign keys and indices against the
+ *    version 2 schema compiled into the app (the one exported as `2.json`), so a wrong migration fails here.
+ */
+@RunWith(AndroidJUnit4::class)
+class MigrationTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val name = "migration-test.db"
+
+    private val schemaDir = File(System.getProperty("app.schema.dir") ?: error("app.schema.dir not set"))
+        .resolve("com.fuga.app.data.db.FugaDatabase")
+
+    @Before
+    fun clean() {
+        context.deleteDatabase(name)
+    }
+
+    @After
+    fun cleanUp() {
+        context.deleteDatabase(name)
+    }
+
+    /** Creates the version 1 file exactly as Room version 1 did (tables, master table with the identity hash). */
+    private fun createVersion1(vararg insertSql: String) {
+        val db = context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null)
+        try {
+            val schema = JSONObject(File(schemaDir, "1.json").readText(Charsets.UTF_8)).getJSONObject("database")
+            assertEquals(1, schema.getInt("version"))
+            val entities = schema.getJSONArray("entities")
+            for (i in 0 until entities.length()) {
+                val e = entities.getJSONObject(i)
+                db.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", e.getString("tableName")))
+            }
+            val setup = schema.getJSONArray("setupQueries")
+            for (i in 0 until setup.length()) {
+                db.execSQL(setup.getString(i))
+            }
+            insertSql.forEach { db.execSQL(it) }
+            db.version = 1
+        } finally {
+            db.close()
+        }
+    }
+
+    private fun room() = Room.databaseBuilder(context, FugaDatabase::class.java, name)
+        .addMigrations(*FugaDatabase.ALL_MIGRATIONS)
+        .build()
+
+    @Test
+    fun exportedSchemasForVersion1And2ExistAndMigrationCoversThem() {
+        assertTrue(File(schemaDir, "1.json").isFile)
+        assertTrue(File(schemaDir, "2.json").isFile)
+        assertEquals(listOf(1 to 2), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+    }
+
+    @Test
+    fun migrating1To2KeepsTheIntentionsAndAddsAnEmptyValidObservedAppTable() = runBlocking {
+        createVersion1(
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO intention (id, text, is_active) VALUES (2, 'Walk', 0)",
+        )
+        val db = room()
+        try {
+            val all = db.intentions().observeAll().first()
+            assertEquals(listOf(1L, 2L), all.map { it.id })
+            assertEquals(listOf("Read a chapter", "Walk"), all.map { it.text })
+            assertEquals(listOf(true, false), all.map { it.isActive })
+            assertTrue(db.observedApps().observeAll().first().isEmpty())
+            // The new table works with its foreign key: an app can point at an existing Intention, and deleting it clears the link.
+            db.observedApps().insertIfAbsent(ObservedAppEntity("a.one", "One", 15, 1))
+            assertEquals(1L, db.observedApps().byPackage("a.one")!!.preferredIntentionId)
+            db.intentions().delete(1)
+            assertEquals(null, db.observedApps().byPackage("a.one")!!.preferredIntentionId)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun aVersion1DatabaseWithoutDataMigratesToo() = runBlocking {
+        createVersion1()
+        val db = room()
+        try {
+            assertTrue(db.intentions().observeAll().first().isEmpty())
+            assertFalse(db.observedApps().observeAll().first().any())
+        } finally {
+            db.close()
+        }
+    }
+}

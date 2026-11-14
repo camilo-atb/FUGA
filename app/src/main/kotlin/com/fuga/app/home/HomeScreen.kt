@@ -25,7 +25,7 @@ import com.fuga.app.platform.permissions.SystemSettings
 
 /**
  * Home (R3, 4.35). Everything shown comes from the real states through the pure [HomeStateReducer]:
- * real permissions, the real (empty) Intention and app counts, and the detection state derived from a heartbeat
+ * real permissions, the real Intention and Observed_App counts, and the detection state derived from a heartbeat
  * that nothing writes yet. There is no start button because there is no service to start.
  */
 @Composable
@@ -41,14 +41,14 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     val notices = HomeStateReducer.reduce(
         HomeInputs(
             permissions = permissions,
-            observedAppCount = apps,
+            observedAppCount = apps ?: 0,
             activeIntentionCount = intentions ?: 0,
             detection = detection,
             onboardingPending = !progress.isComplete(),
         ),
     ).filterNot { notice ->
         // While the stored count is not known yet (first read or a read error), do not claim there is none.
-        notice == HomeNotice.NoIntention && intentions == null
+        (notice == HomeNotice.NoIntention && intentions == null) || (notice == HomeNotice.NoApps && apps == null)
     }
 
     fun open(target: SettingsTarget) {

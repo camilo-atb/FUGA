@@ -1,5 +1,13 @@
 # Current status (14 November 2026)
 
+## Update 14 Nov 2026 (Increment E built, not committed): Observed apps
+
+- **Visible:** the Apps tab lists the real launcher apps (`<queries>`, 114 on the reference device), each with name, icon and a text state; select or deselect, a Threshold per selected app (default 15, range 5 to 120, both PROVISIONAL and injected), and an optional preferred Intention (only active ones, or none). Home's "No apps selected" notice follows the real selection. Nothing is detected: Home still says detection is stopped.
+- **Data:** Room version 2 with an `observed_app` table and an explicit `Migration(1, 2)`; archiving or deleting an Intention clears the preferred Intention of every app in the same transaction. The upgrade ran on the real device and kept the existing Intention.
+- **Catalog:** the APK uses the real `PackageManagerAppCatalog`. The simulated list (`FakeAppCatalog`) exists only in tests. PoC-9 (missing apps, uninstall speed) and uninstall reconciliation (1.9) are still open.
+- **Tests:** `:domain:test` 148, `:app:testDebugUnitTest` 97, `assembleDebug` and `lintDebug` green (2 warnings, both older). Device sheet: `docs/validation/increment-e-device.md`.
+- **Owner checks pending:** TalkBack on the Apps screen (toggles, Threshold error, radio group), 200 % font and rotation there, and the F-TB-1 re-check on Intentions (fixed in code 14 Nov).
+- **Gate for F:** Increment F (Spaces) may start after the owner reviews E and commits it.
 ## Update 14 Nov 2026 (documentation only): TalkBack review done, gate met
 
 - **TalkBack review done by the owner on 14 Nov 2026** (reference device). Parts 1 (onboarding) and 2 (Home, bar, Settings): reviewed, all good reported; per-element swipe navigation was not confirmed at that time (the owner later said he was not sure he had navigated by swiping). Re-checked by swiping right and confirmed: (a) Home, starting from the bottom bar: bar buttons, then the "Inicio" heading, then FUGA, the gear "Abrir ajustes, botón", the heading and each card with its button, nothing skipped; (b) the delete dialog: title, text, "Cancelar, botón", "Eliminar, botón". Intentions: Archive and Delete are announced with the Intention's name. Not checked: Settings radio state by swipe, the "Intención guardada." announcement, the counter announcement. No legibility or visual issues reported.

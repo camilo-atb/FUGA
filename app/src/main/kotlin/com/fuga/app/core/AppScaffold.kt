@@ -28,6 +28,7 @@ import com.fuga.app.R
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.home.HomeScreen
 import com.fuga.app.intentions.IntentionsScreen
+import com.fuga.app.observedapps.ObservedAppsScreen
 import com.fuga.app.settings.AppearanceSettings
 
 /** Top bar (app name, Settings), bottom navigation bar and the route skeleton. */
@@ -95,7 +96,10 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
             composable(Destination.Intentions.route) {
                 IntentionsScreen(container.intentionsController)
             }
-            val placeholders = setOf(Destination.Settings, Destination.Home, Destination.Intentions)
+            composable(Destination.ObservedApps.route) {
+                ObservedAppsScreen(container.observedAppsController)
+            }
+            val placeholders = setOf(Destination.Settings, Destination.Home, Destination.Intentions, Destination.ObservedApps)
             Destination.entries.filter { it !in placeholders }.forEach { destination ->
                 composable(destination.route) { PlaceholderScreen(destination.title, destination.body) }
             }

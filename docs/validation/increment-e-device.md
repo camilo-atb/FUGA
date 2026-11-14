@@ -1,0 +1,52 @@
+# Increment E, device validation (14 November 2026)
+
+Facts only. Device: Motorola Edge 60 Fusion, Android 16 (API 36), locale es-US, connected by adb. Build: debug APK of the working tree after Increment E (not committed). Method: `adb install -r` without clearing data, then uiautomator dumps and taps; the database was read with `run-as` (debug build) to confirm what was saved. No screenshots were taken. No device setting was changed; only FUGA's own data (see "Changes to FUGA data").
+
+## Catalog used by the APK
+
+The real `PackageManagerAppCatalog` (MAIN/LAUNCHER query covered by `<queries>`, D11). The simulated `FakeAppCatalog` exists only in the unit tests; the APK never shows the "Simulated list" label because it never uses the simulated list.
+
+## Manifest evidence (aapt2 on the debug APK)
+
+- `uses-permission`: `PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS` only (plus the AndroidX-generated `com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which was already there). No `INTERNET`, no `QUERY_ALL_PACKAGES`.
+- `<queries>` with one `<intent>`: action `android.intent.action.MAIN`, category `android.intent.category.LAUNCHER`. No `<package>` or `<provider>` entries.
+- `.kiro/hooks/scripts/check-privacy.ps1`: `privacy-check: OK.`
+
+## Database migration 1 to 2 on the real device
+
+| Step | Result |
+|---|---|
+| Before installing: Intentions screen of the installed (version 1) build | 1 active Intention (`Activas (1 de 5)`), listed by name |
+| `adb install -r` (no data cleared) | `Success` |
+| App opens after the upgrade | Yes. No crash. `logcat` has no `FATAL EXCEPTION` for `com.fuga.app` (the FATAL entries present belong to uiautomator itself, started twice at once, and to an older PoC process) |
+| Intentions screen after the upgrade | Same 1 active Intention, same text |
+| Database after the walk (read with `run-as` and `sqlite3` from Python) | `user_version` 2; table `observed_app` exists; the Intention row is intact |
+
+Result: the migration ran on the real device without losing the Intention. The app showed the onboarding welcome screen both before and after the install (onboarding is not complete on this device); it was left with "Configurar más tarde" (FUGA's own flow).
+
+## Walk of the Apps screen (real list)
+
+| Check | Result |
+|---|---|
+| List shown | Yes. 114 launcher apps expected (`cmd package query-activities` for MAIN/LAUNCHER gave 115 packages, minus FUGA itself). The screen listed them by label, sorted ignoring case, each with "No observada" as text. Not counted one by one on screen |
+| Select `Feed de demostración` (own `:demo-feed`) | Row shows "Observada"; Threshold field appears with 15; the help text says "De 5 a 120 minutos" |
+| Threshold 4, "Guardar umbral" | Refused. Message: "El umbral debe ser un número entero de 5 a 120 minutos. Se mantiene el anterior." The field keeps 4 |
+| Threshold 20, "Guardar umbral" | Accepted; the error disappears |
+| Restart (force-stop, reopen) | The Threshold field shows 20 after restart |
+| Preferred Intention | The picker offered "Ninguna" and the one active Intention. After the tap, the database held `preferred_intention_id` = that Intention's id and `threshold_minutes` = 20 |
+| Deselect | Row shows no Threshold field or picker; the database `observed_app` table has 0 rows; the Intention is still there |
+| Home | With the app selected there was no "Ninguna app seleccionada" notice. After deselecting, the notice and "Elegir apps" were shown again. Detection stays "inactiva/detenida": no service exists in this increment |
+
+Limits of these checks:
+
+- uiautomator reports the Compose controls (toggle rows, buttons, radio rows) as plain views with `checkable`/`clickable`/`checked` false, also the existing Intentions buttons from Increment D. The selected state of the toggles and radios was therefore confirmed through the database and the visible state text ("Observada"), not through the accessibility attributes.
+- The semantics of the controls (field error text, live regions, toggle and radio states, 48 dp height) are covered by the Robolectric Compose tests, not by this device walk.
+- TalkBack spoken output, 200 % font and rotation on the new screen: not verified on the device. The owner's TalkBack re-check also covers the new Threshold field error (same pattern as F-TB-1).
+- Icons: loaded in memory. Whether every row shows an icon was not inspected (no screenshots of third-party apps).
+- Uninstall reflection (1.9, PoC-9) was not tested.
+
+## Changes to FUGA data on the device
+
+- The test app `Feed de demostración` was selected, changed and deselected; the `observed_app` table ended empty.
+- "Configurar más tarde" was tapped twice on the onboarding welcome screen (the app opens on it while onboarding is not complete). No other FUGA setting changed.
+- Not changed: locale, font scale, night mode, rotation, accessibility services, NFC (original state in `scratch/restore-14nov.txt`).

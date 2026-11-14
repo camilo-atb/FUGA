@@ -8,10 +8,14 @@ import com.fuga.app.core.theme.ThemeModeHolder
 import app.fuga.domain.onboarding.OnboardingStep
 import app.fuga.domain.onboarding.StepResult
 import com.fuga.app.data.db.FugaDatabase
-import com.fuga.app.data.repo.EmptyObservedAppRepository
 import com.fuga.app.data.repo.IntentionRepository
 import com.fuga.app.data.repo.ObservedAppRepository
 import com.fuga.app.data.repo.RoomIntentionRepository
+import com.fuga.app.data.repo.RoomObservedAppRepository
+import com.fuga.app.data.repo.observedAppAssociationCleaner
+import com.fuga.app.observedapps.ObservedAppsController
+import com.fuga.app.platform.catalog.AppCatalog
+import com.fuga.app.platform.catalog.PackageManagerAppCatalog
 import com.fuga.app.data.settings.SettingsStore
 import com.fuga.app.intentions.IntentionsController
 import com.fuga.app.onboarding.OnboardingController
@@ -61,12 +65,20 @@ class AppContainer(context: Context) {
     /** Room database (private app storage, 5.8). Opened lazily by Room on the first query, off the main thread. */
     private val database: FugaDatabase = FugaDatabase.build(context)
 
-    // Increment D: Intentions are persisted in Room. No association cleaners yet: no table references an
-    // Intention until Increments E (Observed_Apps) and F (Spaces).
-    val intentions: IntentionRepository = RoomIntentionRepository(database, scope)
+    // Intentions are persisted in Room (Increment D). Archive and delete clear the Observed_App preferred Intention
+    // in the same transaction (Increment E, 1.10); the Space cleaner joins in Increment F.
+    val intentions: IntentionRepository =
+        RoomIntentionRepository(database, scope, cleaners = listOf(observedAppAssociationCleaner(database)))
 
-    // Truthful empty stand-in until Increment E brings storage (no sample data).
-    val observedApps: ObservedAppRepository = EmptyObservedAppRepository()
+    /** Observed_Apps persisted in Room (Increment E). */
+    val observedApps: ObservedAppRepository = RoomObservedAppRepository(database, scope)
+
+    /** The real launcher-app list through `<queries>` (D11). Never the simulated one. */
+    val appCatalog: AppCatalog = PackageManagerAppCatalog(context)
+
+    val observedAppsController: ObservedAppsController by lazy {
+        ObservedAppsController(appCatalog, observedApps, intentions, scope)
+    }
 
     val onboarding = OnboardingController(settings, scope, initial.progress, initial.onboardingDone)
 
