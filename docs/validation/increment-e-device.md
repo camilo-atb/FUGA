@@ -50,3 +50,29 @@ Limits of these checks:
 - The test app `Feed de demostración` was selected, changed and deselected; the `observed_app` table ended empty.
 - "Configurar más tarde" was tapped twice on the onboarding welcome screen (the app opens on it while onboarding is not complete). No other FUGA setting changed.
 - Not changed: locale, font scale, night mode, rotation, accessibility services, NFC (original state in `scratch/restore-14nov.txt`).
+
+## 14 Nov 2026, second session (re-check with the current APK)
+
+Facts only. The APK was built from the working tree = 91776bd plus the language fix described in `docs/validation/language-change-flicker.md`. Device: reference device, Android 16.
+
+Results (measured):
+
+- Apps screen: Spanish and English text seen on screenshots of Apps, Home, Intentions, Settings, Spaces and History. Dark and light themes seen.
+- Threshold: 4 was refused with "El umbral debe ser un número entero de 5 a 120 minutos. Se mantiene el anterior." shown under the field (red outline). 20 was accepted and the error disappeared.
+- Select and deselect of the own `Feed de demostración` demo feed worked. After deselect, `observed_app` had 0 rows (the Intention was untouched, count 1).
+- Preferred Intention: the radio group showed "Ninguna" and the one active Intention. Choosing it stored `preferred_intention_id` (database read, user_version 2).
+- Persistence: after `am force-stop` and reopen, the database still held Threshold 20 and the preferred Intention. The screen showed 20 and the radio selected.
+- 200 % font (font_scale 2.0), portrait: the Apps card with the selected app is readable, the name wraps to two lines, and the field, helper text, button and radio group fit with no clipping. The bottom bar labels stay capped.
+- Rotation to landscape with 200 % font: the Apps screen stays on Apps, but the content area is almost gone. The top bar and the bottom bar take most of the height, and only the heading and the intro text fit above the bottom bar. Scrolling of the list in that state was NOT tested. Logged as usability finding V-1 (see `docs/visual-evaluation-14nov.md`). Landscape at font 1.0 was not checked.
+- Empty state of the Apps list (no launcher apps) cannot be produced on the device. It is covered only by the Robolectric tests. The Home "no apps" notice was already walked on 14 Nov (first session).
+
+Not executed:
+
+- TalkBack spoken output on the Apps screen (toggle state, Threshold error announcement, radio group). Spoken output cannot be captured by adb, so this stays with the owner.
+- Compose androidTest on the device, PoC-9, uninstall reconciliation.
+
+Therefore Increment E is NOT declared fully validated.
+
+Device restored: font_scale 1.0, accelerometer_rotation 0, user_rotation 0, locale system (app locales empty), theme System, TalkBack untouched (accessibility null), observed_app 0 rows. Not changed: NFC, airplane mode, zen, lock.
+
+Build and tests at this point: `:domain` 148, `:app` 99 (two new tests in `LanguageChangeTest`), 0 failures, `assembleDebug` and `lintDebug` green.

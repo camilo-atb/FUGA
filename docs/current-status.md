@@ -2,6 +2,20 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed.
 
+## Update 14 Nov 2026 (second session): Increment E re-check, language flicker fixed, visual evaluation
+
+- **State:** Increment E is implemented and partly device-checked, NOT fully validated. Increment F is not started. D2, D10, D12 and D17 stay OPEN.
+- **Increment E re-check** (`docs/validation/increment-e-device.md`, new section): Apps screen seen in Spanish and English, dark and light. Threshold 4 refused and 20 accepted, select and deselect, preferred Intention, persistence after force-stop: all as expected. 200 % font in portrait fits. In landscape at 200 % the content area is almost gone (finding V-1; scrolling not tested; landscape at font 1.0 not checked). Device restored.
+- **Language flicker** (`docs/validation/language-change-flicker.md`): one black frame per language change was measured on the reference device. Cause: the Activity was relaunched because `locale` was not in `configChanges`. Fix: `android:configChanges="locale|layoutDirection"` on `MainActivity`. After the fix: 0 black frames out of 28 in three changes. Only API 36 verified. `LanguageChangeTest` added (2 tests).
+- **Visual evaluation** (`docs/visual-evaluation-14nov.md`): evaluation only, nothing implemented. Items V-1 to V-6 (usability) and I-1 to I-5 (identity). Recommendation: V-1 to V-4 and I-4 before the demo only if the core stays stable; the owner decides.
+- **Tests:** `:domain` 148, `:app` 99, 0 failures; `assembleDebug` and `lintDebug` green.
+- **Still pending:** owner TalkBack on the Apps screen; F-TB-1 re-check; Compose androidTest on the device; PoC-9; uninstall reconciliation (1.9, 6.5); Intention edit (5.5); Property 24 Space part (with F); finding V-1.
+
+### Backlog additions (evaluation only, not started)
+
+- V-1 landscape at 200 % content area; V-2 light-theme card surface; V-3 one primary action per screen and Home card order; V-4 selected app row; V-5 Apps search, selected first, duplicate-label hint; V-6 bottom-bar indicator contrast.
+- I-1 wordmark in the top bar; I-2 tonal surface levels; I-3 status icons on Home cards; I-4 empty states; I-5 section headers.
+
 ## Update 14 Nov 2026 (Increment E committed and pushed as 91776bd, implemented but not fully validated): Observed apps
 
 - **Visible:** the Apps tab lists the real launcher apps (`<queries>`, 114 on the reference device), each with name, icon and a text state; select or deselect, a Threshold per selected app (default 15, range 5 to 120, both PROVISIONAL and injected), and an optional preferred Intention (only active ones, or none). Home's "No apps selected" notice follows the real selection. Nothing is detected: Home still says detection is stopped.
