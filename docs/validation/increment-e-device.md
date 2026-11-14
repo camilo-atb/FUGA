@@ -1,6 +1,6 @@
 # Increment E, device validation (14 November 2026)
 
-Facts only. Device: Motorola Edge 60 Fusion, Android 16 (API 36), locale es-US, connected by adb. Build: debug APK of the working tree after Increment E (not committed). Method: `adb install -r` without clearing data, then uiautomator dumps and taps; the database was read with `run-as` (debug build) to confirm what was saved. No screenshots were taken. No device setting was changed; only FUGA's own data (see "Changes to FUGA data").
+Facts only. Device: Motorola Edge 60 Fusion, Android 16 (API 36), locale es-US, connected by adb. Build: debug APK of the working tree after Increment E (commit 91776bd on origin/main; the APK was built from the working tree before that commit). Method: `adb install -r` without clearing data, then uiautomator dumps and taps; the database was read with `run-as` (debug build) to confirm what was saved. No screenshots were taken. No device setting was changed; only FUGA's own data (see "Changes to FUGA data").
 
 ## Catalog used by the APK
 

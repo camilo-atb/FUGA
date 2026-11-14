@@ -1408,6 +1408,8 @@ Related: CL8
 
 *For any* sequence of operations on Intentions, app associations and Spaces, after archiving or deleting an Intention no Observed_App has it as preferred (the Threshold is kept) and no Space references it; creating an association with an archived Intention is rejected; reactivating an Intention restores no association; and an Intention has at most one Space (D22).
 
+*Implementation status (14 Nov 2026, commit 91776bd): partial. The Observed_App part passes (ObservedAppsTest.property24AssociationsNeverPointToInactiveIntentions, 200 iterations). The Space part and the one-Space-per-Intention clause (D22) come with Increment F; task 6.7 stays open.*
+
 **Validates: Requirements 1.8, 1.10, 5.6, 5.7, 5.12, 9.3**
 
 ### Property 25: No Invitation without an active Intention
