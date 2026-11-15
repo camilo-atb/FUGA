@@ -58,5 +58,28 @@ class LanguageChangeTest {
 
         assertFalse("the two languages must give different texts", spanish == english)
     }
-}
 
+    /** es -> English, English -> Español, Español -> system language (the original configuration), in a row. */
+    @Test
+    fun threeChangesInARowKeepTheSameActivityAndEndWithDistinctTexts() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        val system = Configuration(activity.resources.configuration)
+
+        controller.configurationChange(configWith(system, Locale.forLanguageTag("es")))
+        val es = controller.get().getString(R.string.nav_intentions)
+        controller.configurationChange(configWith(system, Locale.forLanguageTag("en")))
+        val en = controller.get().getString(R.string.nav_intentions)
+        controller.configurationChange(configWith(system, Locale.forLanguageTag("es")))
+        val esAgain = controller.get().getString(R.string.nav_intentions)
+        controller.configurationChange(system)
+        val back = controller.get().getString(R.string.nav_intentions)
+
+        assertSame(activity, controller.get())
+        assertFalse(activity.isDestroyed)
+        assertFalse(es == en)
+        assertEquals(es, esAgain)
+        assertEquals(system.locales[0].language, controller.get().resources.configuration.locales[0].language)
+        assertEquals(back, controller.get().getString(R.string.nav_intentions))
+    }
+}

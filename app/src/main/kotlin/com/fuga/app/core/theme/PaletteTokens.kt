@@ -1,4 +1,4 @@
-package com.fuga.app.core.theme
+﻿package com.fuga.app.core.theme
 
 /**
  * Brand_Palette tokens (D25, requirement 17.8). Plain ARGB longs so the JVM contrast test can read
@@ -115,9 +115,12 @@ object PaletteTokens {
         Pair("onSecondary on secondary", mode.onSecondary, mode.secondary, Level.NORMAL_TEXT),
         Pair("onSecondaryContainer on secondaryContainer (selected nav icon)", mode.onSecondaryContainer, mode.secondaryContainer, Level.NORMAL_TEXT),
         Pair("secondaryContainer vs surfaceContainer (selected nav indicator)", mode.secondaryContainer, mode.surfaceContainer, Level.LARGE_OR_GRAPHIC),
+        // V-6: the selected bottom-bar or rail label is drawn in `secondary` on the bar (surfaceContainer), not on the indicator pill.
+        Pair("secondary as selected nav label on surfaceContainer (bar)", mode.secondary, mode.surfaceContainer, Level.NORMAL_TEXT),
         Pair("onTertiary on tertiary (deep accent fill)", mode.onTertiary, mode.tertiary, Level.NORMAL_TEXT),
         Pair("outline vs background (radio border, dividers)", mode.outline, mode.background, Level.LARGE_OR_GRAPHIC),
         Pair("onSuccess on success (status fill)", mode.onSuccess, mode.success, Level.NORMAL_TEXT),
         Pair("successText on background (status text/icon)", mode.successText, mode.background, Level.NORMAL_TEXT),
     )
 }
+
