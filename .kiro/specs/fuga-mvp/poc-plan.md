@@ -236,7 +236,7 @@ Full sheet: `poc/results/poc-7-notifications.md`. Probe `poc/notif-probe`, refer
 - **Result.** Executed on 2026-11-14 with the disposable probe `poc/nfc-probe` (not FUGA), provisional, single device, phone case on. See "Results (PoC-8)" below and `poc/results/poc-8-nfc.md`. Proposed verdict: success criterion met. No decision is closed.
 
 #### Results (PoC-8, executed 2026-11-14, provisional)
-**Owner decision, 14 Nov 2026: D15-N1 approved** (reader mode while visible plus the manifest NDEF_DISCOVERED filter; no dependence on foreground dispatch). **No further NFC PoC is planned now:** the owner considers the evidence sufficient; FUGA's own flow is verified on the device in Increment F. The registration wait time starts at 30 s `[PROVISIONAL: owner 14 Nov 2026]` (not measured); the weak-read boundary and the maximum Spaces stay `[PENDING: PoC-8]`.
+**Owner decision, 14 Nov 2026: D15-N1 approved** (reader mode while visible plus the manifest NDEF_DISCOVERED filter; no dependence on foreground dispatch). **No further NFC PoC is planned now:** the owner considers the evidence sufficient; FUGA's own flow is verified on the device in Increment F. The registration wait time starts at 30 s `[PROVISIONAL: owner 14 Nov 2026]` (not measured); the weak-read boundary stays `[PENDING: PoC-8 follow-up]`. The maximum number of Spaces was closed by the owner on 15 Nov 2026: 5 (D15-N2); the probe tested 4 Spaces and no limit.
 
 
 Full sheet: `poc/results/poc-8-nfc.md`. Probe `poc/nfc-probe`, reference device, Android 16, phone case on, 10 coins (NTAG215 as printed; the phone reports NfcA, MifareUltralight, Ndef, type 2, 492 bytes, writable).

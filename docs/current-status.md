@@ -2,6 +2,20 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed.
 
+## Update 15 Nov 2026: F1 done and reviewed
+- **State:** Increment F block F1 is done and reviewed by the owner. The corrected APK (approved Spanish notice and the 5-Space limit) was installed with `adb install -r`, data kept. After it: `user_version` 3; the Intention and observed-app rows are identical to before the migration (same digest); the `space` table is empty; `foreign_key_check` empty; `integrity_check` ok; no FUGA crash lines.
+- **Tests:** `:domain` 163, `:app` 162, 0 failures; `lintDebug` 0 errors; privacy-check OK; Room schema `3.json` identity hash `0c956dc26e7ce1db2031e37af7eb2e9a` unchanged.
+- **Owner screen check:** the agent asked for NFC off (notice and "Open NFC settings" action), NFC on and back to FUGA, the copy notice with the approved text, the camera hint, the screen-off note and the empty state, optionally the same in English, and NFC off at the end. The owner answered with one global statement, "Todo lo vi bien". Recorded as OK as reported in one statement, not per point; the optional English check was not confirmed separately.
+- **Device restored (agent):** NFC off, app locales empty (system language), font_scale 1.0, auto-rotate 0, accessibility services empty, 0 FUGA crash lines.
+- **Pending:** the Spaces limit message at 5 Spaces is checked in F2 (it cannot be shown before registration exists). Tasks 9.1, 9.2 and 9.4 stay unticked because F2 and F3 are not built. D2, D10, D12 and D17 stay OPEN.
+- **Next:** F2 (registration with real tags), after the owner's review. F3 is not started. Details: `docs/validation/increment-f-device.md`.
+
+## Update 15 Nov 2026 (earlier): F1 migration verified on the device, Spaces limit decided
+- **Migration verified (agent, read-only database copies before and after `adb install -r` without clearing data):** `user_version` 2 to 3; the Intention row and the observed-app row are unchanged (same digest); the new `space` table is empty with the exported schema; no orphans; `foreign_key_check` empty; `integrity_check` ok; no FUGA crash lines in logcat. Details: `docs/validation/increment-f-device.md`.
+- **Owner decision, 15 Nov 2026 (D15-N2):** at most 5 Spaces; one Space per active Intention; none for an archived Intention; archiving or deleting an Intention unlinks its Space; deleted Spaces are never restored automatically; a clear message at the limit. Weak-read boundary stays `[PENDING: PoC-8 follow-up]`; the 30 s registration timeout stays PROVISIONAL.
+- **Approved NFC notice (owner, 15 Nov 2026):** string resource `spaces_note_copy` in English and Spanish, recorded in requirements 9.22 and the design NFC section.
+- **Build note:** the APK used for the migration check had the Spanish notice with an extra word; it is being corrected and the limit added before the owner's screen check. The schema does not change.
+- **Pending:** owner checks of the Spaces screen (NFC off, on, off again; both languages). F2 and F3 not started. D2, D10, D12 and D17 stay OPEN.
 ## Update 15 Nov 2026 (later): tasks.md aligned, database checked, Increment F started (block F1)
 - **Owner decisions on the accessibility checkpoint:** the owner approved the accessibility checkpoint. E is validated with documented open findings. F-TB-9 is debt to re-test in another session and does not block. F-TB-4, F-TB-6, F-TB-8 and the landscape counter note are not fixed unless a bigger impact appears.
 - **Database check on the reference device** (read-only copy, 15 Nov 2026, after the owner deleted the test Intentions): `user_version` 2; tables `intention` and `observed_app`; `intention` rows 0 (0 active, 0 archived); `observed_app` rows 0; no `observed_app` row points to a missing or archived Intention; `PRAGMA foreign_key_check` empty; `PRAGMA integrity_check` ok; the Intentions screen on the device shows "Todavía no hay ninguna Intención activa".

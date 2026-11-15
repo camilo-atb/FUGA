@@ -537,6 +537,12 @@ Dark mode (background `#0F172A`):
 - **Open point.** Confirm on FUGA's own NFC flow in Increment F; behaviour on other devices and Android versions is not measured.
 - **Status.** APPROVED by the owner on 14 November 2026 (with the precisions above). D2, D10, D12 and D17 stay OPEN; no other decision is closed by this note.
 
+**Note D15-N2: Maximum number of Spaces (CLOSED, owner decision, 15 November 2026).** Previously `[PENDING: PoC-8]`, no value chosen.
+- **Decision.** At most 5 Spaces. One Space per active Intention. No Space for an archived Intention. Archiving or deleting an Intention unlinks its Space. Deleted Spaces are never restored automatically. When the limit is reached, FUGA writes nothing to the tag, saves nothing and shows: English "You already have 5 Spaces, the maximum. Delete one to register another."; Spanish "Ya tienes 5 Espacios, el máximo. Elimina uno para registrar otro." (localized string resources).
+- **Rationale.** 5 equals the maximum number of active Intentions (D19), so one Space per active Intention always fits.
+- **Evidence.** Owner decision, 15 Nov 2026. PoC-8 registered 4 Spaces without trouble in the probe; no limit was tested.
+- **Status.** Closed. Updates requirements 9.7 and 9.16, design (NFC section), poc-plan and tasks 1.6, 9.2 and the Increment F row. The weak-read boundary stays `[PENDING: PoC-8 follow-up]` and the 30 s registration timeout stays PROVISIONAL. D2, D10, D12 and D17 stay OPEN.
+
 ---
 
 ## 5. AI as a future extension (D21)
