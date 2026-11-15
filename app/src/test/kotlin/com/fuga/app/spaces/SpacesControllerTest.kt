@@ -25,7 +25,7 @@ class SpacesControllerTest {
     private val intentions = FakeIntentionRepository(listOf("Read"))
     private val spaces = FakeSpaceRepository(intentions)
     private val nfc = FakeNfcSpaceManager(NfcAvailability.Disabled)
-    private val controller = SpacesController(spaces, intentions, nfc, scope)
+    private val controller = newSpacesController(spaces, intentions, nfc, scope)
 
     @After
     fun tearDown() = scope.cancel()
@@ -80,7 +80,7 @@ class SpacesControllerTest {
             "You already have 5 Spaces, the maximum. Delete one to register another.",
             context.getString(message.resId, *message.args.toTypedArray()),
         )
-        assertEquals(null, spaceRejectionMessage(SpaceRejection.DuplicateTag))
+        assertEquals(null, spaceRejectionMessage(SpaceRejection.NotFound))
     }
 
     @Test

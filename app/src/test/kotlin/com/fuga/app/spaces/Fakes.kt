@@ -1,7 +1,16 @@
 package com.fuga.app.spaces
 
 import android.content.Context
+import app.fuga.domain.model.Clock
+import app.fuga.domain.nfc.FreshRead
+import app.fuga.domain.nfc.NfcTokenCodec
+import app.fuga.domain.nfc.RandomBytes
+import app.fuga.domain.nfc.SpaceRegistration
+import app.fuga.domain.nfc.TagRead
+import app.fuga.domain.nfc.TagReadClassifier
+import app.fuga.domain.nfc.WriteOutcome
 import app.fuga.domain.spaces.Space
+import app.fuga.domain.spaces.SpaceRules
 import app.fuga.domain.spaces.SpaceBook
 import app.fuga.domain.spaces.SpaceState
 import app.fuga.domain.spaces.SpaceTransition
@@ -9,7 +18,15 @@ import app.fuga.domain.spaces.SpaceWriteResult
 import com.fuga.app.data.repo.SpaceRepository
 import com.fuga.app.intentions.FakeIntentionRepository
 import com.fuga.app.platform.nfc.NfcAvailability
+import com.fuga.app.platform.nfc.ExistingTag
 import com.fuga.app.platform.nfc.NfcSpaceManager
+import com.fuga.app.platform.nfc.TagHandle
+import com.fuga.app.platform.nfc.TagIo
+import com.fuga.app.platform.nfc.TagListener
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import java.time.Duration
+import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -62,6 +79,89 @@ class FakeNfcSpaceManager(initial: NfcAvailability = NfcAvailability.Available) 
         settingsOpened++
         return settingsCanOpen
     }
+
+    var listener: TagListener? = null
+    var readerWanted = false
+        private set
+
+    /** Every value passed to setReaderWanted, in order. */
+    val readerHistory = mutableListOf<Boolean>()
+
+    override fun setTagListener(listener: TagListener?) {
+        this.listener = listener
+    }
+
+    override fun setReaderWanted(wanted: Boolean) {
+        readerWanted = wanted
+        readerHistory += wanted
+    }
+
+    /** A tag comes into contact (the reader callback). */
+    fun deliver(tag: TagHandle = FakeTagHandle()) = listener?.onTag(tag)
+}
+
+class FakeTagHandle : TagHandle
+
+/** Scripted tag I/O. Every attempted record is kept (copied), so a test can see what would have been written. */
+class FakeTagIo : TagIo {
+    var existing: ExistingTag = ExistingTag.Blank
+    val writeResults = ArrayDeque<WriteOutcome>()
+    val attempts = mutableListOf<ByteArray>()
+    var reads = 0
+
+    /** When set, [readExisting] classifies these two raw sources like the Android adapter does, instead of [existing]. */
+    var raw: Pair<ByteArray?, FreshRead>? = null
+    private val classifier = TagReadClassifier()
+
+    override fun readExisting(tag: TagHandle): ExistingTag {
+        reads++
+        val sources = raw ?: return existing
+        return when (val read = classifier.classify(sources.first, sources.second)) {
+            TagRead.Blank -> ExistingTag.Blank
+            TagRead.Foreign -> ExistingTag.Foreign
+            TagRead.Incomplete -> ExistingTag.Incomplete
+            is TagRead.Fuga -> ExistingTag.Fuga(read.value)
+        }
+    }
+
+    /** Runs in the middle of a write (the reader state and a second tag can be observed there). */
+    var duringWrite: (() -> Unit)? = null
+
+    override fun writeAndVerify(tag: TagHandle, record: ByteArray): WriteOutcome {
+        attempts += record.copyOf()
+        duringWrite?.invoke()
+        return writeResults.removeFirstOrNull() ?: WriteOutcome.VERIFIED
+    }
+}
+
+/** Monotonic clock set by the test. */
+class FakeClock(var elapsed: Long = 1_000) : Clock {
+    override fun nowWallMs(): Long = 0
+    override fun elapsedRealtimeMs(): Long = elapsed
+    override fun zone(): ZoneId = ZoneId.of("UTC")
+}
+
+/** Distinct 16-byte values, so a test can tell tokens apart. */
+class CountingBytes : RandomBytes {
+    var issued = 0
+        private set
+
+    override fun next(count: Int): ByteArray = ByteArray(count) { (issued + 1 + it).toByte() }.also { issued++ }
+}
+
+/** A controller wired with test doubles; the dispatchers are the caller's scope. */
+fun newSpacesController(
+    spaces: FakeSpaceRepository,
+    intentions: FakeIntentionRepository,
+    nfc: FakeNfcSpaceManager,
+    scope: CoroutineScope,
+    tagIo: FakeTagIo = FakeTagIo(),
+    clock: FakeClock = FakeClock(),
+    bytes: CountingBytes = CountingBytes(),
+): SpacesController {
+    val rules = SpaceRules()
+    val registration = SpaceRegistration(clock, Duration.ofSeconds(30), NfcTokenCodec(bytes), rules)
+    return SpacesController(spaces, intentions, nfc, scope, registration, tagIo, rules, io = Dispatchers.Unconfined)
 }
 
 /** A 32-byte hash filled with [seed], for tests (never a real token hash). */

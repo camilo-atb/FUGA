@@ -4,7 +4,7 @@
     <!--
       Task 2.5 (partial), closed list of requirement 13.3: only the permissions whose feature exists in this build.
       Declared: PACKAGE_USAGE_STATS and POST_NOTIFICATIONS (Increment C), NFC (Increment F1: the NFC state is shown;
-      no tag is read or written yet).
+      Increment F2: a tag is written only while registering a Space, with reader mode).
       Not declared yet (added by the increment that needs them): FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE,
       RECEIVE_BOOT_COMPLETED, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (the battery step opens the settings list instead).
       Never INTERNET.

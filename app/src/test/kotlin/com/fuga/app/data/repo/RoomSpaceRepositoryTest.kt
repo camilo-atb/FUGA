@@ -268,6 +268,27 @@ class RoomSpaceRepositoryTest {
     }
 
     @Test
+    fun aRegisteredSpaceStoresExactly32BytesOfHashAndNoOtherTokenLikeColumn() = runBlocking {
+        spaces.register("Desk", hashA, null)
+        val columns = mutableMapOf<String, String>()
+        db.openHelper.readableDatabase.query("PRAGMA table_info(space)").use { c ->
+            while (c.moveToNext()) columns[c.getString(c.getColumnIndexOrThrow("name"))] = c.getString(c.getColumnIndexOrThrow("type"))
+        }
+        // Only the hash is a BLOB; there is no column for the token, the tag id or any raw value.
+        assertEquals(setOf("id", "name", "token_hash", "intention_id"), columns.keys)
+        assertEquals(listOf("token_hash"), columns.filterValues { it.equals("BLOB", ignoreCase = true) }.keys.toList())
+        db.openHelper.readableDatabase.query("SELECT length(token_hash), typeof(token_hash) FROM space").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(32, c.getInt(0))
+            assertEquals("blob", c.getString(1))
+            assertEquals(1, c.count)
+        }
+        // A hash of the wrong size is refused and nothing is stored.
+        assertEquals(SpaceWriteResult.Rejected(SpaceRejection.InvalidTokenHash), spaces.register("Other", ByteArray(16) { 4 }, null))
+        assertEquals(1, stored().size)
+    }
+
+    @Test
     fun aFailingCleanerRollsTheIntentionWriteBack() = runBlocking {
         val id = newIntention()
         spaces.register("Desk", hashA, id)

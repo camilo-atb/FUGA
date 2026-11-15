@@ -2,8 +2,13 @@ package com.fuga.app.core
 
 import android.content.Context
 import app.fuga.domain.detection.DetectionPolicy
+import android.app.Activity
 import app.fuga.domain.model.Clock
+import app.fuga.domain.model.DomainDefaults
+import app.fuga.domain.nfc.SpaceRegistration
 import com.fuga.app.core.navigation.Destination
+import com.fuga.app.platform.nfc.AndroidTagIo
+import java.time.Duration
 import com.fuga.app.core.theme.ThemeModeHolder
 import app.fuga.domain.onboarding.OnboardingStep
 import app.fuga.domain.spaces.SpaceRules
@@ -87,7 +92,19 @@ class AppContainer(context: Context) {
     /** NFC hardware and enabled state, re-read on resume (9.4). No tag is read or written in F1. */
     val nfc: NfcSpaceManager = AndroidNfcSpaceManager(context)
 
-    val spacesController: SpacesController by lazy { SpacesController(spaces, intentions, nfc, scope) }
+    /**
+     * Registration state machine (F2). The wait is the domain default (30 s, PROVISIONAL: owner 14 Nov 2026), injected
+     * here and counted with the monotonic [clock].
+     */
+    private val registration = SpaceRegistration(
+        clock = clock,
+        timeout = Duration.ofMillis(DomainDefaults.REGISTRATION_TIMEOUT_MS),
+        rules = spaceRules,
+    )
+
+    val spacesController: SpacesController by lazy {
+        SpacesController(spaces, intentions, nfc, scope, registration, AndroidTagIo(), spaceRules)
+    }
 
     /** Observed_Apps persisted in Room (Increment E). */
     val observedApps: ObservedAppRepository = RoomObservedAppRepository(database, scope)
@@ -124,15 +141,18 @@ class AppContainer(context: Context) {
     }
 
     /** Called when the app returns to the foreground: re-read the real states (2.3, 3.5). */
-    fun onResume() {
+    fun onResume(activity: Activity) {
         permissions.refresh()
         detectionStatus.refresh()
         nfc.refresh()
         nfc.startObserving()
+        // Held weakly by the adapter; reader mode starts only if a registration is waiting on the Spaces screen.
+        nfc.onActivityResumed(activity)
     }
 
-    /** Called when the app leaves the foreground. */
-    fun onPause() {
+    /** Called when the app leaves the foreground: reader mode is switched off and the Activity reference dropped. */
+    fun onPause(activity: Activity) {
+        nfc.onActivityPaused(activity)
         nfc.stopObserving()
     }
 }

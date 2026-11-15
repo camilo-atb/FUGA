@@ -9,6 +9,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -61,7 +63,7 @@ class SpacesLayoutTest {
             spaces.register("Desk", fakeHash(1), 1)
             spaces.register("Garden", fakeHash(2), null)
         }
-        val controller = SpacesController(spaces, intentions, nfc, scope)
+        val controller = newSpacesController(spaces, intentions, nfc, scope)
         rule.setContent {
             FugaTheme(darkTheme = false) {
                 val compact = LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
@@ -96,6 +98,46 @@ class SpacesLayoutTest {
         scrollTo(s(R.string.spaces_nfc_open_settings))
         rule.onNode(hasText(s(R.string.spaces_nfc_open_settings)) and hasClickAction()).performClick()
         assertEquals(1, nfc.settingsOpened)
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun theRegisterFormIsReachableByScrolling() {
+        val nfc = FakeNfcSpaceManager(NfcAvailability.Available)
+        show(nfc)
+        scrollTo(s(R.string.spaces_register))
+        rule.onNode(hasText(s(R.string.spaces_register)) and hasClickAction()).performClick()
+        rule.waitForIdle()
+        listOf(
+            R.string.spaces_name_label,
+            R.string.spaces_intention_heading,
+            R.string.spaces_intention_none,
+            R.string.spaces_intention_note,
+            R.string.spaces_continue,
+            R.string.spaces_cancel,
+        ).forEach { scrollTo(s(it)) }
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun theWaitingStateAndItsCancelActionAreReachableByScrolling() {
+        val nfc = FakeNfcSpaceManager(NfcAvailability.Available)
+        show(nfc)
+        scrollTo(s(R.string.spaces_register))
+        rule.onNode(hasText(s(R.string.spaces_register)) and hasClickAction()).performClick()
+        rule.waitForIdle()
+        rule.onNode(hasSetTextAction()).performTextInput("Workbench")
+        scrollTo(s(R.string.spaces_continue))
+        rule.onNode(hasText(s(R.string.spaces_continue)) and hasClickAction()).performClick()
+        rule.waitForIdle()
+        listOf(s(R.string.spaces_waiting_title), context.getString(R.string.spaces_waiting_name, "Workbench"))
+            .forEach { scrollTo(it) }
+        scrollTo(s(R.string.spaces_cancel))
+        rule.onNode(hasText(s(R.string.spaces_cancel)) and hasClickAction()).performClick()
+        rule.waitForIdle()
+        scrollTo(s(R.string.spaces_cancelled))
+        scrollTo(s(R.string.spaces_action_retry))
+        scrollTo(s(R.string.spaces_action_close))
     }
 
     @Test

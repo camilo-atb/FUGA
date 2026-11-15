@@ -191,7 +191,37 @@
     <string name="spaces_load_failed_body">No se cambió nada. Puedes intentarlo de nuevo.</string>
     <string name="spaces_retry">Intentar de nuevo</string>
     <string name="spaces_empty_title">Aún no hay Espacios</string>
-    <string name="spaces_empty_body">Registrar un Espacio todavía no está disponible en esta versión.</string>
+    <string name="spaces_empty_body">Un Espacio es un lugar con una etiqueta NFC. Registra uno para marcar dónde vuelves a algo.</string>
     <string name="spaces_linked">Intención: %1$s</string>
     <string name="spaces_not_linked">Sin Intención vinculada</string>
+
+    <!-- Espacios: registrar un Espacio con una etiqueta (R9, Incremento F2) -->
+    <string name="spaces_register">Registrar un Espacio</string>
+    <string name="spaces_form_heading">Nuevo Espacio</string>
+    <string name="spaces_name_label">Nombre del Espacio</string>
+    <string name="spaces_name_counter">%1$d de %2$d caracteres</string>
+    <string name="spaces_name_required">Escribe un nombre para el Espacio.</string>
+    <string name="spaces_name_too_long">Usa como máximo %1$d caracteres.</string>
+    <string name="spaces_intention_heading">Intención de este Espacio</string>
+    <string name="spaces_intention_none">Sin Intención</string>
+    <string name="spaces_intention_note">Solo aparecen las Intenciones activas que aún no tienen un Espacio.</string>
+    <string name="spaces_intention_linked">Esa Intención ya tiene un Espacio.</string>
+    <string name="spaces_intention_inactive">Esa Intención no está activa.</string>
+    <string name="spaces_continue">Continuar</string>
+    <string name="spaces_cancel">Cancelar</string>
+    <string name="spaces_waiting_title">Esperando la etiqueta NFC</string>
+    <string name="spaces_waiting_name">Espacio: %1$s</string>
+    <string name="spaces_hold_still">No se pudo leer la etiqueta. Mantén el teléfono quieto con la etiqueta cerca.</string>
+    <string name="spaces_writing">Escribiendo en la etiqueta. Déjala donde está.</string>
+    <string name="spaces_saved">Espacio guardado: %1$s.</string>
+    <string name="spaces_cancelled">Registro cancelado. No se escribió nada.</string>
+    <string name="spaces_timed_out">No se detectó ninguna etiqueta en %1$d segundos. No se guardó nada.</string>
+    <string name="spaces_defective">No se pudo registrar esta etiqueta. El Espacio no se guardó. Prueba con otra etiqueta.</string>
+    <string name="spaces_incompatible">Esta etiqueta no sirve para un Espacio.</string>
+    <string name="spaces_already_registered">Esta etiqueta ya está registrada como un Espacio. No se escribió nada. Eliminar ese Espacio llegará con la edición.</string>
+    <string name="spaces_register_nfc_off">Se apagó el NFC. No se escribió nada.</string>
+    <string name="spaces_save_failed">El Espacio no se guardó.</string>
+    <string name="spaces_action_retry">Reintentar</string>
+    <string name="spaces_action_try_another">Probar con otra etiqueta</string>
+    <string name="spaces_action_close">Cerrar</string>
 </resources>

@@ -73,6 +73,8 @@ sealed interface SpaceWriteResult {
 class SpaceRules(
     private val names: SpaceNameValidator = SpaceNameValidator(),
     val maxSpaces: Int = DomainDefaults.SPACES_MAX,
+    /** Maximum visible characters of a name, shown by the counter. It must equal the maximum [names] applies. */
+    val nameMaxGraphemes: Int = DomainDefaults.SPACE_NAME_MAX_GRAPHEMES,
 ) {
     init {
         require(maxSpaces >= 1) { "maxSpaces must be at least 1" }

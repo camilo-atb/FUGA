@@ -47,10 +47,12 @@ class SpacesScreenTest {
         val nfc: FakeNfcSpaceManager = FakeNfcSpaceManager(),
         val intentions: FakeIntentionRepository = FakeIntentionRepository(listOf("Read", "Walk")),
         val spaces: FakeSpaceRepository = FakeSpaceRepository(intentions),
+        val tagIo: FakeTagIo = FakeTagIo(),
+        val clock: FakeClock = FakeClock(),
     )
 
     private fun show(env: Env = Env()): SpacesController {
-        val controller = SpacesController(env.spaces, env.intentions, env.nfc, scope)
+        val controller = newSpacesController(env.spaces, env.intentions, env.nfc, scope, env.tagIo, env.clock)
         rule.setContent { FugaTheme(darkTheme = false) { SpacesScreen(controller) } }
         rule.waitForIdle()
         return controller
@@ -103,11 +105,18 @@ class SpacesScreenTest {
     }
 
     @Test
-    fun theEmptyStateHasNoRegisterActionAndNoNfcResult() {
+    fun theEmptyStateHasOnlyTheRegisterActionAndNoNfcResult() {
         show()
         rule.onNodeWithText("No Spaces yet").assertExists()
         rule.onNodeWithText(s(R.string.spaces_empty_body)).assertExists()
-        assertEquals(0, rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size)
+        assertEquals(1, rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size)
+        rule.onNode(hasText("Register a Space") and hasClickAction()).assertExists()
+    }
+
+    @Test
+    fun theRegisterActionIsHiddenWhenNfcIsOffOrMissing() {
+        show(Env(nfc = FakeNfcSpaceManager(NfcAvailability.Disabled)))
+        rule.onNodeWithText("Register a Space").assertDoesNotExist()
     }
 
     @Test

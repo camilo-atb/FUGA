@@ -46,12 +46,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // Re-read the real permission and detection states every time the app comes back (2.3, 3.5).
-        container.onResume()
+        container.onResume(this)
     }
 
     override fun onPause() {
         // The NFC state receiver lives only while the app is visible.
-        container.onPause()
+        container.onPause(this)
         super.onPause()
     }
 }

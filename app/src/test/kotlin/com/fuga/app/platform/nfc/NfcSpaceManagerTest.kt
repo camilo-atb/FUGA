@@ -48,6 +48,17 @@ class NfcSpaceManagerTest {
     }
 
     @Test
+    fun readerStepNeverCyclesWhenAlreadyEnabledForTheSameActivity() {
+        val a = Any()
+        val b = Any()
+        assertEquals(ReaderStep.KEEP, readerStep(a, a, true))
+        assertEquals(ReaderStep.ENABLE, readerStep(a, null, false))
+        assertEquals(ReaderStep.SWITCH, readerStep(b, a, true))
+        assertEquals(ReaderStep.DISABLE, readerStep(null, a, true))
+        assertEquals(ReaderStep.KEEP, readerStep(null, null, false))
+    }
+
+    @Test
     fun startAndStopObservingAreIdempotent() {
         val manager = AndroidNfcSpaceManager(context)
         manager.startObserving()
