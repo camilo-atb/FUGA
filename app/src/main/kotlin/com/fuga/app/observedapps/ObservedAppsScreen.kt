@@ -33,15 +33,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -129,15 +133,22 @@ private fun StatusLine(notice: ObservedAppsNotice?) {
     val text = when (notice) {
         ObservedAppsNotice.SELECTION_NOT_SAVED -> stringResource(R.string.apps_selection_not_saved)
         ObservedAppsNotice.NOT_COMPLETED -> stringResource(R.string.apps_not_completed)
-        ObservedAppsNotice.THRESHOLD_SAVED -> stringResource(R.string.apps_threshold_saved)
+        // Shown inside the card of the app, next to the button that was pressed (F-TB-5); not here, off screen.
+        ObservedAppsNotice.THRESHOLD_SAVED -> return
         ObservedAppsNotice.INTENTION_NOT_ACTIVE -> stringResource(R.string.apps_intention_not_active)
     }
     Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 @Composable
-private fun AppItem(row: AppRow, activeIntentions: List<Intention>, state: ObservedAppsUiState, controller: ObservedAppsController) {
+private fun AppItem(
+    row: AppRow,
+    activeIntentions: List<Intention>,
+    state: ObservedAppsUiState,
+    controller: ObservedAppsController,
+) {
     val observeCd = stringResource(R.string.apps_select_cd, row.label)
+    val stateText = stringResource(if (row.selected) R.string.apps_state_selected else R.string.apps_state_unselected)
     val icon by produceState<ImageBitmap?>(null, row.packageName) { value = controller.icon(row.packageName)?.asImageBitmap() }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -151,7 +162,12 @@ private fun AppItem(row: AppRow, activeIntentions: List<Intention>, state: Obser
                         role = Role.Checkbox,
                         onValueChange = { controller.setSelected(row, it) },
                     )
-                    .semantics { contentDescription = observeCd },
+                    // One name for the whole row (F-TB-2). The state is a state description, so the screen reader
+                    // speaks a change of it by itself (F-TB-3); no separate announcement is made (owner, 15 Nov).
+                    .semantics {
+                        contentDescription = observeCd
+                        stateDescription = stateText
+                    },
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -159,12 +175,9 @@ private fun AppItem(row: AppRow, activeIntentions: List<Intention>, state: Obser
                 // Decorative: the name next to it says which app it is.
                 icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(40.dp)) }
                     ?: Spacer(Modifier.size(40.dp))
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).clearAndSetSemantics { }) {
                     Text(row.label, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(if (row.selected) R.string.apps_state_selected else R.string.apps_state_unselected),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Text(stateText, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             if (row.selected) {
@@ -182,6 +195,16 @@ private fun ThresholdSection(row: AppRow, state: ObservedAppsUiState, controller
     val fieldCd = stringResource(R.string.apps_threshold_field_cd, row.label)
     val saveCd = stringResource(R.string.apps_threshold_save_cd, row.label)
     val rangeHelp = controller.thresholdRange()
+    val savedHere = state.notice == ObservedAppsNotice.THRESHOLD_SAVED && state.savedThresholdFor == row.packageName
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // F-TB-5: after a valid save the field gives up the input focus and the keyboard closes. A refusal keeps both.
+    LaunchedEffect(savedHere) {
+        if (savedHere) {
+            focusManager.clearFocus()
+            keyboard?.hide()
+        }
+    }
     OutlinedTextField(
         value = controller.thresholdText(row),
         onValueChange = { controller.onThresholdDraft(row.packageName, it) },
@@ -212,6 +235,14 @@ private fun ThresholdSection(row: AppRow, state: ObservedAppsUiState, controller
         { controller.saveThreshold(row) },
         Modifier.semantics { contentDescription = saveCd },
     )
+    if (savedHere) {
+        // Visible and polite: spoken when it appears, next to the button that was pressed (F-TB-5).
+        Text(
+            stringResource(R.string.apps_threshold_saved),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
 }
 
 /** Radio group: None plus the ACTIVE Intentions only (1.8, D22). */
@@ -257,6 +288,7 @@ private fun PreferredOption(text: String, description: String, selected: Boolean
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(text, style = MaterialTheme.typography.bodyLarge)
+        // The description above already names the option (F-TB-2).
+        Column(Modifier.clearAndSetSemantics { }) { Text(text, style = MaterialTheme.typography.bodyLarge) }
     }
 }

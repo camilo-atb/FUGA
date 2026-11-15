@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
@@ -108,7 +110,7 @@ class ObservedAppsScreenTest {
     @Test
     fun listsAppsSortedWithTheirStateAsText() {
         show()
-        rule.onNodeWithText("Alpha app").assertExists()
+        rule.onNodeWithText("Alpha app", useUnmergedTree = true).assertExists()
         rule.onAllNodesWithText(s(R.string.apps_state_unselected), useUnmergedTree = true)[0].assertExists()
     }
 
@@ -191,10 +193,10 @@ class ObservedAppsScreenTest {
         // "Walk" is archived through the fake: it must not be offered.
         kotlinx.coroutines.runBlocking { env.intentions.archive(2) }
         rule.waitForIdle()
-        scrollTo(hasText(s(R.string.apps_pref_none)))
-        rule.onNodeWithText(s(R.string.apps_pref_none)).assertExists()
-        rule.onNodeWithText("Read").assertExists()
-        rule.onNodeWithText("Walk").assertDoesNotExist()
+        scrollTo(androidx.compose.ui.test.hasContentDescription(s(R.string.apps_pref_none_cd, "Alpha app")))
+        rule.onNodeWithText(s(R.string.apps_pref_none), useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("Read", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("Walk", useUnmergedTree = true).assertDoesNotExist()
         choose(s(R.string.apps_pref_option_cd, "Alpha app", "Read"))
         assertEquals(1L, env.apps.items.single().preferredIntentionId)
         rule.onNodeWithContentDescription(s(R.string.apps_pref_option_cd, "Alpha app", "Read")).assertIsSelected()
@@ -233,7 +235,102 @@ class ObservedAppsScreenTest {
         toggle("Alpha app")
         scrollTo(hasText("Umbral en minutos"))
         rule.onNodeWithText("Guardar umbral").assertExists()
-        scrollTo(hasText("Ninguna"))
+        scrollTo(hasText("Intención preferida"))
         rule.onNodeWithText("Intención preferida").assertExists()
+    }
+
+    // F-TB-2: one name per row. The visible texts are not exposed a second time to the screen reader.
+    @Test
+    fun theAppRowExposesTheNameOnceAndTheStateInWords() {
+        show()
+        val cd = s(R.string.apps_select_cd, "Alpha app")
+        val row = rule.onNodeWithContentDescription(cd)
+        row.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+        row.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, s(R.string.apps_state_unselected)))
+        toggle("Alpha app")
+        rule.onNodeWithContentDescription(cd).assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, s(R.string.apps_state_selected)),
+        )
+    }
+
+    @Test
+    fun thePreferredOptionsExposeTheNameOnce() {
+        show()
+        toggle("Alpha app")
+        val cd = s(R.string.apps_pref_option_cd, "Alpha app", "Read")
+        scrollTo(androidx.compose.ui.test.hasContentDescription(cd))
+        rule.onNodeWithContentDescription(cd).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+    }
+
+    // F-TB-3: the state is a state description that follows the saved selection, so the screen reader speaks the change.
+    // No separate announcement exists (it was spoken twice on the device, owner 15 Nov 2026).
+    @Test
+    fun theStateDescriptionFollowsTheSavedSelectionBothWays() {
+        val env = Env()
+        show(env)
+        val cd = s(R.string.apps_select_cd, "Alpha app")
+        toggle("Alpha app")
+        rule.onNodeWithContentDescription(cd).assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, s(R.string.apps_state_selected)),
+        )
+        toggle("Alpha app")
+        rule.onNodeWithContentDescription(cd).assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, s(R.string.apps_state_unselected)),
+        )
+    }
+
+    @Test
+    fun aFailedSelectionKeepsTheStateDescriptionOfTheSavedState() {
+        val env = Env()
+        show(env)
+        env.apps.failWrites = true
+        toggle("Alpha app")
+        rule.onNodeWithContentDescription(s(R.string.apps_select_cd, "Alpha app")).assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, s(R.string.apps_state_unselected)),
+        )
+    }
+
+    // F-TB-5: a valid save is confirmed next to the button (polite live region) and the field gives up the focus.
+    @Test
+    fun aValidSaveShowsAPoliteConfirmationInsideTheCardAndReleasesTheField() {
+        show()
+        toggle("Alpha app")
+        scrollTo(hasText("15"))
+        field("fake.alpha").performClick()
+        field("fake.alpha").assertIsFocused()
+        field("fake.alpha").performTextClearance()
+        field("fake.alpha").performTextInput("20")
+        clickSave("Alpha app")
+        rule.waitForIdle()
+        scrollTo(hasText(s(R.string.apps_threshold_saved)))
+        rule.onNode(
+            hasText(s(R.string.apps_threshold_saved)) and SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
+        ).assertExists()
+        field("fake.alpha").assertIsNotFocused()
+    }
+
+    @Test
+    fun aRefusedSaveKeepsTheFieldFocusedForTheCorrection() {
+        show()
+        toggle("Alpha app")
+        scrollTo(hasText("15"))
+        field("fake.alpha").performClick()
+        field("fake.alpha").performTextClearance()
+        field("fake.alpha").performTextInput("4")
+        clickSave("Alpha app")
+        rule.waitForIdle()
+        rule.onNodeWithText(s(R.string.apps_threshold_saved)).assertDoesNotExist()
+        field("fake.alpha").assertIsFocused()
+    }
+
+    @Test
+    fun theConfirmationAppearsOnlyInTheCardOfTheSavedApp() {
+        show()
+        toggle("Alpha app")
+        toggle("beta app")
+        scrollTo(hasText("15"))
+        clickSave("Alpha app")
+        scrollTo(hasText(s(R.string.apps_threshold_saved)))
+        assertEquals(1, rule.onAllNodesWithText(s(R.string.apps_threshold_saved)).fetchSemanticsNodes().size)
     }
 }

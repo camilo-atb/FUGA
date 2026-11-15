@@ -54,6 +54,8 @@ data class ObservedAppsUiState(
     val drafts: Map<String, String> = emptyMap(),
     val thresholdError: ThresholdError? = null,
     val notice: ObservedAppsNotice? = null,
+    /** The app whose Threshold was just saved; the confirmation is shown inside that app's card (F-TB-5). */
+    val savedThresholdFor: String? = null,
     val busy: Boolean = false,
     /** True when the list is a stand-in (never for the real catalog). */
     val simulated: Boolean = false,
@@ -155,7 +157,12 @@ class ObservedAppsController(
             onResult = { result ->
                 when (result) {
                     ObservedAppWriteResult.Saved ->
-                        copy(drafts = drafts - row.packageName, thresholdError = null, notice = ObservedAppsNotice.THRESHOLD_SAVED)
+                        copy(
+                            drafts = drafts - row.packageName,
+                            thresholdError = null,
+                            notice = ObservedAppsNotice.THRESHOLD_SAVED,
+                            savedThresholdFor = row.packageName,
+                        )
                     is ObservedAppWriteResult.Rejected -> when (val r = result.reason) {
                         is ObservedAppRejection.ThresholdOutOfRange ->
                             copy(thresholdError = ThresholdError(row.packageName, r.minMinutes, r.maxMinutes), notice = null)

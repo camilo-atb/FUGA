@@ -129,14 +129,9 @@ private fun CreateSection(state: IntentionsUiState, controller: IntentionsContro
         value = state.draft,
         onValueChange = controller::onDraftChange,
         label = { Text(stringResource(R.string.intentions_field_label)) },
-        // The counter is always visible; on a refusal the message replaces it and the typed text stays (5.3).
-        supportingText = {
-            // Only the error is a live region, so the counter is not announced on every keystroke.
-            if (errorMessage != null) {
-                Text(errorMessage, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            } else {
-                Text(stringResource(R.string.intentions_counter, count, rules.intentionMaxGraphemes))
-            }
+        // On a refusal the message replaces the counter and the typed text stays (5.3).
+        supportingText = errorMessage?.let { message ->
+            { Text(message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         },
         isError = errorMessage != null,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
@@ -148,6 +143,15 @@ private fun CreateSection(state: IntentionsUiState, controller: IntentionsContro
             // Replaces the generic "invalid input" that the field announces by default.
             .semantics { if (errorMessage != null) error(errorMessage) },
     )
+    if (errorMessage == null) {
+        // F-TB-7: the counter is its own node, so a screen reader can reach it by swiping. It is not a live region,
+        // so it is not spoken on every keystroke. The padding matches the field's supporting text.
+        Text(
+            stringResource(R.string.intentions_counter, count, rules.intentionMaxGraphemes),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(start = 16.dp),
+        )
+    }
     PrimaryAction(stringResource(R.string.intentions_save), controller::create)
 }
 

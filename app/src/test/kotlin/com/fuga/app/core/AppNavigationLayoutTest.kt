@@ -104,11 +104,11 @@ class AppNavigationLayoutTest {
     fun theThresholdActionAndTheErrorAreReachableInTheShortWindow() {
         show()
         val cd = s(R.string.apps_select_cd, "Alpha app")
-        rule.onNode(hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(hasText("Alpha app"))).performScrollToNode(androidx.compose.ui.test.hasContentDescription(cd))
+        rule.onNode(hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasContentDescription(cd))).performScrollToNode(androidx.compose.ui.test.hasContentDescription(cd))
         rule.onNodeWithContentDescription(cd).performClick()
         rule.waitForIdle()
         val save = s(R.string.apps_threshold_save_cd, "Alpha app")
-        rule.onNode(hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(hasText("Alpha app"))).performScrollToNode(androidx.compose.ui.test.hasContentDescription(save))
+        rule.onNode(hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasContentDescription(cd))).performScrollToNode(androidx.compose.ui.test.hasContentDescription(save))
         rule.onNodeWithContentDescription(save).assertIsDisplayed().performClick()
     }
 

@@ -135,6 +135,39 @@ class IntentionsScreenTest {
         ).assertDoesNotExist()
     }
 
+    // F-TB-7: the counter is its own node (reachable by swiping), not part of the field and not a live region.
+    @Test
+    fun theCounterIsASeparateNodeFromTheFieldAndNeverALiveRegion() {
+        show(FakeIntentionRepository())
+        field().performTextInput("Walk")
+        val counter = s(R.string.intentions_counter, 4, 80)
+        rule.onNode(hasText(counter)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        rule.onNode(hasText(counter) and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).assertDoesNotExist()
+        field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
+    }
+
+    @Test
+    fun theCounterUpdatesWithTheTextWithoutAnyAnnouncementProperty() {
+        show(FakeIntentionRepository())
+        field().performTextInput("Walk")
+        rule.onNodeWithText(s(R.string.intentions_counter, 4, 80)).assertExists()
+        field().performTextInput("s")
+        rule.onNodeWithText(s(R.string.intentions_counter, 5, 80)).assertExists()
+        rule.onNode(
+            hasText(s(R.string.intentions_counter, 5, 80)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription),
+        ).assertDoesNotExist()
+    }
+
+    @Test
+    fun theMessageReplacesTheCounterOnARefusalAndTheCounterReturnsWhenTyping() {
+        show(FakeIntentionRepository())
+        field().performTextInput("   ")
+        save()
+        rule.onNodeWithText(s(R.string.intentions_counter, 0, 80)).assertDoesNotExist()
+        field().performTextInput("Walk")
+        rule.onNodeWithText(s(R.string.intentions_counter, 4, 80)).assertExists()
+    }
+
     @Test
     fun theCounterShowsTrimmedCharacters() {
         show(FakeIntentionRepository())
