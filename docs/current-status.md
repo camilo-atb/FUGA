@@ -2,6 +2,14 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed.
 
+## Update 14 Nov 2026 (owner manual review, paused)
+
+- **F-TB-1 reverified as fixed** for empty and too long text (checks 2.1, 2.2, 2.4 reported OK by the owner).
+- **New findings F-TB-2 to F-TB-7 documented, not fixed** (name spoken twice, app check/uncheck not announced, error spoken twice, no confirmation after saving a Threshold, silent repeated invalid save, counter not available to TalkBack). Details and proposed corrections: `docs/validation/increment-e-device.md`, section "14 Nov 2026, owner manual review (partial, paused)". The owner decides what to fix.
+- **Review paused.** It resumes at step 3 (side rail with TalkBack), then 4 (200 % font, both orientations) and 5 (rotation, persistence, keyboard), and then restoring the device. Checklist: `docs/validation/manual-review-e-checklist.md`.
+- **State:** Increment E is NOT fully validated. V-2, V-3, I-4 and Increment F wait. D2, D10, D12 and D17 stay OPEN. No task was ticked.
+- **Device:** TalkBack is left in whatever state the owner leaves it. The owner restores the device at the end of the review.
+
 ## Update 14 Nov 2026 (third session): V-1 and V-6 done, waiting for the owner's manual review
 
 - **State:** V-1 and V-6 are implemented, tested and device-checked as recorded in `docs/validation/increment-e-device.md` (section "14 Nov 2026, third session: V-1 and V-6"). Increment E is still NOT fully validated. Increment F is not started and waits. D2, D10, D12 and D17 stay OPEN.

@@ -12,25 +12,25 @@ Turn TalkBack on. Open Apps. Swipe right to move the focus.
 
 | # | Check | Result | Notes |
 |---|---|---|---|
-| 1.1 | Order: bar buttons, FUGA, "Abrir ajustes", heading "Apps observadas", intro, "Apps instaladas", then the rows. Nothing skipped, nothing repeated | | |
-| 1.2 | Each row is announced with the app name and its state ("Observada" or "No observada"), as one item or a clear pair | | |
-| 1.3 | Two rows with the same name: can you tell them apart? (known gap V-5, just note it) | | |
-| 1.4 | Select an app (double tap): the state change is announced; the Threshold field appears and its name includes the app | | |
-| 1.5 | Deselect it: the change is announced and the field disappears | | |
-| 1.6 | Select again. In the Threshold field type 4, then activate "Guardar umbral". TalkBack announces the reason by itself (5 to 120 minutes, previous value kept) without you moving the focus | | |
-| 1.7 | Move the focus to the field: it is announced as invalid with the same reason | | |
-| 1.8 | Type 20, save: the error goes away; the field announces 20 | | |
-| 1.9 | Preferred Intention: the group has a name; "Ninguna" and each Intention are announced with the selected/not selected state; choosing one announces the change | | |
-| 1.10 | Deselect the app at the end (to leave the list clean) | | |
+| 1.1 | Order: bar buttons, FUGA, "Abrir ajustes", heading "Apps observadas", intro, "Apps instaladas", then the rows. Nothing skipped, nothing repeated | PROBLEM | Row spoken with the name twice ("Not checked. Observar <app>. Observar <app> not observed. Checkbox..."). Rest of the flow correct. F-TB-2 |
+| 1.2 | Each row is announced with the app name and its state ("Observada" or "No observada"), as one item or a clear pair | PROBLEM | Same cause as 1.1: name and action repeated. F-TB-2 |
+| 1.3 | Two rows with the same name: can you tell them apart? (known gap V-5, just note it) | NOT DONE | No duplicate labels tried. |
+| 1.4 | Select an app (double tap): the state change is announced; the Threshold field appears and its name includes the app | PROBLEM | Checking announces nothing; only touching the already checked row again speaks "Item checked...". Threshold field appears and its name includes the app. F-TB-3 |
+| 1.5 | Deselect it: the change is announced and the field disappears | PROBLEM | Unchecking announces nothing (only "keyboard hidden" once); another touch needed to hear "Not checked...". F-TB-3 |
+| 1.6 | Select again. In the Threshold field type 4, then activate "Guardar umbral". TalkBack announces the reason by itself (5 to 120 minutes, previous value kept) without you moving the focus | OK | Spoken by itself: "El umbral debe ser un número entero de 5 a 120 minutos. Se mantiene el anterior". |
+| 1.7 | Move the focus to the field: it is announced as invalid with the same reason | OK with note | "Error. <message>", then "editing. 4, edit box, Umbral en minutos para <app>", then the message again at the end. F-TB-4 |
+| 1.8 | Type 20, save: the error goes away; the field announces 20 | PROBLEM | Error disappears, but after "Guardar umbral" the numeric keyboard and cursor stay, nothing is announced, and the owner cannot tell whether it was saved. F-TB-5 |
+| 1.9 | Preferred Intention: the group has a name; "Ninguna" and each Intention are announced with the selected/not selected state; choosing one announces the change | OK with notes | Group "Intención preferida, heading"; options spoken with "Selected" and "Radio button, one of two"; choosing the other speaks "Selected". Moving back speaks the Intention name twice. F-TB-2 |
+| 1.10 | Deselect the app at the end (to leave the list clean) | Done | Deselected; only "keyboard hidden" was spoken. |
 
 ## 2. F-TB-1 on Intentions (TalkBack on, portrait)
 
 | # | Check | Result | Notes |
 |---|---|---|---|
-| 2.1 | Save with the field empty: the cause is announced automatically (not only "Entrada no válida") | | |
-| 2.2 | Type more than 80 visible characters (the counter should show it) and save: the "too long" cause is announced automatically | | |
-| 2.3 | The counter ("N de 80 caracteres") is understandable when the focus is on it, and it does not talk on every key press | | |
-| 2.4 | A valid text saves and "Intención guardada." is announced | | |
+| 2.1 | Save with the field empty: the cause is announced automatically (not only "Entrada no válida") | OK | Spoken by itself: "Error: el texto es obligatorio. Escribe unas pocas palabras para tu intención". Saving again with the error active says nothing (F-TB-6). Focusing the field speaks the error twice (F-TB-4). |
+| 2.2 | Type more than 80 visible characters (the counter should show it) and save: the "too long" cause is announced automatically | OK | "Error. Una intención puede tener hasta 80 caracteres" spoken by itself. |
+| 2.3 | The counter ("N de 80 caracteres") is understandable when the focus is on it, and it does not talk on every key press | PROBLEM | The counter ("83 de 80 caracteres") is never spoken and cannot be focused alone; field and counter are one item. F-TB-7 |
+| 2.4 | A valid text saves and "Intención guardada." is announced | OK | "Intención guardada" spoken. Delete dialog: only the title "¿Eliminar esta Intención?" on opening (rest reached by swiping, no verdict); after confirming "Intención eliminada" with the name: OK. |
 
 ## 3. Side rail with TalkBack (landscape)
 
@@ -73,4 +73,15 @@ Font size to your normal one (it was 1.0 before this review), auto-rotate as you
 
 ## 7. Findings
 
-If something fails, do not fix it silently: write the finding here with the screen, what you heard or saw, and the proposed correction. Findings found so far: none.
+If something fails, do not fix it silently: write the finding here with the screen, what you heard or saw, and the proposed correction. Findings found so far (14 Nov 2026, partial review, paused before section 3). None is fixed; the owner decides.
+
+| ID | Screen | What the owner heard | Severity | Proposed correction |
+|---|---|---|---|---|
+| F-TB-2 | Apps rows, preferred-Intention options | The name is spoken twice (description plus visible text). | low/medium | One merged item per row ("<app>, not observed, checkbox, double tap to toggle"); same for the radio options. |
+| F-TB-3 | Apps rows | Checking or unchecking an app is not announced (radio buttons do announce). | medium | Hypothesis (unverified): the row changes structure when the Threshold and picker appear. Give the row an explicit state description and a polite announcement, or keep the toggle node stable, then re-test with TalkBack. |
+| F-TB-4 | Threshold field, Intentions field | The error is spoken twice when the field is focused. | low | Expose the message once (error semantics or supporting text, not both). |
+| F-TB-5 | Threshold save | A valid save gives no confirmation; keyboard and cursor stay. | medium | Clear focus and hide the keyboard on save, and a polite confirmation such as "Umbral guardado". |
+| F-TB-6 | Threshold and Intentions save | Repeating an invalid save with an unchanged error is silent. | low | Re-announce the error. |
+| F-TB-7 | Intentions counter | The counter is not available to TalkBack. | medium-low | Include "N de 80 caracteres" in the field's state description (not announced on every key), or a separate focusable counter. |
+
+Sections 3, 4 and 5 are NOT DONE; the review resumes at step 3.

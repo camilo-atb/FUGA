@@ -124,3 +124,40 @@ The selected label is drawn in `secondary` on the bar, not on the pill. The pair
 ### Device restored
 
 font_scale 1.0, accelerometer_rotation 0, user_rotation 0, accessibility null, observed_app 0 rows.
+
+## 14 Nov 2026, owner manual review (partial, paused)
+
+Facts only. The owner did the review on the reference device with TalkBack on. The APK was built at commit cc79831. Checklist: `docs/validation/manual-review-e-checklist.md`. The results below are what the owner reported (spoken text translated from Spanish; `<app>` stands for the app the owner selected). Sections 3, 4 and 5 of the checklist are NOT DONE yet. The review resumes in the next session at checklist step 3. Nothing here is inferred; any check not listed as OK was not reported as OK.
+
+### Results
+
+| Check | Result | Owner report |
+|---|---|---|
+| 1.1 | PROBLEM | Each Apps row is spoken as "Not checked. Observar <app>. Observar <app> not observed. Checkbox. Double tap to toggle". The name is read twice. The rest of the focus flow was reported as correct. |
+| 1.2 | PROBLEM | Same cause as 1.1: name and action repeated. |
+| 1.3 | NOT DONE | No duplicate labels were tried. |
+| 1.4 | PROBLEM | Checking the box announces nothing. Only touching an already checked row again speaks "Item checked. Observar <app>. <app> observed. Checkbox. Double tap to toggle". The Threshold field appears and its name includes the app ("15, edit box, Umbral en minutos para <app>, Umbral en minutos, helper text..., then the list of available actions"). |
+| 1.5 | PROBLEM | Unchecking announces nothing. The owner only heard "keyboard hidden" in one case. Another touch is needed to hear "Not checked...". |
+| 1.6 | OK | Saving 4 speaks by itself "El umbral debe ser un número entero de 5 a 120 minutos. Se mantiene el anterior". |
+| 1.7 | OK with note | Focusing the field says "Error. <message>", then "editing. 4, edit box, Umbral en minutos para <app>", then repeats the message at the end. |
+| 1.8 | PROBLEM | With 20 the error disappears. After "Guardar umbral" the numeric keyboard and the text cursor stay in the field, nothing is announced on a successful save, and the owner cannot tell whether it was saved. |
+| 1.9 | OK with notes | The group is announced "Intención preferida, heading". Options are spoken, for example "Selected, sin Intención preferida para <app>. Ninguna. Radio button, one of two. In list, two items". Choosing the other option speaks "Selected". Moving back to it speaks "Selected. Intención preferida para <app>. <name>. <name>. Radio button 2 of 2" (the name twice). |
+| 1.10 | Done | Deselected. Only "keyboard hidden" was spoken. |
+| 2.1 | OK | Saving empty speaks by itself "Error: el texto es obligatorio. Escribe unas pocas palabras para tu intención". Saving again with the error already active says nothing. Focusing the field speaks the error, then the field label, then the error again, then the actions. |
+| 2.2 | OK | Over 80 characters speaks "Error. Una intención puede tener hasta 80 caracteres" by itself. |
+| 2.3 | PROBLEM | The counter ("83 de 80 caracteres") is never spoken and cannot be focused alone. The field takes input and counter together. |
+| 2.4 | OK | A valid text speaks "Intención guardada". Delete: opening the dialog speaks only the title "¿Eliminar esta Intención?" (text and buttons are reached by swiping, normal dialog behavior, no verdict). After confirming it speaks "Intención eliminada" with the Intention's name: OK. |
+| Sections 3, 4, 5 | NOT DONE | Not started. |
+
+### Findings (none fixed; the owner decides)
+
+| ID | Finding | Severity | Proposed correction |
+|---|---|---|---|
+| F-TB-2 | The name is spoken twice in app rows and in the preferred-Intention options (description plus visible text). | low/medium | One merged item per row ("<app>, not observed, checkbox, double tap to toggle"). Same for the radio options. |
+| F-TB-3 | Checking or unchecking an app is not announced (radio buttons do announce). | medium | Hypothesis (unverified): the row changes structure when the Threshold and picker appear. Give the row an explicit state description and a polite announcement, or keep the toggle node stable. Then re-test with TalkBack. |
+| F-TB-4 | The error is spoken twice when the field is focused (Threshold and Intentions). | low | Expose the message once (error semantics or supporting text, not both). |
+| F-TB-5 | Saving a valid Threshold gives no confirmation, and the keyboard and cursor stay. | medium | Clear focus and hide the keyboard on save, and give a polite confirmation such as "Umbral guardado". |
+| F-TB-6 | Repeating an invalid save with an unchanged error is silent. | low | Re-announce the error. |
+| F-TB-7 | The counter is not available to TalkBack. | medium-low | Include "N de 80 caracteres" in the field's state description (not announced on every key), or add a separate focusable counter. |
+
+None of these findings is fixed. F-TB-1 (empty and too long) was re-verified as fixed by 2.1, 2.2 and 2.4. Increment E remains NOT fully validated. D2, D10, D12 and D17 stay OPEN. No task was ticked.
