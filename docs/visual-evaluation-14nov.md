@@ -105,3 +105,7 @@ This is the plan only. Implementation waits for the owner's review of V-1 and V-
 - **I-4, empty states (Intentions, Spaces, History):** one icon, one sentence and one action where an action exists. All strings in English and Spanish resources.
 
 Out of scope: illustrations, widgets, statistics, app search, a color picker, V-4, V-5, I-1, I-2, I-3 and I-5. The flow and the navigation are not touched. If the scope grows, stop and ask the owner.
+
+## Provisional visual resource (15 Nov 2026)
+
+`assets/brand/fuga-mark-concept.png` exists in the working tree as a logo concept from the owner. It is not committed and is not used by the app. It is to be reviewed in the identity pass after the end-to-end validation.
