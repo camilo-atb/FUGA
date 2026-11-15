@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import java.io.File
 
-/** Source manifest of Increment C: only the two permissions it needs, never INTERNET, backup stays off (13.3, 13.4). */
+/** Source manifest: only the permissions of the closed list (13.3) that the build uses, never INTERNET, backup stays off (13.4). */
 class ManifestPermissionsTest {
     private val manifest: String by lazy {
         val res = System.getProperty("app.res.dir") ?: error("app.res.dir not set")
@@ -13,9 +13,24 @@ class ManifestPermissionsTest {
     }
 
     @Test
-    fun declaresExactlyTheIncrementCPermissions() {
+    fun declaresExactlyTheUsageNotificationsAndNfcPermissions() {
         val declared = Regex("""<uses-permission[^>]*android:name="([^"]+)"""").findAll(manifest).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("android.permission.PACKAGE_USAGE_STATS", "android.permission.POST_NOTIFICATIONS"), declared)
+        assertEquals(
+            setOf("android.permission.PACKAGE_USAGE_STATS", "android.permission.POST_NOTIFICATIONS", "android.permission.NFC"),
+            declared,
+        )
+    }
+
+    @Test
+    fun nfcHardwareIsOptionalSoPhonesWithoutNfcCanInstall() {
+        val feature = Regex("""<uses-feature[^>]*android:name="android.hardware.nfc"[^>]*/>""").find(manifest)?.value ?: error("no nfc uses-feature")
+        assertEquals(true, feature.contains("""android:required="false""""))
+    }
+
+    @Test
+    fun declaresNoNdefFilterYet() {
+        // The NDEF_DISCOVERED filter belongs to F3 (Arrival reads).
+        assertFalse(manifest.contains("NDEF_DISCOVERED"))
     }
 
     @Test

@@ -20,7 +20,7 @@
     <string name="body_home">Así están las cosas ahora mismo.</string>
     <string name="body_intentions">Unas pocas palabras sobre aquello a lo que te gustaría volver. FUGA las guarda solo en este teléfono.</string>
     <string name="body_observed_apps">Elige las apps a las que FUGA presta atención. Cada una tiene su propio umbral.</string>
-    <string name="body_spaces">Tus espacios aparecerán aquí.</string>
+    <string name="body_spaces">Un Espacio es un lugar con una etiqueta NFC, como un escritorio o un sillón de lectura. FUGA puede anotar que tu teléfono estuvo cerca.</string>
     <string name="body_history">Un registro neutral de los últimos días aparecerá aquí.</string>
     <string name="body_settings">Los límites, las horas de silencio y la información de privacidad aparecerán aquí.</string>
 
@@ -169,4 +169,29 @@
     <string name="apps_pref_none_cd">Sin Intención preferida para %1$s</string>
     <string name="apps_pref_option_cd">Intención preferida para %1$s: %2$s</string>
     <string name="apps_pref_no_active">No tienes Intenciones activas para vincular.</string>
+
+    <!-- Espacios (R9, tarea 9.4, Incremento F1: estado de NFC y lista; el registro llega después) -->
+    <string name="spaces_nfc_title">NFC</string>
+    <string name="spaces_nfc_none">Este teléfono no tiene NFC. Todo lo demás en FUGA funciona.</string>
+    <string name="spaces_nfc_off">El NFC está apagado. Enciéndelo para registrar un Espacio.</string>
+    <string name="spaces_nfc_on">El NFC está encendido.</string>
+    <string name="spaces_nfc_open_settings">Abrir ajustes de NFC</string>
+    <string name="spaces_settings_not_opened">No se pudieron abrir los ajustes de NFC. Puedes encontrar NFC en los ajustes de tu teléfono.</string>
+    <string name="spaces_help_heading">Cómo acercar una etiqueta</string>
+    <string name="spaces_help_position">Apoya la etiqueta en la parte trasera del teléfono, cerca de la cámara.</string>
+    <string name="spaces_notes_heading">Conviene saber</string>
+    <string name="spaces_note_proximity">Un Espacio solo registra que el teléfono estuvo cerca de la etiqueta. No comprueba lo que haces allí.</string>
+    <string name="spaces_note_copy">Una etiqueta se puede copiar. Aquí NFC es una comprobación de cercanía, no una función de seguridad.</string>
+    <string name="spaces_limit_reached">Ya tienes %1$d Espacios, el máximo. Elimina uno para registrar otro.</string>
+    <string name="spaces_note_content">FUGA escribe en la etiqueta solo un código aleatorio, nunca tus nombres ni tus textos.</string>
+    <string name="spaces_note_screen_off">Con la pantalla apagada, FUGA no puede leer una etiqueta.</string>
+    <string name="spaces_list_heading">Tus Espacios</string>
+    <string name="spaces_loading">Cargando tus Espacios…</string>
+    <string name="spaces_load_failed_title">No se pudieron cargar tus Espacios</string>
+    <string name="spaces_load_failed_body">No se cambió nada. Puedes intentarlo de nuevo.</string>
+    <string name="spaces_retry">Intentar de nuevo</string>
+    <string name="spaces_empty_title">Aún no hay Espacios</string>
+    <string name="spaces_empty_body">Registrar un Espacio todavía no está disponible en esta versión.</string>
+    <string name="spaces_linked">Intención: %1$s</string>
+    <string name="spaces_not_linked">Sin Intención vinculada</string>
 </resources>

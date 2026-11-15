@@ -22,7 +22,7 @@
     <string name="body_home">Here is how things stand right now.</string>
     <string name="body_intentions">A few words about what you would like to get back to. FUGA keeps them only on this phone.</string>
     <string name="body_observed_apps">Choose the apps FUGA pays attention to. Each one has its own Threshold.</string>
-    <string name="body_spaces">Your spaces will appear here.</string>
+    <string name="body_spaces">A Space is a place with an NFC tag, such as a desk or a reading chair. FUGA can note that your phone was near it.</string>
     <string name="body_history">A neutral record of recent days will appear here.</string>
     <string name="body_settings">Limits, quiet hours and privacy information will appear here.</string>
 
@@ -175,4 +175,29 @@
     <string name="apps_pref_none_cd">No preferred Intention for %1$s</string>
     <string name="apps_pref_option_cd">Preferred Intention for %1$s: %2$s</string>
     <string name="apps_pref_no_active">You have no active Intentions to link.</string>
+
+    <!-- Spaces (R9, task 9.4, Increment F1: NFC state and list; registering comes later) -->
+    <string name="spaces_nfc_title">NFC</string>
+    <string name="spaces_nfc_none">This phone has no NFC. Everything else in FUGA works.</string>
+    <string name="spaces_nfc_off">NFC is off. Turn it on to register a Space.</string>
+    <string name="spaces_nfc_on">NFC is on.</string>
+    <string name="spaces_nfc_open_settings">Open NFC settings</string>
+    <string name="spaces_settings_not_opened">The NFC settings could not be opened. You can find NFC in your phone\'s settings.</string>
+    <string name="spaces_help_heading">Bringing a tag close</string>
+    <string name="spaces_help_position">Hold the tag in contact with the back of the phone, near the camera.</string>
+    <string name="spaces_notes_heading">Good to know</string>
+    <string name="spaces_note_proximity">A Space records only that the phone was near the tag. It does not check what you do there.</string>
+    <string name="spaces_note_copy">A tag can be copied. NFC here is a proximity check, not a security feature.</string>
+    <string name="spaces_limit_reached">You already have %1$d Spaces, the maximum. Delete one to register another.</string>
+    <string name="spaces_note_content">FUGA writes only a random code on the tag, never your names or texts.</string>
+    <string name="spaces_note_screen_off">With the screen off, FUGA cannot read a tag.</string>
+    <string name="spaces_list_heading">Your Spaces</string>
+    <string name="spaces_loading">Loading your Spaces…</string>
+    <string name="spaces_load_failed_title">Your Spaces could not be loaded</string>
+    <string name="spaces_load_failed_body">Nothing was changed. You can try again.</string>
+    <string name="spaces_retry">Try again</string>
+    <string name="spaces_empty_title">No Spaces yet</string>
+    <string name="spaces_empty_body">Registering a Space is not available in this version yet.</string>
+    <string name="spaces_linked">Intention: %1$s</string>
+    <string name="spaces_not_linked">No Intention linked</string>
 </resources>

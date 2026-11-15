@@ -6,13 +6,20 @@ import app.fuga.domain.model.Clock
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.core.theme.ThemeModeHolder
 import app.fuga.domain.onboarding.OnboardingStep
+import app.fuga.domain.spaces.SpaceRules
 import app.fuga.domain.onboarding.StepResult
 import com.fuga.app.data.db.FugaDatabase
 import com.fuga.app.data.repo.IntentionRepository
 import com.fuga.app.data.repo.ObservedAppRepository
 import com.fuga.app.data.repo.RoomIntentionRepository
 import com.fuga.app.data.repo.RoomObservedAppRepository
+import com.fuga.app.data.repo.RoomSpaceRepository
+import com.fuga.app.data.repo.SpaceRepository
 import com.fuga.app.data.repo.observedAppAssociationCleaner
+import com.fuga.app.data.repo.spaceAssociationCleaner
+import com.fuga.app.platform.nfc.AndroidNfcSpaceManager
+import com.fuga.app.platform.nfc.NfcSpaceManager
+import com.fuga.app.spaces.SpacesController
 import com.fuga.app.observedapps.ObservedAppsController
 import com.fuga.app.platform.catalog.AppCatalog
 import com.fuga.app.platform.catalog.PackageManagerAppCatalog
@@ -66,9 +73,21 @@ class AppContainer(context: Context) {
     private val database: FugaDatabase = FugaDatabase.build(context)
 
     // Intentions are persisted in Room (Increment D). Archive and delete clear the Observed_App preferred Intention
-    // in the same transaction (Increment E, 1.10); the Space cleaner joins in Increment F.
-    val intentions: IntentionRepository =
-        RoomIntentionRepository(database, scope, cleaners = listOf(observedAppAssociationCleaner(database)))
+    // (Increment E, 1.10) and the Space link (Increment F, 5.6, 5.7) in the same transaction.
+    val intentions: IntentionRepository = RoomIntentionRepository(
+        database,
+        scope,
+        cleaners = listOf(observedAppAssociationCleaner(database), spaceAssociationCleaner(database)),
+    )
+
+    /** Spaces persisted in Room (Increment F, F1). Registration with a real tag arrives in F2. */
+    val spaceRules: SpaceRules = SpaceRules() // maximum of Spaces from the domain defaults (owner decision 15 Nov 2026)
+    val spaces: SpaceRepository = RoomSpaceRepository(database, spaceRules)
+
+    /** NFC hardware and enabled state, re-read on resume (9.4). No tag is read or written in F1. */
+    val nfc: NfcSpaceManager = AndroidNfcSpaceManager(context)
+
+    val spacesController: SpacesController by lazy { SpacesController(spaces, intentions, nfc, scope) }
 
     /** Observed_Apps persisted in Room (Increment E). */
     val observedApps: ObservedAppRepository = RoomObservedAppRepository(database, scope)
@@ -108,5 +127,12 @@ class AppContainer(context: Context) {
     fun onResume() {
         permissions.refresh()
         detectionStatus.refresh()
+        nfc.refresh()
+        nfc.startObserving()
+    }
+
+    /** Called when the app leaves the foreground. */
+    fun onPause() {
+        nfc.stopObserving()
     }
 }

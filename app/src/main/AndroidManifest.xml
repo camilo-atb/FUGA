@@ -2,15 +2,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!--
-      Increment C (task 2.5, partial): only the two permissions whose real state C shows.
+      Task 2.5 (partial), closed list of requirement 13.3: only the permissions whose feature exists in this build.
+      Declared: PACKAGE_USAGE_STATS and POST_NOTIFICATIONS (Increment C), NFC (Increment F1: the NFC state is shown;
+      no tag is read or written yet).
       Not declared yet (added by the increment that needs them): FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE,
-      NFC, RECEIVE_BOOT_COMPLETED, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (the battery step opens the settings list instead).
+      RECEIVE_BOOT_COMPLETED, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (the battery step opens the settings list instead).
       Never INTERNET.
     -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.NFC" />
+
+    <!-- NFC is optional: a phone without it can still install FUGA and use everything that does not depend on Spaces (9.4). -->
+    <uses-feature
+        android:name="android.hardware.nfc"
+        android:required="false" />
 
     <!-- D11: the launcher-app list (R1) needs only this MAIN/LAUNCHER query (no broad package-visibility permission). -->
     <queries>

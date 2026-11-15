@@ -39,6 +39,9 @@ object DomainDefaults {
     const val OPTIONS_MAX: Int = 3
     const val SPACE_NAME_MAX_GRAPHEMES: Int = 50
 
+    /** Maximum number of Spaces (owner decision 15 Nov 2026, closes PoC-8). */
+    const val SPACES_MAX: Int = 5
+
     // --- Design values (design.md, Template catalog / DD3) ---
     const val BODY_MAX_CODE_POINTS: Int = 160
     const val APP_NAME_MAX_CODE_POINTS: Int = 40

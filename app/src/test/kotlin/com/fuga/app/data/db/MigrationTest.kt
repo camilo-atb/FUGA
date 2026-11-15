@@ -46,37 +46,98 @@ class MigrationTest {
         context.deleteDatabase(name)
     }
 
-    /** Creates the version 1 file exactly as Room version 1 did (tables, master table with the identity hash). */
-    private fun createVersion1(vararg insertSql: String) {
+    /** Creates the version [version] file exactly as Room did then (tables, master table with the identity hash). */
+    private fun createVersion(version: Int, vararg insertSql: String) {
         val db = context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null)
         try {
-            val schema = JSONObject(File(schemaDir, "1.json").readText(Charsets.UTF_8)).getJSONObject("database")
-            assertEquals(1, schema.getInt("version"))
+            val schema = JSONObject(File(schemaDir, "$version.json").readText(Charsets.UTF_8)).getJSONObject("database")
+            assertEquals(version, schema.getInt("version"))
             val entities = schema.getJSONArray("entities")
             for (i in 0 until entities.length()) {
                 val e = entities.getJSONObject(i)
                 db.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", e.getString("tableName")))
+                // Version 2 and later declare indices; version 1 has none.
+                val indices = e.optJSONArray("indices") ?: continue
+                for (j in 0 until indices.length()) {
+                    db.execSQL(indices.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", e.getString("tableName")))
+                }
             }
             val setup = schema.getJSONArray("setupQueries")
             for (i in 0 until setup.length()) {
                 db.execSQL(setup.getString(i))
             }
             insertSql.forEach { db.execSQL(it) }
-            db.version = 1
+            db.version = version
         } finally {
             db.close()
         }
     }
+
+    private fun createVersion1(vararg insertSql: String) = createVersion(1, *insertSql)
 
     private fun room() = Room.databaseBuilder(context, FugaDatabase::class.java, name)
         .addMigrations(*FugaDatabase.ALL_MIGRATIONS)
         .build()
 
     @Test
-    fun exportedSchemasForVersion1And2ExistAndMigrationCoversThem() {
+    fun exportedSchemasForVersions1To3ExistAndMigrationsCoverThem() {
         assertTrue(File(schemaDir, "1.json").isFile)
         assertTrue(File(schemaDir, "2.json").isFile)
-        assertEquals(listOf(1 to 2), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+        assertTrue(File(schemaDir, "3.json").isFile)
+        assertEquals(listOf(1 to 2, 2 to 3), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+    }
+
+    @Test
+    fun migrating2To3KeepsIntentionsAndObservedAppsAndAddsAnEmptyValidSpaceTable() = runBlocking {
+        createVersion(
+            2,
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO intention (id, text, is_active) VALUES (2, 'Walk', 0)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id) VALUES ('a.one', 'One', 20, 1)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id) VALUES ('a.two', 'Two', 45, NULL)",
+        )
+        val db = room()
+        try {
+            val intentions = db.intentions().observeAll().first()
+            assertEquals(listOf(1L, 2L), intentions.map { it.id })
+            assertEquals(listOf("Read a chapter", "Walk"), intentions.map { it.text })
+            assertEquals(listOf(true, false), intentions.map { it.isActive })
+            val apps = db.observedApps().observeAll().first()
+            assertEquals(listOf("a.one", "a.two"), apps.map { it.packageName })
+            assertEquals(listOf(20, 45), apps.map { it.thresholdMinutes })
+            assertEquals(listOf<Long?>(1L, null), apps.map { it.preferredIntentionId })
+            assertTrue(db.spaces().observeAll().first().isEmpty())
+            // The new table works: unique hash, unique Intention, and deleting the Intention clears the link but keeps the Space.
+            val hash = ByteArray(32) { 7 }
+            db.spaces().insert(SpaceEntity(name = "Desk", tokenHash = hash, intentionId = 1))
+            assertEquals(1L, db.spaces().byHash(hash)!!.intentionId)
+            assertTrue(runCatching { db.spaces().insert(SpaceEntity(name = "Dup", tokenHash = hash, intentionId = null)) }.isFailure)
+            assertTrue(runCatching { db.spaces().insert(SpaceEntity(name = "Two", tokenHash = ByteArray(32) { 8 }, intentionId = 1)) }.isFailure)
+            db.intentions().delete(1)
+            assertEquals(null, db.spaces().byHash(hash)!!.intentionId)
+            assertEquals(1, db.spaces().observeAll().first().size)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun migrating1To3ThroughBothMigrationsKeepsTheIntentions() = runBlocking {
+        createVersion1(
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO intention (id, text, is_active) VALUES (2, 'Walk', 0)",
+        )
+        val db = room()
+        try {
+            val all = db.intentions().observeAll().first()
+            assertEquals(listOf(1L, 2L), all.map { it.id })
+            assertEquals(listOf("Read a chapter", "Walk"), all.map { it.text })
+            assertEquals(listOf(true, false), all.map { it.isActive })
+            assertTrue(db.observedApps().observeAll().first().isEmpty())
+            assertTrue(db.spaces().observeAll().first().isEmpty())
+        } finally {
+            db.close()
+        }
     }
 
     @Test

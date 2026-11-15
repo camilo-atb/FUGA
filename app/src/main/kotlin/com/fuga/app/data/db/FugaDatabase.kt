@@ -17,6 +17,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.fuga.domain.intentions.Intention
 import app.fuga.domain.observedapps.ObservedApp
+import app.fuga.domain.spaces.Space
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -119,14 +120,81 @@ interface ObservedAppDao {
 }
 
 /**
- * The app database (task 2.4 / 3.2). Version 2 adds the Observed_App table (Increment E); Spaces (Increment F)
- * arrive with their own Migration (task 3.3). The schema is exported to `app/schemas`.
+ * Space row (design "Room entities", R9). [tokenHash] is the SHA-256 of the tag's random value (32 bytes), never the
+ * value itself, and is unique: a tag is registered once. `intention_id` references an Intention with ON DELETE SET NULL
+ * and is unique too: an Intention has at most one Space (D22); SQLite allows many NULLs. Archiving an Intention clears
+ * the link through the Space cleaner (5.6, 5.7). No times are stored: the Space has no date, and Arrivals are a later table.
+ */
+@Entity(
+    tableName = "space",
+    foreignKeys = [
+        ForeignKey(
+            entity = IntentionEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["intention_id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+    ],
+    indices = [Index("token_hash", unique = true), Index("intention_id", unique = true)],
+)
+class SpaceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "name") val name: String,
+    @ColumnInfo(name = "token_hash") val tokenHash: ByteArray,
+    @ColumnInfo(name = "intention_id") val intentionId: Long?,
+) {
+    fun toDomain() = Space(id, name, intentionId, tokenHash)
+
+    // Space names and hashes are never logged (13.7).
+    override fun toString(): String = "SpaceEntity(id=$id, linked=${intentionId != null})"
+}
+
+@Dao
+interface SpaceDao {
+    /** Creation order. */
+    @Query("SELECT * FROM space ORDER BY id")
+    fun observeAll(): Flow<List<SpaceEntity>>
+
+    @Query("SELECT COUNT(*) FROM space")
+    suspend fun count(): Int
+
+    @Query("SELECT * FROM space WHERE id = :id")
+    suspend fun byId(id: Long): SpaceEntity?
+
+    @Query("SELECT * FROM space WHERE token_hash = :hash")
+    suspend fun byHash(hash: ByteArray): SpaceEntity?
+
+    @Query("SELECT * FROM space WHERE intention_id = :intentionId")
+    suspend fun byIntention(intentionId: Long): SpaceEntity?
+
+    @Insert
+    suspend fun insert(entity: SpaceEntity): Long
+
+    @Query("UPDATE space SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String): Int
+
+    @Query("UPDATE space SET intention_id = :intentionId WHERE id = :id")
+    suspend fun setIntention(id: Long, intentionId: Long?): Int
+
+    /** Deleting the row deletes the hash: the tag then reads as unregistered (9.8, 9.23). */
+    @Query("DELETE FROM space WHERE id = :id")
+    suspend fun delete(id: Long): Int
+
+    /** Used by the Intention cleaner (5.6, 5.7): the Space stays. */
+    @Query("UPDATE space SET intention_id = NULL WHERE intention_id = :intentionId")
+    suspend fun clearIntentionFor(intentionId: Long): Int
+}
+
+/**
+ * The app database (task 2.4 / 3.2). Version 2 adds the Observed_App table (Increment E); version 3 adds the Space
+ * table (Increment F, F1). The schema is exported to `app/schemas`.
  * There is no destructive fallback: a missing Migration fails loudly instead of erasing data (13.8).
  */
-@Database(entities = [IntentionEntity::class, ObservedAppEntity::class], version = 2, exportSchema = true)
+@Database(entities = [IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class], version = 3, exportSchema = true)
 abstract class FugaDatabase : RoomDatabase() {
     abstract fun intentions(): IntentionDao
     abstract fun observedApps(): ObservedAppDao
+    abstract fun spaces(): SpaceDao
 
     companion object {
         const val NAME = "fuga.db"
@@ -148,7 +216,21 @@ abstract class FugaDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+        /** Version 2 to 3 (Spaces). Intentions and Observed_Apps are untouched; the new table starts empty. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `space` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `token_hash` BLOB NOT NULL, `intention_id` INTEGER, " +
+                        "FOREIGN KEY(`intention_id`) REFERENCES `intention`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE SET NULL )",
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_space_token_hash` ON `space` (`token_hash`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_space_intention_id` ON `space` (`intention_id`)")
+            }
+        }
+
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
         fun build(context: Context, name: String = NAME): FugaDatabase =
             Room.databaseBuilder(context.applicationContext, FugaDatabase::class.java, name)
