@@ -2,6 +2,16 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed.
 
+## Update 15 Nov 2026: F2 done (registration with real tags)
+- **State:** F2 is done and closed by the owner on 15 Nov 2026, with steps 8 (defective tag) and 11 (weak read) documented as NOT REPRODUCED on the device (covered by automated tests). Reference device: Motorola Edge 60 Fusion, Android 16; the F2 build was installed with `adb install -r`, data kept.
+- **Device results:** registration works with real tags: waiting state with the name, Cancel, 30 s timeout with Retry, "Space saved", duplicate tag refused ("already registered, nothing was written", no duplicate), no system "no supported app" toast, reader mode stayed on during the write. Tag 2, recorded as defective in PoC-8, wrote and passed verification in FUGA's flow.
+- **Bugs found on the device and fixed in code:** F2-B1 (reader mode was disabled while the write was in progress, so the system dispatcher handled the tag) and F2-B2 / finding F2-1 (a weak contact was reported as a defective tag; the RF field was lost about 300 ms after detection). Details and log evidence in `docs/validation/increment-f-device.md`.
+- **Database at the end:** 3 Spaces (test names, kept for the owner to rename or delete in F3); every `token_hash` is 32 bytes; no duplicate hashes; the owner's Intention and the observed app unchanged; `foreign_key_check` empty; `integrity_check` ok; 0 FUGA crash lines.
+- **Device housekeeping:** at the owner's request the two disposable probes (`com.fuga.poc.nfc`, `com.fuga.poc.usage`) were uninstalled; `com.fuga.app` and `com.fuga.demofeed` were kept. NFC is still ON on the device (the agent cannot switch it off through adb); the owner turns it off.
+- **Tests:** `:domain` 211, `:app` 216, 0 failures; `lintDebug` 0 errors; privacy-check OK; Room schema `3.json` unchanged.
+- **Open items:** truly defective tag (try tag 7) and a weak read at the edge of range on the device; weak-read boundary stays `[PENDING: PoC-8 follow-up]`; limit message at 5 Spaces needs F3; Cancel is not available once the write has started; an Activity recreation during the wait cancels it (nothing written). Tasks 9.1, 9.2 and 9.4 stay unticked (F3 not built); 9.6 stays unticked (checks 8 and 11 not reproduced). D2, D10, D12 and D17 stay OPEN.
+- **Next:** F3 (Spaces list editing and the `NDEF_DISCOVERED` filter), after the owner's review.
+
 ## Update 15 Nov 2026: F1 done and reviewed
 - **State:** Increment F block F1 is done and reviewed by the owner. The corrected APK (approved Spanish notice and the 5-Space limit) was installed with `adb install -r`, data kept. After it: `user_version` 3; the Intention and observed-app rows are identical to before the migration (same digest); the `space` table is empty; `foreign_key_check` empty; `integrity_check` ok; no FUGA crash lines.
 - **Tests:** `:domain` 163, `:app` 162, 0 failures; `lintDebug` 0 errors; privacy-check OK; Room schema `3.json` identity hash `0c956dc26e7ce1db2031e37af7eb2e9a` unchanged.

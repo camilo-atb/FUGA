@@ -217,6 +217,8 @@ From the probe log of 14 Nov 2026 (667 lines, from the first app start of the da
 
 (e) **Some coins refuse writes (2 of 10).** Test each tag during registration (write plus verify) and tell the person to try another tag.
 
+> Note, 15 Nov 2026: in FUGA's own F2 flow, tag 2 accepted a write and passed verification; the PoC-8 classification of tags 2 and 7 may be affected by the probe defects of that day (hypothesis, not verified; tag 7 not re-tested).
+
 (f) **The read-back right after a write can return cached data.** Verify in the same connection, with a raw fallback.
 
 (g) **NFC position.** Back of the phone, near the camera, in contact. Mention it in onboarding and in the Spaces help.
