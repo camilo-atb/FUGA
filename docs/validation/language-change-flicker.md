@@ -26,7 +26,12 @@ This applies to API 33 and later (the system LocaleManager respects `configChang
 
 ## Tests
 
-`LanguageChangeTest` (Robolectric, 2 tests): changing the locale to es and back to en keeps the same Activity instance (it failed before the fix with a relaunch and passes after), and the resources return different texts.
+`LanguageChangeTest` (Robolectric, 3 tests, updated 14 Nov 2026, third session):
+1. es to English to Español keeps the same Activity instance (not destroyed) and gives distinct texts (it failed before the fix with a relaunch and passes after).
+2. The resources return different texts per language.
+3. es to en to es to the original (system) configuration in a row: same instance, not destroyed, distinct texts, and the final locale equals the system one.
+
+The tests cover the no-relaunch rule and the resource switch, not pixels. The black-frame check and "no mixed texts" are device-only checks. Device verification was done on API 36 only; API 29 to 35 are not verified.
 
 ## After the fix, on the device
 

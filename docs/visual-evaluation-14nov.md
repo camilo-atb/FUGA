@@ -15,7 +15,7 @@ Evaluation only. Nothing was implemented, there is no redesign proposal and no f
 
 **Primary actions**
 - Only "Save Intention" is a filled button (blue in light). Home and Apps actions are outlined.
-- Brand color appears mainly in the bottom-bar selection (indigo pill in light, light-blue pill in dark with a purple label that looks weak on it) and in the primary button. The selection indicator differs between themes.
+- Brand color appears mainly in the bottom-bar selection (indigo pill in light, light-blue pill in dark with a purple label that looks weak on it; corrected 14 Nov 2026, see "V-6 correction") and in the primary button. The selection indicator differs between themes.
 
 **Status cards**
 - No icon and no state color beyond text.
@@ -77,4 +77,31 @@ Cost: S = small, M = medium.
 
 ## Status
 
-None of these items is implemented. Recommendation: do V-1 to V-4 and I-4 before the demo only if the core stays stable. The owner decides.
+Update 14 Nov 2026 (third session): V-1 and V-6 are implemented and tested (see below and `docs/validation/increment-e-device.md`); the owner's manual review is pending. V-2 to V-5 and I-1 to I-5 are not implemented. Recommendation: do V-1 to V-4 and I-4 before the demo only if the core stays stable. The owner decides.
+
+## V-6 correction (14 Nov 2026, third session)
+
+Formal check: in the Material 3 bars the selected label is drawn in `secondary` on the bar (`surfaceContainer`), not on the indicator pill. The pill holds only the icon (`onSecondaryContainer` on `secondaryContainer`, already covered by the contrast test). The previous pair list lacked the label pair.
+
+Added to `PaletteTokens.pairs`: "secondary as selected nav label on surfaceContainer (bar)", normal text, 4.5:1 required.
+
+| Theme | Label on bar | Ratio | Result |
+|---|---|---|---|
+| Dark | #C084FC on #1E293B | 5.54 | PASS |
+| Light | #9333EA on #F8FAFC | 5.14 | PASS |
+
+No color change and no new color. The approved palette is untouched (`basePaletteIsUnchanged` still passes). The existing pairs for the icon on the pill and for the pill against the bar (3:1) pass. The earlier note that the purple label looked weak on the pill is corrected: it is a perception of the label on the slate bar, with a ratio of 5.54.
+
+## V-1 implemented (14 Nov 2026, third session)
+
+See `docs/validation/increment-e-device.md`, section "14 Nov 2026, third session: V-1 and V-6". The owner's manual review is pending.
+
+## Planned changes (not implemented)
+
+This is the plan only. Implementation waits for the owner's review of V-1 and V-6. The owner approved V-2, V-3 and I-4 only after that review.
+
+- **V-2, light theme:** a subtle tonal surface for cards and rows, using only existing approved tokens. No new color. If a new tone is needed, it must be a documented derived variant added to `PaletteTokens` and to the contrast test first. Dark theme unchanged.
+- **V-3, Home:** order the cards by priority and give the single next action a filled button; the other actions stay outlined or tonal. No alarming colors and no judging wording.
+- **I-4, empty states (Intentions, Spaces, History):** one icon, one sentence and one action where an action exists. All strings in English and Spanish resources.
+
+Out of scope: illustrations, widgets, statistics, app search, a color picker, V-4, V-5, I-1, I-2, I-3 and I-5. The flow and the navigation are not touched. If the scope grows, stop and ask the owner.

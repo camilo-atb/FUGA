@@ -76,3 +76,51 @@ Therefore Increment E is NOT declared fully validated.
 Device restored: font_scale 1.0, accelerometer_rotation 0, user_rotation 0, locale system (app locales empty), theme System, TalkBack untouched (accessibility null), observed_app 0 rows. Not changed: NFC, airplane mode, zen, lock.
 
 Build and tests at this point: `:domain` 148, `:app` 99 (two new tests in `LanguageChangeTest`), 0 failures, `assembleDebug` and `lintDebug` green.
+
+## 14 Nov 2026, third session: V-1 and V-6
+
+Facts only. Reference device: Motorola Edge 60 Fusion, Android 16 (API 36). All values measured 14 Nov 2026.
+
+### V-1 (owner: mandatory before F)
+
+- **Cause:** with a window shorter than 480 dp (landscape phone), the top bar plus the bottom bar left almost no content height at 200 % font.
+- **Fix (minimal):** new `AppNavigationLayout` (`app/src/main/kotlin/com/fuga/app/core/AppNavigationLayout.kt`). Below `COMPACT_HEIGHT_DP` = 480 dp of screen height it shows no top bar and no bottom bar. A side rail, 88 dp wide and scrolling by itself, holds Settings (icon, contentDescription "Abrir ajustes") and the five destinations with their labels. The labels stay capped at font scale 1.0 (owner decision, 12 Nov). The content gets the full height; all screens were already vertically scrollable. With enough height, the top bar and bottom bar are unchanged. Rotation is not locked and text is not reduced. `AppScaffold` now calls the new layout.
+- **Tests** (Robolectric, `AppNavigationLayoutTest`, 3 tests; windows 891x411 dp landscape and 411x891 portrait; font scale 2.0):
+  - In the short window the scrollable content uses at least 95 % of the window height.
+  - Every destination and Settings are reachable and displayed (the rail scrolls).
+  - The Threshold select toggle and the "Guardar umbral" button can be scrolled to, displayed and clicked in the short window.
+  - In the tall window the bars exist and the content is smaller than the window.
+
+### Device check (landscape, font 2.0, Spanish, dark)
+
+| Check | Result |
+|---|---|
+| Home | The rail shows Settings and all five labels fully visible. The content (title, intro, first card with its button) uses the full height. |
+| Apps, demo feed (`Feed de demostración`) selected | Card, Threshold field, helper text, Save button and the "Intención preferida" heading are visible. |
+| Numeric keyboard open | The window resizes, the field stays visible and the list scrolls. "Guardar umbral" could be scrolled to and tapped with the keyboard open. |
+| Refusal for 4 | The message shows below the field in full, with the red outline. Save and the preferred-Intention heading are below it. |
+| Portrait at font 1.0 after rotating back | Top bar and bottom bar as before; the Apps screen was kept. |
+
+### Not checked on the device
+
+- Intentions and Settings in landscape at 200 %.
+- Landscape at font 1.0.
+- A display with a cutout.
+- 3-button navigation.
+- TalkBack in the rail (owner).
+
+### V-6 (formal check, no device needed)
+
+The selected label is drawn in `secondary` on the bar, not on the pill. The pair was added to the contrast test: dark #C084FC on #1E293B = 5.54, light #9333EA on #F8FAFC = 5.14, both PASS (4.5:1). No color change. Details: `docs/visual-evaluation-14nov.md`.
+
+### Language regression
+
+`LanguageChangeTest` now has 3 tests (see `docs/validation/language-change-flicker.md`). Device verification of es to English, English to Español and Español to system was done on API 36 only (0 black frames out of 28, no relaunch event). API 29 to 35 are not verified.
+
+### Test totals
+
+`:domain` 148, `:app` 103 (99 + 3 layout + 1 language), 0 failures.
+
+### Device restored
+
+font_scale 1.0, accelerometer_rotation 0, user_rotation 0, accessibility null, observed_app 0 rows.

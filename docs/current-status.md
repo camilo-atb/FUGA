@@ -2,6 +2,16 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed.
 
+## Update 14 Nov 2026 (third session): V-1 and V-6 done, waiting for the owner's manual review
+
+- **State:** V-1 and V-6 are implemented, tested and device-checked as recorded in `docs/validation/increment-e-device.md` (section "14 Nov 2026, third session: V-1 and V-6"). Increment E is still NOT fully validated. Increment F is not started and waits. D2, D10, D12 and D17 stay OPEN.
+- **V-1:** new `AppNavigationLayout`. Below 480 dp of screen height there is no top bar and no bottom bar; a scrollable 88 dp side rail holds Settings and the five destinations. Device check in landscape at 200 % (Spanish, dark): Home, Apps with the numeric keyboard open and the Threshold refusal for 4 were seen working. Not checked: Intentions and Settings in landscape at 200 %, landscape at font 1.0, a display with a cutout, 3-button navigation, TalkBack in the rail.
+- **V-6:** the selected-label pair was added to the contrast test: dark 5.54, light 5.14, both pass. No color change; the palette is untouched.
+- **Language regression:** `LanguageChangeTest` has 3 tests. Device verification on API 36 only.
+- **Tests:** `:domain` 148, `:app` 103, 0 failures.
+- **Owner review list:** TalkBack on Apps and the threshold error announcement; F-TB-1 on Intentions; 200 % font in landscape; rotation; navigation and main actions, including the new side rail.
+- **Planned only (not implemented):** V-2, V-3 and I-4, after the owner reviews V-1 and V-6. See `docs/visual-evaluation-14nov.md`, "Planned changes (not implemented)".
+
 ## Update 14 Nov 2026 (second session): Increment E re-check, language flicker fixed, visual evaluation
 
 - **State:** Increment E is implemented and partly device-checked, NOT fully validated. Increment F is not started. D2, D10, D12 and D17 stay OPEN.
