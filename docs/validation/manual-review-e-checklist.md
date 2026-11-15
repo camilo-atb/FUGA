@@ -1,4 +1,4 @@
-﻿# Manual review of Increment E (owner), checklist and results
+# Manual review of Increment E (owner), checklist and results
 
 Prepared 14 Nov 2026. The installed APK is the one built at commit cc79831 (V-1 side rail, V-6 contrast pair). Nothing is recorded as passed until the owner reports it. Result values: OK, PROBLEM (write what you heard or saw), NOT DONE.
 
@@ -38,10 +38,12 @@ Turn auto-rotate on, or rotate the phone, with TalkBack still on and font 1.0 fi
 
 | # | Check | Result | Notes |
 |---|---|---|---|
-| 3.1 | The focus order in the rail: Abrir ajustes, then Inicio, Intenciones, Apps, Espacios, Historial, then the content. Nothing skipped | | |
-| 3.2 | Each rail item is announced with its name and whether it is selected | | |
-| 3.3 | Activating an item moves to that screen and the focus goes to the content in a sensible place | | |
-| 3.4 | Settings: "Abrir ajustes" opens Ajustes | | |
+| 3.1 | The focus order in the rail: Abrir ajustes, then Inicio, Intenciones, Apps, Espacios, Historial, then the content. Nothing skipped | OK with note | Rail first, then the content; after the list the focus returns to the rail. |
+| 3.2 | Each rail item is announced with its name and whether it is selected | OK | |
+| 3.3 | Activating an item moves to that screen and the focus goes to the content in a sensible place | OK with note | The focus stays on the rail item; the new content is not announced. |
+| 3.4 | Settings: "Abrir ajustes" opens Ajustes | OK | |
+
+Results recorded on 15 Nov 2026 (owner).
 
 ## 4. Font 200 %, landscape (TalkBack off for this part is fine)
 
@@ -49,39 +51,52 @@ Settings > Display > Font size: largest. Landscape.
 
 | # | Screen | Everything readable, nothing cut, scrolls to the end | Notes |
 |---|---|---|---|
-| 4.1 | Inicio | | |
-| 4.2 | Intenciones (including the delete dialog) | | |
-| 4.3 | Apps (with an app selected: field, helper, Save, preferred Intention) | | |
-| 4.4 | Espacios | | |
-| 4.5 | Historial | | |
-| 4.6 | Ajustes (theme and language options) | | |
-| 4.7 | The rail: all items reachable; if they do not fit, it scrolls | | |
+| 4.1 | Inicio | OK | |
+| 4.2 | Intenciones (including the delete dialog) | OK | |
+| 4.3 | Apps (with an app selected: field, helper, Save, preferred Intention) | OK | |
+| 4.4 | Espacios | OK | |
+| 4.5 | Historial | OK | |
+| 4.6 | Ajustes (theme and language options) | OK | |
+| 4.7 | The rail: all items reachable; if they do not fit, it scrolls | OK | All rail items reachable. Owner: "todo salió bien". |
+
+Results recorded on 15 Nov 2026 (owner).
 
 ## 5. Rotation, persistence, keyboard
 
 | # | Check | Result | Notes |
 |---|---|---|---|
-| 5.1 | With Apps open and an app selected, rotate portrait to landscape and back: you stay on Apps, the selection and the value in the field stay | | |
-| 5.2 | Set the Threshold to 25, save, close the app from Recents, open it: Apps shows the app selected with 25 | | |
-| 5.3 | Landscape, 200 %: tap the Threshold field. The keyboard does not hide the field. Type 4 and save: the error is visible, and "Guardar umbral" is reachable (scroll if needed) | | |
-| 5.4 | Same in portrait at 200 % | | |
-| 5.5 | Intentions field with the keyboard open in landscape at 200 %: field, counter, error and Save reachable | | |
+| 5.1 | With Apps open and an app selected, rotate portrait to landscape and back: you stay on Apps, the selection and the value in the field stay | OK | |
+| 5.2 | Set the Threshold to 25, save, close the app from Recents, open it: Apps shows the app selected with 25 | OK | |
+| 5.3 | Landscape, 200 %: tap the Threshold field. The keyboard does not hide the field. Type 4 and save: the error is visible, and "Guardar umbral" is reachable (scroll if needed) | OK | |
+| 5.4 | Same in portrait at 200 % | OK | |
+| 5.5 | Intentions field with the keyboard open in landscape at 200 %: field, counter, error and Save reachable | OK with note | With long text the field grows and the counter goes out of view behind the keyboard. The owner does not consider it a problem. |
+
+Results recorded on 15 Nov 2026 (owner).
 
 ## 6. Put the phone back
 
 Font size to your normal one (it was 1.0 before this review), auto-rotate as you had it (it was off), TalkBack off, deselect any test app. Then say "listo".
 
+Result (15 Nov 2026): done. Device state after the session: font_scale 1.0, auto-rotate 0, user_rotation 0, accessibility services empty, accessibility_enabled 0, observed_app 0 rows. The Intentions table has 4 active Intentions (1 before the review). The extra ones were created by the owner during the tests and were not deleted by the agent (owner's data).
+
 ## 7. Findings
 
-If something fails, do not fix it silently: write the finding here with the screen, what you heard or saw, and the proposed correction. Findings found so far (14 Nov 2026, partial review, paused before section 3). None is fixed; the owner decides.
+If something fails, do not fix it silently: write the finding here with the screen, what you heard or saw, and the proposed correction. Findings found in the review (14 Nov 2026, then 15 Nov 2026). The owner decides what to fix. Rows F-TB-2, F-TB-3, F-TB-5 and F-TB-7 below describe the 14 Nov state; they were fixed in cc099a9 (see the status list after the table).
 
 | ID | Screen | What the owner heard | Severity | Proposed correction |
 |---|---|---|---|---|
-| F-TB-2 | Apps rows, preferred-Intention options | The name is spoken twice (description plus visible text). | low/medium | One merged item per row ("<app>, not observed, checkbox, double tap to toggle"); same for the radio options. |
-| F-TB-3 | Apps rows | Checking or unchecking an app is not announced (radio buttons do announce). | medium | Hypothesis (unverified): the row changes structure when the Threshold and picker appear. Give the row an explicit state description and a polite announcement, or keep the toggle node stable, then re-test with TalkBack. |
+| F-TB-2 | Apps rows, preferred-Intention options | The name is spoken twice (description plus visible text). | low/medium | One merged item per row ("<app>, not observed, checkbox, double tap to toggle"); same for the radio options. Fixed in cc099a9, confirmed by the owner 15 Nov. |
+| F-TB-3 | Apps rows | Checking or unchecking an app is not announced (radio buttons do announce). | medium | Hypothesis (unverified): the row changes structure when the Threshold and picker appear. Give the row an explicit state description and a polite announcement, or keep the toggle node stable, then re-test with TalkBack. Fixed in cc099a9, confirmed by the owner 15 Nov. |
 | F-TB-4 | Threshold field, Intentions field | The error is spoken twice when the field is focused. | low | Expose the message once (error semantics or supporting text, not both). |
-| F-TB-5 | Threshold save | A valid save gives no confirmation; keyboard and cursor stay. | medium | Clear focus and hide the keyboard on save, and a polite confirmation such as "Umbral guardado". |
+| F-TB-5 | Threshold save | A valid save gives no confirmation; keyboard and cursor stay. | medium | Clear focus and hide the keyboard on save, and a polite confirmation such as "Umbral guardado". Fixed in cc099a9, confirmed by the owner 15 Nov. |
 | F-TB-6 | Threshold and Intentions save | Repeating an invalid save with an unchanged error is silent. | low | Re-announce the error. |
-| F-TB-7 | Intentions counter | The counter is not available to TalkBack. | medium-low | Include "N de 80 caracteres" in the field's state description (not announced on every key), or a separate focusable counter. |
+| F-TB-7 | Intentions counter | The counter is not available to TalkBack. | medium-low | Include "N de 80 caracteres" in the field's state description (not announced on every key), or a separate focusable counter. Fixed in cc099a9, confirmed by the owner 15 Nov. |
+| F-TB-8 | Settings, Intentions, Apps (landscape) | In landscape TalkBack lands on the first visible element of the screen, not on the title (found 15 Nov 2026). | low | Move the focus to the title on screen change. Not implemented. |
+| F-TB-9 | Apps (Threshold) and Intentions | On 15 Nov 2026, on both builds, saving an invalid Threshold (4) and saving an Intention over 80 characters did not speak the error by itself. The message is visible and is part of the field's error semantics (read when the field is focused, per 14 Nov check 1.7). | medium | Cause not identified. See the comparison in `increment-e-device.md`, section of 15 Nov 2026. To re-test on another day before closing. |
 
-Sections 3, 4 and 5 are NOT DONE; the review resumes at step 3.
+Status of the findings after 15 Nov 2026:
+- F-TB-2, F-TB-3, F-TB-5, F-TB-7: fixed in cc099a9, confirmed by the owner 15 Nov.
+- F-TB-9: open (medium).
+- F-TB-4, F-TB-6, F-TB-8 and note 5.5: open, low debt, not fixed.
+
+The review is complete (sections 1 to 6). Increment E is recorded as "validated with documented open findings"; the owner approved continuing on 15 Nov 2026.

@@ -161,3 +161,57 @@ Facts only. The owner did the review on the reference device with TalkBack on. T
 | F-TB-7 | The counter is not available to TalkBack. | medium-low | Include "N de 80 caracteres" in the field's state description (not announced on every key), or add a separate focusable counter. |
 
 None of these findings is fixed. F-TB-1 (empty and too long) was re-verified as fixed by 2.1, 2.2 and 2.4. Increment E remains NOT fully validated. D2, D10, D12 and D17 stay OPEN. No task was ticked.
+
+## 15 Nov 2026: owner review sections 3 to 5 and accessibility checkpoint
+
+Reference device, Android 16. Code: commit cc099a9 (accessibility checkpoint) on top of 10ed472. Owner review with TalkBack on the build with the fixes. Results are the owner's reports. Third-party app names are written as "an app".
+
+### Sections 3, 4 and 5 of the checklist
+
+| Check | Result | Notes |
+|---|---|---|
+| 3.1 | OK with note | The rail is read first, then the content. After the list the focus returns to the rail. |
+| 3.2 | OK | |
+| 3.3 | OK with note | The focus stays on the rail item; the new content is not announced. |
+| 3.4 | OK | |
+| 4.1 to 4.7 | OK | Owner: "todo salió bien". All rail items reachable. |
+| 5.1 to 5.4 | OK | |
+| 5.5 | OK with note | With long text the field grows and the counter goes out of view behind the keyboard in landscape. The owner does not consider it a problem. |
+
+F-TB-8 recorded (low): in landscape TalkBack lands on the first visible element of Settings, Intentions and Apps, not on the title. Proposal: move the focus to the title on screen change. Not implemented.
+
+### Changes in cc099a9 and owner results
+
+- F-TB-2: app rows expose the name once (row contentDescription "Observar <app>" plus stateDescription "Observada" or "No observada"; the visible texts are cleared from semantics). Preferred-Intention options expose the name once. Owner: name once in rows OK, preferred options name once OK.
+- F-TB-3: the row's state is a stateDescription, so TalkBack speaks the change itself. An extra announceForAccessibility was tried and removed because the owner heard the state twice ("Observada, <app> observada"). After the removal, check and uncheck speak "Observada" and "No observada" once: OK.
+- F-TB-5: the "Umbral guardado." confirmation is a polite live region inside the card of the saved app, under the Save button (before, it was above the whole list, off screen). After a valid save the field clears focus and the keyboard hides; a refusal keeps focus and keyboard. Owner: "Umbral guardado" spoken, keyboard closes, cursor leaves the field: OK.
+- F-TB-7: the Intentions counter "N de 80 caracteres" is its own text node under the field (reachable by swiping), not a live region; on a refusal the message replaces it. Owner: counter reachable by swiping OK. While typing, TalkBack speaks the typed letters and words (keyboard echo of TalkBack); the counter is not spoken on each key: OK.
+- "Intención guardada" is spoken on a valid save: OK. One single run on 15 Nov with the first fixed build had not spoken it; the re-test after the duplicate removal spoke it. Recorded as observed once, not reproduced.
+
+### Comparison test and F-TB-9
+
+On 15 Nov, on the build with the fixes, saving an invalid Threshold (4) and saving an Intention over 80 characters did not speak the error by itself. To compare, the previous APK built from cc79831 (without the 15 Nov changes) was installed and showed the same: invalid Threshold not spoken, over-80 not spoken, valid Intention "Intención guardada" spoken. On 14 Nov the same cc79831 build did speak both errors (checks 1.6 and 2.2).
+
+Recorded conclusion: the same code behaved differently on two days, so the cause is probably the TalkBack or device state on 15 Nov, not a code regression. The cause is not identified.
+
+**F-TB-9 (open, medium):** field error not announced by itself on 15 Nov on both builds. The message is visible and is part of the field's error semantics (read when the field is focused, per 14 Nov check 1.7). To re-test on another day before closing.
+
+### Findings status after this review
+
+| ID | Status |
+|---|---|
+| F-TB-2, F-TB-3, F-TB-5, F-TB-7 | Fixed in cc099a9, confirmed by the owner 15 Nov |
+| F-TB-9 | Open, medium, environment suspected, to re-test |
+| F-TB-4 (error spoken twice on focus), F-TB-6 (repeated invalid save silent), F-TB-8 (landscape focus), note 5.5 | Open, low, debt, not fixed |
+
+### Tests and builds
+
+`:domain` 148 and `:app` 113 tests, 0 failures. `assembleDebug` and `lintDebug` green. privacy-check OK.
+
+### Device state after the session
+
+font_scale 1.0, auto-rotate 0, user_rotation 0, accessibility services empty, accessibility_enabled 0, observed_app 0 rows. The Intentions table has 4 active Intentions (1 before the review). The extra ones were created by the owner during the tests and were not deleted by the agent (owner's data).
+
+### Increment E status
+
+Implemented, device-checked, owner manual review done. Recorded as "E validated with documented open findings" (the owner approved continuing on 15 Nov 2026). This does not claim zero issues. D2, D10, D12 and D17 stay OPEN. No task was ticked.
