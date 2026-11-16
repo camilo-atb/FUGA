@@ -13,12 +13,37 @@ class ManifestPermissionsTest {
     }
 
     @Test
-    fun declaresExactlyTheUsageNotificationsAndNfcPermissions() {
+    fun declaresExactlyTheUsageNotificationsNfcAndForegroundServicePermissions() {
         val declared = Regex("""<uses-permission[^>]*android:name="([^"]+)"""").findAll(manifest).map { it.groupValues[1] }.toSet()
         assertEquals(
-            setOf("android.permission.PACKAGE_USAGE_STATS", "android.permission.POST_NOTIFICATIONS", "android.permission.NFC"),
+            setOf(
+                "android.permission.PACKAGE_USAGE_STATS",
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.NFC",
+                "android.permission.FOREGROUND_SERVICE",
+                "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+            ),
             declared,
         )
+        // The exact set above also keeps out RECEIVE_BOOT_COMPLETED (7.5, not in B1) and REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (D12 open).
+    }
+
+    private val monitorService: String by lazy {
+        Regex("""<service\b[^>]*android:name="\.monitor\.MonitorService".*?</service>""", RegexOption.DOT_MATCHES_ALL).find(manifest)?.value
+            ?: error("no MonitorService")
+    }
+
+    @Test
+    fun monitorServiceIsNotExportedIsSpecialUseAndExplainsTheSubtype() {
+        assertEquals(true, monitorService.contains("""android:exported="false""""))
+        assertEquals(true, monitorService.contains("""android:foregroundServiceType="specialUse""""))
+        val property = Regex("""<property\b[^>]*>""").find(monitorService)?.value ?: error("no subtype property")
+        assertEquals(true, property.contains("""android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE""""))
+        assertEquals(true, Regex("""android:value="[^"]{10,}"""").containsMatchIn(property))
+        assertEquals(false, monitorService.contains("<intent-filter"))
+        // The only other service is the AppCompat locale holder, and nothing else is exported besides MainActivity.
+        assertEquals(2, Regex("<service\\b").findAll(manifest).count())
+        assertEquals(0, Regex("<receiver\\b|<provider\\b").findAll(manifest).count())
     }
 
     @Test

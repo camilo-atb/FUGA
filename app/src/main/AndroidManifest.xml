@@ -4,9 +4,10 @@
     <!--
       Task 2.5 (partial), closed list of requirement 13.3: only the permissions whose feature exists in this build.
       Declared: PACKAGE_USAGE_STATS and POST_NOTIFICATIONS (Increment C), NFC (Increment F1: the NFC state is shown;
-      Increment F2: a tag is written only while registering a Space, with reader mode).
-      Not declared yet (added by the increment that needs them): FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE,
-      RECEIVE_BOOT_COMPLETED, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (the battery step opens the settings list instead).
+      Increment F2: a tag is written only while registering a Space, with reader mode), FOREGROUND_SERVICE and
+      FOREGROUND_SERVICE_SPECIAL_USE (B1: the Monitor_Service, type specialUse, D10 open).
+      Not declared yet (added by the increment that needs them): RECEIVE_BOOT_COMPLETED (BootReceiver, 7.5),
+      REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (the battery step opens the settings list instead).
       Never INTERNET.
     -->
     <uses-permission
@@ -14,6 +15,8 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.NFC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- NFC is optional: a phone without it can still install FUGA and use everything that does not depend on Spaces (9.4). -->
     <uses-feature
@@ -54,6 +57,18 @@
                 <data android:mimeType="application/vnd.fuga.space" />
             </intent-filter>
         </activity>
+        <!--
+          Monitor_Service (B1, 7.2). Foreground, type specialUse (PoC-4, D10 open). Not exported: started only from a visible
+          FUGA screen. The subtype text below is the neutral justification shown to the store and the reviewer.
+        -->
+        <service
+            android:name=".monitor.MonitorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local detection of continuous time in apps the person chose, on this device only" />
+        </service>
         <!-- AppCompat per-app language backport on API 29 to 32: stores the chosen locale. Not exported. -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

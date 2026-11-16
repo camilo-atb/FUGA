@@ -31,8 +31,23 @@ import com.fuga.app.platform.catalog.PackageManagerAppCatalog
 import com.fuga.app.data.settings.SettingsStore
 import com.fuga.app.intentions.IntentionsController
 import com.fuga.app.onboarding.OnboardingController
+import app.fuga.domain.model.PollingConfig
+import app.fuga.domain.model.SessionPolicy
+import app.fuga.domain.session.SessionTracker
+import app.fuga.domain.session.TickScheduler
+import com.fuga.app.monitor.AndroidServiceStarter
+import com.fuga.app.monitor.CheckpointHeartbeatStore
+import com.fuga.app.monitor.DetectionController
+import com.fuga.app.monitor.MonitorHost
+import com.fuga.app.monitor.MonitorLoop
+import com.fuga.app.monitor.MonitorRunState
+import com.fuga.app.monitor.RoomMonitorCheckpointStore
+import com.fuga.app.platform.detection.AndroidExitReasonReader
 import com.fuga.app.platform.detection.DetectionStatusReader
-import com.fuga.app.platform.detection.NeverWrittenHeartbeatStore
+import com.fuga.app.platform.detection.ExitExplanation
+import com.fuga.app.platform.usage.AndroidUsageEventsSource
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import com.fuga.app.platform.locale.LocaleProvider
 import com.fuga.app.platform.permissions.AndroidPermissionChecker
 import com.fuga.app.platform.permissions.PermissionChecker
@@ -49,7 +64,7 @@ import kotlinx.coroutines.runBlocking
  * Manual dependency injection (DD4): one container created in [FugaApplication.onCreate].
  * It grows with each increment; nothing here talks to the network.
  */
-class AppContainer(context: Context) {
+class AppContainer(context: Context) : MonitorHost {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     val clock: Clock = DeviceClock()
@@ -65,17 +80,60 @@ class AppContainer(context: Context) {
 
     val permissions: PermissionChecker = AndroidPermissionChecker(context)
 
-    /** Never written: no Monitor_Service exists in this build (task 7.10 is on HOLD). */
-    val detectionStatus = DetectionStatusReader(
-        permissions = permissions,
-        heartbeat = NeverWrittenHeartbeatStore(),
-        clock = clock,
-        // PROVISIONAL (4.27, PENDING: implementation): 3 x the 10 s polling interval. Unused until a service writes heartbeats.
-        policy = DetectionPolicy(stalenessMs = 30_000L),
-    )
-
     /** Room database (private app storage, 5.8). Opened lazily by Room on the first query, off the main thread. */
     private val database: FugaDatabase = FugaDatabase.build(context)
+
+    // --- Detection chain (B1) ---
+    private val appContext: Context = context.applicationContext
+
+    /** PROVISIONAL (D2 open, PoC-1/PoC-2): 10 s normal polling. Minimum wait and slow interval are PENDING (PoC-3, PoC-4). */
+    private val polling = PollingConfig.provisionalNormal()
+
+    /** In-process "service is running" flag, set by the Monitor_Service. False in a new process. */
+    override val monitorRunState = MonitorRunState()
+
+    private val checkpointStore = RoomMonitorCheckpointStore(database)
+    private val heartbeatStore = CheckpointHeartbeatStore()
+
+    /**
+     * Detection state from the heartbeat age, the service flag and the permissions (4.26, 4.27, 4.35).
+     * Staleness PROVISIONAL (4.27, PENDING: implementation): 3 x the polling interval, at least 30 s.
+     */
+    val detectionStatus = DetectionStatusReader(
+        permissions = permissions,
+        heartbeat = heartbeatStore,
+        clock = clock,
+        policy = DetectionPolicy(stalenessMs = maxOf(MIN_STALENESS_MS, 3 * polling.intervalMs)),
+        serviceRunning = monitorRunState::isRunning,
+    )
+
+    /** Start and stop from a visible screen. */
+    val detectionController = DetectionController(
+        permissions = permissions,
+        observedAppCount = { observedApps.count.value },
+        starter = AndroidServiceStarter(context),
+        runState = monitorRunState,
+    )
+
+    private val exitExplanationFlow = MutableStateFlow<ExitExplanation?>(null)
+
+    /** Why the last process ended, in neutral words, or null (4.34). Read once per process start. */
+    val exitExplanation: StateFlow<ExitExplanation?> = exitExplanationFlow
+
+    /** A new loop for one service run. It loads the persisted checkpoint on its first tick. */
+    override fun newMonitorLoop(): MonitorLoop = MonitorLoop(
+        source = AndroidUsageEventsSource(appContext),
+        clock = clock,
+        checkpoints = checkpointStore,
+        heartbeat = heartbeatStore,
+        observedApps = { observedApps.observeAll().first().map { it.packageName }.toSet() },
+        usagePermission = {
+            permissions.refresh()
+            permissions.state.value.usageAccess
+        },
+        tracker = SessionTracker(SessionPolicy()),
+        scheduler = TickScheduler(polling),
+    )
 
     // Intentions are persisted in Room (Increment D). Archive and delete clear the Observed_App preferred Intention
     // (Increment E, 1.10) and the Space link (Increment F, 5.6, 5.7) in the same transaction.
@@ -144,6 +202,19 @@ class AppContainer(context: Context) {
     private var tagWaitingForOnboarding = false
 
     init {
+        // Once per process start: load the persisted heartbeat and read the last exit reason (4.34). Off the main thread.
+        scope.launch(Dispatchers.IO) {
+            try {
+                val heartbeat = checkpointStore.readHeartbeat()
+                heartbeatStore.prime(heartbeat)
+                exitExplanationFlow.value = AndroidExitReasonReader(appContext).lastExplanation(heartbeat)
+                detectionStatus.refresh()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Storage unreadable: nothing is claimed.
+            }
+        }
         // The person leaves the onboarding (Set up later, finishing it, any other exit): show the pending result.
         scope.launch {
             onboarding.visible.collect { visible ->
@@ -189,5 +260,10 @@ class AppContainer(context: Context) {
     fun onPause(activity: Activity) {
         nfc.onActivityPaused(activity)
         nfc.stopObserving()
+    }
+
+    private companion object {
+        /** PROVISIONAL (4.27, PENDING: implementation): lower bound of the heartbeat staleness limit in normal mode. */
+        const val MIN_STALENESS_MS = 30_000L
     }
 }

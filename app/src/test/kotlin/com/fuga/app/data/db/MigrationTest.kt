@@ -80,11 +80,56 @@ class MigrationTest {
         .build()
 
     @Test
-    fun exportedSchemasForVersions1To3ExistAndMigrationsCoverThem() {
-        assertTrue(File(schemaDir, "1.json").isFile)
-        assertTrue(File(schemaDir, "2.json").isFile)
-        assertTrue(File(schemaDir, "3.json").isFile)
-        assertEquals(listOf(1 to 2, 2 to 3), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+    fun exportedSchemasForVersions1To4ExistAndMigrationsCoverThem() {
+        for (v in 1..4) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
+        assertEquals(listOf(1 to 2, 2 to 3, 3 to 4), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+    }
+
+    @Test
+    fun migrating3To4KeepsIntentionsObservedAppsAndSpacesAndCreatesTheCheckpointTable() = runBlocking {
+        val hash = ByteArray(32) { 9 }.joinToString("") { "%02X".format(it) }
+        createVersion(
+            3,
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO intention (id, text, is_active) VALUES (2, 'Walk', 0)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id) VALUES ('a.one', 'One', 20, 1)",
+            "INSERT INTO space (id, name, token_hash, intention_id) VALUES (1, 'Desk', X'$hash', 1)",
+        )
+        val db = room()
+        try {
+            assertEquals(listOf("Read a chapter", "Walk"), db.intentions().observeAll().first().map { it.text })
+            assertEquals(listOf("a.one"), db.observedApps().observeAll().first().map { it.packageName })
+            assertEquals(listOf(20), db.observedApps().observeAll().first().map { it.thresholdMinutes })
+            assertEquals(listOf("Desk"), db.spaces().observeAll().first().map { it.name })
+            // The new table exists, starts empty (no row = first run) and works.
+            assertEquals(null, db.monitorCheckpoint().load())
+            db.monitorCheckpoint().upsert(MonitorCheckpointEntity(cursorMs = 5, keysAtCursor = "", trackerState = "L\t", heartbeatMs = null))
+            db.monitorCheckpoint().upsert(MonitorCheckpointEntity(cursorMs = 6, keysAtCursor = "ab", trackerState = "L\t7", heartbeatMs = 8))
+            assertEquals(6L, db.monitorCheckpoint().load()!!.cursorMs)
+            assertEquals(8L, db.monitorCheckpoint().heartbeat())
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun migrating1To4ThroughAllMigrationsKeepsTheIntentions() = runBlocking {
+        createVersion1(
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO intention (id, text, is_active) VALUES (2, 'Walk', 0)",
+        )
+        val db = room()
+        try {
+            val all = db.intentions().observeAll().first()
+            assertEquals(listOf(1L, 2L), all.map { it.id })
+            assertEquals(listOf("Read a chapter", "Walk"), all.map { it.text })
+            assertEquals(listOf(true, false), all.map { it.isActive })
+            assertTrue(db.observedApps().observeAll().first().isEmpty())
+            assertTrue(db.spaces().observeAll().first().isEmpty())
+            assertEquals(null, db.monitorCheckpoint().load())
+        } finally {
+            db.close()
+        }
     }
 
     @Test

@@ -11,31 +11,22 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Heartbeat store of Increment C. No Monitor_Service exists yet, so nothing ever writes it: [read] is
- * always null, which is the truth. The real store arrives with the service (task 7.10, HOLD). [write] is a
- * no-op so no false heartbeat can ever exist.
- */
-class NeverWrittenHeartbeatStore : HeartbeatStore {
-    override fun write(atMs: Long) = Unit
-    override fun read(): Long? = null
-}
-
-/**
- * Assembles the inputs of [DetectionStatusPolicy] (design "DetectionStatusReader"). [serviceRunning] is
- * `false` in this build because there is no service to ask; it is a parameter, not a decision of the reader.
- * With these inputs the result can only be PERMISSION_MISSING, RESTRICTED or DETECTION_STOPPED, never ACTIVE.
+ * Assembles the inputs of [DetectionStatusPolicy] (design "DetectionStatusReader"). [serviceRunning] is the in-process
+ * flag set by the Monitor_Service; the heartbeat comes from the checkpoint written by the loop. "Active" needs both a
+ * running service and a fresh heartbeat, and never depends on the result of `startForeground()` (4.27). The staleness
+ * limit lives in [policy] (injected, PROVISIONAL).
  */
 class DetectionStatusReader(
     private val permissions: PermissionChecker,
     private val heartbeat: HeartbeatStore,
     private val clock: Clock,
     private val policy: DetectionPolicy,
-    private val serviceRunning: () -> Boolean = { false },
+    private val serviceRunning: () -> Boolean,
 ) {
     private val flow = MutableStateFlow(evaluate())
     val status: StateFlow<DetectionStatus> = flow
 
-    /** Re-evaluate. Call after [PermissionChecker.refresh]. */
+    /** Re-evaluate. Call after [PermissionChecker.refresh] and on a timer while the Home screen is visible. */
     fun refresh() {
         flow.value = evaluate()
     }

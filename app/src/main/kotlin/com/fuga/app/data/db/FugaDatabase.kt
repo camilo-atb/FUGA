@@ -186,15 +186,60 @@ interface SpaceDao {
 }
 
 /**
+ * Monitor checkpoint (design "MonitorCheckpoint", task 3.2/7.3): ONE row (`id` is always 1) written on every monitor tick.
+ *
+ * - [cursorMs]: Event_Cursor, inclusive start of the next query (D2-N3).
+ * - [keysAtCursor]: SHA-256 digests of the events already processed at exactly [cursorMs], comma separated. No package or
+ *   class name is stored (13.5).
+ * - [trackerState]: open Sessions of Observed_Apps only (start, leave, tolerance flag) and the last event timestamp, as text.
+ * - [heartbeatMs]: wall time of the last committed tick, or null. One timestamp, no usage data (4.26).
+ *
+ * Raw usage events and anything of a non-observed app are never stored. Excluded from backup like the whole database.
+ */
+@Entity(tableName = "monitor_checkpoint")
+data class MonitorCheckpointEntity(
+    @PrimaryKey @ColumnInfo(name = "id") val id: Int = SINGLE_ROW,
+    @ColumnInfo(name = "cursor_ms") val cursorMs: Long,
+    @ColumnInfo(name = "keys_at_cursor") val keysAtCursor: String,
+    @ColumnInfo(name = "tracker_state") val trackerState: String,
+    @ColumnInfo(name = "heartbeat_ms") val heartbeatMs: Long?,
+) {
+    // Tracker state holds Observed_App ids: never print the row.
+    override fun toString(): String = "MonitorCheckpointEntity(cursorMs=$cursorMs, heartbeat=${heartbeatMs != null})"
+
+    companion object {
+        const val SINGLE_ROW = 1
+    }
+}
+
+@Dao
+interface MonitorCheckpointDao {
+    @Query("SELECT * FROM monitor_checkpoint WHERE id = 1")
+    suspend fun load(): MonitorCheckpointEntity?
+
+    @Query("SELECT heartbeat_ms FROM monitor_checkpoint WHERE id = 1")
+    suspend fun heartbeat(): Long?
+
+    /** Replaces the single row in one statement. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: MonitorCheckpointEntity)
+}
+
+/**
  * The app database (task 2.4 / 3.2). Version 2 adds the Observed_App table (Increment E); version 3 adds the Space
- * table (Increment F, F1). The schema is exported to `app/schemas`.
+ * table (Increment F, F1); version 4 adds the single-row monitor checkpoint (B1). The schema is exported to `app/schemas`.
  * There is no destructive fallback: a missing Migration fails loudly instead of erasing data (13.8).
  */
-@Database(entities = [IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class], version = 3, exportSchema = true)
+@Database(
+    entities = [IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class, MonitorCheckpointEntity::class],
+    version = 4,
+    exportSchema = true,
+)
 abstract class FugaDatabase : RoomDatabase() {
     abstract fun intentions(): IntentionDao
     abstract fun observedApps(): ObservedAppDao
     abstract fun spaces(): SpaceDao
+    abstract fun monitorCheckpoint(): MonitorCheckpointDao
 
     companion object {
         const val NAME = "fuga.db"
@@ -230,7 +275,18 @@ abstract class FugaDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        /** Version 3 to 4 (monitor checkpoint). Existing tables are untouched; the new table starts empty (no row = first run). */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `monitor_checkpoint` (`id` INTEGER NOT NULL, " +
+                        "`cursor_ms` INTEGER NOT NULL, `keys_at_cursor` TEXT NOT NULL, `tracker_state` TEXT NOT NULL, " +
+                        "`heartbeat_ms` INTEGER, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 
         fun build(context: Context, name: String = NAME): FugaDatabase =
             Room.databaseBuilder(context.applicationContext, FugaDatabase::class.java, name)

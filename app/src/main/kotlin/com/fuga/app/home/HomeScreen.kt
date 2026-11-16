@@ -3,6 +3,7 @@ package com.fuga.app.home
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,23 +21,41 @@ import com.fuga.app.core.navigation.Destination
 import com.fuga.app.core.ui.NoticeCard
 import com.fuga.app.core.ui.ScreenHeading
 import com.fuga.app.core.ui.ScrollableScreen
+import com.fuga.app.monitor.StartOutcome
+import com.fuga.app.platform.detection.ExitExplanation
 import com.fuga.app.platform.permissions.SettingsTarget
 import com.fuga.app.platform.permissions.SystemSettings
+import kotlinx.coroutines.delay
+
+/** How often the detection state is re-read while Home is visible. PROVISIONAL: far below the 30 s staleness limit. */
+private const val DETECTION_REFRESH_MS = 2_000L
 
 /**
- * Home (R3, 4.35). Everything shown comes from the real states through the pure [HomeStateReducer]:
- * real permissions, the real Intention and Observed_App counts, and the detection state derived from a heartbeat
- * that nothing writes yet. There is no start button because there is no service to start.
+ * Home (R3, 4.35). Everything shown comes from the real states through the pure [HomeStateReducer]: real permissions, the
+ * real Intention and Observed_App counts, and the detection state derived from the heartbeat written by the Monitor_Service.
+ * Detection is started and stopped from here (a visible FUGA screen, 4.28).
  */
 @Composable
 fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     val context = LocalContext.current
     val permissions by container.permissions.state.collectAsState()
     val detection by container.detectionStatus.status.collectAsState()
+    val serviceRunning by container.monitorRunState.running.collectAsState()
+    val exit by container.exitExplanation.collectAsState()
+    val startOutcome by container.detectionController.outcome.collectAsState()
     val intentions by container.intentions.activeCount.collectAsState()
     val apps by container.observedApps.count.collectAsState()
     val progress by container.onboarding.progress.collectAsState()
     var openFailed by remember { mutableStateOf(false) }
+
+    // The heartbeat ages without any event: re-evaluate on a timer and when the service flag changes.
+    LaunchedEffect(serviceRunning) { container.detectionStatus.refresh() }
+    LaunchedEffect(Unit) {
+        while (true) {
+            container.detectionStatus.refresh()
+            delay(DETECTION_REFRESH_MS)
+        }
+    }
 
     val notices = HomeStateReducer.reduce(
         HomeInputs(
@@ -51,10 +70,39 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
         (notice == HomeNotice.NoIntention && intentions == null) || (notice == HomeNotice.NoApps && apps == null)
     }
 
-    fun open(target: SettingsTarget) {
-        openFailed = !SystemSettings.open(context, target)
-    }
+    HomeContent(
+        notices = notices,
+        // The exit reason explains a stop only until the Person starts detection again in this process.
+        exitExplanation = exit.takeIf { !container.monitorRunState.startRequestedInThisProcess },
+        startOutcome = startOutcome,
+        openFailed = openFailed,
+        onContinueSetup = { container.onboarding.resume() },
+        onNavigate = onNavigate,
+        onOpenSettings = { target -> openFailed = !SystemSettings.open(context, target) },
+        onStartDetection = {
+            container.detectionController.start()
+            container.detectionStatus.refresh()
+        },
+        onStopDetection = {
+            container.detectionController.stop()
+            container.detectionStatus.refresh()
+        },
+    )
+}
 
+/** Stateless Home content (JVM-testable). One detection card, then the other notices in reducer order. */
+@Composable
+fun HomeContent(
+    notices: List<HomeNotice>,
+    exitExplanation: ExitExplanation?,
+    startOutcome: StartOutcome?,
+    openFailed: Boolean,
+    onContinueSetup: () -> Unit,
+    onNavigate: (Destination) -> Unit,
+    onOpenSettings: (SettingsTarget) -> Unit,
+    onStartDetection: () -> Unit,
+    onStopDetection: () -> Unit,
+) {
     ScrollableScreen {
         ScreenHeading(stringResource(R.string.title_home))
         Text(stringResource(R.string.body_home), style = MaterialTheme.typography.bodyLarge)
@@ -64,9 +112,16 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
                     title = stringResource(R.string.home_continue_title),
                     body = stringResource(R.string.home_continue_body),
                     actionText = stringResource(R.string.home_continue_action),
-                    onAction = { container.onboarding.resume() },
+                    onAction = onContinueSetup,
                 )
-                is HomeNotice.Detection -> DetectionCard(notice.status, ::open)
+                is HomeNotice.Detection -> DetectionCard(
+                    status = notice.status,
+                    exitExplanation = exitExplanation,
+                    startOutcome = startOutcome,
+                    onOpenSettings = onOpenSettings,
+                    onStart = onStartDetection,
+                    onStop = onStopDetection,
+                )
                 HomeNotice.NoApps -> NoticeCard(
                     title = stringResource(R.string.home_noapps_title),
                     body = stringResource(R.string.home_noapps_body),
@@ -77,13 +132,13 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
                     title = stringResource(R.string.home_notif_title),
                     body = stringResource(R.string.home_notif_body),
                     actionText = stringResource(R.string.home_notif_action),
-                    onAction = { open(SettingsTarget.APP_NOTIFICATIONS) },
+                    onAction = { onOpenSettings(SettingsTarget.APP_NOTIFICATIONS) },
                 )
                 HomeNotice.BatteryHint -> NoticeCard(
                     title = stringResource(R.string.home_battery_title),
                     body = stringResource(R.string.home_battery_body),
                     actionText = stringResource(R.string.home_battery_action),
-                    onAction = { open(SettingsTarget.BATTERY_OPTIMIZATION_LIST) },
+                    onAction = { onOpenSettings(SettingsTarget.BATTERY_OPTIMIZATION_LIST) },
                 )
                 HomeNotice.NoIntention -> NoticeCard(
                     title = stringResource(R.string.home_nointention_title),
@@ -99,29 +154,57 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     }
 }
 
-/** The detection area: exactly one of four states, always as text. No start button: there is no service yet. */
+/** The detection area: exactly one of four states, always as text (14.7). */
 @Composable
-private fun DetectionCard(status: DetectionStatus, open: (SettingsTarget) -> Unit) {
+private fun DetectionCard(
+    status: DetectionStatus,
+    exitExplanation: ExitExplanation?,
+    startOutcome: StartOutcome?,
+    onOpenSettings: (SettingsTarget) -> Unit,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+) {
     when (status) {
         DetectionStatus.ACTIVE -> NoticeCard(
             title = stringResource(R.string.home_detection_active),
-            body = "",
+            body = stringResource(R.string.home_detection_active_body),
+            actionText = stringResource(R.string.home_detection_stop_action),
+            onAction = onStop,
         )
-        DetectionStatus.DETECTION_STOPPED -> NoticeCard(
-            title = stringResource(R.string.home_detection_stopped),
-            body = stringResource(R.string.home_detection_stopped_body),
-        )
+        DetectionStatus.DETECTION_STOPPED -> {
+            val exitText = exitExplanation?.let {
+                stringResource(
+                    when (it) {
+                        ExitExplanation.SYSTEM_STOPPED -> R.string.home_exit_system
+                        ExitExplanation.CLOSED_FROM_SETTINGS -> R.string.home_exit_settings
+                        ExitExplanation.CLOSED_UNEXPECTEDLY -> R.string.home_exit_unexpected
+                    },
+                )
+            }
+            val startText = when (startOutcome) {
+                StartOutcome.NO_APPS -> stringResource(R.string.home_detection_start_needs_apps)
+                StartOutcome.PERMISSION_MISSING -> stringResource(R.string.home_detection_start_needs_usage)
+                StartOutcome.REFUSED -> stringResource(R.string.home_detection_start_refused)
+                StartOutcome.REQUESTED, null -> null
+            }
+            NoticeCard(
+                title = stringResource(R.string.home_detection_stopped),
+                body = listOfNotNull(stringResource(R.string.home_detection_stopped_body), exitText, startText).joinToString("\n\n"),
+                actionText = stringResource(R.string.home_detection_start_action),
+                onAction = onStart,
+            )
+        }
         DetectionStatus.RESTRICTED -> NoticeCard(
             title = stringResource(R.string.home_detection_restricted),
             body = stringResource(R.string.home_detection_restricted_body),
             actionText = stringResource(R.string.home_detection_restricted_action),
-            onAction = { open(SettingsTarget.APP_DETAILS) },
+            onAction = { onOpenSettings(SettingsTarget.APP_DETAILS) },
         )
         DetectionStatus.PERMISSION_MISSING -> NoticeCard(
             title = stringResource(R.string.home_detection_inactive),
             body = stringResource(R.string.home_detection_inactive_body),
             actionText = stringResource(R.string.home_usage_action),
-            onAction = { open(SettingsTarget.USAGE_ACCESS) },
+            onAction = { onOpenSettings(SettingsTarget.USAGE_ACCESS) },
         )
     }
 }
