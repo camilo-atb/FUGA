@@ -122,3 +122,76 @@ NFC still ON (the agent cannot switch it off through adb; `svc nfc disable` had 
 - Tasks 9.1, 9.2 and 9.4 stay unticked (F3 not built); 9.6 stays unticked (device-only checks 8 and 11 not reproduced). D2, D10, D12 and D17 stay OPEN.
 
 F2 is closed. Next: F3 after the owner's review.
+
+## F3, 15 Nov 2026: Space editing, limit check, read classification
+
+Reference device: Motorola Edge 60 Fusion, Android 16. F3 builds were installed with `adb install -r` (data kept). Tag identifiers, tokens, hashes, the Intention text and third-party package names are not recorded here. During the tests the owner had another app and a video app in front.
+
+### Build summary
+- Space editing: rename (grapheme counter and the field-error pattern); change Intention with a radio group ("No Intention", free active Intentions, the current one); remove the Intention; delete with a confirmation dialog that says the tag is not changed and will read as unregistered. Results are announced in a polite live region.
+- The 5-Space limit is checked when "Register a Space" is pressed: message, no waiting state, no token.
+- Read classification without Arrival: pure `ReadOutcomeClassifier` (Recognized / Unregistered / InvalidFormat / IncompleteRead). Nothing is written to the tag or the database.
+- Manifest `NDEF_DISCOVERED` filter on `MainActivity` for the MIME type `application/vnd.fuga.space` only. Tag launches are handled in `onCreate` (only without saved state) and `onNewIntent`; the intent is cleared afterwards.
+
+### Findings during the device test
+**F3-1 (checks C2, C3).** With FUGA on another screen or in the background, a tag landed on Home instead of Spaces. Evidence (system event log): every tag launch created a new `MainActivity` instance and destroyed the previous one about 700 ms later; `singleTop` did not deliver `onNewIntent`. Likely cause (from the code, hypothesis): the old instance consumed the shared navigation request. Fix: `launchMode` singleTask; navigation requests are consumed only while the scaffold's lifecycle is RESUMED; the read result is not cleared by a Spaces screen disposed because its Activity is destroyed; the latest read wins. Tests added.
+
+**F3-2 (A1 to A3).** Edit messages ("Space renamed.", "Intention linked.", "Intention removed.") appeared at the top under "Your Spaces", far from the edited Space. Fix: they are shown inside the edited Space's card (polite live region). After a rename the field releases focus and the keyboard closes. "Space deleted." stays where the list starts because the card no longer exists. Tests added.
+
+**F3-3 (C4, owner decision).** With FUGA closed, the tag opened FUGA on the welcome screen (onboarding not finished on the device) and the result was ignored. Owner decision: keep the result in memory and show it on Spaces when the person leaves the welcome screen. Implemented: the result is classified, kept in memory only (never persisted), the latest wins; on leaving onboarding FUGA goes to Spaces with the card. Cosmetic note, not fixed (low): Home is visible for an instant before the switch to Spaces. Tests added.
+
+**F3-4.** On the Spaces screen, turning NFC on from the quick settings did not update the "NFC is off" state until a tag was read. System log: NFC enabled at 19:46:16 while FUGA stayed resumed with no pause; FUGA updated at 19:47:30, after a tag launch paused and resumed it. Hypothesis: the adapter-state broadcast comes from the NFC service process, so the receiver registered as not exported did not receive it. Fix: the receiver is registered as exported for the single protected action `NfcAdapter.ACTION_ADAPTER_STATE_CHANGED` and only calls `refresh()`; the state is also re-read when the window regains focus (for example when the quick settings close). Tests added.
+
+### Owner results (after the fixes)
+
+| Check | What | Result | Note |
+|---|---|---|---|
+| A1 | Rename; message inside the card; keyboard closed | OK | Owner: "improved a lot" |
+| A2 | Remove and link the Intention | OK | |
+| A3 | Link the Intention | OK | |
+| A4 | Delete with confirmation; Cancel keeps the Space | OK | |
+| A5 | Tag of the deleted Space read afterwards | OK | "This tag is not registered as a Space." The tag kept its content; only the local hash was removed |
+| B6 | Reach 5 Spaces | OK | |
+| B7 | Sixth Space | OK | Limit message, no waiting state |
+| C1 | Spaces open, read a registered tag | OK | "This tag is your Space: Mesa de lectura." |
+| C2 | From the Intentions screen | OK | Goes to Spaces with the message |
+| C3 | FUGA in the background, also with another app in front | OK | |
+| C4 | FUGA closed, a video app playing | OK | Welcome screen, "Set up later", then Spaces with the message. Home visible for an instant |
+| C5 | Screen off | OK | Nothing happens |
+| NFC toggle | NFC turned on from the quick settings while on Spaces | OK | The state updates by itself |
+
+### Not verified on the device
+- The lock screen with the screen on (not tested).
+- A reboot.
+- A truly defective tag and a weak read at the edge of range (from F2, still pending, tag 7).
+- The `EXTRA_TAG` cached-message fallback path of the launch intent (no unit test; `EXTRA_NDEF_MESSAGES` is the tested path).
+- FUGA's own Arrival message time (no Arrival in F3).
+- Behaviour on other devices or API levels.
+- Process death while a result is pending (dropped by design, not tested on the device).
+
+### Checks (agent)
+- No `enableForegroundDispatch`, no `FLAG_READER_SKIP_NDEF_CHECK`, no INTERNET.
+- `aapt2` permissions: `PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `NFC`. The androidx private permission appears only when a not-exported receiver is registered; the NFC receiver is now exported.
+- `MainActivity`: `launchMode` singleTask, `configChanges` locale|layoutDirection, filters MAIN/LAUNCHER and `NDEF_DISCOVERED` with the MIME type `application/vnd.fuga.space` only.
+- No "no supported app" toast in the system log of the final round. 0 FUGA crash lines.
+
+### Tests (agent)
+`:domain` 217 and `:app` 261, 0 failures; `lintDebug` 0 errors; privacy-check OK; Room schema unchanged (`user_version` 3, `3.json`).
+
+### Test data at the end (read-only database check)
+
+| id | Name | Tag | Intention | Test name |
+|---|---|---|---|---|
+| 1 | Mesa de lectura | 1 | linked to the owner's Intention | no (owner's) |
+| 3 | Etiqueta 3 prueba renombre | 3 | none | yes (renamed in A1) |
+| 4 | Etiqueta 2 de nuevo | 2 | none | yes (tag 2 registered again after its first Space was deleted in A4) |
+| 5 | Prueba 4 | not reported | none | yes |
+| 7 | Prueba 5 | not reported | none | yes |
+
+The owner did not report which tag numbers ids 5 and 7 use (two more good tags). Id 2 ("Prueba 2", tag 2) was deleted in A4. Id 6 is absent (an id gap); which step created and removed it was not recorded. Every `token_hash` is 32 bytes, no 16-byte value is stored, 0 duplicate hashes, 0 Intentions with two Spaces. The owner's Intention and the observed app (Threshold 15, preferred Intention) are unchanged. `foreign_key_check` empty; `integrity_check` ok. All Space names except "Mesa de lectura" are test names; the owner may rename or delete them.
+
+### Device state at the end
+NFC ON at the moment of the check (the owner turns it off). font_scale 1.0; auto-rotate 0; accessibility services empty. Installed FUGA packages: `com.fuga.app` and `com.fuga.demofeed` only.
+
+### Status
+F3 is done. Increment F is complete with the documented open items above, pending the owner's review. Arrival recording, the History and detection are NOT built. D2, D10, D12 and D17 stay OPEN.

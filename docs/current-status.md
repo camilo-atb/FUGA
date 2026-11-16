@@ -2,6 +2,18 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed.
 
+## Update 15 Nov 2026: F3 done, Increment F complete pending owner review
+- **State:** F3 is done on the reference device (Motorola Edge 60 Fusion, Android 16; builds installed with `adb install -r`, data kept). Increment F is complete with documented open items, pending the owner's review.
+- **Built in F3:** Space editing (rename, change or remove the Intention, delete with confirmation), the 5-Space limit checked on "Register a Space", read classification without Arrival (nothing is written to the tag or the database), and the manifest `NDEF_DISCOVERED` filter (own MIME type only, `launchMode` singleTask).
+- **Device findings, fixed in code with tests:** F3-1 (a tag landed on Home; each launch created a new Activity), F3-2 (edit messages far from the edited Space; now inside its card), F3-3 (FUGA closed: result ignored on the welcome screen; owner decision: keep it in memory and show it on Spaces after onboarding; cosmetic: Home flashes for an instant, not fixed), F3-4 (NFC turned on from the quick settings did not update the state; the cause is a hypothesis). Evidence in `docs/validation/increment-f-device.md`.
+- **Owner results:** A1 to A5, B6, B7, C1 to C5 and the NFC toggle: all OK after the fixes.
+- **Not verified on the device:** lock screen with the screen on, reboot, a truly defective tag and a weak read at the edge of range (from F2), the `EXTRA_TAG` fallback path, FUGA's own Arrival message time, other devices or API levels, process death with a pending result.
+- **Tests and checks:** `:domain` 217, `:app` 261, 0 failures; `lintDebug` 0 errors; privacy-check OK; Room schema `3.json` unchanged; no INTERNET, no foreground dispatch.
+- **Test data:** 5 Spaces on the device; all names except "Mesa de lectura" are test names the owner may rename or delete. Database checks clean. NFC is ON; the owner turns it off.
+- **Tasks:** 9.1 and 9.2 ticked. 9.3 (Arrival read: classification done, recording pending), 9.4 (the delete confirmation does not mention kept Arrivals, which do not exist yet), 9.5 and 9.6 stay unticked, each with a status line. D2, D10, D12 and D17 stay OPEN.
+- **Not built:** Arrival recording, History and detection.
+- **Next (owner order):** step (b), the detection chain, only after the owner's review. Arrival recording is step (c).
+
 ## Update 15 Nov 2026: F2 done (registration with real tags)
 - **State:** F2 is done and closed by the owner on 15 Nov 2026, with steps 8 (defective tag) and 11 (weak read) documented as NOT REPRODUCED on the device (covered by automated tests). Reference device: Motorola Edge 60 Fusion, Android 16; the F2 build was installed with `adb install -r`, data kept.
 - **Device results:** registration works with real tags: waiting state with the name, Cancel, 30 s timeout with Retry, "Space saved", duplicate tag refused ("already registered, nothing was written", no duplicate), no system "no supported app" toast, reader mode stayed on during the write. Tag 2, recorded as defective in PoC-8, wrote and passed verification in FUGA's flow.
