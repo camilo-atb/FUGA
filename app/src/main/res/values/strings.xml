@@ -108,6 +108,14 @@
     <string name="monitor_channel_description">Shows that FUGA is paying attention to the apps you chose.</string>
     <string name="monitor_notification_title">Detection is on</string>
     <string name="monitor_notification_text">FUGA is paying attention to the apps you chose.</string>
+    <string name="monitor_notification_text_demo">Demo mode: does not represent real usage. FUGA is paying attention to the apps you chose.</string>
+
+    <!-- Demo mode (R11) -->
+    <string name="settings_demo_heading">Demo mode</string>
+    <string name="settings_demo_switch">Use demo mode</string>
+    <string name="settings_demo_explanation">Demo mode uses a %1$d-second threshold so the demo is short; it is only for demonstrations. It does not represent real usage, and the thresholds you chose are not changed.</string>
+    <string name="settings_demo_failed">The mode change was not completed. The previous state is kept.</string>
+    <string name="demo_banner">Demo mode: does not represent real usage</string>
     <string name="home_detection_restricted">Restricted background setting</string>
     <string name="home_detection_restricted_body">Android\'s \"Restricted\" background setting for FUGA keeps detection from running. You can change it in the app settings.</string>
     <string name="home_detection_restricted_action">Open app settings</string>
@@ -266,4 +274,26 @@
     <string name="spaces_read_invalid">This is not a FUGA Space tag.</string>
     <string name="spaces_read_incomplete">The tag could not be read. Hold the phone still with the tag close.</string>
     <string name="spaces_read_unchecked">The tag could not be checked. Nothing was changed.</string>
+
+    <!-- Invitations: channel, notification and options screen (R7, B2b). Neutral and positive; no judgment of device use. -->
+    <string name="invitation_channel_name">Invitations</string>
+    <string name="invitation_channel_description">Gentle invitations to go back to something you chose. They make no sound.</string>
+    <string name="invitation_notification_title">An invitation from FUGA</string>
+    <string name="invitation_action_view">View options</string>
+    <string name="invitation_action_later">Later</string>
+    <string name="invitation_action_not_now">Not now</string>
+    <string name="options_title">Your invitation</string>
+    <string name="options_message">Would you like to go back to one of these?</string>
+    <string name="options_other">Other options</string>
+    <string name="options_other_heading">All your active Intentions</string>
+    <string name="options_later">Later</string>
+    <string name="options_not_now">Not now</string>
+    <string name="options_accepted">That is your Intention: %1$s.</string>
+    <string name="options_close">Close</string>
+    <string name="options_closed">This Invitation is closed.</string>
+    <string name="options_no_intention">There is no active Intention to offer right now. This Invitation is closed.</string>
+    <string name="options_later_done">Okay. No new Invitations for an hour.</string>
+    <string name="options_not_now_done">Understood.</string>
+    <string name="options_failed">That could not be saved. Nothing was changed. You can try again.</string>
+    <string name="options_loading">Loading…</string>
 </resources>

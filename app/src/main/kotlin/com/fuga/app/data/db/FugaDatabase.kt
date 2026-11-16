@@ -226,13 +226,128 @@ interface MonitorCheckpointDao {
 }
 
 /**
+ * Invitation record (design "Room entities", R10, DD5). Written PENDING (`response` NULL) in the same transaction that
+ * advances `limit_state`; the response, the publication time and the notification id are filled in later.
+ *
+ * - [sessionKey]: SHA-256 digest of the Observed_App id and the Session start, UNIQUE. This index makes a second
+ *   Invitation for the same Session impossible even after a process restart (4.5, 4.7, DD2).
+ * - [decidedAtMs]: UTC epoch of the decision; [localDay]: ISO local date at that instant, never recomputed (8.12, CL8).
+ * - [packageName]: the Observed_App of 10.1 (design: the name is resolved on screen; the key is never logged).
+ * - [offeredIntentionId], [chosenIntentionId]: references, never a copy of the text (10.2). NO foreign key on purpose
+ *   (design, 10.14): a deleted Intention leaves the id dangling and the History shows "Intention deleted"; ids are
+ *   never reused (AUTOINCREMENT), so the id cannot point at another Intention later.
+ * - [response]: accepted, not_now, later, ignored, not_delivered, closed_no_intention; NULL while pending.
+ * - [publishedAtMs], [respondedAtMs], [notificationId]: technical columns (B2b fills the first and the last).
+ * - [sessionStartedAtMs]: the Session start event time. "Threshold reached" = start + Threshold seconds; the delay to
+ *   [publishedAtMs] is computed offline (`publicationDelayMs`). No other usage data is stored.
+ *
+ * Skip results are never stored (6.12, 10.17).
+ */
+@Entity(
+    tableName = "invitation_record",
+    indices = [Index("session_key", unique = true), Index("decided_at_ms")],
+)
+data class InvitationRecordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "session_key") val sessionKey: String,
+    @ColumnInfo(name = "decided_at_ms") val decidedAtMs: Long,
+    @ColumnInfo(name = "local_day") val localDay: String,
+    @ColumnInfo(name = "package_name") val packageName: String,
+    @ColumnInfo(name = "session_duration_seconds") val sessionDurationSeconds: Long,
+    /** Session start event time (wall clock), nullable. With the Threshold it gives the publication delay offline. */
+    @ColumnInfo(name = "session_started_at_ms") val sessionStartedAtMs: Long?,
+    @ColumnInfo(name = "offered_intention_id") val offeredIntentionId: Long,
+    @ColumnInfo(name = "chosen_intention_id") val chosenIntentionId: Long?,
+    @ColumnInfo(name = "response") val response: String?,
+    @ColumnInfo(name = "demo") val demo: Boolean,
+    @ColumnInfo(name = "published_at_ms") val publishedAtMs: Long?,
+    @ColumnInfo(name = "responded_at_ms") val respondedAtMs: Long?,
+    @ColumnInfo(name = "notification_id") val notificationId: Int?,
+) {
+    // Package names are never logged.
+    override fun toString(): String = "InvitationRecordEntity(id=$id, response=$response, demo=$demo)"
+}
+
+@Dao
+interface InvitationRecordDao {
+    /** Returns the new row id, or -1 when the Session already has a record (unique `session_key`; nothing changes). */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(entity: InvitationRecordEntity): Long
+
+    @Query("SELECT COUNT(*) FROM invitation_record WHERE session_key = :sessionKey")
+    suspend fun countForSession(sessionKey: String): Int
+
+    @Query("SELECT * FROM invitation_record WHERE id = :id")
+    suspend fun byId(id: Long): InvitationRecordEntity?
+
+    /** Newest first (10.3). */
+    @Query("SELECT * FROM invitation_record ORDER BY decided_at_ms DESC, id DESC")
+    fun observeAll(): Flow<List<InvitationRecordEntity>>
+
+    @Query("SELECT COUNT(*) FROM invitation_record")
+    suspend fun count(): Int
+
+    /** Only a pending, unpublished row can be marked published. */
+    @Query(
+        "UPDATE invitation_record SET published_at_ms = :atMs, notification_id = :notificationId " +
+            "WHERE id = :id AND response IS NULL AND published_at_ms IS NULL",
+    )
+    suspend fun markPublished(id: Long, notificationId: Int, atMs: Long): Int
+
+    /** Published records that still have no response (reconciliation input). */
+    @Query("SELECT * FROM invitation_record WHERE response IS NULL AND notification_id IS NOT NULL AND published_at_ms IS NOT NULL")
+    suspend fun pendingPublished(): List<InvitationRecordEntity>
+
+    /** Only the first response is kept (`response IS NULL`), so a late or repeated callback changes nothing. */
+    @Query(
+        "UPDATE invitation_record SET response = :response, chosen_intention_id = :chosenIntentionId, " +
+            "responded_at_ms = :atMs WHERE id = :id AND response IS NULL",
+    )
+    suspend fun finalize(id: Long, response: String, chosenIntentionId: Long?, atMs: Long): Int
+}
+
+/**
+ * LimitState (design "LimitState", 13.6): ONE row (`id` is always 1). Mirrors the domain `LimitsState`. It changes in
+ * the same transaction as the Invitation record (DD5), so deleting the History cannot reset a counter (RN10).
+ * Date keys are ISO local dates the counters refer to. No row means the empty state.
+ */
+@Entity(tableName = "limit_state")
+data class LimitStateEntity(
+    @PrimaryKey @ColumnInfo(name = "id") val id: Int = SINGLE_ROW,
+    @ColumnInfo(name = "daily_count") val dailyCount: Int,
+    @ColumnInfo(name = "daily_date_key") val dailyDateKey: String?,
+    @ColumnInfo(name = "consecutive_rejections") val consecutiveRejections: Int,
+    @ColumnInfo(name = "rejections_date_key") val rejectionsDateKey: String?,
+    @ColumnInfo(name = "paused_until_ms") val pausedUntilMs: Long?,
+    @ColumnInfo(name = "last_offered_intention_id") val lastOfferedIntentionId: Long?,
+) {
+    companion object {
+        const val SINGLE_ROW = 1
+    }
+}
+
+@Dao
+interface LimitStateDao {
+    @Query("SELECT * FROM limit_state WHERE id = 1")
+    suspend fun load(): LimitStateEntity?
+
+    /** Replaces the single row in one statement. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: LimitStateEntity)
+}
+
+/**
  * The app database (task 2.4 / 3.2). Version 2 adds the Observed_App table (Increment E); version 3 adds the Space
- * table (Increment F, F1); version 4 adds the single-row monitor checkpoint (B1). The schema is exported to `app/schemas`.
+ * table (Increment F, F1); version 4 adds the single-row monitor checkpoint (B1); version 5 adds the Invitation record
+ * and the single-row limit state (B2a). The schema is exported to `app/schemas`.
  * There is no destructive fallback: a missing Migration fails loudly instead of erasing data (13.8).
  */
 @Database(
-    entities = [IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class, MonitorCheckpointEntity::class],
-    version = 4,
+    entities = [
+        IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class, MonitorCheckpointEntity::class,
+        InvitationRecordEntity::class, LimitStateEntity::class,
+    ],
+    version = 5,
     exportSchema = true,
 )
 abstract class FugaDatabase : RoomDatabase() {
@@ -240,6 +355,8 @@ abstract class FugaDatabase : RoomDatabase() {
     abstract fun observedApps(): ObservedAppDao
     abstract fun spaces(): SpaceDao
     abstract fun monitorCheckpoint(): MonitorCheckpointDao
+    abstract fun invitations(): InvitationRecordDao
+    abstract fun limitState(): LimitStateDao
 
     companion object {
         const val NAME = "fuga.db"
@@ -286,7 +403,31 @@ abstract class FugaDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+        /**
+         * Version 4 to 5 (Invitation record, limit state). Existing tables are untouched; both new tables start empty
+         * (no limit_state row = empty counters, no record = no History).
+         */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `invitation_record` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`session_key` TEXT NOT NULL, `decided_at_ms` INTEGER NOT NULL, `local_day` TEXT NOT NULL, " +
+                        "`package_name` TEXT NOT NULL, `session_duration_seconds` INTEGER NOT NULL, " +
+                        "`session_started_at_ms` INTEGER, `offered_intention_id` INTEGER NOT NULL, `chosen_intention_id` INTEGER, `response` TEXT, " +
+                        "`demo` INTEGER NOT NULL, `published_at_ms` INTEGER, `responded_at_ms` INTEGER, " +
+                        "`notification_id` INTEGER)",
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_invitation_record_session_key` ON `invitation_record` (`session_key`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_invitation_record_decided_at_ms` ON `invitation_record` (`decided_at_ms`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `limit_state` (`id` INTEGER NOT NULL, `daily_count` INTEGER NOT NULL, " +
+                        "`daily_date_key` TEXT, `consecutive_rejections` INTEGER NOT NULL, `rejections_date_key` TEXT, " +
+                        "`paused_until_ms` INTEGER, `last_offered_intention_id` INTEGER, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
         fun build(context: Context, name: String = NAME): FugaDatabase =
             Room.databaseBuilder(context.applicationContext, FugaDatabase::class.java, name)

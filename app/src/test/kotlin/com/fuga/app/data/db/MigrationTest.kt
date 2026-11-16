@@ -80,10 +80,73 @@ class MigrationTest {
         .build()
 
     @Test
-    fun exportedSchemasForVersions1To4ExistAndMigrationsCoverThem() {
-        for (v in 1..4) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
-        assertEquals(listOf(1 to 2, 2 to 3, 3 to 4), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+    fun exportedSchemasForVersions1To5ExistAndMigrationsCoverThem() {
+        for (v in 1..5) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
+        assertEquals(listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
     }
+
+    @Test
+    fun migrating4To5KeepsEveryPreviousRowAndAddsEmptyInvitationRecordAndLimitStateTables() = runBlocking {
+        val hash = ByteArray(32) { 9 }.joinToString("") { "%02X".format(it) }
+        createVersion(
+            4,
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO intention (id, text, is_active) VALUES (2, 'Walk', 0)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id) VALUES ('a.one', 'One', 20, 1)",
+            "INSERT INTO space (id, name, token_hash, intention_id) VALUES (1, 'Desk', X'$hash', 1)",
+            "INSERT INTO monitor_checkpoint (id, cursor_ms, keys_at_cursor, tracker_state, heartbeat_ms) VALUES (1, 77, '', 'L\t', 88)",
+        )
+        val db = room()
+        try {
+            assertEquals(listOf("Read a chapter", "Walk"), db.intentions().observeAll().first().map { it.text })
+            assertEquals(listOf("a.one"), db.observedApps().observeAll().first().map { it.packageName })
+            assertEquals(listOf(20), db.observedApps().observeAll().first().map { it.thresholdMinutes })
+            assertEquals(listOf<Long?>(1L), db.observedApps().observeAll().first().map { it.preferredIntentionId })
+            assertEquals(listOf("Desk"), db.spaces().observeAll().first().map { it.name })
+            assertEquals(77L, db.monitorCheckpoint().load()!!.cursorMs)
+            assertEquals(88L, db.monitorCheckpoint().heartbeat())
+            // The new tables exist, start empty and work.
+            assertEquals(0, db.invitations().count())
+            assertEquals(null, db.limitState().load())
+            val id = db.invitations().insertIfAbsent(sampleRecord("key-1"))
+            assertTrue(id > 0)
+            assertEquals(-1L, db.invitations().insertIfAbsent(sampleRecord("key-1"))) // unique session_key
+            assertEquals(100L, db.invitations().byId(id)!!.sessionStartedAtMs) // the nullable measurement column exists
+            db.limitState().upsert(LimitStateEntity(dailyCount = 2, dailyDateKey = "2026-06-01", consecutiveRejections = 1, rejectionsDateKey = "2026-06-01", pausedUntilMs = 5, lastOfferedIntentionId = 2))
+            assertEquals(2, db.limitState().load()!!.dailyCount)
+            // Deleting an Intention keeps the record (no foreign key, 10.14): the id stays as a reference.
+            db.intentions().delete(1)
+            assertEquals(1L, db.invitations().byId(id)!!.offeredIntentionId)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun migrating1To5ThroughAllMigrationsKeepsTheIntentions() = runBlocking {
+        createVersion1(
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO intention (id, text, is_active) VALUES (2, 'Walk', 0)",
+        )
+        val db = room()
+        try {
+            val all = db.intentions().observeAll().first()
+            assertEquals(listOf(1L, 2L), all.map { it.id })
+            assertEquals(listOf("Read a chapter", "Walk"), all.map { it.text })
+            assertEquals(listOf(true, false), all.map { it.isActive })
+            assertEquals(0, db.invitations().count())
+            assertEquals(null, db.limitState().load())
+            assertEquals(null, db.monitorCheckpoint().load())
+        } finally {
+            db.close()
+        }
+    }
+
+    private fun sampleRecord(key: String) = InvitationRecordEntity(
+        sessionKey = key, decidedAtMs = 1_000, localDay = "2026-06-01", packageName = "a.one", sessionDurationSeconds = 900,
+        sessionStartedAtMs = 100, offeredIntentionId = 1, chosenIntentionId = null, response = null, demo = false, publishedAtMs = null,
+        respondedAtMs = null, notificationId = null,
+    )
 
     @Test
     fun migrating3To4KeepsIntentionsObservedAppsAndSpacesAndCreatesTheCheckpointTable() = runBlocking {

@@ -16,6 +16,7 @@ import com.fuga.app.core.AppScaffold
 import com.fuga.app.core.FugaApplication
 import com.fuga.app.core.theme.FugaTheme
 import com.fuga.app.core.theme.resolveDarkTheme
+import com.fuga.app.invitations.InvitationIntents
 import com.fuga.app.onboarding.OnboardingHost
 import com.fuga.app.platform.nfc.isTagLaunch
 import com.fuga.app.platform.nfc.ndefMessageOf
@@ -28,8 +29,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = container
-        // A recreation (savedInstanceState != null) never replays the launch tag.
-        if (savedInstanceState == null) handleTagLaunch(intent)
+        // A recreation (savedInstanceState != null) never replays the launch tag or the Invitation launch.
+        if (savedInstanceState == null) {
+            handleTagLaunch(intent)
+            handleInvitationLaunch(intent)
+        }
         setContent {
             val mode by container.themeModeHolder.mode.collectAsState()
             val onboardingVisible by container.onboarding.visible.collectAsState()
@@ -53,6 +57,17 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleTagLaunch(intent)
+        handleInvitationLaunch(intent)
+    }
+
+    /**
+     * An Invitation notification (content tap or "View options", 7.5) carries only the record id. The extra is cleared
+     * afterwards so a recreation cannot open the screen again. Nothing about the Invitation is logged.
+     */
+    private fun handleInvitationLaunch(intent: Intent?) {
+        val recordId = InvitationIntents.recordIdOf(intent) ?: return
+        setIntent(Intent(Intent.ACTION_MAIN))
+        container.onInvitationLaunched(recordId)
     }
 
     /**

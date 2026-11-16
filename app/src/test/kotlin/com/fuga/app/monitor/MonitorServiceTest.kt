@@ -10,6 +10,8 @@ import app.fuga.domain.model.PollingConfig
 import app.fuga.domain.session.SessionTracker
 import app.fuga.domain.session.TickScheduler
 import com.fuga.app.R
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -25,9 +27,11 @@ class TestMonitorApplication : Application(), MonitorHostProvider {
     @Volatile var permission = true
     @Volatile var observed: Set<String> = emptySet()
     val heartbeat = CheckpointHeartbeatStore()
+    val demo = MutableStateFlow(false)
 
     override val monitorHost: MonitorHost = object : MonitorHost {
         override val monitorRunState = MonitorRunState()
+        override val demoMode: StateFlow<Boolean> = demo
         override fun newMonitorLoop() = MonitorLoop(
             FakeUsageSource(), FakeClock(wall = 1_000), MemoryCheckpointStore(), heartbeat,
             observedApps = { observed },
@@ -79,6 +83,25 @@ class MonitorServiceTest {
         assertFalse(shadowOf(service).isStoppedBySelf)
         service.onDestroy()
         assertFalse(runState.isRunning())
+    }
+
+    @Test
+    fun demoModeShowsTheIndicatorInTheServiceNotificationAndFollowsTheModeWithoutARestart() {
+        app.observed = setOf("obs.one")
+        app.demo.value = true
+        val service = Robolectric.setupService(MonitorService::class.java)
+        service.onStartCommand(null, 0, 1)
+        val started = shadowOf(service).lastForegroundNotification.extras.getString(Notification.EXTRA_TEXT).orEmpty()
+        assertEquals(app.getString(R.string.monitor_notification_text_demo), started)
+
+        val manager = shadowOf(app.getSystemService(NotificationManager::class.java))
+        fun posted() = manager.getNotification(MonitorService.NOTIFICATION_ID)?.extras?.getString(Notification.EXTRA_TEXT)
+        assertTrue("demo text posted", waitUntil { posted() == app.getString(R.string.monitor_notification_text_demo) })
+        app.demo.value = false
+        assertTrue("normal text restored", waitUntil { posted() == app.getString(R.string.monitor_notification_text) })
+        assertFalse(shadowOf(service).isStoppedBySelf)
+        service.onDestroy()
+        app.demo.value = false
     }
 
     @Test

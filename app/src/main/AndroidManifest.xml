@@ -69,6 +69,13 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Local detection of continuous time in apps the person chose, on this device only" />
         </service>
+        <!--
+          B2b (7.9 to 7.11): receives "Later", "Not now" and the delete intent of an Invitation notification. Not exported: only
+          FUGA's own explicit, immutable PendingIntents reach it. It reads one extra, the record id.
+        -->
+        <receiver
+            android:name=".invitations.ActionReceiver"
+            android:exported="false" />
         <!-- AppCompat per-app language backport on API 29 to 32: stores the chosen locale. Not exported. -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

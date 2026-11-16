@@ -11,18 +11,32 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import com.fuga.app.MainActivity
 import com.fuga.app.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** What the service needs from the app (manual DI): the run flag and a fresh loop per run. Implemented by `AppContainer`. */
 interface MonitorHost {
     val monitorRunState: MonitorRunState
     fun newMonitorLoop(): MonitorLoop
+
+    /** Demo_Mode (11.2): the service notification shows it while it is on. Off by default for hosts that have no mode. */
+    val demoMode: StateFlow<Boolean> get() = NO_DEMO
+
+    /**
+     * Runs when the service starts (7.17): closes as "ignored" the published Invitations whose notification is gone
+     * (a force-stop gives no callback). Does nothing for hosts that have no Invitations. Failures never stop the service.
+     */
+    suspend fun reconcilePending() = Unit
 }
+
+private val NO_DEMO: StateFlow<Boolean> = MutableStateFlow(false)
 
 /** The `Application` hands the service its [MonitorHost]. A test application can supply a fake one. */
 interface MonitorHostProvider {
@@ -54,7 +68,7 @@ class MonitorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         ensureChannel()
         try {
-            startForeground(NOTIFICATION_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            startForeground(NOTIFICATION_ID, buildNotification(host.demoMode.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } catch (_: Exception) {
             // Refused (for example a start from the background): nothing is retried; the state stays "Detection stopped".
             shutDown()
@@ -64,6 +78,21 @@ class MonitorService : Service() {
         if (job?.isActive != true) {
             val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scope = it }
             val loop = host.newMonitorLoop()
+            // The indicator follows the mode without restarting the service (11.1, 11.2): same id, same channel, new text.
+            newScope.launch {
+                host.demoMode.collect { demo ->
+                    getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, buildNotification(demo))
+                }
+            }
+            newScope.launch {
+                try {
+                    host.reconcilePending()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // A failed reconciliation changes nothing; it runs again at the next start or when FUGA opens.
+                }
+            }
             job = newScope.launch {
                 // run() returns only when the permission or the last Observed_App is gone, or the scope is cancelled.
                 loop.run()
@@ -104,7 +133,7 @@ class MonitorService : Service() {
         manager.createNotificationChannel(channel)
     }
 
-    private fun buildNotification(): Notification {
+    private fun buildNotification(demo: Boolean): Notification {
         val open = PendingIntent.getActivity(
             this,
             0,
@@ -114,7 +143,7 @@ class MonitorService : Service() {
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.monitor_notification_title))
-            .setContentText(getString(R.string.monitor_notification_text))
+            .setContentText(getString(if (demo) R.string.monitor_notification_text_demo else R.string.monitor_notification_text))
             .setContentIntent(open)
             .setOngoing(true)
             .setShowWhen(false)
@@ -122,7 +151,7 @@ class MonitorService : Service() {
     }
 
     companion object {
-        /** The detection channel. The Invitations channel (B2) will have its own id. */
+        /** The detection channel. The Invitations channel has its own id ("invitations"). */
         const val CHANNEL_ID = "detection"
         const val NOTIFICATION_ID = 1
     }

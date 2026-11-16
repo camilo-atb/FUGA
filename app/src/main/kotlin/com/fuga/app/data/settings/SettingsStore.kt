@@ -30,6 +30,17 @@ class SettingsStore(context: Context) {
     private val doneKey = booleanPreferencesKey("onboarding_done")
     private val themeKey = stringPreferencesKey("theme_mode")
 
+    // Design "DataStore keys": `demo_enabled`, Boolean, default false, persists across restarts (11.2).
+    private val demoKey = booleanPreferencesKey("demo_enabled")
+
+    /** Demo_Mode (R11). Missing or unreadable means off. The Demo Threshold is a domain constant, never stored here. */
+    val demoMode: Flow<Boolean> = store.data.map { it[demoKey] ?: false }
+
+    /** Throws if the write fails: the caller keeps the previous state (11.6). */
+    suspend fun setDemoMode(enabled: Boolean) {
+        store.edit { it[demoKey] = enabled }
+    }
+
     val onboardingProgress: Flow<OnboardingProgress> = store.data.map { progressOf(it) }
 
     val onboardingDone: Flow<Boolean> = store.data.map { it[doneKey] ?: false }
@@ -62,6 +73,7 @@ class SettingsStore(context: Context) {
             themeMode = ThemeMode.entries.firstOrNull { it.name == prefs[themeKey] } ?: ThemeMode.SYSTEM,
             onboardingDone = prefs[doneKey] ?: false,
             progress = progressOf(prefs),
+            demoMode = prefs[demoKey] ?: false,
         )
     }
 
@@ -71,5 +83,10 @@ class SettingsStore(context: Context) {
         }.toMap(),
     )
 
-    data class Initial(val themeMode: ThemeMode, val onboardingDone: Boolean, val progress: OnboardingProgress)
+    data class Initial(
+        val themeMode: ThemeMode,
+        val onboardingDone: Boolean,
+        val progress: OnboardingProgress,
+        val demoMode: Boolean = false,
+    )
 }

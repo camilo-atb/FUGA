@@ -43,7 +43,21 @@ class ManifestPermissionsTest {
         assertEquals(false, monitorService.contains("<intent-filter"))
         // The only other service is the AppCompat locale holder, and nothing else is exported besides MainActivity.
         assertEquals(2, Regex("<service\\b").findAll(manifest).count())
-        assertEquals(0, Regex("<receiver\\b|<provider\\b").findAll(manifest).count())
+        assertEquals(0, Regex("<provider\\b").findAll(manifest).count())
+    }
+
+    @Test
+    fun theOnlyReceiverIsTheInvitationActionReceiverAndItIsNotExported() {
+        val receivers = Regex("""<receiver\b[^>]*?/?>""", RegexOption.DOT_MATCHES_ALL).findAll(manifest).map { it.value }.toList()
+        assertEquals(1, receivers.size)
+        val receiver = receivers.single()
+        assertEquals(true, receiver.contains("""android:name=".invitations.ActionReceiver""""))
+        assertEquals(true, receiver.contains("""android:exported="false""""))
+        // No intent filter: only explicit PendingIntents reach it.
+        assertEquals(false, Regex("""<receiver\b[^>]*android:name="\.invitations\.ActionReceiver".*?</receiver>""", RegexOption.DOT_MATCHES_ALL).containsMatchIn(manifest))
+        // No full-screen intent permission, no overlay, no boot receiver permission (D3, 7.14).
+        assertFalse(manifest.contains("USE_FULL_SCREEN_INTENT"))
+        assertFalse(manifest.contains("SYSTEM_ALERT_WINDOW"))
     }
 
     @Test

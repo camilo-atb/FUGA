@@ -18,6 +18,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
+/**
+ * Receives each open Session after a committed tick (4.4). Implemented by the InvitationCoordinator. It must be cheap for a
+ * Session that is already evaluated or below its Threshold: it is called on every tick.
+ */
+fun interface SessionEvaluator {
+    suspend fun evaluate(session: SessionSnapshot)
+}
+
 /** Result of one [MonitorLoop.tick]. Only [COMMITTED] writes a heartbeat. */
 enum class TickOutcome { COMMITTED, PERMISSION_MISSING, NO_APPS, QUERY_FAILED, STORE_FAILED }
 
@@ -58,6 +66,8 @@ class MonitorLoop(
     private val usagePermission: () -> Boolean,
     private val tracker: SessionTracker,
     private val scheduler: TickScheduler,
+    private val evaluator: SessionEvaluator? = null,
+    private val schedulerProvider: (() -> TickScheduler)? = null,
 ) {
     private var loaded = false
     private var cursor: CursorState = CursorState(0)
@@ -122,7 +132,27 @@ class MonitorLoop(
         heartbeat.write(now)
         open.value = tracker.openSessions(state, now)
         for (c in applied.closed + settled.closed) closedFlow.tryEmit(c)
+        evaluateOpenSessions()
         return TickOutcome.COMMITTED
+    }
+
+    /**
+     * Step 6 of the cycle (design "MonitorLoop", 4.4): only after the whole batch was applied and saved, every open
+     * Session goes to the evaluator, which decides if its Threshold was reached and evaluates it exactly once (DD2). A
+     * Session in tolerance is passed with its frozen duration (leave minus start). A failure here never undoes the
+     * committed tick and never stops the loop; the evaluator marks nothing when it fails, so the next tick retries.
+     */
+    private suspend fun evaluateOpenSessions() {
+        val target = evaluator ?: return
+        for (session in open.value) {
+            try {
+                target.evaluate(session)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Nothing is logged: the Session identifies an app.
+            }
+        }
     }
 
     private suspend fun load(now: Long) {
@@ -150,7 +180,9 @@ class MonitorLoop(
                 else -> Unit
             }
             val inForeground = state.sessions.values.any { !it.inTolerance }
-            delay(scheduler.nextDelayMs(startedAt, clock.elapsedRealtimeMs(), inForeground))
+            // Read on every iteration: a change of mode (Demo_Mode) changes the interval from the next wait.
+            val current = schedulerProvider?.invoke() ?: scheduler
+            delay(current.nextDelayMs(startedAt, clock.elapsedRealtimeMs(), inForeground))
         }
     }
 }

@@ -1,5 +1,6 @@
-﻿package com.fuga.app.core
+package com.fuga.app.core
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,6 +12,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.fuga.app.invitations.OPTIONS_ARG
+import com.fuga.app.invitations.OPTIONS_ROUTE_PATTERN
+import com.fuga.app.invitations.OptionsScreen
+import com.fuga.app.invitations.optionsRoute
+import kotlinx.coroutines.launch
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,6 +29,8 @@ import com.fuga.app.home.HomeScreen
 import com.fuga.app.intentions.IntentionsScreen
 import com.fuga.app.observedapps.ObservedAppsScreen
 import com.fuga.app.settings.AppearanceSettings
+import com.fuga.app.settings.DemoBanner
+import com.fuga.app.settings.DemoModeSetting
 import com.fuga.app.spaces.SpacesScreen
 
 /** Top bar (app name, Settings), bottom navigation bar and the route skeleton. */
@@ -36,53 +46,81 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
     LaunchedEffect(currentRoute != null, lifecycle) {
         if (currentRoute == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            container.navigationRequest.collect { destination ->
-                if (destination != null) {
-                    navController.navigateTo(destination)
-                    container.navigationHandled()
+            launch {
+                container.navigationRequest.collect { destination ->
+                    if (destination != null) {
+                        navController.navigateTo(destination)
+                        container.navigationHandled()
+                    }
+                }
+            }
+            // An Invitation notification asked for its options screen (7.5): same gating, handled once, never replayed.
+            container.optionsRequest.collect { recordId ->
+                if (recordId != null) {
+                    navController.navigate(optionsRoute(recordId)) { launchSingleTop = true }
+                    container.optionsHandled()
                 }
             }
         }
     }
 
+    val demoEnabled by container.demoModeHolder.enabled.collectAsState()
+    val demoChangeFailed by container.demoModeHolder.changeFailed.collectAsState()
     val compactHeight = LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
     AppNavigationLayout(
         compactHeight = compactHeight,
         currentRoute = currentRoute,
         onNavigate = { navController.navigateTo(it) },
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Destination.Home.route,
-            modifier = Modifier.padding(innerPadding),
-        ) {
-            composable(Destination.Home.route) {
-                HomeScreen(container) { destination -> navController.navigateTo(destination) }
-            }
-            composable(Destination.Intentions.route) {
-                IntentionsScreen(container.intentionsController)
-            }
-            composable(Destination.ObservedApps.route) {
-                ObservedAppsScreen(container.observedAppsController)
-            }
-            composable(Destination.Spaces.route) {
-                SpacesScreen(container.spacesController)
-            }
-            val placeholders = setOf(
-                Destination.Settings, Destination.Home, Destination.Intentions, Destination.ObservedApps, Destination.Spaces,
-            )
-            Destination.entries.filter { it !in placeholders }.forEach { destination ->
-                composable(destination.route) { PlaceholderScreen(destination.title, destination.body) }
-            }
-            composable(Destination.Settings.route) {
-                val themeMode by container.themeModeHolder.mode.collectAsState()
-                PlaceholderScreen(Destination.Settings.title, Destination.Settings.body) {
-                    AppearanceSettings(
-                        themeMode = themeMode,
-                        onThemeMode = container.themeModeHolder::set,
-                        languageSetting = container.localeProvider.current(),
-                        onLanguageSetting = container.localeProvider::apply,
-                    )
+        Column(Modifier.padding(innerPadding)) {
+            // Demo_Mode indicator (11.2): on every main screen while the mode is on; it cannot be hidden.
+            if (demoEnabled) DemoBanner()
+            NavHost(
+                navController = navController,
+                startDestination = Destination.Home.route,
+                modifier = Modifier.weight(1f),
+            ) {
+                composable(Destination.Home.route) {
+                    HomeScreen(container) { destination -> navController.navigateTo(destination) }
+                }
+                composable(Destination.Intentions.route) {
+                    IntentionsScreen(container.intentionsController)
+                }
+                composable(Destination.ObservedApps.route) {
+                    ObservedAppsScreen(container.observedAppsController)
+                }
+                composable(Destination.Spaces.route) {
+                    SpacesScreen(container.spacesController)
+                }
+                composable(
+                    OPTIONS_ROUTE_PATTERN,
+                    arguments = listOf(navArgument(OPTIONS_ARG) { type = NavType.LongType }),
+                ) { entry ->
+                    val recordId = entry.arguments?.getLong(OPTIONS_ARG) ?: 0L
+                    OptionsScreen(container.optionsController, recordId) { navController.popBackStack() }
+                }
+                val placeholders = setOf(
+                    Destination.Settings, Destination.Home, Destination.Intentions, Destination.ObservedApps, Destination.Spaces,
+                )
+                Destination.entries.filter { it !in placeholders }.forEach { destination ->
+                    composable(destination.route) { PlaceholderScreen(destination.title, destination.body) }
+                }
+                composable(Destination.Settings.route) {
+                    val themeMode by container.themeModeHolder.mode.collectAsState()
+                    PlaceholderScreen(Destination.Settings.title, Destination.Settings.body) {
+                        AppearanceSettings(
+                            themeMode = themeMode,
+                            onThemeMode = container.themeModeHolder::set,
+                            languageSetting = container.localeProvider.current(),
+                            onLanguageSetting = container.localeProvider::apply,
+                        )
+                        DemoModeSetting(
+                            enabled = demoEnabled,
+                            demoThresholdSeconds = container.thresholdConfig.demoThresholdSeconds,
+                            changeFailed = demoChangeFailed,
+                            onChange = container::setDemoMode,
+                        )
+                    }
                 }
             }
         }

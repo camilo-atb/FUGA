@@ -103,6 +103,14 @@
     <string name="monitor_channel_description">Indica que FUGA presta atención a las apps que elegiste.</string>
     <string name="monitor_notification_title">La detección está activa</string>
     <string name="monitor_notification_text">FUGA presta atención a las apps que elegiste.</string>
+    <string name="monitor_notification_text_demo">Modo demostración: no representa un uso real. FUGA presta atención a las apps que elegiste.</string>
+
+    <!-- Demo mode (R11) -->
+    <string name="settings_demo_heading">Modo demostración</string>
+    <string name="settings_demo_switch">Usar el modo demostración</string>
+    <string name="settings_demo_explanation">El modo demostración usa un umbral de %1$d segundos para que la demostración sea corta; es solo para demostraciones. No representa un uso real y los umbrales que elegiste no cambian.</string>
+    <string name="settings_demo_failed">El cambio de modo no se completó. Se mantiene el estado anterior.</string>
+    <string name="demo_banner">Modo demostración: no representa un uso real</string>
     <string name="home_detection_restricted">Ajuste de segundo plano restringido</string>
     <string name="home_detection_restricted_body">El ajuste de segundo plano \"Restringido\" de Android para FUGA impide que la detección funcione. Puedes cambiarlo en los ajustes de la app.</string>
     <string name="home_detection_restricted_action">Abrir ajustes de la app</string>
@@ -260,4 +268,26 @@
     <string name="spaces_read_invalid">Esta no es una etiqueta de Espacio de FUGA.</string>
     <string name="spaces_read_incomplete">No se pudo leer la etiqueta. Mantén el teléfono quieto con la etiqueta cerca.</string>
     <string name="spaces_read_unchecked">No se pudo comprobar la etiqueta. No se cambió nada.</string>
+
+    <!-- Invitaciones: canal, notificación y pantalla de opciones (R7, B2b). Neutral y positivo; sin juicio sobre el uso del teléfono. -->
+    <string name="invitation_channel_name">Invitaciones</string>
+    <string name="invitation_channel_description">Invitaciones amables para volver a algo que elegiste. No hacen ruido.</string>
+    <string name="invitation_notification_title">Una invitación de FUGA</string>
+    <string name="invitation_action_view">Ver opciones</string>
+    <string name="invitation_action_later">Más tarde</string>
+    <string name="invitation_action_not_now">Ahora no</string>
+    <string name="options_title">Tu invitación</string>
+    <string name="options_message">¿Te gustaría volver a alguna de estas?</string>
+    <string name="options_other">Otras opciones</string>
+    <string name="options_other_heading">Todas tus Intenciones activas</string>
+    <string name="options_later">Más tarde</string>
+    <string name="options_not_now">Ahora no</string>
+    <string name="options_accepted">Esa es tu Intención: %1$s.</string>
+    <string name="options_close">Cerrar</string>
+    <string name="options_closed">Esta Invitación ya está cerrada.</string>
+    <string name="options_no_intention">Ahora no hay ninguna Intención activa para ofrecer. Esta Invitación está cerrada.</string>
+    <string name="options_later_done">De acuerdo. No habrá nuevas Invitaciones durante una hora.</string>
+    <string name="options_not_now_done">Entendido.</string>
+    <string name="options_failed">No se pudo guardar. No se cambió nada. Puedes intentarlo de nuevo.</string>
+    <string name="options_loading">Cargando…</string>
 </resources>

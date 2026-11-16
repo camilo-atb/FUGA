@@ -31,7 +31,31 @@ import com.fuga.app.platform.catalog.PackageManagerAppCatalog
 import com.fuga.app.data.settings.SettingsStore
 import com.fuga.app.intentions.IntentionsController
 import com.fuga.app.onboarding.OnboardingController
+import app.fuga.domain.invitation.InvitationPlanner
+import app.fuga.domain.limits.LimitsPolicy
+import app.fuga.domain.engine.DefaultInsightEngine
+import app.fuga.domain.engine.RuleBasedInsightProvider
+import app.fuga.domain.model.LimitsSettings
 import app.fuga.domain.model.PollingConfig
+import app.fuga.domain.model.ThresholdConfig
+import app.fuga.domain.templates.ClasspathTemplateSource
+import app.fuga.domain.templates.TemplateCatalog
+import app.fuga.domain.templates.TemplateRenderer
+import app.fuga.domain.validation.ThresholdValidator
+import com.fuga.app.data.repo.InvitationRepository
+import com.fuga.app.data.repo.LimitStateRepository
+import com.fuga.app.data.repo.RoomInvitationRepository
+import com.fuga.app.data.repo.RoomLimitStateRepository
+import com.fuga.app.invitations.AppEvaluationSources
+import com.fuga.app.invitations.InvitationCoordinator
+import com.fuga.app.invitations.AndroidInvitationPublisher
+import com.fuga.app.invitations.AndroidNotificationSystem
+import com.fuga.app.invitations.InvitationHost
+import com.fuga.app.invitations.InvitationResponder
+import com.fuga.app.invitations.OptionsController
+import com.fuga.app.platform.locale.LanguageResolver
+import com.fuga.app.settings.DemoModeHolder
+import java.util.Locale
 import app.fuga.domain.model.SessionPolicy
 import app.fuga.domain.session.SessionTracker
 import app.fuga.domain.session.TickScheduler
@@ -64,7 +88,7 @@ import kotlinx.coroutines.runBlocking
  * Manual dependency injection (DD4): one container created in [FugaApplication.onCreate].
  * It grows with each increment; nothing here talks to the network.
  */
-class AppContainer(context: Context) : MonitorHost {
+class AppContainer(context: Context) : MonitorHost, InvitationHost {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     val clock: Clock = DeviceClock()
@@ -88,6 +112,27 @@ class AppContainer(context: Context) : MonitorHost {
 
     /** PROVISIONAL (D2 open, PoC-1/PoC-2): 10 s normal polling. Minimum wait and slow interval are PENDING (PoC-3, PoC-4). */
     private val polling = PollingConfig.provisionalNormal()
+
+    /** PROVISIONAL (D2 open, PoC-1/PoC-2): 1 s polling in Demo_Mode, so a 15 s Demo Threshold is seen within about a second (4.3, 4.16). */
+    private val pollingDemo = PollingConfig.provisionalDemo()
+    /** Threshold range, default and Demo Threshold (PROVISIONAL, D2 open). The Demo value lives here, never in a stored row (11.4). */
+    val thresholdConfig = ThresholdConfig()
+
+    private val schedulerNormal = TickScheduler(polling)
+    private val schedulerDemo = TickScheduler(pollingDemo)
+
+    /**
+     * Demo_Mode (R11). Persisted in DataStore (`demo_enabled`), read on every loop iteration and every evaluation, so a change
+     * applies from the next tick without restarting the service. It never touches the stored per-app Thresholds.
+     */
+    val demoModeHolder: DemoModeHolder = DemoModeHolder(initial.demoMode) { settings.setDemoMode(it) }
+
+    override val demoMode: StateFlow<Boolean> = demoModeHolder.enabled
+
+    /** Turns Demo_Mode on or off. A failed save keeps the previous state and raises [DemoModeHolder.changeFailed] (11.6). */
+    fun setDemoMode(enabled: Boolean) {
+        scope.launch { demoModeHolder.set(enabled) }
+    }
 
     /** In-process "service is running" flag, set by the Monitor_Service. False in a new process. */
     override val monitorRunState = MonitorRunState()
@@ -132,7 +177,11 @@ class AppContainer(context: Context) : MonitorHost {
             permissions.state.value.usageAccess
         },
         tracker = SessionTracker(SessionPolicy()),
-        scheduler = TickScheduler(polling),
+        scheduler = schedulerNormal,
+        // Resolved on first use inside the tick, where a failure is caught; the loop never fails to start because of it.
+        evaluator = { session -> invitationCoordinator.evaluate(session) },
+        // 1 s in Demo_Mode, 10 s otherwise; read on every iteration.
+        schedulerProvider = { if (demoModeHolder.enabled.value) schedulerDemo else schedulerNormal },
     )
 
     // Intentions are persisted in Room (Increment D). Archive and delete clear the Observed_App preferred Intention
@@ -167,6 +216,61 @@ class AppContainer(context: Context) : MonitorHost {
     /** Observed_Apps persisted in Room (Increment E). */
     val observedApps: ObservedAppRepository = RoomObservedAppRepository(database, scope)
 
+    // --- Invitations (B2a) ---
+    internal val invitationRepository: InvitationRepository = RoomInvitationRepository(database)
+    internal val limitStateRepository: LimitStateRepository = RoomLimitStateRepository(database)
+
+    /**
+     * The real notification publisher (B2b): the "invitations" channel at DEFAULT importance, silent, `BigTextStyle`, the
+     * three actions, `setTimeoutAfter(expiry)` and a delete intent. Expiry: PROVISIONAL (7.11 `[PENDING: PoC-7]`): 30 minutes,
+     * the longest value PoC-7 measured firing its delete intent; a product choice within D18, injected here.
+     */
+    private val invitationPublisher = AndroidInvitationPublisher(appContext, AndroidNotificationSystem(appContext), INVITATION_EXPIRY_MS)
+
+    /** Where every response ends (notification actions, delete intent, options screen, reconciliation). Limits: the D18 defaults. */
+    override val responder = InvitationResponder(
+        invitations = invitationRepository,
+        clock = clock,
+        notifications = invitationPublisher,
+        settings = { LimitsSettings() },
+    )
+
+    /** The receiver works on its own scope so it never depends on the UI scope. */
+    override val receiverScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** State of the options screen (7.5 to 7.7). */
+    val optionsController: OptionsController by lazy {
+        OptionsController(invitationRepository, intentions, responder, invitationPublisher, scope)
+    }
+
+    /** Closes the published Invitations whose notification is gone (7.17). Called when the service starts and when FUGA opens. */
+    override suspend fun reconcilePending() {
+        responder.reconcilePending(optionsController.openRecordIds())
+    }
+
+    /**
+     * Decide (engine, limits first), record in one transaction, then publish (DD5). Limits are the D18 defaults (cap 3, quiet
+     * hours 22:00 to 08:00, Later = 60 minutes, spacing after 3 Rejections), injected here. Demo_Mode uses the same limits.
+     */
+    val invitationCoordinator: InvitationCoordinator by lazy {
+        val renderer = TemplateRenderer(TemplateCatalog(ClasspathTemplateSource()))
+        InvitationCoordinator(
+            planner = InvitationPlanner(DefaultInsightEngine(LimitsPolicy(), RuleBasedInsightProvider(renderer)), LimitsPolicy()),
+            invitations = invitationRepository,
+            limitStates = limitStateRepository,
+            sources = AppEvaluationSources(
+                observedApps = observedApps,
+                intentions = intentions,
+                limits = LimitsSettings(),
+                demo = { demoModeHolder.enabled.value },
+                language = { LanguageResolver.resolve(localeProvider.current(), Locale.getDefault().toLanguageTag()) },
+            ),
+            publisher = invitationPublisher,
+            clock = clock,
+            thresholds = ThresholdValidator(thresholdConfig),
+        )
+    }
+
     /** The real launcher-app list through `<queries>` (D11). Never the simulated one. */
     val appCatalog: AppCatalog = PackageManagerAppCatalog(context)
 
@@ -183,6 +287,25 @@ class AppContainer(context: Context) : MonitorHost {
                 onboarding.record(OnboardingStep.INTENTION, StepResult.DONE)
             }
         }
+    }
+
+    private val optionsNavigation = MutableStateFlow<Long?>(null)
+
+    /** The Invitation whose options screen was requested (a notification tap). Consumed once by the visible scaffold. */
+    val optionsRequest: StateFlow<Long?> = optionsNavigation
+
+    fun optionsHandled() {
+        optionsNavigation.value = null
+    }
+
+    /**
+     * A notification opened FUGA for [recordId] (7.5). The notification is removed and the record protected from the
+     * reconciliation now; the screen is shown by the visible scaffold (after the onboarding, if it is on screen).
+     * Only the record id travels: no text, no names.
+     */
+    fun onInvitationLaunched(recordId: Long) {
+        optionsController.open(recordId)
+        optionsNavigation.value = recordId
     }
 
     private val navigation = MutableStateFlow<Destination?>(null)
@@ -244,6 +367,15 @@ class AppContainer(context: Context) : MonitorHost {
     /** Called when the app returns to the foreground: re-read the real states (2.3, 3.5). */
     fun onResume(activity: Activity) {
         permissions.refresh()
+        scope.launch(Dispatchers.IO) {
+            try {
+                reconcilePending()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Nothing is claimed; the next start or resume tries again.
+            }
+        }
         detectionStatus.refresh()
         nfc.refresh()
         nfc.startObserving()
@@ -265,5 +397,8 @@ class AppContainer(context: Context) : MonitorHost {
     private companion object {
         /** PROVISIONAL (4.27, PENDING: implementation): lower bound of the heartbeat staleness limit in normal mode. */
         const val MIN_STALENESS_MS = 30_000L
+
+        /** PROVISIONAL (7.11 `[PENDING: PoC-7]`): how long an unanswered Invitation stays before it expires as "ignored". */
+        const val INVITATION_EXPIRY_MS = 30L * 60L * 1_000L
     }
 }

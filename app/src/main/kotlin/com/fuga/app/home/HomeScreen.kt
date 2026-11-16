@@ -1,5 +1,10 @@
 package com.fuga.app.home
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +40,8 @@ private const val DETECTION_REFRESH_MS = 2_000L
  * real Intention and Observed_App counts, and the detection state derived from the heartbeat written by the Monitor_Service.
  * Detection is started and stopped from here (a visible FUGA screen, 4.28).
  */
+// POST_NOTIFICATIONS is inlined; the runtime request below runs only on API 33+.
+@SuppressLint("InlinedApi")
 @Composable
 fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     val context = LocalContext.current
@@ -47,6 +54,16 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     val apps by container.observedApps.count.collectAsState()
     val progress by container.onboarding.progress.collectAsState()
     var openFailed by remember { mutableStateOf(false) }
+    // 7.12, 3.2: from a visible screen only (never the service). On API 33+ the runtime request comes first; after a
+    // denial, or when the permission is already granted but notifications are still off, the system settings open.
+    val runtimeRequest = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // The state is read from the system, not taken from the callback alone.
+        container.permissions.refresh()
+        if (!container.permissions.state.value.notifications) {
+            openFailed = !SystemSettings.open(context, SettingsTarget.APP_NOTIFICATIONS)
+        }
+    }
 
     // The heartbeat ages without any event: re-evaluate on a timer and when the service flag changes.
     LaunchedEffect(serviceRunning) { container.detectionStatus.refresh() }
@@ -79,6 +96,8 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
         onContinueSetup = { container.onboarding.resume() },
         onNavigate = onNavigate,
         onOpenSettings = { target -> openFailed = !SystemSettings.open(context, target) },
+        canRequestNotificationPermission = runtimeRequest,
+        onAllowNotifications = { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) },
         onStartDetection = {
             container.detectionController.start()
             container.detectionStatus.refresh()
@@ -102,6 +121,8 @@ fun HomeContent(
     onOpenSettings: (SettingsTarget) -> Unit,
     onStartDetection: () -> Unit,
     onStopDetection: () -> Unit,
+    canRequestNotificationPermission: Boolean = false,
+    onAllowNotifications: () -> Unit = {},
 ) {
     ScrollableScreen {
         ScreenHeading(stringResource(R.string.title_home))
@@ -131,8 +152,11 @@ fun HomeContent(
                 HomeNotice.NotificationsMissing -> NoticeCard(
                     title = stringResource(R.string.home_notif_title),
                     body = stringResource(R.string.home_notif_body),
-                    actionText = stringResource(R.string.home_notif_action),
-                    onAction = { onOpenSettings(SettingsTarget.APP_NOTIFICATIONS) },
+                    // API 33+: "Allow notifications" asks first; the system settings follow a denial.
+                    actionText = stringResource(if (canRequestNotificationPermission) R.string.onb_notif_allow else R.string.home_notif_action),
+                    onAction = {
+                        if (canRequestNotificationPermission) onAllowNotifications() else onOpenSettings(SettingsTarget.APP_NOTIFICATIONS)
+                    },
                 )
                 HomeNotice.BatteryHint -> NoticeCard(
                     title = stringResource(R.string.home_battery_title),
