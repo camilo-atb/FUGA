@@ -2,6 +2,47 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed.
 
+## Update 16 Nov 2026: step (b) block B2 built and committed, device verification pending
+
+**How to resume tonight:** connect the phone and tell the agent "conectado". The agent will check the state of the phone and of FUGA (read only) and start the PC monitor that reads `invitation_record` and `limit_state`. Then follow the checklist below.
+
+- **State:** B2 (B2a + B2b) is built, committed and pushed (the B2 commit, the HEAD after d6eb315). Tests: `:domain` 234, `:app` 469, 0 failures; `lintDebug` 0 errors; privacy-check OK. No INTERNET, no `fullScreenIntent`, the receiver is not exported, permissions unchanged (PACKAGE_USAGE_STATS, POST_NOTIFICATIONS, NFC, FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE).
+- **B2a built:** Room 5 (MIGRATION_4_5: `invitation_record` with unique `session_key`, single-row `limit_state`), pure `InvitationPlanner` in `:domain`, `InvitationCoordinator` (decide, record in one transaction, then publish; one evaluation per Session through an in-memory set plus the unique index), `EvaluationSources`, Demo_Mode (DataStore key `demo_enabled`, switch in Settings with an explanation, banner on the main screens, flag stored in every record). Effective Threshold = Demo_Mode ? 15 s : the app's minutes (Property 22). Polling 1 s in Demo_Mode and 10 s normal (both PROVISIONAL, D2 open). A Session in tolerance is evaluated with its frozen duration only if it reached the Threshold.
+- **B2b built:** `AndroidInvitationPublisher` (channel `invitations`, IMPORTANCE_DEFAULT, no sound, no vibration; deliverability check before posting; BigText body of at most 160 code points; title "An invitation from FUGA"; actions "View options", "Later", "Not now"; auto-cancel; `setTimeoutAfter` 30 min PROVISIONAL plus a delete intent; notification id = record id mod 10^8 + 1000), `ActionReceiver` (not exported) and `InvitationResponder` (record and LimitState written in one transaction, first response wins; Later = Pause 60 min with no Rejection; Not now and ignored = Rejection; accepted resets the Rejection counter; `closed_no_intention` and `not_delivered` change no counter), minimal `OptionsScreen` (route `options/{recordId}`; choosing an Intention records accepted with the chosen id and shows a neutral confirmation; nothing else starts: no Space dispatch, no Arrival, no History), reconciliation at service start and on resume (10 s grace PROVISIONAL), the "Allow notifications" request on the Home card, and the measurement fields `session_started_at_ms` and `publicationDelayMs`.
+- **Verified on the device (16 Nov, 12:51 phone time):** the build was installed with `adb install -r`, data kept. Migration 4 to 5: `user_version` 5; tables `intention`, `invitation_record`, `limit_state`, `monitor_checkpoint`, `observed_app`, `space`; the Intention, 2 observed apps and 5 Spaces rows are byte for byte equal to before; `foreign_key_check` empty; `integrity_check` ok; no crash lines.
+- **State of the device now:** the system shows POST_NOTIFICATIONS granted for the user (the owner expected to be asked; the Home card state was not looked at). Usage access granted; detection stopped; Demo_Mode NOT enabled; no Invitation record exists; `limit_state` empty (daily cap untouched).
+- **NOT VERIFIED on the device:** the notification, its actions, the options screen, expiry, reconciliation, the denied-notifications case and every latency. Nothing of these was run.
+- **Open points for the owner:** (1) "Ahora": the existing contract action is "View options" ("Ver opciones" in Spanish). (2) The rotation Template puts the Intention at about character 66, beyond the roughly 40 characters of the collapsed notification (the linked Template: about 34); wording not changed. (3) Needs a device check: whether tapping the notification fires the delete intent (PoC-7 saw it only on swipe and expiry), because a tap could then lose to "ignored".
+- **Limits the Person must know for the demo:** quiet hours 22:00 to 08:00 local time; daily cap 3 Invitations; 3 consecutive Rejections stop Invitations until midnight; Later = 60 min Pause. The limits also apply in Demo_Mode. `not_delivered` still counts toward the daily cap.
+- **Tasks:** none ticked. 8.1 to 8.9, 8.12 to 8.16, 11.1 and 11.2 have status lines saying what B2 built and "NOT VERIFIED on the device". D2, D10, D12 and D17 stay OPEN.
+- **Pending updates to the specs (owner's request: only AFTER B2 is verified on the device; `requirements.md`, `design.md` and `decisions.md` are not edited now):** record the real results of P1 to P11; the PROVISIONAL values (expiry 30 min, grace 10 s, polling 1 s and 10 s) and whether they hold; the decision on "Ahora" versus "View options"; the Template wording and the position of the Intention in the collapsed view; the result of the tap versus delete intent check; the Demo_Mode and limits behavior (Demo_Mode does not lift the limits); the new tables `invitation_record` and `limit_state` in the design data model; the `demo_enabled` setting. Then update `decisions.md`, `requirements.md`, `design.md`, `tasks.md` and this file.
+
+### Evening session plan (checklist, nothing below has been run)
+Setup:
+1. Phone connected. On Home, if the notifications card shows, press "Allow notifications" and accept.
+2. Settings: turn Demo mode ON.
+3. Apps: keep only the demo feed selected (the other observed app would also create Invitations after 15 s in Demo_Mode).
+4. Home: Start detection. The agent starts the PC monitor.
+
+Tests:
+1. **P1 Invitation.** Demo feed, scroll 30 s. A notification should appear at about 15 s. Read it without touching: title, body (position of the Intention), actions. The agent measures `published_at_ms - (session_started_at_ms + 15 000)`.
+2. **P2 repeated polling.** Stay in the feed 60 s more. No second Invitation for the same Session.
+3. **P3 View options.** Tap the action. The options screen should appear within 2 s, with the offered Intention first. Choose it: record accepted, chosen id stored, notification gone. Check the state of the Session and of the detection afterwards.
+4. **P4 Later.** New Session (after the 30 s tolerance), Invitation, tap Later: Pause 60 min, record `later`, no Rejection. A next Session must not be invited while paused (limit skip, no record).
+5. **P5 Not now.** Needs the Pause cleared: the agent clears only `limit_state` `paused_until`, in a documented way, ONLY with the owner's approval; otherwise the test waits. Invitation, tap Not now: record `not_now`, consecutive Rejections 1.
+6. **P6 swipe away.** Invitation, swipe it: `ignored` and a Rejection.
+7. **P7 expiry.** Invitation, leave it 30 min (or note the time): `ignored` at expiry. Long test, may be skipped or done in the background.
+8. **P8 service restart reconcile.** Invitation pending, force stop FUGA, reopen and start detection: the pending record is closed `ignored` if its notification is gone.
+9. **P9 notifications denied.** Turn notifications off for FUGA (or deny the permission), new Session. Expect `not_delivered`, no notification, no sound, no Rejection; the daily count still advanced. Turn them back on afterwards.
+10. **P10 app without a preferred Intention (optional).** The demo feed has none: expect rotation selection. With the other observed app (preferred Intention set) expect the linked Template.
+11. **P11 Demo_Mode versus normal Threshold.** Report the difference (15 s versus the app's minutes; polling 1 s versus 10 s). Do not wait 15 minutes unless the owner agrees.
+
+After the tests:
+1. Restore Demo_Mode OFF, notifications as before, detection stopped.
+2. Clean the test Invitation records only with the owner's approval.
+3. Update `decisions.md`, `requirements.md`, `design.md`, `tasks.md` and this file with the real results (owner request).
+4. Stop before B3.
+
 ## Update 16 Nov 2026: step (b) block B1 verified on the device
 - **State:** step (b), the detection chain, is in progress. Block B1 is done and verified on the reference device (Motorola Edge 60 Fusion, Android 16), commit 927e6f6, installed with `adb install -r` (data kept). B2 is not started.
 - **Built in B1:** real UsageEvents source (non-observed apps anonymised in memory), MonitorLoop with a persisted cursor and tracker state saved in one Room transaction (Room 3 to 4, `monitor_checkpoint`), `specialUse` MonitorService with a heartbeat every tick (10 s polling and 30 s tolerance PROVISIONAL, staleness 30 s), Home detection states (Active, Stopped with exit explanation, Restricted, Permission missing) and the ApplicationExitInfo explanation.

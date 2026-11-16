@@ -544,46 +544,60 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Increment: prolonged Session, notification and responses on the Motorola.
   - Not to build: `fullScreenIntent`, overlays, forced sound, retries of an Invitation, guilt messages.
   - [ ] 8.1 Parameter gate: D17 final (MVP)
+    - Status (16 Nov 2026, B2): partial, NOT VERIFIED on the device. B2 wired the values as injected parameters: expiry 30 min (PROVISIONAL, D18/7.11 gives no default; PoC-7 measured up to 30 min), grace for reconciliation 10 s (PROVISIONAL), polling 1 s in Demo_Mode and 10 s normal (PROVISIONAL, D2 open). D17 is not closed.
     - D17 final value from PoC-7 (1.7). D18 values (closed) are wired as injected parameters within the documented ranges.
     - _Requirements: 7.2, 8.3, 8.7, 8.10_
   - [ ] 8.2 `NotificationPublisher` (MVP)
+    - Status (16 Nov 2026, B2b): built as `AndroidInvitationPublisher`, NOT VERIFIED on the device. Channel `invitations` at IMPORTANCE_DEFAULT, no sound, no vibration; title "An invitation from FUGA"; actions "View options", "Later", "Not now"; auto-cancel; no `fullScreenIntent`. JVM tests pass; nothing was run on the device. Open point for the owner: whether the first action should read "Ahora" (the contract says "View options").
     - Blocked by PoC-7 for the channel importance and truncation behavior. Actions "View options", "Later", "Not now"; detect blocked notifications; no forced channel, no retry for heads-up. The PoC-7 derived behavior is split into 8.12 to 8.16 (HOLD): channel, deliverability check, truncation and BigText, expiry, reconciliation.
     - _Requirements: 7.1, 7.2, 7.3, 7.12, 7.13, 7.14_
   - [ ] 8.3 `InvitationCoordinator` (MVP)
+    - Status (16 Nov 2026, B2a): built (decide, record in one transaction, then publish; one evaluation per Session through an in-memory set plus the unique `session_key` index), NOT VERIFIED on the device. The pure `InvitationPlanner` is in `:domain`. Room 5 (MIGRATION_4_5) was verified on the device (see `docs/validation/step-b-detection-device.md`); the coordinator itself was not run there. The provider-budget part and `reconcilePending` (8.15) are separate; B2 does not add an InsightEngine provider call.
     - Decide, then record in a transaction, then publish (DD5). 500 ms provider budget (value from PoC-2 as closed in 1.7); provider error or timeout writes nothing and changes no counter; `reconcilePending` is detailed in 8.15 (HOLD).
     - _Requirements: 4.5, 7.1, 10.1, 16.6_
   - [ ] 8.4 `ActionReceiver` (MVP)
+    - Status (16 Nov 2026, B2b): built (`ActionReceiver`, not exported, plus `InvitationResponder`; each response writes the record and the LimitState in one transaction, first response wins; Later = Pause 60 min with no Rejection; Not now and ignored = Rejection), NOT VERIFIED on the device. Finger taps on the actions were not run.
     - "Later" (fixed 60-minute Pause, not configurable) and "Not now" (Rejection) with one tap and no confirmation.
     - _Requirements: 7.9, 7.10, 14.6_
   - [ ] 8.5 `OptionsScreen` (MVP)
+    - Status (16 Nov 2026, B2b): minimal version built (route `options/{recordId}`, up to 3 Intentions with the offered one first, "Other options", Later, Not now; choosing an Intention records accepted with the chosen id and shows a neutral confirmation; nothing else starts), NOT VERIFIED on the device. The `closed_no_intention` path is handled in the responder without changing a counter. Open-app button not built (STRETCH).
     - Up to 3 alternatives, "Other options", "Later", "Not now", a neutral message and `closed_no_intention` when no alternative remains. The open-app button is STRETCH (14.4).
     - _Requirements: 7.5, 7.6, 7.7, 7.15, 14.6_
   - [ ] 8.6 Expiry of ignored Invitations (MVP)
+    - Status (16 Nov 2026, B2b): partial, NOT VERIFIED on the device. Expiry uses `setTimeoutAfter` 30 min (PROVISIONAL) plus a delete intent, and a reconciliation at service start and on resume closes published records with no response as ignored. No periodic sweep was reported as built.
     - Blocked by PoC-7 for the expiry time (the system mechanism is task 8.14, HOLD). Fallback: a sweep that closes pending Invitations as "ignored" if the system does not deliver the dismissal.
     - _Requirements: 7.11, 8.7_
   - [ ] 8.7 Limits and Pause settings (MVP)
+    - Status (16 Nov 2026): not changed by B2. The limits themselves (quiet hours 22:00 to 08:00, daily cap 3, 3 consecutive Rejections, Pause) are applied by the planner with default values and also in Demo_Mode; the settings screen for them is not part of B2.
     - Daily cap (1 to 6, default 3), quiet hours duration (1 to 12 hours, default 22:00 to 08:00), Person-chosen Pause (15 to 240 minutes or until the end of the day), cancel Pause, Pause shown on home, spacing text. "Later" stays fixed at 60 minutes and is not a setting. No way to turn limits off.
     - _Requirements: 8.5, 8.6, 8.7, 8.10, 8.11_
   - [ ] 8.8 Wire `MonitorLoop` to `InvitationCoordinator` (MVP)
+    - Status (16 Nov 2026, B2a): built through `EvaluationSources` and the coordinator (a Session in tolerance is evaluated with its frozen duration only if it reached the Threshold), NOT VERIFIED on the device.
     - _Requirements: 4.4, 7.1_
   - [ ] 8.9 Unit tests: coordinator (MVP)
+    - Status (16 Nov 2026, B2): JVM tests exist and pass (`:domain` 234, `:app` 469, 0 failures; `lintDebug` 0 errors; privacy-check OK). Heads-up, lock screen, DND and finger taps remain manual checks and are NOT VERIFIED on the device. Not ticked until the device plan (P1 to P11) is run.
     - Order decide, record, publish; "not delivered" only when notifications are blocked; provider error leaves no record. Also, with fakes: `isDeliverable` false records "not delivered" without a Rejection and posts nothing; body truncation at 160 characters with the Intention early in the body; a delete intent and a swipe both finalize "ignored"; `reconcilePending` ignores ids FUGA did not post. Heads-up, lock screen, DND and finger taps stay manual checks on the device.
     - _Requirements: 7.3, 7.11, 7.12, 7.17, 7.18, 8.2, 16.6_
   - [ ]* 8.10 UI Automator tests for the notification
     - _Requirements: 7.1, 7.5, 14.5_
   - [ ] 8.12 Invitation channel at DEFAULT importance, silent (MVP; HOLD until the owner reviews the increments)
+    - Status (16 Nov 2026, B2b): built in code, NOT VERIFIED on the device. D17 stays open.
     - Create the Invitation channel at `IMPORTANCE_DEFAULT` with `setSound(null)` and `enableVibration(false)`; never rely on heads-up (seen only at HIGH or with user-enabled banners, suppressed by DND and screen off). A channel the Person changed is kept as is; FUGA does not force it back (choosing "Default" in system settings re-enables the default sound, a known platform behavior). The persistent service notification uses a separate minimum-importance channel. D17 stays open.
     - _Requirements: 7.2, 7.13, 7.19_
   - [ ] 8.13 `isDeliverable` check before posting (MVP; HOLD until the owner reviews the increments)
+    - Status (16 Nov 2026, B2b): built in code (POST_NOTIFICATIONS on API 33+, `areNotificationsEnabled`, channel not NONE; a non-deliverable Invitation is recorded `not_delivered`, with no Rejection; it still counts toward the daily cap), NOT VERIFIED on the device (plan P9). A runtime "Allow notifications" request on the Home card was added.
     - Before `notify()`, check `NotificationManagerCompat.areNotificationsEnabled()` and the channel importance (`notify()` is silently dropped otherwise; on API 36 the app toggle also revokes `POST_NOTIFICATIONS`). If not deliverable, record "not delivered" (not a Rejection), post nothing and use no substitute alert.
     - _Requirements: 7.12, 3.2_
   - [ ] 8.14 Expiry with `setTimeoutAfter` and a delete intent (MVP; HOLD until the owner reviews the increments)
+    - Status (16 Nov 2026, B2b): built in code (30 min PROVISIONAL, delete intent, notification id = record id mod 10^8 + 1000), NOT VERIFIED on the device (plans P6 and P7). Open check: whether tapping the notification fires the delete intent, since a tap could then lose to "ignored" (PoC-7 saw it only on swipe and expiry).
     - Publish each Invitation with `setTimeoutAfter(expiry)` and a delete `PendingIntent` (explicit, immutable, unique request code). On the reference device the delete intent fired within 0.1 s for 15 s to 30 min, also with the process killed and under DND; a swipe fires the same intent. Both record "ignored" and count as a Rejection; only the first response is kept. The expiry value stays `[PENDING: PoC-7]`.
     - _Requirements: 7.11, 8.7_
   - [ ] 8.15 `reconcilePending` with `getActiveNotifications()` (MVP; HOLD until the owner reviews the increments)
+    - Status (16 Nov 2026, B2b): built in code at service start and on resume (10 s grace PROVISIONAL; foreign ids ignored; a never-published record is left pending per design 8.15), NOT VERIFIED on the device (plan P8).
     - When the Monitor_Service starts (and in the periodic sweep), reconcile pending Invitations with `getActiveNotifications()`: a pending Invitation whose notification is gone and whose expiry has passed is finalized as "ignored" (force-stop removes notifications without a callback). Act only on notification ids FUGA posted; ignore any other id (an automatic group summary with id 0 appeared with 3 or more active notifications).
     - _Requirements: 7.17, 7.18, 7.11_
   - [ ] 8.16 Body truncation to 160 characters and `BigTextStyle` (MVP; HOLD until the owner reviews the increments)
+    - Status (16 Nov 2026, B2b): built in code (BigText, body at most 160 code points; measurement fields `session_started_at_ms` and `publicationDelayMs`), NOT VERIFIED on the device (plan P1). Open point: the rotation Template puts the Intention at about character 66, beyond the roughly 40 characters of the collapsed view (the linked Template: about 34); wording not changed.
     - FUGA truncates the body to 160 characters itself (the platform never cuts) using the domain renderer, and uses `BigTextStyle` so the expanded view shows the full text. The Intention goes early in the body (the collapsed view shows about 40 characters). Publication within 2 s and options screen within 2 s stay as targets (measured well below with a warm process).
     - _Requirements: 7.3, 7.1, 7.5_
   - [ ] 8.11 Checkpoint: ensure all tests pass, ask the user if questions arise
@@ -666,9 +680,11 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Increment: reduced Thresholds and visible limits that do not run out during the video.
   - Not to build: simulated events, pre-loaded sample data, disabled limits.
   - [ ] 11.1 `EffectiveThreshold` and separate Demo Thresholds (MVP)
+    - Status (16 Nov 2026, B2a): partial, NOT VERIFIED on the device. Built: Demo_Mode setting (DataStore key `demo_enabled`, switch in Settings with an explanation, banner on the main screens, flag stored in every record) and the effective Threshold = Demo_Mode ? 15 s : the app's minutes (Property 22). Polling 1 s in Demo_Mode and 10 s normal are PROVISIONAL (D2 open). Demo_Mode is OFF on the device.
     - Demo_Mode Threshold of 15 seconds (D2 initial target, as validated or raised in 1.7 per the PoC-2 polling result); stored separately from the Person's values. It is outside the normal 5 to 120 minute range on purpose, is accepted only while Demo_Mode is active and is never applied in normal mode.
     - _Requirements: 11.1, 11.3, 11.4, 11.9_
   - [ ] 11.2 Demo limits profile (MVP)
+    - Status (16 Nov 2026, B2): not built as a separate profile. The normal limits also apply in Demo_Mode (quiet hours, daily cap 3, 3 consecutive Rejections, Pause 60 min), which the demo script must account for.
     - Always visible, marked, validated by the same rules as 8.10 and 8.11, never disabling limits. Values are injected parameters within the D18 ranges. If the normal limits already fit the recording, keep them and adjust the demo script.
     - _Requirements: 8.10, 11.4, 11.7_
   - [ ] 11.3 Persistent Demo indicator (MVP)
