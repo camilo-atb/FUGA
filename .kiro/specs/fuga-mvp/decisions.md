@@ -1,4 +1,4 @@
-﻿# FUGA Decision Log
+# FUGA Decision Log
 
 ## 1. Header
 
@@ -291,6 +291,10 @@ These are tracker design notes derived from the provisional evidence. They carry
 - Under that restriction `startForeground()` was refused by the system without an exception in the app (silent failure).
 - Single device, n = 1 to 3 per case.
 
+#### D10 evidence note, 16 Nov 2026 (B1, provisional)
+
+**Status.** D10 stays OPEN. FUGA's own specialUse service (B1, commit 927e6f6) was observed on the reference device (Motorola Edge 60 Fusion, Android 16), always with the USB cable connected: it survived removal from Recents (heartbeat continued every about 10 s); it stopped on a force stop from the system settings and did not come back by itself; it was stopped by the system about 50 s after the Restricted background setting was applied; and it did not resume after a reboot (no BootReceiver in B1). Single device, one run per case. Unplugged battery and long Doze (PoC-3) and PoC-5 resume are still not covered. Details: docs/validation/step-b-detection-device.md.
+
 **Needed to close D10.**
 - PoC-3 with the phone unplugged, including multi-hour Doze.
 - PoC-5 (reboot and `BOOT_COMPLETED` behavior).
@@ -311,6 +315,10 @@ These are tracker design notes derived from the provisional evidence. They carry
 - The exemption and the restriction were not tested together.
 - `isBackgroundRestricted()` has not been tested.
 - Single device.
+
+#### D12 evidence note, 16 Nov 2026 (B1, provisional)
+
+**Status.** D12 stays OPEN. Same conditions as the D10 note of the same date (cable connected, single device). isBackgroundRestricted() reported the system state correctly in FUGA's own app (first device check outside the probe): Restricted after the setting was applied (the service was stopped by the system about 50 s later) and not Restricted after it was turned back on. Finding B1-H1: before the test FUGA reported Restricted while the app battery screen showed Allow background usage ON (system backgroundRestricted=true, app-op RUN_ANY_IN_BACKGROUND read default); the owner switched the toggle off and on, the app-op became llow and the report cleared. Cause not known (hypothesis: an inconsistent saved state on this device; a similar unexplained observation was recorded in Increment C). The benefit of the battery exemption when unplugged is still unmeasured.
 
 **Needed to close D12.**
 - PoC-3 (effect of the exemption on unplugged consumption and survival).

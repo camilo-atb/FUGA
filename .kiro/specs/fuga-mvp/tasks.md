@@ -487,44 +487,55 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
 - [ ] 7. Monitor (MVP)
   - Increment: a foreground service reconstructs Sessions and the home screen shows its state.
   - Not to build: WorkManager, `queryUsageStats` for Sessions in progress, persisted raw events.
-  - [ ] 7.1 `UsageEventsSource` (MVP)
+  - [x] 7.1 `UsageEventsSource` (MVP) (done 16 Nov 2026, B1)
     - Blocked by PoC-1 for the final event list. Replaces the package of every non-observed app with `null`; emits only the anonymous "another app" signal.
     - _Requirements: 4.2, 4.10, 13.5_
+    - Status 16 Nov 2026 (B1, commit 927e6f6): DONE. Real `UsageStatsManager` source; the package of every non-observed app is replaced in memory by the anonymous "another app" signal and never stored. Ticked because every sentence of the task is covered: package replaced with `null`, only the anonymous signal emitted, JVM test `AndroidUsageEventsSourceTest`, and on the reference device (16 Nov, T1 to T4) the observed apps produced Sessions from event timestamps. Event list stays provisional (PoC-1, D2 open).
   - [ ] 7.2 `MonitorService` (MVP)
     - Blocked by PoC-4 for the service type (D10). Notification text and importance per D17 as closed in 1.7. Fallback: do not promise continuous detection; show "detection stopped".
     - PoC-4 (provisional, D10 open): `specialUse`; service notification at minimum importance; defensive `onTimeout` handler (no `specialUse` limit observed in 35 minutes; inferred from documentation); returns `START_STICKY` with no promised recovery time; `onTaskRemoved` only logs state; the service is started only from a visible FUGA screen or a valid FUGA notification action (7.12); a refused start is caught.
     - _Requirements: 4.1, 4.8, 4.11, 4.28, 4.30, 15.3_
+    - Status 16 Nov 2026 (B1, commit 927e6f6): PARTIAL, stays unticked. Built: `specialUse` service (not exported, subtype property), `START_STICKY`, heartbeat every tick, self-stop when usage access is removed. Device-verified on 16 Nov: survived removal from Recents (T5), no recovery after force stop (T6), self-stop on missing usage access (T7), stopped by the system about 50 s after the Restricted setting (T8). Pending: the service notification was NOT seen on the device (FUGA notification permission was not granted); its text and importance (D17) are not verified; the defensive `onTimeout` handler and the refused-start path were not exercised in B1 runs. D10 stays OPEN.
   - [ ] 7.3 `MonitorLoop` with adaptive polling (MVP)
     - Blocked by PoC-1 and PoC-2 for interval and latency values (DD6). Verify in this task PoC-3 (battery): short measurement during development. Fallback: fixed longer interval, or polling only with the screen on. Session and checkpoint saved in one transaction.
     - _Requirements: 1.5, 4.3, 4.4, 4.5, 4.7, 4.9_
+    - Status 16 Nov 2026 (B1, commit 927e6f6): PARTIAL, stays unticked. Built: loop with a persisted cursor and tracker state saved in one Room transaction (Room 3 to 4, `monitor_checkpoint`), 10 s polling `[PROVISIONAL]`, tolerance 30 s `[PROVISIONAL]`. Device-verified on 16 Nov (T1 to T4): Session start from event timestamps, tolerance freeze, return within tolerance, screen-off close. Pending: adaptive polling and the screen-off polling pause are NOT built (the loop polls every 10 s with the screen off); PoC-3 (battery, unplugged, Doze) NOT measured; latency not measured at 1 s precision (the PC script sampled about every 5 s).
   - [ ] 7.4 "Detection stopped" state and restart from the visible app or a notification action (MVP)
     - Consumes `DetectionStatus` (7.10), the Restricted check (7.11) and the exit reason (7.12). Offers restart only from a visible FUGA screen or a valid FUGA notification action. Catches `ForegroundServiceStartNotAllowedException` and any other refusal without closing, keeps "Detection stopped" and keeps the restart offer. After a force-stop nothing is expected to recover; detection resumes only when the Person opens FUGA and restarts it. Never uses the result of `startForeground()` to decide that detection is active.
     - _Requirements: 3.4, 4.12, 4.28, 4.29, 4.31_
+    - Status 16 Nov 2026 (B1, commit 927e6f6): PARTIAL, stays unticked. Home shows Active / Stopped (with exit explanation) / Restricted / Permission missing and a start action; device-verified in T1, T6, T7, T8 and T9 (after a reboot Home showed "Detection stopped"). Pending: the refusal paths (`ForegroundServiceStartNotAllowedException` and others) were not exercised on the device in B1; no start from a notification action (no Invitation notification yet, B2).
   - [ ] 7.5 `BootReceiver`, idempotent (MVP; HOLD until the owner reviews the increments)
     - Verify in this task PoC-5 (restart resume; not executed in PoC-4), after 7.2. Fallback: omit the receiver; show "detection stopped" with manual restart (4.12).
     - Idempotent: repeated deliveries create no duplicate service, no duplicate Invitation and no state change beyond one start attempt (BOOT_COMPLETED was delivered once without a reboot after a force-stop on the reference device, cause not verified). Attempts a start only if permissions and an Observed_App selection exist. A refused start is shown as "Detection stopped". Reboot resume is not promised until PoC-5 runs.
     - _Requirements: 4.7, 4.12, 4.29, 4.32_
+    - Status 16 Nov 2026 (B1): NOT BUILT. No `BootReceiver` and no `RECEIVE_BOOT_COMPLETED` in B1. T9 (reboot) confirmed that the service does not resume and Home shows "Detection stopped". PoC-5 is not covered for resume. Reboot resume is not promised.
   - [ ] 7.6 Battery measurement with the real monitor (MVP)
     - Verify in this task PoC-3: a 2 to 3 hour baseline against the chosen interval; record results. Fallback: longer interval or screen-on polling. Repeated at the end in 13.8.
     - _Requirements: 4.3_
+    - Status 16 Nov 2026: PENDING. No battery measurement with the real monitor was made in B1 (cable connected during the device run). PoC-3 not executed.
   - [ ] 7.7 Motorola manufacturer checklist and demo device guide (MVP)
     - Verify in this task PoC-10 (checklist only): per-app battery optimization, adaptive battery, power saving, and any Moto-specific setting that stops the service or hides notifications. Output: a short device setup guide for the demo and the README. Fallback: document the behavior.
     - _Requirements: 15.6_
+    - Status 16 Nov 2026: PENDING. Input for the guide: finding B1-H1 (Home showed "Restricted background setting" while the app battery screen showed "Allow background usage" ON; the system reported backgroundRestricted=true and the app-op RUN_ANY_IN_BACKGROUND read "default"; switching the toggle off and on set the app-op to "allow" and cleared it; cause not known, hypothesis: an inconsistent saved state; a similar unexplained observation was recorded in Increment C). Guide step to add: if FUGA reports Restricted while the toggle looks allowed, switch "Allow background usage" off and on. Evidence: `docs/validation/step-b-detection-device.md`.
   - [ ] 7.8 Unit tests: `MonitorLoop` and event mapping (MVP)
     - Fake `UsageEventsSource` and `Clock`. Also: `DetectionStatus` truth table (fresh heartbeat, stale heartbeat, no service, Restricted, permission missing) with the staleness limit injected, and the idempotent boot handler. Device-only behavior (restart paths, Restricted, exit reasons) is verified manually on the reference device and recorded, never assumed.
     - _Requirements: 4.4, 4.7, 4.10, 4.26, 4.27, 4.32, 4.35_
-  - [ ] 7.10 `HeartbeatStore` and `DetectionStatus` with a staleness parameter (MVP; HOLD until the owner reviews the increments)
+    - Status 16 Nov 2026 (B1, commit 927e6f6): PARTIAL, stays unticked. Done: `MonitorLoopTest`, checkpoint store tests, `DetectionStatusReaderTest`, `AndroidUsageEventsSourceTest` with fakes; `:domain` 217 and `:app` 329 tests, 0 failures. Pending: the idempotent boot handler test (no `BootReceiver`, 7.5). Device-only behavior was verified manually on 16 Nov and recorded (T1 to T9).
+  - [x] 7.10 `HeartbeatStore` and `DetectionStatus` with a staleness parameter (MVP; HOLD until the owner reviews the increments)
     - `HeartbeatStore` in `:app` (DataStore or the `MonitorCheckpoint` row): one timestamp, written by the Monitor_Service at most once per polling tick, no usage data, no package names, no Intention text. `DetectionStatus` is a pure function (JVM-testable) of heartbeat age, foreground-service-running flag, Restricted flag and permission state, with the staleness limit injected as a parameter `[PENDING: implementation]` (provisional proposal: 3 x polling interval, at least 30 s in normal mode). Detection is inactive when the heartbeat is older than the limit or no FUGA foreground service runs; it never depends on the result of `startForeground()`.
     - Source: PoC-4 provisional (D10 open): the heartbeat age is the signal that stayed truthful when the system refused `startForeground()` without an exception.
     - Required property test (Kotest property, at least 100 iterations): **Property 28: detection status derives from heartbeat age and permissions**. **Validates: Requirements 4.26 to 4.35, 3.8**
     - _Requirements: 4.26, 4.27, 4.35, 3.8_
-  - [ ] 7.11 "Restricted" background setting: detection and explanation (MVP; HOLD until the owner reviews the increments)
+    - Status 16 Nov 2026 (B1, commit 927e6f6): DONE, ticked. Heartbeat kept in the `monitor_checkpoint` row (no usage data, no package names, no Intention text), written every tick; `DetectionStatus` is a pure function in `:domain` with the staleness limit injected (30 s `[PROVISIONAL]`); Property 28 tests in `DetectionStatusTest` (property, boundary and monotonic parts); `DetectionStatusReaderTest` covers the reader. Device: heartbeat age 0 to 9 s while Active (T1), stopped after force stop (T6). Never uses the result of `startForeground()`.
+  - [x] 7.11 "Restricted" background setting: detection and explanation (MVP; HOLD until the owner reviews the increments)
     - Detect the explicit "Restricted" setting (`ActivityManager.isBackgroundRestricted()`, API inferred from documentation, not yet tested on the device) behind `PermissionChecker`. Show the state "Restricted" on the home screen with a neutral explanation that the setting stops detection and an action that opens the app settings in Android Settings. Distinguish it from battery optimization (default, compatible with detection in the measured runs, voluntary exemption per D12). Never blocks use.
     - Verify on the reference device before trusting the API result; record it. D12 stays open.
     - _Requirements: 3.8, 4.33, 4.35_
-  - [ ] 7.12 `ApplicationExitInfo` reader (MVP; HOLD until the owner reviews the increments)
+    - Status 16 Nov 2026 (B1, commit 927e6f6): DONE, ticked. `isBackgroundRestricted()` sits behind `PermissionChecker`; Home shows "Restricted background setting" with a neutral explanation and an action that opens the app settings (`HomeContentTest`). Verified on the reference device: T8 (setting applied while Active: Home showed Restricted, the system stopped the service about 50 s later) and B1-H1 (the system reported restricted and FUGA showed it; cleared after the owner toggled the setting). The result matched the system state both times. D12 stays OPEN. Open observation: B1-H1 cause unknown.
+  - [x] 7.12 `ApplicationExitInfo` reader (MVP; HOLD until the owner reviews the increments)
     - When the app is opened, read the last process exit reason (`ActivityManager.getHistoricalProcessExitReasons`, inferred API, not yet tested) and use it only to explain in neutral words why detection stopped. Store no package names and no usage data; log nothing sensitive. Where the system provides no reason, show the state without an explanation.
     - _Requirements: 4.34_
+    - Status 16 Nov 2026 (B1, commit 927e6f6): DONE, ticked. `ExitExplanation` reads only the reason code and timestamp of the newest entry (no package names, no description); without a reason the state is shown with no explanation. Verified on the device in T6: after a force stop from the system settings Home showed "Detection stopped when FUGA was closed from the settings" (first device verification of the API).
   - [ ]* 7.9 Write property test for non-observed apps
     - **Property 15: No data of non-observed apps reaches the domain**
     - **Validates: Requirements 4.10, 13.5**
@@ -862,7 +873,7 @@ The owner wants to see the app grow in visible steps on the Motorola. The letter
 
 **Owner priority decision (15 Nov 2026).** The order of work after Increment E is, with no task renumbered:
 1. (a) Increment F: Spaces and real NFC registration.
-2. (b) Main detection chain: UsageEvents -> SessionTracker -> Threshold -> InsightEngine -> Invitation.
+2. (b) Main detection chain: UsageEvents -> SessionTracker -> Threshold -> InsightEngine -> Invitation. Status 16 Nov 2026: in progress. B1 (real UsageEvents source, MonitorLoop with checkpoint, specialUse MonitorService, Home detection states, exit explanation) is DONE and verified on the device (commit 927e6f6; `docs/validation/step-b-detection-device.md`). B2 (Threshold, InsightEngine, RuleBasedInsightProvider, Invitation notification, Demo_Mode 15 s) is NEXT, not started, after the owner's review of B1.
 3. (c) Integration of the Invitation with the Intention and the History record.
 4. (d) End-to-end validation on the Motorola.
 5. (e) Then Increment G (History screen) and Increment H (Settings).

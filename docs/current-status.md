@@ -1,6 +1,17 @@
-# Current status (15 November 2026)
+# Current status (16 November 2026)
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed.
+
+## Update 16 Nov 2026: step (b) block B1 verified on the device
+- **State:** step (b), the detection chain, is in progress. Block B1 is done and verified on the reference device (Motorola Edge 60 Fusion, Android 16), commit 927e6f6, installed with `adb install -r` (data kept). B2 is not started.
+- **Built in B1:** real UsageEvents source (non-observed apps anonymised in memory), MonitorLoop with a persisted cursor and tracker state saved in one Room transaction (Room 3 to 4, `monitor_checkpoint`), `specialUse` MonitorService with a heartbeat every tick (10 s polling and 30 s tolerance PROVISIONAL, staleness 30 s), Home detection states (Active, Stopped with exit explanation, Restricted, Permission missing) and the ApplicationExitInfo explanation.
+- **Device results (T1 to T9, details in `docs/validation/step-b-detection-device.md`):** start and heartbeat OK; one Session closed after the 30 s tolerance; return within tolerance continues the same Session and two observed apps are tracked independently; screen off closes the Session with no tolerance; removal from Recents did not stop the service; force stop stopped it with no recovery and Home explained the exit; removing usage access stopped the service by itself; the Restricted setting made the system stop the service about 50 s later and Home showed Restricted; after a reboot the service did not resume (no BootReceiver in B1). All with the cable connected.
+- **Finding B1-H1:** Home showed Restricted while the app battery screen showed "Allow background usage" ON; toggling it off and on cleared it. Cause not known (hypothesis only). Input for the device guide (task 7.7).
+- **Not verified on the device:** the service notification (FUGA notification permission was not granted); unplugged battery and long Doze (PoC-3); screen-off polling pause (not built); lock screen; reboot resume (not built); detection latency at 1 s precision; other devices.
+- **Tests and checks:** `:domain` 217, `:app` 329, 0 failures; `lintDebug` 0 errors; privacy-check OK. No INTERNET, no RECEIVE_BOOT_COMPLETED.
+- **Device and data at the end:** usage access granted (kept for B2); `RUN_ANY_IN_BACKGROUND` is "allow" (it was "default" before B1-H1); NFC off; detection stopped; 2 observed apps (the demo feed was added for the tests); 1 Intention and 5 Spaces unchanged; `foreign_key_check` empty; `integrity_check` ok; `user_version` 4.
+- **Tasks:** 7.1, 7.10, 7.11 and 7.12 ticked. 7.2, 7.3, 7.4 and 7.8 are partial with status lines; 7.5, 7.6 and 7.7 pending. D2, D10, D12 and D17 stay OPEN.
+- **Next:** B2 (Threshold, InsightEngine, RuleBasedInsightProvider, Invitation notification, Demo_Mode 15 s), after the owner's review of B1.
 
 ## Update 15 Nov 2026: F3 done, Increment F complete pending owner review
 - **State:** F3 is done on the reference device (Motorola Edge 60 Fusion, Android 16; builds installed with `adb install -r`, data kept). Increment F is complete with documented open items, pending the owner's review.
