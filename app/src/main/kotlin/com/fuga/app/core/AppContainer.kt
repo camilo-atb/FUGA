@@ -140,6 +140,36 @@ class AppContainer(context: Context) {
         navigation.value = null
     }
 
+    /** A tag read while the onboarding was visible: its result waits in [spacesController]. In memory only. */
+    private var tagWaitingForOnboarding = false
+
+    init {
+        // The person leaves the onboarding (Set up later, finishing it, any other exit): show the pending result.
+        scope.launch {
+            onboarding.visible.collect { visible ->
+                if (!visible && tagWaitingForOnboarding) {
+                    tagWaitingForOnboarding = false
+                    requestNavigation(Destination.Spaces)
+                }
+            }
+        }
+    }
+
+    /**
+     * A tag opened FUGA (F3, 9.13). It is always classified and the result is kept here, in the container (the
+     * [spacesController] state), so no Activity instance owns it. While the onboarding is visible it is not interrupted:
+     * the result waits and the Spaces screen is requested when the onboarding is left (only the latest tag counts).
+     * Otherwise the Spaces screen is requested at once. Nothing is persisted.
+     */
+    fun onTagLaunched(message: ByteArray?) {
+        spacesController.onLaunchMessage(message)
+        if (onboarding.visible.value) {
+            tagWaitingForOnboarding = true
+        } else {
+            requestNavigation(Destination.Spaces)
+        }
+    }
+
     /** Called when the app returns to the foreground: re-read the real states (2.3, 3.5). */
     fun onResume(activity: Activity) {
         permissions.refresh()
@@ -148,6 +178,11 @@ class AppContainer(context: Context) {
         nfc.startObserving()
         // Held weakly by the adapter; reader mode starts only if a registration is waiting on the Spaces screen.
         nfc.onActivityResumed(activity)
+    }
+
+    /** The window regained focus (for example the quick-settings shade closed): re-read NFC. Idempotent, no reader cycle. */
+    fun onWindowFocusGained() {
+        nfc.refresh()
     }
 
     /** Called when the app leaves the foreground: reader mode is switched off and the Activity reference dropped. */

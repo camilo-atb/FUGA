@@ -73,6 +73,18 @@ internal fun readerStep(target: Any?, current: Any?, isEnabled: Boolean): Reader
     else -> ReaderStep.KEEP
 }
 
+/** Receives the adapter state change and only asks for a re-read. Anything but the one action is ignored. */
+internal class AdapterStateReceiver(private val onChanged: () -> Unit) : BroadcastReceiver() {
+    override fun onReceive(context: Context?, intent: Intent?) {
+        if (intent?.action != ACTION) return
+        onChanged()
+    }
+
+    companion object {
+        const val ACTION: String = NfcAdapter.ACTION_ADAPTER_STATE_CHANGED
+    }
+}
+
 /** Callback for a tag in contact. */
 fun interface TagListener {
     fun onTag(tag: TagHandle)
@@ -103,18 +115,19 @@ class AndroidNfcSpaceManager(context: Context) : NfcSpaceManager {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    /** The adapter state change is a system broadcast; the receiver is not exported and lives only while visible. */
+    /** Follows adapter state changes. The receiver lives only while the app is visible. */
     override fun startObserving() {
         if (receiver != null) return
-        val r = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                refresh()
-            }
-        }
-        val filter = IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED)
-        // Not exported on every API level. The androidx.core library manifest declares its own
-        // DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (signature, this app only) with or without this call.
-        ContextCompat.registerReceiver(appContext, r, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        val r = AdapterStateReceiver { refresh() }
+        val filter = IntentFilter(AdapterStateReceiver.ACTION)
+        // Exported on purpose. ACTION_ADAPTER_STATE_CHANGED is a protected broadcast: only the system can send it, so
+        // an app cannot forge it, and the receiver only calls refresh() (it reads the real state, trusts nothing from
+        // the intent). A not-exported receiver delivers only broadcasts from this app's own uid and the system uid.
+        // Hypothesis from the device log of 15 Nov 2026: the NFC service runs in its own process and uid, so a
+        // not-exported receiver never got "Enabling NFC" (19:46:16) and the screen updated only at the next onResume.
+        // With RECEIVER_EXPORTED the androidx DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION guard does not apply: androidx
+        // adds that permission only for NOT_EXPORTED registrations (no manifest permission is added here).
+        ContextCompat.registerReceiver(appContext, r, filter, ContextCompat.RECEIVER_EXPORTED)
         receiver = r
         refresh()
     }

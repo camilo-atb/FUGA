@@ -218,10 +218,33 @@
     <string name="spaces_timed_out">No se detectó ninguna etiqueta en %1$d segundos. No se guardó nada.</string>
     <string name="spaces_defective">No se pudo registrar esta etiqueta. El Espacio no se guardó. Prueba con otra etiqueta.</string>
     <string name="spaces_incompatible">Esta etiqueta no sirve para un Espacio.</string>
-    <string name="spaces_already_registered">Esta etiqueta ya está registrada como un Espacio. No se escribió nada. Eliminar ese Espacio llegará con la edición.</string>
+    <string name="spaces_already_registered">Esta etiqueta ya está registrada como un Espacio. No se escribió nada. Elimina ese Espacio primero para volver a usar esta etiqueta.</string>
     <string name="spaces_register_nfc_off">Se apagó el NFC. No se escribió nada.</string>
     <string name="spaces_save_failed">El Espacio no se guardó.</string>
     <string name="spaces_action_retry">Reintentar</string>
     <string name="spaces_action_try_another">Probar con otra etiqueta</string>
     <string name="spaces_action_close">Cerrar</string>
+
+    <!-- Espacios: edición y lectura de una etiqueta (R9, Incremento F3) -->
+    <string name="spaces_action_rename">Renombrar</string>
+    <string name="spaces_action_relink">Cambiar Intención</string>
+    <string name="spaces_action_delete">Eliminar</string>
+    <string name="spaces_action_rename_desc">Renombrar %1$s</string>
+    <string name="spaces_action_relink_desc">Cambiar la Intención de %1$s</string>
+    <string name="spaces_action_delete_desc">Eliminar %1$s</string>
+    <string name="spaces_rename_heading">Renombrar Espacio</string>
+    <string name="spaces_rename_save">Guardar</string>
+    <string name="spaces_renamed">Espacio renombrado.</string>
+    <string name="spaces_intention_set">Intención vinculada.</string>
+    <string name="spaces_intention_removed">Intención quitada.</string>
+    <string name="spaces_deleted">Espacio eliminado.</string>
+    <string name="spaces_op_failed">La operación no se completó. No se cambió nada.</string>
+    <string name="spaces_delete_title">¿Eliminar este Espacio?</string>
+    <string name="spaces_delete_body">La etiqueta en sí no se modifica. Después se leerá como una etiqueta sin registrar.</string>
+    <string name="spaces_delete_confirm">Eliminar</string>
+    <string name="spaces_read_recognized">Esta etiqueta es tu Espacio: %1$s.</string>
+    <string name="spaces_read_unregistered">Esta etiqueta no está registrada como un Espacio.</string>
+    <string name="spaces_read_invalid">Esta no es una etiqueta de Espacio de FUGA.</string>
+    <string name="spaces_read_incomplete">No se pudo leer la etiqueta. Mantén el teléfono quieto con la etiqueta cerca.</string>
+    <string name="spaces_read_unchecked">No se pudo comprobar la etiqueta. No se cambió nada.</string>
 </resources>

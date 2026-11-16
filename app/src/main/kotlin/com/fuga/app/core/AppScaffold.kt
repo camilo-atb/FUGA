@@ -3,6 +3,9 @@
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -25,12 +28,20 @@ import com.fuga.app.spaces.SpacesScreen
 fun AppScaffold(container: AppContainer, navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    // A screen another flow asked for (the onboarding leaving for Intentions). Handled once, then cleared.
-    val request by container.navigationRequest.collectAsState()
-    LaunchedEffect(request) {
-        request?.let {
-            navController.navigateTo(it)
-            container.navigationHandled()
+    // A screen another flow asked for (the onboarding leaving for Intentions, a tag opening FUGA). Handled once, then
+    // cleared. Only an Activity that is RESUMED consumes it: an old instance that is being replaced or destroyed is
+    // paused or stopped by then, so it cannot swallow a request meant for the instance in front (F3 field finding).
+    // A cold start by a tag asks for a screen before the graph is set: wait for the first route.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(currentRoute != null, lifecycle) {
+        if (currentRoute == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            container.navigationRequest.collect { destination ->
+                if (destination != null) {
+                    navController.navigateTo(destination)
+                    container.navigationHandled()
+                }
+            }
         }
     }
 

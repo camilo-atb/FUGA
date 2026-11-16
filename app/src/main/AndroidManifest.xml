@@ -41,10 +41,17 @@
         <activity
             android:name=".MainActivity"
             android:configChanges="locale|layoutDirection"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- F3 (9.13): a tag with a FUGA record opens the app. Only this MIME type; never a generic NDEF filter. -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.fuga.space" />
             </intent-filter>
         </activity>
         <!-- AppCompat per-app language backport on API 29 to 32: stores the chosen locale. Not exported. -->

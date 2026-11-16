@@ -3,7 +3,12 @@ package com.fuga.app.platform.nfc
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.nfc.NfcAdapter
+import android.os.Looper
 import android.provider.Settings
+import androidx.core.content.ContextCompat
+import org.robolectric.Shadows.shadowOf
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -56,6 +61,25 @@ class NfcSpaceManagerTest {
         assertEquals(ReaderStep.SWITCH, readerStep(b, a, true))
         assertEquals(ReaderStep.DISABLE, readerStep(null, a, true))
         assertEquals(ReaderStep.KEEP, readerStep(null, null, false))
+    }
+
+    @Test
+    fun theAdapterStateBroadcastReachesAnExportedReceiverAndOtherActionsAreIgnored() {
+        var count = 0
+        val receiver = AdapterStateReceiver { count++ }
+        ContextCompat.registerReceiver(
+            context, receiver, IntentFilter(AdapterStateReceiver.ACTION), ContextCompat.RECEIVER_EXPORTED,
+        )
+        try {
+            context.sendBroadcast(Intent(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED))
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(1, count)
+            receiver.onReceive(context, Intent("com.example.other"))
+            receiver.onReceive(context, null)
+            assertEquals(1, count)
+        } finally {
+            context.unregisterReceiver(receiver)
+        }
     }
 
     @Test

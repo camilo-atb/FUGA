@@ -1,5 +1,6 @@
 package com.fuga.app
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -16,6 +17,8 @@ import com.fuga.app.core.FugaApplication
 import com.fuga.app.core.theme.FugaTheme
 import com.fuga.app.core.theme.resolveDarkTheme
 import com.fuga.app.onboarding.OnboardingHost
+import com.fuga.app.platform.nfc.isTagLaunch
+import com.fuga.app.platform.nfc.ndefMessageOf
 
 // AppCompatActivity (not ComponentActivity) so the per-app language backport works on API 29 to 32.
 class MainActivity : AppCompatActivity() {
@@ -25,6 +28,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = container
+        // A recreation (savedInstanceState != null) never replays the launch tag.
+        if (savedInstanceState == null) handleTagLaunch(intent)
         setContent {
             val mode by container.themeModeHolder.mode.collectAsState()
             val onboardingVisible by container.onboarding.visible.collectAsState()
@@ -43,10 +48,34 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // singleTask: a tag scanned while FUGA is open (in front or in the background) arrives here instead of creating a
+    // second instance. singleTop was not enough when the app was behind another screen.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleTagLaunch(intent)
+    }
+
+    /**
+     * NDEF_DISCOVERED (9.13): classify the tag's message and show the result on the Spaces screen. Nothing is written.
+     * The action is cleared afterwards so a recreation cannot show it again. The payload is never logged.
+     */
+    private fun handleTagLaunch(intent: Intent?) {
+        if (!isTagLaunch(intent)) return
+        val message = ndefMessageOf(intent!!)
+        setIntent(Intent(Intent.ACTION_MAIN))
+        container.onTagLaunched(message)
+    }
+
     override fun onResume() {
         super.onResume()
         // Re-read the real permission and detection states every time the app comes back (2.3, 3.5).
         container.onResume(this)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // The quick-settings shade does not pause the Activity: re-read NFC when focus returns.
+        if (hasFocus) container.onWindowFocusGained()
     }
 
     override fun onPause() {

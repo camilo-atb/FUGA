@@ -26,6 +26,20 @@ class NfcSourceRulesTest {
     }
 
     @Test
+    fun theStateReceiverIsExportedWithTheSingleProtectedActionAndTheFocusPathRefreshes() {
+        val manager = File(main, "kotlin/com/fuga/app/platform/nfc/NfcSpaceManager.kt").readText(Charsets.UTF_8)
+        assertTrue("ContextCompat.RECEIVER_EXPORTED" in manager)
+        assertTrue("RECEIVER_NOT_EXPORTED)" !in manager.replace(Regex("//.*"), ""))
+        assertEquals(1, Regex("""IntentFilter\(""").findAll(manager).count())
+        assertTrue("IntentFilter(AdapterStateReceiver.ACTION)" in manager)
+        assertTrue("const val ACTION: String = NfcAdapter.ACTION_ADAPTER_STATE_CHANGED" in manager)
+        val activity = File(main, "kotlin/com/fuga/app/MainActivity.kt").readText(Charsets.UTF_8)
+        assertTrue(Regex("""if \(hasFocus\) container\.onWindowFocusGained\(\)""").containsMatchIn(activity))
+        val container = File(main, "kotlin/com/fuga/app/core/AppContainer.kt").readText(Charsets.UTF_8)
+        assertTrue(Regex("""fun onWindowFocusGained\(\) \{\s*nfc\.refresh\(\)\s*\}""").containsMatchIn(container))
+    }
+
+    @Test
     fun readerModeIsTheOnlyMechanismAndItUsesTheValidatedFlags() {
         val manager = File(main, "kotlin/com/fuga/app/platform/nfc/NfcSpaceManager.kt").readText(Charsets.UTF_8)
         assertTrue("enableReaderMode" in manager && "disableReaderMode" in manager)
@@ -42,10 +56,14 @@ class NfcSourceRulesTest {
     }
 
     @Test
-    fun theManifestHasNoInternetAndNoNdefDiscoveredFilterYet() {
+    fun theManifestHasNoInternetAndExactlyOneNdefDiscoveredFilterForTheFugaMime() {
         val manifest = File(main, "AndroidManifest.xml").readText(Charsets.UTF_8)
         assertTrue("android.permission.INTERNET" !in manifest)
-        assertTrue("NDEF_DISCOVERED" !in manifest)
+        assertEquals(1, Regex("NDEF_DISCOVERED").findAll(manifest).count())
+        val filter = Regex("""<intent-filter>(?:(?!</intent-filter>).)*NDEF_DISCOVERED.*?</intent-filter>""", RegexOption.DOT_MATCHES_ALL)
+            .find(manifest)?.value ?: error("no NDEF_DISCOVERED filter")
+        assertEquals(listOf("application/vnd.fuga.space"), Regex("""android:mimeType="([^"]+)"""").findAll(filter).map { it.groupValues[1] }.toList())
+        assertTrue("android.nfc.action.TECH_DISCOVERED" !in manifest && "android.nfc.action.TAG_DISCOVERED" !in manifest)
     }
 
     @Test

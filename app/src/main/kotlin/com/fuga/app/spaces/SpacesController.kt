@@ -5,6 +5,11 @@ import androidx.annotation.StringRes
 import app.fuga.domain.intentions.Intention
 import app.fuga.domain.model.DomainDefaults
 import app.fuga.domain.nfc.BeginResult
+import app.fuga.domain.nfc.FreshRead
+import app.fuga.domain.nfc.ReadOutcome
+import app.fuga.domain.nfc.ReadOutcomeClassifier
+import app.fuga.domain.nfc.TagRead
+import app.fuga.domain.nfc.TagReadClassifier
 import app.fuga.domain.nfc.RegistrationContext
 import app.fuga.domain.nfc.RegistrationFailure
 import app.fuga.domain.nfc.RegistrationState
@@ -42,7 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** One Space of the list. [intentionText] is the linked Intention, or null when none is linked. */
-data class SpaceRow(val id: Long, val name: String, val intentionText: String?) {
+data class SpaceRow(val id: Long, val name: String, val intentionText: String?, val intentionId: Long? = null) {
     // Space names and Intention texts are never logged.
     override fun toString(): String = "SpaceRow(id=$id, linked=${intentionText != null})"
 }
@@ -106,8 +111,37 @@ sealed interface RegistrationUi {
     data class Outcome(val message: SpaceMessage, val action: OutcomeAction) : RegistrationUi
 }
 
+/** The one edit open at a time (F3). Names are never logged. */
+sealed interface SpaceEdit {
+    val spaceId: Long
+
+    /** The rename field. [error] is a refusal or a failed write; the typed [name] stays. */
+    data class Rename(override val spaceId: Long, val name: String, val error: FormError? = null) : SpaceEdit {
+        override fun toString(): String = "Rename(error=${error != null})"
+    }
+
+    /** The Intention picker. Choosing an option writes at once; [error] is a refusal or a failed write. */
+    data class Relink(override val spaceId: Long, val error: SpaceMessage? = null) : SpaceEdit
+
+    /** The delete confirmation. */
+    data class ConfirmDelete(override val spaceId: Long) : SpaceEdit
+}
+
 data class SpacesUiState(
     val load: SpacesLoad = SpacesLoad.Loading,
+    /** The open edit of a Space, if any. */
+    val edit: SpaceEdit? = null,
+    /** Result of the last edit (renamed, linked, removed, deleted, not completed). Shown in a polite live region. */
+    val notice: SpaceMessage? = null,
+    /**
+     * The Space [notice] is about, so it is shown inside that Space's card (renamed, linked, removed). Null for a notice
+     * about a Space that no longer exists (deleted, not completed): it is shown where the list starts.
+     */
+    val noticeSpaceId: Long? = null,
+    /** The register action was pressed with the maximum of Spaces reached. Nothing was opened or written. */
+    val limitMessage: SpaceMessage? = null,
+    /** What the last tag read outside a registration was (F3). No Arrival, no write. */
+    val readResult: SpaceMessage? = null,
     val nfc: NfcAvailability = NfcAvailability.NoHardware,
     /** The system NFC settings could not be opened (9.9). */
     val settingsNotOpened: Boolean = false,
@@ -143,6 +177,12 @@ class SpacesController(
     private var following: Job? = null
     private var timer: Job? = null
     private var screenVisible = false
+    private var launchRead: Job? = null
+
+    /** Compositions of the Spaces screen alive now. Two exist for a moment when a second Activity instance is created. */
+    private var screensShown = 0
+    private val tagReads = TagReadClassifier()
+    private val readOutcomes = ReadOutcomeClassifier()
 
     /** Name (trimmed) and Intention of the last started request, for Retry and Try another tag. */
     private var lastRequest: Pair<String, Long?>? = null
@@ -171,7 +211,7 @@ class SpacesController(
                 combine(spaces.observeAll(), intentions.observeAll()) { stored, all ->
                     val texts = all.associate { it.id to it.text }
                     val linked = stored.mapNotNull { it.intentionId }.toSet()
-                    val rows = stored.map { SpaceRow(it.id, it.name, it.intentionId?.let(texts::get)) }
+                    val rows = stored.map { SpaceRow(it.id, it.name, it.intentionId?.let(texts::get), it.intentionId) }
                     rows to all.filter { it.isActive && it.id !in linked }.map { IntentionOption(it.id, it.text) }
                 }.collect { (rows, options) -> ui.update { it.copy(load = SpacesLoad.Ready(rows), options = options) } }
             } catch (e: CancellationException) {
@@ -195,6 +235,7 @@ class SpacesController(
 
     /** The Spaces screen is visible. Reader mode may start if a registration waits. */
     fun onScreenShown() {
+        screensShown++
         screenVisible = true
         syncReader()
     }
@@ -202,23 +243,190 @@ class SpacesController(
     /**
      * The Spaces screen is left. A waiting registration is cancelled (nothing was written), the reader is switched off
      * and the form and any outcome are cleared. A tag that is being written is not interrupted.
+     *
+     * Two guards for a second Activity instance (F3 field finding): while another composition of the screen is still
+     * shown nothing changes, and [activityGoingAway] (the disposal comes from an Activity being destroyed) keeps the
+     * tag read result, which belongs to the container and may already be meant for the instance in front.
      */
-    fun onScreenHidden() {
+    fun onScreenHidden(activityGoingAway: Boolean = false) {
+        if (screensShown > 0) screensShown--
+        if (screensShown > 0) return
         screenVisible = false
         registration.cancel()
         registration.dismiss()
-        ui.update { it.copy(form = null) }
+        ui.update {
+            it.copy(
+                form = null,
+                edit = null,
+                notice = null,
+                noticeSpaceId = null,
+                limitMessage = null,
+                readResult = if (activityGoingAway) it.readResult else null,
+            )
+        }
         publish()
     }
 
     // ------------------------------------------------------------------ form
 
-    /** Opens the form. Only when NFC is on; otherwise the screen shows the off notice and the settings action. */
+    /**
+     * Opens the form. Only when NFC is on; otherwise the screen shows the off notice and the settings action. With the
+     * maximum of Spaces reached the form is not opened: the limit message is shown and nothing waits or is written (9.3).
+     */
     fun startRegistering() {
         if (nfc.availability.value != NfcAvailability.Available) return
+        val count = (ui.value.load as? SpacesLoad.Ready)?.spaces?.size
+        val refusal = count?.let { rules.checkLimit(it) }
+        if (refusal != null) {
+            ui.update { it.copy(limitMessage = spaceRejectionMessage(refusal, rules.nameMaxGraphemes), readResult = null) }
+            return
+        }
         registration.dismiss()
-        ui.update { it.copy(form = RegisterForm()) }
+        ui.update { it.copy(form = RegisterForm(), limitMessage = null, readResult = null, notice = null) }
         publish()
+    }
+
+    // ------------------------------------------------------------------ editing (F3). Never touches a tag.
+
+    private fun rowOf(id: Long): SpaceRow? = (ui.value.load as? SpacesLoad.Ready)?.spaces?.firstOrNull { it.id == id }
+
+    fun startRename(id: Long) {
+        val row = rowOf(id) ?: return
+        ui.update { it.copy(edit = SpaceEdit.Rename(id, row.name), notice = null) }
+    }
+
+    fun onRenameChange(text: String) {
+        ui.update { s -> (s.edit as? SpaceEdit.Rename)?.let { s.copy(edit = it.copy(name = text, error = null)) } ?: s }
+    }
+
+    /** Saves the name. The hash is kept; a refusal or a failed write keeps the previous name and the typed text. */
+    fun saveRename() {
+        val edit = ui.value.edit as? SpaceEdit.Rename ?: return
+        scope.launch {
+            when (val result = spaces.rename(edit.spaceId, edit.name)) {
+                SpaceWriteResult.Saved -> ui.update {
+                    it.copy(edit = null, notice = SpaceMessage(R.string.spaces_renamed), noticeSpaceId = edit.spaceId)
+                }
+                is SpaceWriteResult.Rejected -> {
+                    val message = spaceRejectionMessage(result.reason, rules.nameMaxGraphemes)
+                    val error = message?.let { FormError(it, onNameField = result.reason is SpaceRejection.InvalidName) }
+                        ?: FormError(SpaceMessage(R.string.spaces_op_failed), onNameField = false)
+                    ui.update { s -> (s.edit as? SpaceEdit.Rename)?.let { s.copy(edit = it.copy(error = error)) } ?: s }
+                }
+                SpaceWriteResult.Failed -> ui.update { s ->
+                    (s.edit as? SpaceEdit.Rename)?.let {
+                        s.copy(edit = it.copy(error = FormError(SpaceMessage(R.string.spaces_op_failed), onNameField = false)))
+                    } ?: s
+                }
+            }
+        }
+    }
+
+    fun startRelink(id: Long) {
+        if (rowOf(id) == null) return
+        ui.update { it.copy(edit = SpaceEdit.Relink(id), notice = null) }
+    }
+
+    /** Links the Space to [intentionId], or removes the link when it is null. A refusal keeps the picker and the data. */
+    fun chooseIntention(intentionId: Long?) {
+        val edit = ui.value.edit as? SpaceEdit.Relink ?: return
+        scope.launch {
+            val error: SpaceMessage? = when (val result = spaces.setIntention(edit.spaceId, intentionId)) {
+                SpaceWriteResult.Saved -> null
+                is SpaceWriteResult.Rejected -> spaceRejectionMessage(result.reason, rules.nameMaxGraphemes) ?: SpaceMessage(R.string.spaces_op_failed)
+                SpaceWriteResult.Failed -> SpaceMessage(R.string.spaces_op_failed)
+            }
+            if (error == null) {
+                val done = if (intentionId == null) R.string.spaces_intention_removed else R.string.spaces_intention_set
+                ui.update { it.copy(edit = null, notice = SpaceMessage(done), noticeSpaceId = edit.spaceId) }
+            } else {
+                ui.update { s -> (s.edit as? SpaceEdit.Relink)?.let { s.copy(edit = it.copy(error = error)) } ?: s }
+            }
+        }
+    }
+
+    fun askDelete(id: Long) {
+        if (rowOf(id) == null) return
+        ui.update { it.copy(edit = SpaceEdit.ConfirmDelete(id), notice = null) }
+    }
+
+    /** Deletes the Space and its hash. The tag is not touched: it reads as unregistered afterwards (9.8, 9.23). */
+    fun confirmDelete() {
+        val edit = ui.value.edit as? SpaceEdit.ConfirmDelete ?: return
+        scope.launch {
+            val done = spaces.delete(edit.spaceId) == SpaceWriteResult.Saved
+            ui.update {
+                it.copy(
+                    edit = null,
+                    notice = SpaceMessage(if (done) R.string.spaces_deleted else R.string.spaces_op_failed),
+                    noticeSpaceId = null,
+                    limitMessage = if (done) null else it.limitMessage,
+                )
+            }
+        }
+    }
+
+    /** Closes the open edit without changing anything. */
+    fun cancelEdit() {
+        ui.update { it.copy(edit = null) }
+    }
+
+    fun dismissNotice() {
+        ui.update { it.copy(notice = null) }
+    }
+
+    // ------------------------------------------------------------------ reading outside a registration (F3). No Arrival.
+
+    fun dismissReadResult() {
+        ui.update { it.copy(readResult = null) }
+    }
+
+    /**
+     * A tag opened FUGA (NDEF_DISCOVERED). [message] is the bytes of its NDEF message, or null if none came. Classifies
+     * with the same function as a tag read on this screen and shows the result. Writes nothing.
+     */
+    fun onLaunchMessage(message: ByteArray?) {
+        // Only the latest tag counts: an earlier classification still running is dropped.
+        launchRead?.cancel()
+        launchRead = scope.launch {
+            val read = tagReads.classify(message, FreshRead.Message(message))
+            showRead(read)
+        }
+    }
+
+    private suspend fun readOnly(handle: TagHandle) {
+        val existing = withContext(io) { guardedRead(handle) }
+        try {
+            showRead(
+                when (existing) {
+                    ExistingTag.Blank -> TagRead.Blank
+                    ExistingTag.Foreign, ExistingTag.Incompatible -> TagRead.Foreign
+                    ExistingTag.Incomplete -> TagRead.Incomplete
+                    is ExistingTag.Fuga -> TagRead.Fuga(existing.value)
+                },
+            )
+        } finally {
+            (existing as? ExistingTag.Fuga)?.value?.fill(0)
+        }
+    }
+
+    private suspend fun showRead(read: TagRead) {
+        val message = try {
+            val stored = spaces.observeAll().first()
+            when (val outcome = readOutcomes.classify(read, stored)) {
+                is ReadOutcome.Recognized ->
+                    SpaceMessage(R.string.spaces_read_recognized, listOf(stored.firstOrNull { it.id == outcome.spaceId }?.name.orEmpty()))
+                ReadOutcome.Unregistered -> SpaceMessage(R.string.spaces_read_unregistered)
+                ReadOutcome.InvalidFormat -> SpaceMessage(R.string.spaces_read_invalid)
+                ReadOutcome.IncompleteRead -> SpaceMessage(R.string.spaces_read_incomplete)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Unknown is not "unregistered": say that the tag could not be checked.
+            SpaceMessage(R.string.spaces_read_unchecked)
+        }
+        ui.update { it.copy(readResult = message) }
     }
 
     fun onNameChange(text: String) {
@@ -313,8 +521,14 @@ class SpacesController(
 
     private suspend fun handleTag(handle: TagHandle) {
         if (!registration.onTagDiscovered()) {
-            // Not waiting (cancelled, timed out, busy): nothing is touched. The check may have ended the wait.
+            // No registration is waiting: the tag is only read and classified, never written. A tag that arrives while
+            // a tag is being written or checked is ignored (F2). The check may have ended the wait.
+            val busy = when (registration.state) {
+                is RegistrationState.WaitingForTag, is RegistrationState.Writing, is RegistrationState.Verifying -> true
+                else -> false
+            }
             publish()
+            if (!busy) readOnly(handle)
             return
         }
         publish()

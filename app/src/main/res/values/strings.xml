@@ -224,10 +224,33 @@
     <string name="spaces_timed_out">No tag was detected in %1$d seconds. Nothing was saved.</string>
     <string name="spaces_defective">This tag could not be registered. The Space was not saved. Try another tag.</string>
     <string name="spaces_incompatible">This tag cannot be used for a Space.</string>
-    <string name="spaces_already_registered">This tag is already registered as a Space. Nothing was written. Deleting that Space comes with editing.</string>
+    <string name="spaces_already_registered">This tag is already registered as a Space. Nothing was written. Delete that Space first to use this tag again.</string>
     <string name="spaces_register_nfc_off">NFC was turned off. Nothing was written.</string>
     <string name="spaces_save_failed">The Space was not saved.</string>
     <string name="spaces_action_retry">Retry</string>
     <string name="spaces_action_try_another">Try another tag</string>
     <string name="spaces_action_close">Close</string>
+
+    <!-- Spaces: editing and reading a tag (R9, Increment F3) -->
+    <string name="spaces_action_rename">Rename</string>
+    <string name="spaces_action_relink">Change Intention</string>
+    <string name="spaces_action_delete">Delete</string>
+    <string name="spaces_action_rename_desc">Rename %1$s</string>
+    <string name="spaces_action_relink_desc">Change the Intention of %1$s</string>
+    <string name="spaces_action_delete_desc">Delete %1$s</string>
+    <string name="spaces_rename_heading">Rename Space</string>
+    <string name="spaces_rename_save">Save</string>
+    <string name="spaces_renamed">Space renamed.</string>
+    <string name="spaces_intention_set">Intention linked.</string>
+    <string name="spaces_intention_removed">Intention removed.</string>
+    <string name="spaces_deleted">Space deleted.</string>
+    <string name="spaces_op_failed">The operation was not completed. Nothing was changed.</string>
+    <string name="spaces_delete_title">Delete this Space?</string>
+    <string name="spaces_delete_body">The tag itself is not changed. It will read as an unregistered tag afterwards.</string>
+    <string name="spaces_delete_confirm">Delete</string>
+    <string name="spaces_read_recognized">This tag is your Space: %1$s.</string>
+    <string name="spaces_read_unregistered">This tag is not registered as a Space.</string>
+    <string name="spaces_read_invalid">This is not a FUGA Space tag.</string>
+    <string name="spaces_read_incomplete">The tag could not be read. Hold the phone still with the tag close.</string>
+    <string name="spaces_read_unchecked">The tag could not be checked. Nothing was changed.</string>
 </resources>

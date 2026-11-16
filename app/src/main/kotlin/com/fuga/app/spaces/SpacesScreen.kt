@@ -11,6 +11,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.annotation.StringRes
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +26,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -39,7 +47,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.fuga.app.R
 import com.fuga.app.core.ui.NoticeCard
+import app.fuga.domain.spaces.SpaceRules
 import com.fuga.app.core.ui.PrimaryAction
+import com.fuga.app.core.ui.QuietAction
 import com.fuga.app.core.ui.ScreenHeading
 import com.fuga.app.core.ui.ScrollableScreen
 import com.fuga.app.core.ui.SecondaryAction
@@ -56,10 +66,12 @@ fun SpacesScreen(controller: SpacesController) {
     val context = LocalContext.current
     LaunchedEffect(controller) { controller.load() }
     // The reader is wanted only while this screen is shown; leaving it cancels a wait (nothing was written).
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(controller) {
         controller.onScreenShown()
         onDispose {
-            controller.onScreenHidden()
+            // A disposal caused by the Activity being destroyed must not wipe a tag result meant for a newer instance.
+            controller.onScreenHidden(activityGoingAway = lifecycle.currentState == Lifecycle.State.DESTROYED)
             controller.clearNotice()
         }
     }
@@ -71,8 +83,9 @@ fun SpacesScreen(controller: SpacesController) {
         if (state.settingsNotOpened) {
             Text(stringResource(R.string.spaces_settings_not_opened), style = MaterialTheme.typography.bodyMedium)
         }
+        state.readResult?.let { ReadResultCard(it, controller::dismissReadResult) }
         RegistrationSection(state, controller)
-        SpacesList(state.load, controller::load)
+        SpacesList(state, controller)
         SectionHeading(stringResource(R.string.spaces_help_heading))
         Text(stringResource(R.string.spaces_help_position), style = MaterialTheme.typography.bodyMedium)
         SectionHeading(stringResource(R.string.spaces_notes_heading))
@@ -102,8 +115,13 @@ private fun NfcStateCard(availability: NfcAvailability, onOpenSettings: () -> Un
 }
 
 @Composable
-private fun SpacesList(load: SpacesLoad, onRetry: () -> Unit) {
+private fun SpacesList(state: SpacesUiState, controller: SpacesController) {
+    val load = state.load
+    val onRetry = controller::load
     SectionHeading(stringResource(R.string.spaces_list_heading))
+    // A notice about a Space that still exists is shown in its card. This one is about a Space that is gone (deleted)
+    // or a delete that was not completed, so it is shown where the list starts, still as a polite live region.
+    if (state.noticeSpaceId == null) state.notice?.let { Notice(it) }
     when (load) {
         SpacesLoad.Loading -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(24.dp))
@@ -119,22 +137,20 @@ private fun SpacesList(load: SpacesLoad, onRetry: () -> Unit) {
             if (load.spaces.isEmpty()) {
                 NoticeCard(stringResource(R.string.spaces_empty_title), stringResource(R.string.spaces_empty_body))
             } else {
-                load.spaces.forEach { SpaceItem(it) }
+                load.spaces.forEach { SpaceItem(it, state, controller) }
             }
     }
+    if (state.edit is SpaceEdit.ConfirmDelete) DeleteDialog(controller)
 }
 
+/** The result of an edit, in a polite live region. */
 @Composable
-private fun SpaceItem(row: SpaceRow) {
-    Card(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(row.name, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                row.intentionText?.let { stringResource(R.string.spaces_linked, it) } ?: stringResource(R.string.spaces_not_linked),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
+private fun Notice(message: SpaceMessage) {
+    Text(
+        message.text(),
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable
@@ -144,6 +160,12 @@ private fun SectionHeading(text: String) {
 
 /** Test tag of the Space name field. */
 const val SPACE_NAME_FIELD_TAG = "space_name_field"
+
+/** Test tag of a Space card: this prefix followed by the Space id. */
+const val SPACE_CARD_TAG_PREFIX = "space_card_"
+
+/** Test tag of the rename field of a Space row. */
+const val SPACE_RENAME_FIELD_TAG = "space_rename_field"
 
 @Composable
 private fun SpaceMessage.text(): String = stringResource(resId, *args.toTypedArray())
@@ -163,7 +185,17 @@ private fun RegistrationSection(state: SpacesUiState, controller: SpacesControll
             when {
                 form != null -> RegisterFormSection(form, state.options, controller)
                 // NFC off or missing: the notice above already explains it and offers the settings action.
-                state.nfc == NfcAvailability.Available -> PrimaryAction(stringResource(R.string.spaces_register), controller::startRegistering)
+                state.nfc == NfcAvailability.Available -> {
+                    PrimaryAction(stringResource(R.string.spaces_register), controller::startRegistering)
+                    // At the maximum the action stays, but it only says why nothing opened.
+                    state.limitMessage?.let {
+                        Text(
+                            it.text(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                }
             }
         }
     }
@@ -173,37 +205,8 @@ private fun RegistrationSection(state: SpacesUiState, controller: SpacesControll
 private fun RegisterFormSection(form: RegisterForm, options: List<IntentionOption>, controller: SpacesController) {
     val nameError = form.error?.takeIf { it.onNameField }?.message?.text()
     val otherError = form.error?.takeIf { !it.onNameField }?.message?.text()
-    val rules = controller.rules
-    // Same domain function the validation uses: visible characters = extended grapheme clusters.
-    val count = remember(form.name, rules) { rules.visibleNameLength(form.name) }
-
     SectionHeading(stringResource(R.string.spaces_form_heading))
-    OutlinedTextField(
-        value = form.name,
-        onValueChange = controller::onNameChange,
-        label = { Text(stringResource(R.string.spaces_name_label)) },
-        // A refusal replaces the counter; the typed text stays.
-        supportingText = nameError?.let { message ->
-            { Text(message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
-        },
-        isError = nameError != null,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { controller.continueRegistration() }),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(SPACE_NAME_FIELD_TAG)
-            // Replaces the generic "invalid input" that the field announces by default (F-TB-1).
-            .semantics { if (nameError != null) error(nameError) },
-    )
-    if (nameError == null) {
-        // The counter is its own node, reachable by swiping, and not a live region (not spoken on every keystroke).
-        Text(
-            stringResource(R.string.spaces_name_counter, count, rules.nameMaxGraphemes),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(start = 16.dp),
-        )
-    }
+    NameField(form.name, nameError, controller.rules, SPACE_NAME_FIELD_TAG, controller::onNameChange, controller::continueRegistration)
 
     SectionHeading(stringResource(R.string.spaces_intention_heading))
     Column(Modifier.selectableGroup()) {
@@ -218,6 +221,147 @@ private fun RegisterFormSection(form: RegisterForm, options: List<IntentionOptio
     }
     PrimaryAction(stringResource(R.string.spaces_continue), controller::continueRegistration)
     SecondaryAction(stringResource(R.string.spaces_cancel), controller::cancelForm)
+}
+
+/**
+ * Name field with its grapheme counter. A refusal replaces the counter by the message in a polite live region and sets
+ * the field's error semantics (F-TB-1); the typed text stays. The counter is its own node and not a live region.
+ */
+@Composable
+private fun NameField(
+    name: String,
+    nameError: String?,
+    rules: SpaceRules,
+    tag: String,
+    onChange: (String) -> Unit,
+    onDone: () -> Unit,
+) {
+    // Same domain function the validation uses: visible characters = extended grapheme clusters.
+    val count = remember(name, rules) { rules.visibleNameLength(name) }
+    OutlinedTextField(
+        value = name,
+        onValueChange = onChange,
+        label = { Text(stringResource(R.string.spaces_name_label)) },
+        supportingText = nameError?.let { message ->
+            { Text(message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        },
+        isError = nameError != null,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(tag)
+            // Replaces the generic "invalid input" that the field announces by default (F-TB-1).
+            .semantics { if (nameError != null) error(nameError) },
+    )
+    if (nameError == null) {
+        Text(
+            stringResource(R.string.spaces_name_counter, count, rules.nameMaxGraphemes),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(start = 16.dp),
+        )
+    }
+}
+
+/** The result of a tag read outside a registration (F3). Neutral wording, polite live region, no action but Close. */
+@Composable
+private fun ReadResultCard(message: SpaceMessage, onClose: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                message.text(),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            SecondaryAction(stringResource(R.string.spaces_action_close), onClose)
+        }
+    }
+}
+
+/** One Space with its actions. The text block is one node (name spoken once); each action says the name once. */
+@Composable
+private fun SpaceItem(row: SpaceRow, state: SpacesUiState, controller: SpacesController) {
+    val edit = state.edit?.takeIf { it.spaceId == row.id }
+    val noticeHere = state.notice?.takeIf { state.noticeSpaceId == row.id }
+    val renamedHere = noticeHere?.resId == R.string.spaces_renamed
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // After a valid rename the field gives up the input focus and the keyboard closes (as F-TB-5). A refusal keeps both.
+    LaunchedEffect(renamedHere) {
+        if (renamedHere) {
+            focusManager.clearFocus()
+            keyboard?.hide()
+        }
+    }
+    Card(modifier = Modifier.fillMaxWidth().testTag(SPACE_CARD_TAG_PREFIX + row.id)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(row.name, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    row.intentionText?.let { stringResource(R.string.spaces_linked, it) } ?: stringResource(R.string.spaces_not_linked),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            RowAction(R.string.spaces_action_rename, R.string.spaces_action_rename_desc, row.name) { controller.startRename(row.id) }
+            RowAction(R.string.spaces_action_relink, R.string.spaces_action_relink_desc, row.name) { controller.startRelink(row.id) }
+            RowAction(R.string.spaces_action_delete, R.string.spaces_action_delete_desc, row.name) { controller.askDelete(row.id) }
+            when (edit) {
+                is SpaceEdit.Rename -> RenamePanel(edit, controller)
+                is SpaceEdit.Relink -> RelinkPanel(edit, row, state.options, controller)
+                is SpaceEdit.ConfirmDelete, null -> Unit
+            }
+            if (noticeHere != null) Notice(noticeHere)
+        }
+    }
+}
+
+/** The visible text is the action; the description adds the Space name once (the text is not read as well). */
+@Composable
+private fun RowAction(@StringRes label: Int, @StringRes description: Int, name: String, onClick: () -> Unit) {
+    val spoken = stringResource(description, name)
+    QuietAction(stringResource(label), onClick, Modifier.semantics { contentDescription = spoken })
+}
+
+@Composable
+private fun RenamePanel(edit: SpaceEdit.Rename, controller: SpacesController) {
+    val nameError = edit.error?.takeIf { it.onNameField }?.message?.text()
+    val otherError = edit.error?.takeIf { !it.onNameField }?.message?.text()
+    SectionHeading(stringResource(R.string.spaces_rename_heading))
+    NameField(edit.name, nameError, controller.rules, SPACE_RENAME_FIELD_TAG, controller::onRenameChange, controller::saveRename)
+    if (otherError != null) {
+        Text(otherError, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+    PrimaryAction(stringResource(R.string.spaces_rename_save), controller::saveRename)
+    SecondaryAction(stringResource(R.string.spaces_cancel), controller::cancelEdit)
+}
+
+/** "No Intention", the active Intentions without a Space, and the one linked now (selected). Choosing writes at once. */
+@Composable
+private fun RelinkPanel(edit: SpaceEdit.Relink, row: SpaceRow, free: List<IntentionOption>, controller: SpacesController) {
+    val choices = listOfNotNull(row.intentionId?.let { IntentionOption(it, row.intentionText.orEmpty()) }) + free
+    SectionHeading(stringResource(R.string.spaces_intention_heading))
+    Column(Modifier.selectableGroup()) {
+        IntentionChoice(stringResource(R.string.spaces_intention_none), row.intentionId == null) { controller.chooseIntention(null) }
+        choices.forEach { option ->
+            IntentionChoice(option.text, row.intentionId == option.id) { controller.chooseIntention(option.id) }
+        }
+    }
+    edit.error?.let {
+        Text(it.text(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+    SecondaryAction(stringResource(R.string.spaces_action_close), controller::cancelEdit)
+}
+
+@Composable
+private fun DeleteDialog(controller: SpacesController) {
+    AlertDialog(
+        onDismissRequest = controller::cancelEdit,
+        title = { Text(stringResource(R.string.spaces_delete_title)) },
+        text = { Text(stringResource(R.string.spaces_delete_body)) },
+        confirmButton = { TextButton(onClick = controller::confirmDelete) { Text(stringResource(R.string.spaces_delete_confirm)) } },
+        dismissButton = { TextButton(onClick = controller::cancelEdit) { Text(stringResource(R.string.spaces_cancel)) } },
+    )
 }
 
 /** One radio row. The row is the only node with the text (it merges its children), so a reader says the name once (F-TB-2). */

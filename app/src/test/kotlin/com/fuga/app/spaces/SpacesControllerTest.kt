@@ -51,6 +51,20 @@ class SpacesControllerTest {
     }
 
     @Test
+    fun nfcTurnedOnWhileTheSpacesScreenIsVisibleUpdatesTheStateWithoutAReaderCycle() {
+        controller.load()
+        controller.onScreenShown()
+        assertEquals(NfcAvailability.Disabled, controller.state.value.nfc)
+        assertTrue(nfc.readerWanted)
+        val before = nfc.readerHistory.toList()
+        nfc.flow.value = NfcAvailability.Available
+        assertEquals(NfcAvailability.Available, controller.state.value.nfc)
+        // The availability change adds no reader wish call: no disable/enable cycle.
+        assertEquals(before, nfc.readerHistory)
+        assertTrue(nfc.readerWanted)
+    }
+
+    @Test
     fun aStorageReadErrorIsFailedAndLoadRetries() {
         spaces.failReads = true
         controller.load()

@@ -92,7 +92,7 @@ class SpacesRegistrationControllerTest {
         assertEquals(R.string.spaces_name_required, error.message.resId)
         assertTrue(nfc.readerWanted)
         nfc.deliver()
-        assertEquals(0, tagIo.reads)
+        assertTrue(tagIo.attempts.isEmpty())
         assertEquals(0, bytes.issued)
         controller.onNameChange("a".repeat(51))
         controller.continueRegistration()
@@ -106,10 +106,13 @@ class SpacesRegistrationControllerTest {
         runBlocking { repeat(5) { spaces.register("S$it", fakeHash(it + 1), null) } }
         open("Sixth")
         assertEquals(RegistrationUi.None, registration)
-        assertEquals(R.string.spaces_limit_reached, ui.form!!.error!!.message.resId)
-        assertFalse(ui.form!!.error!!.onNameField)
+        // The button path stops at the limit: no form, no wait, the message names the maximum.
+        assertEquals(null, ui.form)
+        assertEquals(R.string.spaces_limit_reached, ui.limitMessage!!.resId)
+        assertEquals(listOf<Any>(5), ui.limitMessage!!.args)
+        assertEquals(0, bytes.issued)
         nfc.deliver()
-        assertEquals(0, tagIo.reads)
+        assertTrue(tagIo.attempts.isEmpty())
         assertTrue(tagIo.attempts.isEmpty())
         assertEquals(5, spaces.items.size)
     }
@@ -146,7 +149,7 @@ class SpacesRegistrationControllerTest {
         assertOutcome(R.string.spaces_cancelled, OutcomeAction.RETRY)
         assertTrue(nfc.readerWanted)
         nfc.deliver()
-        assertEquals(0, tagIo.reads)
+        assertTrue(tagIo.attempts.isEmpty())
         assertTrue(tagIo.attempts.isEmpty())
         assertTrue(spaces.items.isEmpty())
     }
@@ -172,7 +175,7 @@ class SpacesRegistrationControllerTest {
         open()
         clock.elapsed += 30_000
         nfc.deliver()
-        assertEquals(0, tagIo.reads)
+        assertTrue(tagIo.attempts.isEmpty())
         assertOutcome(R.string.spaces_timed_out, OutcomeAction.RETRY)
     }
 
@@ -420,7 +423,7 @@ class SpacesRegistrationControllerTest {
         controller.onScreenShown()
         assertTrue(nfc.readerWanted)
         nfc.deliver()
-        assertEquals(0, tagIo.reads)
+        assertTrue(tagIo.attempts.isEmpty())
         assertTrue(tagIo.attempts.isEmpty())
         assertEquals(RegistrationUi.None, registration)
         assertTrue(spaces.items.isEmpty())

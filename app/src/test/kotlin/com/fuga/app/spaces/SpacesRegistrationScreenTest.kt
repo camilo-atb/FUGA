@@ -145,10 +145,12 @@ class SpacesRegistrationScreenTest {
     fun theLimitIsAnnouncedPolitelyInTheForm() {
         runBlocking { repeat(5) { spaces.register("S$it", fakeHash(it + 1), null) } }
         show()
-        openForm("Sixth")
-        click(s(R.string.spaces_continue))
+        // At the maximum the register action stays; pressing it opens no form and no wait.
+        click(s(R.string.spaces_register))
         assertPolite(s(R.string.spaces_limit_reached, 5))
+        rule.onNodeWithTag(SPACE_NAME_FIELD_TAG).assertDoesNotExist()
         rule.onNodeWithText(s(R.string.spaces_waiting_title)).assertDoesNotExist()
+        assertEquals(5, spaces.items.size)
     }
 
     @Test
@@ -171,7 +173,10 @@ class SpacesRegistrationScreenTest {
         assertPolite("Registration cancelled. Nothing was written.")
         rule.onNode(hasText("Retry") and hasClickAction()).assertExists()
         tag()
-        assertEquals(0, tagIo.reads)
+        // The tag is only read (F3): nothing is written. Its result card has its own Close.
+        assertEquals(0, tagIo.attempts.size)
+        rule.runOnUiThread { controller.dismissReadResult() }
+        rule.waitForIdle()
         click(s(R.string.spaces_action_close))
         rule.onNodeWithText(s(R.string.spaces_register)).assertExists()
     }
