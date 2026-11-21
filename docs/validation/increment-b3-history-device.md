@@ -44,3 +44,10 @@ Build observed: ed403ca (code 7b70032, Room 8), existing installation; device ti
 Build observed: ed403ca (code 7b70032, Room 8), Motorola Edge 60 Fusion, existing installation. After the owner accepted the approved Intention from the Demo Invitation and read Space 1, the History screenshot visibly showed the new Demo visit at 1:56 pm, the relation "After an Invitation", and the corresponding Demo accepted Invitation at 1:49 pm with the demo feed label and the approved Intention. Existing older records remained. H2 is **VERIFIED for this observed linked visit and Invitation**. An unlinked visit and the other H2 presentation conditions were not observed and remain unverified.
 
 Read-only inspection found four Invitation records (two accepted, one not_now, one later, no ignored or pending) and exactly one Arrival. No History delete, Space delete, Intention delete or Demo reset action was performed. No device time or time zone was changed. Detection was stopped and Demo_Mode was turned off after validation. H4–H5 and H8–H15 remain **NOT VERIFIED**; H16 remains partial.
+
+
+## Update 21 Nov 2026: short Arrival follow-up, History scope
+
+The follow-up round did not open or modify History. It added five new Arrivals through the requested Space 1 reads, including one row for the two-read debounce pair and one row for the read followed by rotation. The final read-only copy reported 6 Arrivals total, with exactly 1 Invitation-linked Arrival; the four Invitation records and both limit-state rows were unchanged by the reads. No History, Space or Intention deletion was performed, and no reset action was used.
+
+H2 remains **VERIFIED only for the previously observed linked visit and Invitation**. No new History presentation result was collected in this round. The neutral Arrival message was not observed; this does not change the existing History result. TalkBack, 200% font, dark theme, side rail and time-zone checks remain **NOT VERIFIED** or **PARTIAL** as marked above. Detection and Demo_Mode remained off at restoration.

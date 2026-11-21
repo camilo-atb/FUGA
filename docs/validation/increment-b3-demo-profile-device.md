@@ -39,3 +39,10 @@ Build observed: ed403ca (code 7b70032, Room 8), Motorola Edge 60 Fusion, existin
 D5 is **VERIFIED for one independent Demo decision and counter observation, not for the cap test**: read-only inspection found `demo_limit_state.daily_count` = 1 while the normal `limit_state.daily_count` remained 3. There were four Demo Invitation records total, with two accepted, one not_now, one later, no ignored and no pending. No consecutive rejections or active Demo pause remained. D2 remains **Partial** because the Settings banner was observed, but the banner on every required screen and the English text were not checked. D4 and D6–D10 remain **NOT VERIFIED**. D11 and D12 retain their earlier verified results. D13–D18 remain **NOT VERIFIED**.
 
 After validation, detection was stopped and Demo_Mode was turned off. No Demo reset was performed. No system time or time zone was changed, and no History, Space or Intention deletion was performed.
+
+
+## Update 21 Nov 2026: short Arrival follow-up, Demo profile scope
+
+This round did not enable or change Demo_Mode and did not start detection. No Demo Invitation was created, dismissed or reset. The Arrival reads were performed without changing the Demo profile. Read-only inspection after the run still showed 4 Invitations, 6 Arrivals and one normal plus one Demo limit row; the reads did not change Invitation or limit counts.
+
+D5 remains **VERIFIED for the previously observed independent Demo decision and counter observation**, not for the cap test. D2 remains **Partial** as recorded above. D4 and D6–D10, D13–D18 remain **NOT VERIFIED** or **PENDING** as previously marked. Notification dismissal, expiry, not-delivered and normal 15-minute checks were not run in this round. Detection remained off and Demo_Mode remained off at restoration. No Demo reset was performed and no text was changed.
