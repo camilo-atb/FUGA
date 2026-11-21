@@ -1,4 +1,4 @@
-﻿# FUGA Decision Log
+# FUGA Decision Log
 
 ## 1. Header
 
@@ -729,15 +729,33 @@ Optional: rename the GitHub repository to `fuga-android` (see 1.2).
 - D23 (Apache-2.0 license).
 - D24 (`:demo-feed` as minimal demo infrastructure).
 
-### 9.4 Owner decisions from the B2 device check (20 Nov 2026). Status: OPEN, for the owner
+### 9.4 Owner decisions from the B2 device check (20 Nov 2026). Status: CLOSED by the owner on 20-21 Nov 2026; implemented, NOT verified on the device
 
-These come from the device check described in `docs/validation/step-b-detection-device.md`. None is decided. No code, requirement or design meaning was changed because of them.
+These come from the device check described in `docs/validation/step-b-detection-device.md`. The owner closed the four items on 20-21 Nov 2026. The code and the JVM tests were changed in the commit that follows `cb324ea` (domain 240 tests, app 482 tests, all green). None of the changed behavior has been run on the device.
 
-| # | Item | Facts | Options |
+| # | Item | Decision (owner, 20-21 Nov 2026) | Where it is specified |
 |---|---|---|---|
-| 1 | B2-H1: catch-up on start | The monitor loop resumes from the persisted cursor and evaluates a Session that began before detection was started. On the device, a Session that began at 20:54:35 received an Invitation at the first tick after detection was started at 20:58:35 (209 s; body "about 3 minutes"). This follows the current rules (requirements 4.4, 4.7). | (a) Ignore Sessions that began before the start. (b) Start the cursor at "now" when the service starts. (c) Keep the current behavior. |
-| 2 | B2-H2: settings lost on deselect | Deselecting an observed app removes its row, so its preferred Intention and any custom Threshold are lost. The owner deselected the other observed app for the test and selected it again; its preferred Intention must be set again. | (a) Warn before deselecting. (b) Keep the settings when an app is deselected. (c) Keep the current behavior. |
-| 3 | "Ahora" versus "View options" | The contract action is "View options" (Spanish "Ver opciones", kept). The owner raised "Ahora". | Keep the contract wording, or change the contract by an owner decision. |
-| 4 | Template position of the Intention | The rotation Template puts the Intention at about character 66; the collapsed notification shows about 40 characters (the linked Template: about 34). | Reword the Templates so the Intention comes earlier, or accept it (the expanded view shows the whole body). |
+| 1 | B2-H1: catch-up on start | **Closed, options (a) and (b).** No retroactive Invitations. When the Person starts detection, the monitor cursor starts at the current time (injected `Clock`), the saved checkpoint (cursor and open Sessions) is discarded, a Session that began before the start is ignored and a Session that begins at or after the start is processed normally. See the rules below. | requirements 4.4, 4.7; design "MonitorLoop" |
+| 2 | B2-H2: settings lost on deselect | **Closed, option (b).** Deselecting an app stops observing it and keeps its row, Threshold, preferred Intention, name and package. Selecting it again restores them. A deselected app is not an Observed_App for any purpose. Nothing is deleted silently. Room migration 5 to 6 adds `observed_app.observed` (existing rows are observed). | requirements 1.2, 1.4, 1.5, 1.9, 1.10; design "Room entities" |
+| 3 | "Ahora" versus "View options" | **Closed, keep the contract.** The action stays "View options" (Spanish "Ver opciones"). "Ahora" is never used as an action label, because it would sit next to "Ahora no". A JVM test checks that no action label is the bare word. | requirements 7.1 |
+| 4 | Template position of the Intention | **Closed, reword.** Both Templates (the linked one and the rotation one, English and Spanish) now put the Intention first, then a short invitation, then the time and context (example: "Back to: read the Bible - Would you like to pick it up? You have been in Feed for 20 minutes."). The Intention starts at character 9 (English) or 10 (Spanish), and a normal Intention is fully visible in the first 40 characters. The 160-character limit and the truncation rule (D19) are unchanged. | requirements 7.3; design "Template catalog" |
 
-Related D17 and D2 notes are in sections 4.5 and 4.2. D2, D10, D12 and D17 stay OPEN.
+Rules of item 1 (what "start" means):
+
+- **Person start or re-enable.** The Person starts detection from a visible screen (`DetectionController.start()`) while the service is not running. This includes starting again after stopping detection, after the service ended because the last Observed_App was deselected or the permission was revoked, and after Android ended the process and the Person starts it from the app. The loop then ignores the stored checkpoint, starts the cursor at `Clock.nowWallMs()` and starts with an empty tracker. The first committed tick overwrites the old checkpoint.
+- **Session at the start instant.** The cursor is inclusive, so an event with exactly the start timestamp is read by the next query and opens a Session that began at the start; it is processed normally.
+- **Session before the start that continues after it.** No event opens it in the new run, so it is never evaluated, however long it lasts. A later `ACTIVITY_RESUMED` after a screen off or another app opens a new Session, which is processed normally.
+- **Service restarted by Android (null intent, for example after a crash or a process kill).** The persisted checkpoint resumes (requirement 4.7). This is consistent with "no Invitation from a Session that began before the Person started detection", because the checkpoint holds only events and Sessions that came after the Person's last start. Events that happened while the service was dead are read from the cursor and processed as Sessions that began after the start. There is no `BootReceiver` yet, so a reboot does not restart the service; the Person starts it again from the app, which is a Person start.
+- **Note for the owner.** A resume after a very long gap (hours) reads the events of the gap and settles Sessions at the current time; only a Session that is still open at the end of the batch can receive an Invitation. If the owner prefers the strictest reading, "any restart begins at now", it is a one-line change (always `freshStart`), at the cost of losing a Session that was in progress when the service was killed. The conservative choice taken here keeps the B1 resume behavior (D2-N3). If the first committed tick of a Person start fails before saving and the process dies, a later Android restart would resume the old checkpoint (a very small window). Not verified on the device.
+- **Not applied to a running service.** Pressing Start while the service already runs resets nothing.
+
+Rules of item 2:
+
+- The Room column `observed_app.observed` is `INTEGER NOT NULL DEFAULT 1`. `observeAll`, the count, the monitor set and the evaluation lookup read `observed = 1` only. A Threshold or preferred-Intention write on a deselected app is refused as "app not selected".
+- Selecting again sets `observed = 1` and keeps the stored name (the label cache is not refreshed).
+- Archiving or deleting an Intention clears it as preferred Intention on every row, deselected ones included (1.10).
+- Uninstalled apps (1.9) keep their documented behavior: the row is removed (the removal itself is not built yet).
+- Persisted data never holds events of a non-observed app: the checkpoint tracker drops the Sessions of an app that is no longer observed at the next tick, and the usage source maps non-observed apps to an anonymous signal.
+- There is no limit on the number of observed apps in the requirements; the only counts are "at least one observed app" (1.5, 4.1, `DetectionController`), and they now count observed apps only.
+
+Related D17 and D2 notes are in sections 4.5 and 4.2. D2, D10, D12 and D17 stay OPEN. Pending device checks are listed in `docs/validation/step-b-detection-device.md`.

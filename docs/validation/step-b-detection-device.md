@@ -187,7 +187,7 @@ The open check "does tapping the notification fire the delete intent" is answere
 - `limit_state`: daily count 3 on 2026-11-20; consecutive Rejections 0; Pause until 22:11:15; last offered Intention = the owner's Intention.
 - `foreign_key_check` empty; `integrity_check` ok; `user_version` 5.
 
-### Owner decisions still open from B2
+### Owner decisions from B2 (all four closed on 20-21 Nov 2026, see the last section of this file)
 1. "Ahora" versus the contract action "View options" (Spanish "Ver opciones" is kept).
 2. The rotation Template puts the Intention at about character 66, beyond the roughly 40 characters of the collapsed view.
 3. B2-H1 (catch-up on start).
@@ -198,3 +198,40 @@ P6, P7, P8, P9 complete, P10 and P11 as listed under "Not verified". The test re
 
 ### Next
 Finish the pending B2 tests on another day, then B3 after the owner's review.
+
+## B2 decisions, 20-21 Nov 2026 (built and tested on the PC, NOT verified on the device)
+
+The owner closed the four open items above. Nothing in this section was run on the device. The device still has the B2 build (commit ee1dd85, Room 5); the code below is in the commits after `cb324ea` and must be installed with data kept before any of it is checked.
+
+### Decisions closed (owner, 20-21 Nov 2026)
+1. **B2-H1, no retroactive Invitations.** When the Person starts detection, the cursor starts at the current time (injected `Clock`), the old checkpoint is discarded, a Session that began before the start is ignored and a Session that begins at or after the start is processed normally. Android restarting the service by itself still resumes the persisted checkpoint (see "Note for the owner" in `decisions.md`, section 9.4).
+2. **B2-H2, a deselected app keeps its configuration.** The row stays with `observed = 0` (Room 5 to 6). Reselecting restores Threshold, preferred Intention and name. A deselected app is not observed, not monitored and not counted.
+3. **Action label.** "View options" and "Ver opciones" stay. "Ahora" is never an action label.
+4. **Templates.** The Intention comes first in the linked and the rotation Template, in English and Spanish, then a short invitation, then the time and context.
+
+### What changed in the code
+- `MonitorLoop(freshStart)`, `MonitorRunState.requestFreshStart` and `consumeFreshStart`, `DetectionController.start()` (asks for a fresh start only when the service is not running), `AppContainer.newMonitorLoop()`.
+- `ObservedApp.observed`, `ObservedAppState.observed/findStored`, `ObservedAppBook.select/deselect` (domain); `observed_app.observed` column, `ObservedAppDao` (`observeAll`, `observeCount` and `byPackage` read observed rows only; `anyByPackage`, `setObserved`), `RoomObservedAppRepository.select/deselect`, `MIGRATION_5_6` and the exported schema `6.json` (app).
+- `templates_en.properties` and `templates_es.properties`.
+
+### Tests on the PC
+- `:domain` 240 tests, `:app` 482 tests, 0 failures, 0 errors, 0 skipped (before this block: 234 and 469). `lintDebug` 0 errors (10 warnings). privacy-check OK. `assembleDebug` OK.
+- New or changed tests: `MonitorFreshStartTest` (start instant, a Session before the start that continues, a new Session after the start, Android restart resumes), `DetectionControllerTest` (fresh start requested once, not when running or refused), `ObservedAppsTest` and `RoomObservedAppRepositoryTest` (deselect keeps row and settings, reselect restores, not counted, not configurable while deselected, archiving clears the Intention on deselected rows), `MigrationTest` (5 to 6 keeps rows as observed), `TemplateTest`, `EngineExamplesTest` and `InvitationPublisherTest` (Intention at index 12 or less, fully visible within 40 characters, 160 limit, forbidden terms, determinism, literal examples), `InvitationStringsTest` (no action label is "Ahora").
+
+### Pending device checks (nothing below has been run)
+Owner priorities before the final demo:
+1. **P6** swipe away (notification dismissal).
+2. **P7** expiry at 30 min.
+3. **P9** `not_delivered` (notifications blocked): record, no Rejection, daily count advanced.
+4. **P11** normal 15-minute Threshold (with a real 15-minute Session).
+5. **P8** force stop with a pending Invitation and reconciliation.
+
+Also pending: **P10** rotation versus the linked Template on the other observed app, lock screen, heads-up (not relied on), Do Not Disturb, the service notification text with Demo_Mode.
+
+New checks for the code of this block:
+- Install with data kept and confirm Room 5 to 6: both observed apps still observed with their Thresholds.
+- Start detection while the app is already in use in the demo feed: no Invitation for that Session; leave and return: an Invitation after the Threshold.
+- Force stop or kill the service (Android restart): detection resumes without a duplicate or lost Session.
+- Deselect an app with a preferred Intention and a custom Threshold, then select it again: both are restored. Home shows "no observed app" when every app is deselected.
+- Look at the collapsed notification: how much of the Intention shows.
+- Daily count: the device still holds a daily count of 3 for 2026-11-20 and 3 test records; the next test day needs the daily count reset (owner approval to clear them).
