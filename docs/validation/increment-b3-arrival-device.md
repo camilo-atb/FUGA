@@ -20,7 +20,7 @@ Rules while testing: do not print the device serial, tokens, hashes or Intention
 | A6 | Rotate the phone right after a touch | No second row; the message is not shown again | NOT verified on the device |
 | A7 | Open FUGA from the recents list after a tag launch | No new row | NOT verified on the device |
 | A8 | Read an unregistered tag, a foreign tag, and a weak read | The F3 card (not the visit message); no row | NOT verified on the device |
-| A9 | Accept an Invitation (choose the Intention that the Space is linked to), then read the Space within 60 minutes | The Arrival row has `invitation_id` = that record; `limit_state` and the Invitation record are unchanged by the Arrival | NOT verified on the device |
+| A9 | Accept an Invitation (choose the Intention that the Space is linked to), then read the Space within 60 minutes | The Arrival row has `invitation_id` = that record; `limit_state` and the Invitation record are unchanged by the Arrival | **VERIFIED for the accepted/link portion on the device** (22 Nov 2026 owner-assisted run; the neutral Arrival message was not observed) |
 | A10 | Same, but read it after more than 60 minutes (measured from the `responded_at_ms` of the record) | The row has `invitation_id` NULL | NOT verified on the device |
 | A11 | Read the same Space again after A9 (more than 5 s later) | A second row with `invitation_id` NULL (one Arrival per Invitation) | NOT verified on the device |
 | A12 | Read a Space with no Intention after accepting an Invitation | `invitation_id` NULL | NOT verified on the device |
@@ -41,3 +41,12 @@ Rules while testing: do not print the device serial, tokens, hashes or Intention
 Build observed: ed403ca (code 7b70032, Room 8), existing installation; device time 13:06–13:22. NFC was enabled and the device was available. A read was attempted with FUGA closed and outside Recents, but FUGA did not come to the foreground and the database still had 0 Arrivals, so A1 remains **NOT VERIFIED**. The onboarding was then opened normally and was visibly pending; the owner read Space 1 once while onboarding was visible. The database remained unchanged at 0 Arrivals, 3 Invitation records, one normal limit row and zero Demo limit rows. A15 is **VERIFIED** for this run: no Arrival was written while onboarding was visible. The neutral Arrival message was not observed.
 
 A2–A7 and A9–A14, A16–A18 are **NOT VERIFIED**. A8 is **SKIPPED** because no unregistered, foreign or weak test tag was used. A4 and A17 remain **PENDING** because no accessibility or font setting was changed. A18 was not measured. No device time or time zone was changed. The onboarding was not reset or completed, and no Space, Intention, History, limit or Invitation data was deleted or reset.
+
+
+## Update 22 Nov 2026: owner-assisted B3 main flow
+
+Build observed: ed403ca (code 7b70032, Room 8), Motorola Edge 60 Fusion, existing installation. The owner completed onboarding with Configure later, selected the approved Intention as the demo feed's preferred Intention, and pressed Save. This changed only that association; no deletion occurred. Demo_Mode was enabled, the blue Demo banner was visible in Settings, detection was started, and a Demo Invitation appeared after the demo feed reached the Demo threshold. In Options, the approved Intention, Other options, Later and Not now were visible. The owner selected the approved Intention, saw the confirmation screen, and closed it to Home.
+
+The owner then read the registered tag for Space 1 once. Read-only inspection found exactly one Arrival. The newest Arrival had a non-null `invitation_id` linked to the accepted Demo Invitation, and its Demo flag matched the linked Invitation. Therefore A9 is **VERIFIED for the accepted/link portion**. The neutral Arrival message was not visibly observed, so that part of A9 and A18 remain **NOT VERIFIED**. A1 remains **NOT VERIFIED** because the closed-app attempt did not foreground FUGA and produced no Arrival. A2–A8 and A10–A17 remain **NOT VERIFIED**. The earlier A15 result remains valid: the onboarding-visible tag read produced no Arrival.
+
+No device time or time zone was changed. Detection was stopped and Demo_Mode was turned off after validation. No Space, History or Intention was deleted, and no Demo reset was performed.
