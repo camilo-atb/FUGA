@@ -1,12 +1,12 @@
 # B3 part 1, Arrival: device validation checklist
-Reference device: Motorola Edge 60 Fusion, Android 16. **Nothing in this file has been run on the device.** Every row is "NOT verified on the device" until the owner or the agent runs it and writes the real result under it. Do not record a result that was not observed.
+Reference device: Motorola Edge 60 Fusion, Android 16. **Only setup 1 was run on the device (21 Nov 2026, agent side); every check row is not verified, because no tag was read.** Every row is "NOT verified on the device" until the owner or the agent runs it and writes the real result under it. Do not record a result that was not observed.
 
 What was built (PC, JVM tests only): an Arrival is recorded when a registered tag is read; Room 6 to 7 (`arrival` table); the DD3 link rule (60 minutes) wired to the repositories; one Arrival per touch; a neutral "visit noted" message. See `docs/current-status.md` and `design.md` "Arrival as built".
 
 Rules while testing: do not print the device serial, tokens, hashes or Intention text. Reading the database from the PC is read-only (a copy). Use Demo_Mode only if the limits allow Invitations; the Arrival checks that do not need an Invitation can be done without it.
 
 ## Setup
-1. Install the build with `adb install -r` (data kept). Expected: `PRAGMA user_version` = 7, table `arrival` exists and is empty, the earlier rows (Intentions, observed apps, Spaces, Invitation records, `limit_state`) are unchanged. Result: NOT verified on the device.
+1. Install the build with `adb install -r` (data kept). Expected: `PRAGMA user_version` = 7, table `arrival` exists and is empty, the earlier rows (Intentions, observed apps, Spaces, Invitation records, `limit_state`) are unchanged. Result: **Verified on the device, with a different version** (Build ed403ca (code of 7b70032), 21 Nov 2026, phone time 12:42 to 12:55, agent side (no tag, no session).) This build also contains the Demo profile, so the version is 8 (the device was at 5 before). `arrival` exists with 0 rows; Intention 1, observed apps 2, Spaces 5, Invitation records 3, `limit_state` 1 row: digests equal before and after. Observation for the owner: only 1 of the 5 Spaces has an Intention linked (the other four say "Sin Intención vinculada"); NFC on the phone is off (the Spaces screen says so); the onboarding is shown on launch because `onboarding_done` was never set (relevant to A15).
 2. NFC on. At least one registered Space linked to an active Intention (for the link checks) and one Space with no Intention. Do not delete the data the owner wants to keep.
 
 ## Checks
