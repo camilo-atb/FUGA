@@ -115,7 +115,15 @@
     <string name="settings_demo_switch">Use demo mode</string>
     <string name="settings_demo_explanation">Demo mode uses a %1$d-second threshold so the demo is short; it is only for demonstrations. It does not represent real usage, and the thresholds you chose are not changed.</string>
     <string name="settings_demo_failed">The mode change was not completed. The previous state is kept.</string>
-    <string name="demo_banner">Demo mode: does not represent real usage</string>
+    <string name="settings_demo_limits_explanation">Demo mode has its own limits, only for the demonstration: up to %1$d invitations a day, and quiet hours from %2$s to %3$s. They have their own counters, and your own limits are not changed.</string>
+    <string name="settings_demo_limits_reset">Reset demo limits</string>
+    <string name="settings_demo_limits_reset_title">Reset demo limits?</string>
+    <string name="settings_demo_limits_reset_body">This clears only the demo counters: the invitations counted today, the \"Not now\" count and any pause. Your History, visits, Intentions, Spaces, apps and your own limits stay as they are.</string>
+    <string name="settings_demo_limits_reset_confirm">Reset</string>
+    <string name="settings_demo_limits_reset_cancel">Cancel</string>
+    <string name="settings_demo_limits_reset_done">The demo limits were reset.</string>
+    <string name="settings_demo_limits_reset_failed">The reset was not completed. The demo limits are kept as they were.</string>
+    <string name="demo_banner">Demo mode: does not represent real usage. Its limits are separate.</string>
     <string name="home_detection_restricted">Restricted background setting</string>
     <string name="home_detection_restricted_body">Android\'s \"Restricted\" background setting for FUGA keeps detection from running. You can change it in the app settings.</string>
     <string name="home_detection_restricted_action">Open app settings</string>

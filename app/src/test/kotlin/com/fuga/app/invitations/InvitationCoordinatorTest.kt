@@ -61,10 +61,12 @@ class FakeSources(
     var limits: LimitsSettings = LimitsSettings(),
     var demo: Boolean = false,
     var language: Language = Language.EN,
+    /** When set, the limits follow the mode like the app does (normal settings, or the Demo profile in Demo_Mode). */
+    var profiles: app.fuga.domain.model.LimitProfiles? = null,
 ) : EvaluationSources {
     override suspend fun observedApp(appId: String) = apps[appId]
     override suspend fun intentions() = intentionList
-    override fun limitsSettings() = limits
+    override fun limitsSettings(demo: Boolean) = profiles?.settingsFor(demo) ?: limits
     override fun demoMode() = demo
     override fun language() = language
 }

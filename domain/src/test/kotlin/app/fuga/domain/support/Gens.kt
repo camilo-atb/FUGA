@@ -30,13 +30,14 @@ import kotlin.random.Random
 /** Property tests run at least 100 iterations (DD7); 200 here. */
 const val ITERATIONS = 200
 
-fun <A> prop(gen: Arb<A>, iterations: Int = ITERATIONS, body: (A) -> Unit) {
+fun <A> prop(gen: Arb<A>, iterations: Int = ITERATIONS, seed: Long? = null, body: (A) -> Unit) {
     require(iterations >= 100)
-    runBlocking { checkAll(PropTestConfig(iterations = iterations), gen) { a -> body(a) } }
+    runBlocking { checkAll(PropTestConfig(iterations = iterations, seed = seed), gen) { a -> body(a) } }
 }
 
-/** Runs [body] with a fresh seeded random per iteration (the seed is part of kotest's failure report). */
-fun propRandom(iterations: Int = ITERATIONS, body: (Random) -> Unit) = prop(arbitrary { rs -> rs.random }, iterations, body)
+/** Runs [body] with a fresh seeded random per iteration (the seed is part of kotest's failure report). A fixed [seed] makes the run repeatable. */
+fun propRandom(iterations: Int = ITERATIONS, seed: Long? = null, body: (Random) -> Unit) =
+    prop(arbitrary { rs -> rs.random }, iterations, seed, body)
 
 val ZONES: List<ZoneId> = listOf(
     "UTC", "Europe/Madrid", "America/New_York", "Asia/Kolkata", "Pacific/Auckland", "America/Sao_Paulo", "Australia/Lord_Howe",

@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import com.fuga.app.core.ui.ScrollableScreen
 import com.fuga.app.core.ui.SecondaryAction
 import com.fuga.app.platform.permissions.SettingsTarget
 import com.fuga.app.platform.permissions.SystemSettings
+import com.fuga.app.settings.DemoBanner
 
 /**
  * First-run flow (R2): one screen per permission, explanation first and request second, every permission skippable,
@@ -46,9 +48,13 @@ fun OnboardingHost(container: AppContainer) {
     val progress by controller.progress.collectAsState()
     BackHandler { controller.leave() }
 
+    val demoOn by container.demoModeHolder.enabled.collectAsState()
     Scaffold { padding ->
         val step = progress.firstUnresolved()
-        ScrollableScreen(Modifier.padding(padding)) {
+        Column(Modifier.padding(padding)) {
+        // Demo_Mode indicator (11.2): also on the onboarding, which replaces the main screens until it is left.
+        if (demoOn) DemoBanner()
+        ScrollableScreen(Modifier.weight(1f)) {
             if (step == null) {
                 FinishStep(container)
             } else {
@@ -64,6 +70,7 @@ fun OnboardingHost(container: AppContainer) {
                     OnboardingStep.INTENTION -> IntentionStep(container)
                 }
             }
+        }
         }
     }
 }

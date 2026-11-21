@@ -31,6 +31,8 @@ import com.fuga.app.intentions.IntentionsScreen
 import com.fuga.app.observedapps.ObservedAppsScreen
 import com.fuga.app.settings.AppearanceSettings
 import com.fuga.app.settings.DemoBanner
+import com.fuga.app.settings.DemoLimitsSection
+import com.fuga.app.settings.quietEdge
 import com.fuga.app.settings.DemoModeSetting
 import com.fuga.app.spaces.SpacesScreen
 
@@ -123,6 +125,20 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                             demoThresholdSeconds = container.thresholdConfig.demoThresholdSeconds,
                             changeFailed = demoChangeFailed,
                             onChange = container::setDemoMode,
+                        )
+                        val resetState by container.demoLimitsController.state.collectAsState()
+                        // The reset is only for Demo_Mode: leaving the mode closes a pending confirmation or a shown message.
+                        LaunchedEffect(demoEnabled) { if (!demoEnabled) container.demoLimitsController.cancel() }
+                        val demoProfile = container.limitProfiles.demo
+                        DemoLimitsSection(
+                            demoEnabled = demoEnabled,
+                            dailyCap = demoProfile.dailyCap,
+                            quietStart = quietEdge(demoProfile.quietStart.hour, demoProfile.quietStart.minute),
+                            quietEnd = quietEdge(demoProfile.quietEnd.hour, demoProfile.quietEnd.minute),
+                            state = resetState,
+                            onRequest = container.demoLimitsController::request,
+                            onCancel = container.demoLimitsController::cancel,
+                            onConfirm = { container.demoLimitsController.confirm() },
                         )
                     }
                 }

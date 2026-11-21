@@ -5,6 +5,7 @@ import app.fuga.domain.invitation.InvitationDraft
 import app.fuga.domain.invitation.PendingPublished
 import app.fuga.domain.model.LimitsState
 import app.fuga.domain.model.UserResponse
+import com.fuga.app.data.db.DemoLimitStateEntity
 import com.fuga.app.data.db.FugaDatabase
 import com.fuga.app.data.db.InvitationRecordEntity
 import com.fuga.app.data.db.LimitStateEntity
@@ -98,8 +99,17 @@ interface InvitationRepository {
 
 /** Single-row limit state (R8, 13.6). Writes happen only inside [InvitationRepository.commitDecision] and [InvitationRepository.respond]. */
 interface LimitStateRepository {
-    /** The stored state, or the empty state when no row exists. */
-    suspend fun load(): LimitsState
+    /**
+     * The stored state of one mode, or the empty state when no row exists: the normal row when [demo] is false, the separate
+     * Demo row when it is true. The two are never mixed. Callers on the decision path always pass [demo] explicitly.
+     */
+    suspend fun load(demo: Boolean = false): LimitsState
+
+    /**
+     * "Reset demo limits": removes ONLY the Demo row (daily count, consecutive Rejections and Pause). The normal row, the
+     * History, Arrivals, Intentions, Spaces and the observed apps are not touched. A storage error is thrown and nothing changed.
+     */
+    suspend fun clearDemo()
 }
 
 /**
@@ -112,12 +122,21 @@ class RoomInvitationRepository(
 ) : InvitationRepository {
     private val dao = db.invitations()
     private val limitDao = db.limitState()
+    private val demoLimitDao = db.demoLimitState()
+
+    // The limit row follows the record's demo flag: a Demo decision writes only the Demo row, a normal one only the normal row.
+    private suspend fun store(demo: Boolean, state: LimitsState) {
+        if (demo) demoLimitDao.upsert(state.toDemoEntity()) else limitDao.upsert(state.toEntity())
+    }
+
+    private suspend fun stored(demo: Boolean): LimitsState =
+        if (demo) demoLimitDao.load()?.toDomain() ?: LimitsState() else limitDao.load()?.toDomain() ?: LimitsState()
 
     override suspend fun commitDecision(draft: InvitationDraft, limitsAfter: LimitsState): DecisionCommit =
         db.withTransaction {
             val id = dao.insertIfAbsent(draft.toEntity())
             if (id == -1L) return@withTransaction DecisionCommit.Duplicate
-            limitDao.upsert(limitsAfter.toEntity())
+            store(draft.demo, limitsAfter)
             beforeCommit()
             DecisionCommit.Committed(id)
         }
@@ -140,8 +159,8 @@ class RoomInvitationRepository(
         val row = dao.byId(id) ?: return@withTransaction ResponseCommit.NotFound
         if (row.response != null) return@withTransaction ResponseCommit.AlreadyClosed
         if (dao.finalize(id, response.toStored(), chosenIntentionId, atMs) == 0) return@withTransaction ResponseCommit.AlreadyClosed
-        val before = limitDao.load()?.toDomain() ?: LimitsState()
-        limitDao.upsert(applyLimits(before).toEntity())
+        // The response changes the state of the mode the Invitation was decided in (its demo flag), not the current mode.
+        store(row.demo, applyLimits(stored(row.demo)))
         beforeCommit()
         ResponseCommit.Applied
     }
@@ -162,8 +181,14 @@ class RoomInvitationRepository(
 
 class RoomLimitStateRepository(db: FugaDatabase) : LimitStateRepository {
     private val dao = db.limitState()
+    private val demoDao = db.demoLimitState()
 
-    override suspend fun load(): LimitsState = dao.load()?.toDomain() ?: LimitsState()
+    override suspend fun load(demo: Boolean): LimitsState =
+        if (demo) demoDao.load()?.toDomain() ?: LimitsState() else dao.load()?.toDomain() ?: LimitsState()
+
+    override suspend fun clearDemo() {
+        demoDao.clear()
+    }
 }
 
 // --- mapping ---
@@ -215,6 +240,24 @@ private fun InvitationRecordEntity.toRecord() = InvitationRecord(
 )
 
 private fun LimitsState.toEntity() = LimitStateEntity(
+    dailyCount = dailyCount,
+    dailyDateKey = dailyDateKey,
+    consecutiveRejections = consecutiveRejections,
+    rejectionsDateKey = rejectionsDateKey,
+    pausedUntilMs = pausedUntilMs,
+    lastOfferedIntentionId = lastOfferedIntentionId,
+)
+
+private fun LimitsState.toDemoEntity() = DemoLimitStateEntity(
+    dailyCount = dailyCount,
+    dailyDateKey = dailyDateKey,
+    consecutiveRejections = consecutiveRejections,
+    rejectionsDateKey = rejectionsDateKey,
+    pausedUntilMs = pausedUntilMs,
+    lastOfferedIntentionId = lastOfferedIntentionId,
+)
+
+private fun DemoLimitStateEntity.toDomain() = LimitsState(
     dailyCount = dailyCount,
     dailyDateKey = dailyDateKey,
     consecutiveRejections = consecutiveRejections,

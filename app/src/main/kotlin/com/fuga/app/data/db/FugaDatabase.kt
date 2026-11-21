@@ -503,17 +503,52 @@ interface LimitStateDao {
 }
 
 /**
+ * Demo LimitState (version 8; owner approval 21 Nov 2026): ONE row (`id` is always 1) with the same columns as `limit_state`,
+ * kept in its own table so the normal row is never read, written or reset by anything Demo. Invitations decided while
+ * Demo_Mode is on read and write only this row; "Reset demo limits" deletes only this row. No row means the empty state.
+ * Date keys are ISO local dates. Excluded from backup like the whole database.
+ */
+@Entity(tableName = "demo_limit_state")
+data class DemoLimitStateEntity(
+    @PrimaryKey @ColumnInfo(name = "id") val id: Int = SINGLE_ROW,
+    @ColumnInfo(name = "daily_count") val dailyCount: Int,
+    @ColumnInfo(name = "daily_date_key") val dailyDateKey: String?,
+    @ColumnInfo(name = "consecutive_rejections") val consecutiveRejections: Int,
+    @ColumnInfo(name = "rejections_date_key") val rejectionsDateKey: String?,
+    @ColumnInfo(name = "paused_until_ms") val pausedUntilMs: Long?,
+    @ColumnInfo(name = "last_offered_intention_id") val lastOfferedIntentionId: Long?,
+) {
+    companion object {
+        const val SINGLE_ROW = 1
+    }
+}
+
+@Dao
+interface DemoLimitStateDao {
+    @Query("SELECT * FROM demo_limit_state WHERE id = 1")
+    suspend fun load(): DemoLimitStateEntity?
+
+    /** Replaces the single row in one statement. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: DemoLimitStateEntity)
+
+    /** "Reset demo limits": removes the Demo row (the empty state). It never names another table. */
+    @Query("DELETE FROM demo_limit_state")
+    suspend fun clear(): Int
+}
+
+/**
  * The app database (task 2.4 / 3.2). Version 2 adds the Observed_App table (Increment E); version 3 adds the Space
  * table (Increment F, F1); version 4 adds the single-row monitor checkpoint (B1); version 5 adds the Invitation record
- * and the single-row limit state (B2a); version 6 adds `observed_app.observed` (B2-H2, deselect keeps the configuration); version 7 adds the `arrival` table (B3). The schema is exported to `app/schemas`.
+ * and the single-row limit state (B2a); version 6 adds `observed_app.observed` (B2-H2, deselect keeps the configuration); version 7 adds the `arrival` table (B3); version 8 adds the separate `demo_limit_state` table (Demo limits profile). The schema is exported to `app/schemas`.
  * There is no destructive fallback: a missing Migration fails loudly instead of erasing data (13.8).
  */
 @Database(
     entities = [
         IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class, MonitorCheckpointEntity::class,
-        InvitationRecordEntity::class, LimitStateEntity::class, ArrivalEntity::class,
+        InvitationRecordEntity::class, LimitStateEntity::class, ArrivalEntity::class, DemoLimitStateEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class FugaDatabase : RoomDatabase() {
@@ -524,6 +559,7 @@ abstract class FugaDatabase : RoomDatabase() {
     abstract fun invitations(): InvitationRecordDao
     abstract fun limitState(): LimitStateDao
     abstract fun arrivals(): ArrivalDao
+    abstract fun demoLimitState(): DemoLimitStateDao
 
     companion object {
         const val NAME = "fuga.db"
@@ -622,8 +658,23 @@ abstract class FugaDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Version 7 to 8 (Demo limits profile): the separate `demo_limit_state` table. It only creates a new empty table
+         * (no row = the empty Demo state): `limit_state` and every other table are not read, altered or copied, so the
+         * normal limit row stays byte-identical.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `demo_limit_state` (`id` INTEGER NOT NULL, `daily_count` INTEGER NOT NULL, " +
+                        "`daily_date_key` TEXT, `consecutive_rejections` INTEGER NOT NULL, `rejections_date_key` TEXT, " +
+                        "`paused_until_ms` INTEGER, `last_offered_intention_id` INTEGER, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
         val ALL_MIGRATIONS: Array<Migration> =
-            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
 
         fun build(context: Context, name: String = NAME): FugaDatabase =
             Room.databaseBuilder(context.applicationContext, FugaDatabase::class.java, name)

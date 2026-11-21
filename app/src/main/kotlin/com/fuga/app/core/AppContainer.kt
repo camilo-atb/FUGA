@@ -47,6 +47,8 @@ import app.fuga.domain.invitation.InvitationPlanner
 import app.fuga.domain.limits.LimitsPolicy
 import app.fuga.domain.engine.DefaultInsightEngine
 import app.fuga.domain.engine.RuleBasedInsightProvider
+import app.fuga.domain.model.DemoLimitsProfile
+import app.fuga.domain.model.LimitProfiles
 import app.fuga.domain.model.LimitsSettings
 import app.fuga.domain.model.PollingConfig
 import app.fuga.domain.model.ThresholdConfig
@@ -66,6 +68,7 @@ import com.fuga.app.invitations.InvitationHost
 import com.fuga.app.invitations.InvitationResponder
 import com.fuga.app.invitations.OptionsController
 import com.fuga.app.platform.locale.LanguageResolver
+import com.fuga.app.settings.DemoLimitsController
 import com.fuga.app.settings.DemoModeHolder
 import java.util.Locale
 import app.fuga.domain.model.SessionPolicy
@@ -291,8 +294,21 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
     }
 
     /**
-     * Decide (engine, limits first), record in one transaction, then publish (DD5). Limits are the D18 defaults (cap 3, quiet
-     * hours 22:00 to 08:00, Later = 60 minutes, spacing after 3 Rejections), injected here. Demo_Mode uses the same limits.
+     * The limits of each mode, injected here. Normal mode: the D18 defaults (cap 3, quiet hours 22:00 to 08:00). Demo_Mode only:
+     * the Demo profile (owner approval 21 Nov 2026, within the D18 ranges): cap 6 and quiet hours 04:00 to 05:00. "Later" (60
+     * minutes) and the spacing after 3 Rejections are the same in both modes. The Demo profile has its own counters (separate
+     * LimitState row) and affects only the demonstration.
+     */
+    val limitProfiles: LimitProfiles = LimitProfiles(normal = LimitsSettings(), demo = DemoLimitsProfile())
+
+    /** "Reset demo limits" (Settings, only while Demo_Mode is on). Clears only the Demo LimitState. */
+    val demoLimitsController: DemoLimitsController by lazy {
+        DemoLimitsController(limitStateRepository, demoEnabled = { demoModeHolder.enabled.value }, scope = scope)
+    }
+
+    /**
+     * Decide (engine, limits first), record in one transaction, then publish (DD5). Limits come from [limitProfiles]: the D18
+     * defaults in normal mode and the Demo profile while Demo_Mode is on; each mode reads and writes its own LimitState.
      */
     val invitationCoordinator: InvitationCoordinator by lazy {
         val renderer = TemplateRenderer(TemplateCatalog(ClasspathTemplateSource()))
@@ -303,7 +319,7 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
             sources = AppEvaluationSources(
                 observedApps = observedApps,
                 intentions = intentions,
-                limits = LimitsSettings(),
+                limits = limitProfiles,
                 demo = { demoModeHolder.enabled.value },
                 language = { LanguageResolver.resolve(localeProvider.current(), Locale.getDefault().toLanguageTag()) },
             ),

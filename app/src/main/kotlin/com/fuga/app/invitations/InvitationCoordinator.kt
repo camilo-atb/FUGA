@@ -29,8 +29,11 @@ interface EvaluationSources {
     /** Every Intention (active or not), text already trimmed. */
     suspend fun intentions(): List<IntentionRef>
 
-    /** The limits in effect (D18 defaults unless the Person changed them). Never disabled. */
-    fun limitsSettings(): LimitsSettings
+    /**
+     * The limits in effect for a decision made with Demo_Mode [demo]: the Person's settings (D18 defaults) or the Demo
+     * profile. Never disabled. [demo] is the value the coordinator read once for this evaluation.
+     */
+    fun limitsSettings(demo: Boolean): LimitsSettings
 
     /** Demo_Mode state at this instant (11.1). */
     fun demoMode(): Boolean
@@ -139,8 +142,9 @@ class InvitationCoordinator(
             alreadyInvited = invitations.hasSession(key),
             intentions = sources.intentions(),
             preferredIntentionId = app.preferredIntentionId,
-            limits = limitStates.load(),
-            settings = sources.limitsSettings(),
+            // Only the state of the mode in effect is read (the Demo row in Demo_Mode, the normal row otherwise).
+            limits = limitStates.load(demo),
+            settings = sources.limitsSettings(demo),
             nowMs = nowMs,
             zone = clock.zone(),
             language = sources.language(),

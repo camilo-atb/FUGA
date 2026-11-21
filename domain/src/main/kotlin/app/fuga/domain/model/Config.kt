@@ -32,6 +32,11 @@ object DomainDefaults {
     val QUIET_START: LocalTime = LocalTime.of(22, 0)
     val QUIET_END: LocalTime = LocalTime.of(8, 0)
 
+    // --- Demo limits profile (owner approved 21 Nov 2026, within the D18 ranges; affects only the demonstration) ---
+    const val DEMO_DAILY_CAP: Int = 6
+    val DEMO_QUIET_START: LocalTime = LocalTime.of(4, 0)
+    val DEMO_QUIET_END: LocalTime = LocalTime.of(5, 0)
+
     // --- D19 (closed) ---
     // Intention maximum: visible characters = Unicode extended grapheme clusters (D19-N1, closed 10 Nov 2026).
     const val INTENTION_MAX_GRAPHEMES: Int = 80
@@ -149,6 +154,36 @@ data class LimitRanges(
         require(quietMinMinutes >= 1 && quietMaxMinutes >= quietMinMinutes && quietMaxMinutes < 1440) { "invalid quiet range" }
         require(pauseMinMinutes >= 1 && pauseMaxMinutes >= pauseMinMinutes) { "invalid pause range" }
     }
+}
+
+/**
+ * The limits profile used ONLY while Demo_Mode is active (owner approval, 21 Nov 2026; 11.7). It has its own daily cap, quiet
+ * window and Pause length, and its own counters (a separate Demo LimitState). The "Later" Pause (60 minutes) and the
+ * 3-Rejection rule are the normal [LimitRules]: they are not part of the profile. It never disables a limit: the constructor
+ * runs the same validation as 8.10 and 8.11 and refuses a value outside [ranges].
+ */
+class DemoLimitsProfile(
+    val dailyCap: Int = DomainDefaults.DEMO_DAILY_CAP,
+    val quietStart: LocalTime = DomainDefaults.DEMO_QUIET_START,
+    val quietEnd: LocalTime = DomainDefaults.DEMO_QUIET_END,
+    val pauseMinutes: Int = DomainDefaults.PAUSE_MINUTES,
+    ranges: LimitRanges = LimitRanges(),
+) {
+    /** The settings the planner uses in Demo_Mode. */
+    val settings: LimitsSettings = LimitsSettings(dailyCap, quietStart, quietEnd, pauseMinutes)
+
+    init {
+        val result = LimitsSettings.validate(settings, ranges)
+        require(result is SettingsValidation.Accepted) { "the Demo limits profile is outside the D18 ranges" }
+    }
+}
+
+/**
+ * Which [LimitsSettings] apply to a decision: the Person's [normal] settings, or the [demo] profile while Demo_Mode is on.
+ * Both are injected (AppContainer); nothing here is a literal.
+ */
+class LimitProfiles(val normal: LimitsSettings = LimitsSettings(), val demo: DemoLimitsProfile = DemoLimitsProfile()) {
+    fun settingsFor(demoMode: Boolean): LimitsSettings = if (demoMode) demo.settings else normal
 }
 
 /**

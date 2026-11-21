@@ -1,7 +1,9 @@
 package app.fuga.domain.invitation
 
 import app.fuga.domain.engine.InsightEngine
+import app.fuga.domain.limits.LimitsBook
 import app.fuga.domain.limits.LimitsPolicy
+import app.fuga.domain.model.LimitProfiles
 import app.fuga.domain.model.Decision
 import app.fuga.domain.model.DecisionInput
 import app.fuga.domain.model.Hex
@@ -95,6 +97,14 @@ sealed interface Plan {
  * stores the result in one transaction and only then publishes.
  */
 class InvitationPlanner(private val engine: InsightEngine, private val limits: LimitsPolicy = LimitsPolicy()) {
+
+    /**
+     * Plans with the limits of the mode of the request: the Demo profile and the Demo state when `r.demo` is true, the normal
+     * settings and the normal state otherwise. [r]'s own `limits` and `settings` are replaced; the other mode is never read.
+     * For an Invite, `limitsAfter` is the new state of THAT mode only: the caller stores it in that mode's row.
+     */
+    fun plan(r: EvaluationRequest, book: LimitsBook, profiles: LimitProfiles): Plan =
+        plan(r.copy(limits = book.of(r.demo), settings = profiles.settingsFor(r.demo)))
 
     fun plan(r: EvaluationRequest): Plan {
         val input = DecisionInput(

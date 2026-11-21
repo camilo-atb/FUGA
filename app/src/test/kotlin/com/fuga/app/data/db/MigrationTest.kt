@@ -80,12 +80,50 @@ class MigrationTest {
         .build()
 
     @Test
-    fun exportedSchemasForVersions1To7ExistAndMigrationsCoverThem() {
-        for (v in 1..7) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
+    fun exportedSchemasForVersions1To8ExistAndMigrationsCoverThem() {
+        for (v in 1..8) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
         assertEquals(
-            listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 7),
+            listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 7, 7 to 8),
             FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion },
         )
+    }
+
+    @Test
+    fun migrating7To8KeepsTheNormalLimitRowUnchangedAndAddsAnEmptySeparateDemoTable() = runBlocking {
+        createVersion(
+            7,
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id, observed) VALUES ('a.one', 'One', 20, 1, 1)",
+            "INSERT INTO invitation_record (id, session_key, decided_at_ms, local_day, package_name, session_duration_seconds, " +
+                "session_started_at_ms, offered_intention_id, chosen_intention_id, response, demo, published_at_ms, responded_at_ms, notification_id) " +
+                "VALUES (1, 'k', 1000, '2026-11-20', 'a.one', 900, 100, 1, 1, 'accepted', 0, 1100, 1200, 7)",
+            "INSERT INTO arrival (id, space_id, arrived_at_ms, invitation_id, demo) VALUES (1, NULL, 5000, 1, 0)",
+            "INSERT INTO limit_state (id, daily_count, daily_date_key, consecutive_rejections, rejections_date_key, paused_until_ms, last_offered_intention_id) " +
+                "VALUES (1, 3, '2026-11-20', 2, '2026-11-20', 777, 1)",
+        )
+        val db = room()
+        try {
+            // The normal row survives unchanged: daily count 3 of 2026-11-20, and every other field.
+            assertEquals(
+                LimitStateEntity(1, 3, "2026-11-20", 2, "2026-11-20", 777, 1),
+                db.limitState().load(),
+            )
+            // Everything else from version 7 is kept.
+            assertEquals(listOf("Read a chapter"), db.intentions().observeAll().first().map { it.text })
+            assertEquals(20, db.observedApps().anyByPackage("a.one")!!.thresholdMinutes)
+            assertEquals("accepted", db.invitations().byId(1)!!.response)
+            assertEquals(1, db.arrivals().count())
+            // The Demo table starts empty (no row = the empty Demo state) and works on its own.
+            assertEquals(null, db.demoLimitState().load())
+            db.demoLimitState().upsert(DemoLimitStateEntity(1, 6, "2026-11-21", 0, null, null, null))
+            assertEquals(6, db.demoLimitState().load()!!.dailyCount)
+            assertEquals(3, db.limitState().load()!!.dailyCount) // writing the Demo row leaves the normal row alone
+            db.demoLimitState().clear()
+            assertEquals(null, db.demoLimitState().load())
+            assertEquals(LimitStateEntity(1, 3, "2026-11-20", 2, "2026-11-20", 777, 1), db.limitState().load())
+        } finally {
+            db.close()
+        }
     }
 
     @Test

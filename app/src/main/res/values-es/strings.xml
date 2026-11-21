@@ -110,7 +110,15 @@
     <string name="settings_demo_switch">Usar el modo demostración</string>
     <string name="settings_demo_explanation">El modo demostración usa un umbral de %1$d segundos para que la demostración sea corta; es solo para demostraciones. No representa un uso real y los umbrales que elegiste no cambian.</string>
     <string name="settings_demo_failed">El cambio de modo no se completó. Se mantiene el estado anterior.</string>
-    <string name="demo_banner">Modo demostración: no representa un uso real</string>
+    <string name="settings_demo_limits_explanation">El modo demostración tiene sus propios límites, solo para la demostración: hasta %1$d invitaciones al día y horas de silencio de %2$s a %3$s. Tienen sus propios contadores y tus límites no cambian.</string>
+    <string name="settings_demo_limits_reset">Restablecer los límites de demostración</string>
+    <string name="settings_demo_limits_reset_title">¿Restablecer los límites de demostración?</string>
+    <string name="settings_demo_limits_reset_body">Esto borra solo los contadores de la demostración: las invitaciones contadas hoy, la cuenta de \"Ahora no\" y cualquier pausa. Tu Historial, tus visitas, Intenciones, Espacios, apps y tus propios límites se quedan como están.</string>
+    <string name="settings_demo_limits_reset_confirm">Restablecer</string>
+    <string name="settings_demo_limits_reset_cancel">Cancelar</string>
+    <string name="settings_demo_limits_reset_done">Los límites de demostración se restablecieron.</string>
+    <string name="settings_demo_limits_reset_failed">El restablecimiento no se completó. Los límites de demostración se mantienen como estaban.</string>
+    <string name="demo_banner">Modo demostración: no representa un uso real. Sus límites son aparte.</string>
     <string name="home_detection_restricted">Ajuste de segundo plano restringido</string>
     <string name="home_detection_restricted_body">El ajuste de segundo plano \"Restringido\" de Android para FUGA impide que la detección funcione. Puedes cambiarlo en los ajustes de la app.</string>
     <string name="home_detection_restricted_action">Abrir ajustes de la app</string>
