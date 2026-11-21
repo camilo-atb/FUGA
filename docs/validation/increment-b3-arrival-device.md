@@ -13,7 +13,7 @@ Rules while testing: do not print the device serial, tokens, hashes or Intention
 | # | Check | Expected | Result |
 |---|---|---|---|
 | A1 | Read a registered tag with FUGA closed (not in recents) | FUGA opens on the Spaces screen, one `arrival` row, the message "Visit noted: <Space>. Only that you were near is recorded." for about 2 s, no chooser | NOT verified on the device |
-| A2 | Read the same tag with FUGA open on the Spaces screen (reader mode) | One more row, same message | NOT verified on the device |
+| A2 | Read the same tag with FUGA open on the Spaces screen (reader mode) | One more row, same message | PARTIAL (22 Nov 2026, one touch, Spaces screen open): Arrival count 6 to 7, linked Invitation empty, Demo flag 0, newest Arrival 172 s after the watcher start (device clock). The card was on screen (screenshots) but the owner did not notice it. Whether it came by reader mode or by the NDEF intent was not determined. No second touch (debounce case) was done |
 | A3 | Read it with FUGA open on another screen (Intentions) | FUGA goes to Spaces, one row, same message | NOT verified on the device |
 | A4 | Read it with the screen on and the phone on the lock screen | Record what happens (the design says nothing is read while the screen is off; lock screen was never tested) | NOT verified on the device |
 | A5 | Touch the same tag once and hold it, or tap twice within 5 s | One row only (debounce window 5 s is PROVISIONAL); the message may show again | NOT verified on the device |
@@ -29,7 +29,7 @@ Rules while testing: do not print the device serial, tokens, hashes or Intention
 | A15 | Read a registered tag while the onboarding is visible (only possible on a fresh install or after resetting the onboarding) | No row; after leaving the onboarding the Spaces screen says to touch the tag again | NOT verified on the device |
 | A16 | TalkBack on: touch a registered tag | The message is announced politely; no focus jump | NOT verified on the device |
 | A17 | Font scale 200 %: touch a registered tag | The message is fully visible | NOT verified on the device |
-| A18 | Time from the touch to the message | Measure and write the number; the target is "within 2 s" (9.4) | NOT verified on the device |
+| A18 | Time from the touch to the message | Measure and write the number; the target is "within 2 s" (9.4) | PARTIAL (22 Nov 2026): from the NFC service sound (device 18:24:16.48) to the first frame of FUGA after the Arrival write (18:24:17.41) is about 0.9 s; the Arrival row is stamped 18:24:17.34. The card stayed 2012 ms (frame gap in the compositor log). Not measured with a stopwatch protocol; the card was not noticed by the owner |
 
 ## Notes for the owner
 - The 60-minute window is counted from the acceptance response (`responded_at_ms`), both ends inclusive.
