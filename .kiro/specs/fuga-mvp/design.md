@@ -604,6 +604,40 @@ erDiagram
 
 There is no usage-events table. The 7-day view (STRETCH, D20) adds no table: it is computed from system data without persisting events or aggregates (10.20).
 
+### As built in B2 (20 Nov 2026)
+
+Implementation notes. They describe what Room schema version 5 (`MIGRATION_4_5`) and the B2 code contain; the entities, rules and Properties above are unchanged. Behavior on the reference device was checked on 20 Nov 2026 (`docs/validation/step-b-detection-device.md`); items marked PROVISIONAL were not confirmed there.
+
+**Table `invitation_record`** (as built in B2):
+
+| Column | Notes |
+|---|---|
+| `session_key` | Unique digest of the Session identity; the unique index is the second guard, after an in-memory set, that gives one record per Session |
+| `decided_at_ms` | Instant of the decision |
+| `local_day` | Local day of the decision |
+| `package_name` | App of the Session (stored as in `InvitationRecord` above, never logged) |
+| `session_duration_seconds` | Duration used for the evaluation (the frozen duration for a Session in tolerance) |
+| `session_started_at_ms` | Start of the Session; measurement field: publication delay = `published_at_ms` minus (`session_started_at_ms` + Threshold) |
+| `offered_intention_id`, `chosen_intention_id` | References without foreign key to `intention` (design 10.14) |
+| `response` | Null while pending; otherwise one of the values in `InvitationRecord` above |
+| `demo` | Demo_Mode flag at the decision |
+| `published_at_ms`, `responded_at_ms` | Publication and response instants |
+| `notification_id` | Id of the posted notification (rule below) |
+
+**Table `limit_state`** (as built in B2): a single row with `daily_count`, `daily_date_key`, `consecutive_rejections`, `rejections_date_key`, `paused_until_ms` and `last_offered_intention_id`. The record and the counters change in one Room transaction.
+
+**DataStore key `demo_enabled`** (Boolean, default false): as in the DataStore table below. In B2 it turns on the effective Threshold of 15 s and the 1 s polling; the normal limits still apply.
+
+**Notification ids** (as built in B2): the id of an Invitation notification is the record id modulo 10^8, plus 1000. Id 1 is the service notification. Reconciliation ignores any id below 1000 (including the automatic group summary with id 0 seen in PoC-7) and any id FUGA did not post.
+
+**Injected values, PROVISIONAL:**
+- Expiry of a published Invitation: 30 minutes (`setTimeoutAfter`). Requirement 7.11 and D18 give no default; PoC-7 measured up to 30 minutes. Not exercised on the device in B2 (P7 not run).
+- Reconciliation grace: 10 seconds. Not exercised on the device in B2 (P8 not run).
+
+**Evaluation of a Session in tolerance:** a Session that left the app and is within the interruption tolerance is evaluated with its frozen duration (the duration at the last foreground instant), and only if that duration reached the Threshold. Covered by JVM tests; not observed on the device in B2.
+
+**Catch-up on start (finding B2-H1):** the loop resumes from the persisted cursor, so a Session that began before detection was started is evaluated at the first tick (device: 209 s). This follows the current rules. Whether to ignore such Sessions is an open owner decision (`decisions.md`); the design is not changed.
+
 ### Why counters live in Room and settings in DataStore
 
 Limit counters change in the same Room transaction as the `InvitationRecord` (DD5), and a counter derived from History rows could be bypassed by deleting the History (10.7, RN10). Settings are a few key-value entries with no relations, so DataStore fits; the engine receives a snapshot. Rejected: proto DataStore, `SharedPreferences`, settings duplicated in Room.

@@ -102,29 +102,99 @@ The notification and its look, the three actions (finger taps), the options scre
 ### Limits to know for the demo
 Quiet hours 22:00 to 08:00 local time; daily cap 3 Invitations; 3 consecutive Rejections stop Invitations until midnight; Later = 60 min Pause. The limits also apply in Demo_Mode. `not_delivered` still counts toward the daily cap.
 
-### Pending plan (evening session; results to be filled in after running)
-Setup:
-1. Phone connected. On Home, if the notifications card shows, press "Allow notifications" and accept.
-2. Settings: Demo mode ON.
-3. Apps: keep only the demo feed selected (the other observed app would also create Invitations after 15 s in Demo_Mode).
-4. Home: Start detection. The agent starts the PC monitor (reads `invitation_record` and `limit_state`).
+### Plan P1 to P11 and results (20 Nov 2026)
+The plan below was run on 20 Nov 2026 (see "B2, 20 Nov 2026: device results"). The sections above, written on 16 Nov, describe the state before the device check; their "NOT VERIFIED" lines are superseded by the table below and by the "Not verified" list further down.
 
-| # | Check | Expected | Result |
-|---|-------|----------|--------|
-| P1 | Invitation: demo feed, scroll 30 s | Notification at about 15 s. Read title, body (position of the Intention), actions without touching. Agent measures `published_at_ms - (session_started_at_ms + 15 000)` | NOT VERIFIED |
-| P2 | Repeated polling: stay 60 s more | No second Invitation for the same Session | NOT VERIFIED |
-| P3 | View options | Options screen within 2 s, offered Intention first; choosing it: accepted, chosen id stored, notification gone; state of the Session and the detection afterwards | NOT VERIFIED |
-| P4 | Later: new Session after the 30 s tolerance | Pause 60 min, record `later`, no Rejection; a next Session is not invited while paused (limit skip, no record) | NOT VERIFIED |
-| P5 | Not now (needs the Pause cleared: the agent clears only `limit_state` `paused_until`, documented, ONLY with the owner's approval; otherwise the test waits) | Record `not_now`, consecutive Rejections 1 | NOT VERIFIED |
-| P6 | Swipe the notification away | `ignored` and a Rejection | NOT VERIFIED |
-| P7 | Expiry: leave it 30 min (or note the time); long test, may be skipped or done in the background | `ignored` at expiry | NOT VERIFIED |
-| P8 | Service restart reconcile: Invitation pending, force stop FUGA, reopen, start detection | The pending record is closed `ignored` if its notification is gone | NOT VERIFIED |
-| P9 | Notifications denied: turn them off for FUGA (or deny the permission), new Session; turn them back on afterwards | `not_delivered`, no notification, no sound, no Rejection; the daily count still advanced | NOT VERIFIED |
-| P10 | App without a preferred Intention (optional): the demo feed has none; the other observed app has one | Rotation selection; linked Template for the other app | NOT VERIFIED |
-| P11 | Demo_Mode versus normal Threshold | Report the difference (15 s versus the app's minutes; polling 1 s versus 10 s). Do not wait 15 minutes unless the owner agrees | NOT VERIFIED |
+Plan setup used: Demo mode ON, only the demo feed kept selected, detection started by the owner.
 
-After the tests:
-1. Restore Demo_Mode OFF, notifications as before, detection stopped.
-2. Clean the test Invitation records only with the owner's approval.
-3. Update `decisions.md`, `requirements.md`, `design.md`, `tasks.md` and `docs/current-status.md` with the real results (owner request).
-4. Stop before B3.
+| # | Check | What happened | Result |
+|---|-------|---------------|--------|
+| P1 | Invitation at the Threshold | Record #2: Session started 20:59:08, published 20:59:24, 635 ms after the 15 s Threshold. Record #3: Session started 21:09:28, published 21:09:43, 351 ms after the Threshold. Title, body and actions read by the owner (see "Notification content"). Record #1 was a catch-up case (finding B2-H1), not a latency. The position of the Intention in the collapsed view was not measured. | OK |
+| P2 | One Invitation per Session | With #3 the owner stayed in the feed 198 s (more than 3 minutes): one Invitation only. Records #1 and #2 are two Sessions, one record each (unique `session_key`). | OK |
+| P3 | View options / content tap | The owner is not sure whether he tapped the action or the notification body; both open the same screen. The options screen "Your Invitation" opened at once (owner: "immediately"; the 2 s target is met by observation, not measured). The offered Intention was first; choosing it showed "That is your Intention: <Intention>" and Close; Close went to Home. Record #2 accepted at 21:05:43 with `chosen_intention_id` = the offered Intention; the notification was removed; the record was NOT finalized as ignored. | OK |
+| P4 | Later | Record #3 `later` at 21:11:15. `paused_until` 22:11:15 (exactly 60 min). Consecutive Rejections stayed 0. Daily count 3. | OK |
+| P5 | Not now | Record #1 `not_now` at 21:03:17; the notification was removed. | OK |
+| P6 | Swipe away | Not run (pending). | NOT RUN |
+| P7 | Expiry at 30 min | Not run (pending). | NOT RUN |
+| P8 | Force stop with a pending Invitation, then reconcile | Not run (pending). Limits are also checked here: while paused and at the daily cap the owner stayed in the feed and no notification and no record appeared (still 3). This is the limits-block check "P8b", not the reconcile check. | NOT RUN (P8b OK) |
+| P9 | Notifications denied | Partial. The owner turned notifications off for FUGA in the system settings; Home showed "Notifications are off" with "Allow notifications"; pressing it showed the system permission dialog and the owner granted it there; POST_NOTIFICATIONS was granted again. The `not_delivered` record could not be tested because the daily cap and the Pause blocked earlier. | OK (partial) |
+| P10 | Rotation versus linked Template (other observed app) | Not run (pending). | NOT RUN |
+| P11 | Normal 15 min Threshold versus Demo_Mode | Not waited. Only the Demo_Mode values were measured (15 s Threshold, 1 s polling). | NOT RUN |
+
+## B2, 20 Nov 2026: device results
+
+Reference device: Motorola Edge 60 Fusion, Android 16. Build: commit ee1dd85 (B2), installed on 16 Nov with data kept (migration 4 to 5 verified then). Phone time of the session: 20:47 to 21:19 on Friday 20 Nov 2026 (quiet hours start at 22:00). D2, D10, D12 and D17 stay OPEN. These results are observations on one device, not guarantees.
+
+### Method
+- A PC script read a read-only copy of the database about every 3 s (tables `checkpoint`, `invitation_record`, `limit_state`).
+- The system notification list was read with adb.
+- What the owner saw (notification text, options screen, Home card) comes from the owner's reports.
+- No database row was changed by the agent.
+
+### Setup
+- ADB was not visible at first: Windows saw the phone but adb listed no device. After the owner re-enabled the USB connection it worked. The cause was not determined.
+- State before the tests: usage access granted; `RUN_ANY_IN_BACKGROUND` allow; POST_NOTIFICATIONS granted; NFC off; 1 active Intention; 2 observed apps (the other observed app, with that Intention as preferred, and the demo feed, without one); 0 invitation records; empty `limit_state`.
+- The owner turned Demo mode ON, kept only the demo feed selected and started detection.
+
+### Results
+- **First attempt:** no notification, because detection was NOT running (no service; the last heartbeat was 4.5 days old). The owner was in the demo feed. Cause not determined: the owner may not have pressed Start, or the button was not shown (hypotheses). No error or crash in the logs.
+- **After detection was started (20:58:35)** two Invitations arrived:
+  - Record #1: for a Session that started at 20:54:35, before detection was started. It was evaluated at the first tick with a duration of 209 s; the body said "about 3 minutes". See finding B2-H1.
+  - Record #2: for a new Session that started at 20:59:08 (the owner had been out of the feed for more than 30 s). Published at 20:59:24, 635 ms after the 15 s Threshold.
+  - This is not a duplicate: two Sessions, one record each (unique `session_key`).
+- **Notification content (as read by the owner):** title "An invitation from FUGA" (Spanish "Una invitación de FUGA"); body "You have spent N minutes in the demo feed. Would you like to get back to <Intention>?" (Spanish as the owner read it); actions "View options", "Later", "Not now" (Spanish "Ver opciones", "Más tarde", "Ahora no"). No sound or vibration was reported.
+- **P5 Not now on #1 (21:03:17):** the notification was removed; the record is `not_now`.
+- **P3 View options / content tap on #2:** see the table. The record was accepted at 21:05:43 with the offered Intention as `chosen_intention_id`; the notification was removed; the record was not finalized as ignored.
+- **Rejection counter** after #1 `not_now` and #2 accepted: 0 (an accepted response resets consecutive Rejections, by design).
+- **P1 and P2 with #3:** Session started 21:09:28, published 21:09:43 (351 ms after the Threshold); the owner stayed in the feed 198 s and only one Invitation appeared.
+- **P4 Later on #3 (21:11:15):** record `later`; `paused_until` 22:11:15 (exactly 60 min); consecutive Rejections stayed 0; daily count 3.
+- **P8b limits block without writing:** while paused and at the daily cap the owner stayed in the feed: no notification and no new record (the count stayed 3).
+- **P9 partial:** see the table.
+
+### Measured publication delays
+Delay = `published_at_ms` minus (`session_started_at_ms` + 15 000 ms), in Demo_Mode (15 s Threshold, 1 s polling):
+
+| Record | Delay |
+|---|---|
+| #2 | 635 ms |
+| #3 | 351 ms |
+| #1 | 224 s, a catch-up case (the Session was already long when detection started), not a latency |
+
+Two samples on one device. They support, but do not close, D2 (polling interval).
+
+### Answered check: tap versus delete intent
+The open check "does tapping the notification fire the delete intent" is answered for this tap: no. After the tap on #2 the record stayed accepted and was not finalized as ignored. The owner is not sure whether the tap was on the action or on the body, so the answer is certain for one of them only; the two paths were not told apart.
+
+### Findings
+- **B2-H1 (catch-up on start).** The monitor loop resumes from the persisted cursor and evaluates a Session that was already long when detection was started, so an Invitation can arrive right at start (record #1: Session began 20:54:35, detection started 20:58:35, evaluated with 209 s). This is consistent with the current rules. It is a product decision for the owner. Options: (a) ignore Sessions that began before the start; (b) start the cursor at "now" when the service starts. Nothing was changed.
+- **B2-H2 (deselecting an observed app loses its settings).** The other observed app no longer has its preferred Intention. The owner deselected it for the test and selected it again. Deselecting removes the row (by design, requirement 1.x), so the preferred Intention and any custom Threshold are lost. The owner must set the preferred Intention again. Product note: consider a warning on deselect, or keeping the settings. Decision for the owner. Nothing was changed.
+
+### Not verified
+- P6 swipe away, P7 expiry at 30 min, P8 force stop with a pending Invitation and reconcile, P9 complete (the `not_delivered` record, no Rejection, daily count advanced), P10 rotation versus the linked Template on the other observed app, P11 the normal 15 min Threshold.
+- Lock screen, heads-up (not relied on), Do Not Disturb.
+- The service notification text with Demo_Mode.
+- The position of the Intention in the collapsed view (the owner saw the body; the position was not measured).
+- Which of the action or the body was tapped for P3.
+- The options screen time against the 2 s target (met by observation, not measured).
+
+### Device and data at the end (21:19)
+- Detection stopped (no service). Demo mode OFF (DataStore `demo_enabled` false).
+- POST_NOTIFICATIONS granted; usage access granted; `RUN_ANY_IN_BACKGROUND` allow; NFC off.
+- Font scale 1.0, auto-rotate 0, no accessibility services.
+- 0 FUGA crash lines.
+- Data: 1 Intention (active); 5 Spaces unchanged; 2 observed apps, both with Threshold 15 (the other observed app has lost its preferred Intention, finding B2-H2).
+- 3 test invitation records kept: `not_now`, `accepted`, `later` (demo flag 1). They are NOT deleted; the owner asked to clean the data before the demo.
+- `limit_state`: daily count 3 on 2026-11-20; consecutive Rejections 0; Pause until 22:11:15; last offered Intention = the owner's Intention.
+- `foreign_key_check` empty; `integrity_check` ok; `user_version` 5.
+
+### Owner decisions still open from B2
+1. "Ahora" versus the contract action "View options" (Spanish "Ver opciones" is kept).
+2. The rotation Template puts the Intention at about character 66, beyond the roughly 40 characters of the collapsed view.
+3. B2-H1 (catch-up on start).
+4. B2-H2 (settings lost when an observed app is deselected).
+
+### Pending (another day, between 08:00 and 22:00, with the daily count reset)
+P6, P7, P8, P9 complete, P10 and P11 as listed under "Not verified". The test records on the device and the daily count of 3 (2026-11-20) block new Invitations until the next day or until the owner approves clearing them.
+
+### Next
+Finish the pending B2 tests on another day, then B3 after the owner's review.

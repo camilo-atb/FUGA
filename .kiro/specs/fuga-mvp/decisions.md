@@ -1,4 +1,4 @@
-# FUGA Decision Log
+﻿# FUGA Decision Log
 
 ## 1. Header
 
@@ -246,6 +246,10 @@ Values are injected as parameters (`[PENDING: D2]` in the requirements). The own
 
 **Gate action, 11 November 2026 (task 1.7).** The owner reviews this block and either validates the D2 targets or adjusts them to the evidence. D2 is not closed at that gate unless the owner approves explicitly; PoC-3 and PoC-4 dependencies are recorded as open if their results are not yet available.
 
+#### D2 evidence note, B2 device check (20 Nov 2026). D2 stays OPEN.
+
+In the built app (commit ee1dd85) on the reference device, Demo_Mode with the 15 s Threshold and 1 s polling published two Invitations 635 ms and 351 ms after the Threshold instant (two samples, one device; `published_at_ms` minus session start plus 15 s). A third Invitation was a catch-up case (the Session was already long when detection was started) and is not a latency. These samples agree with the PoC-2 range for 1 s polling (maximum 977 ms, n=10). Not measured in B2: normal mode (10 s polling, the app's minutes as Threshold), battery cost, tolerance returns with an Invitation. Related finding B2-H1 (Sessions that began before detection was started are evaluated at start) is listed in section 9.4. Nothing is approved by this note. Source: `docs/validation/step-b-detection-device.md`.
+
 #### Proposed sub-decisions and notes under D2 (Proposed, NOT approved)
 
 These are tracker design notes derived from the provisional evidence. They carry no new decision ID, are subject to the same gate, and are not closed.
@@ -365,6 +369,10 @@ When a PoC changes an app-op or a similar system setting, the harness restores t
 - Lock screen check (with a screen lock set) and manual tap checks of the actions.
 - Owner approval of the value.
 
+#### D17 evidence note, B2 device check (20 Nov 2026). D17 stays OPEN.
+
+The built Invitation channel uses DEFAULT importance with no sound and no vibration. For three Invitations the owner reported no sound or vibration. The notifications were read by the owner in the shade (title, body, three actions); heads-up was not relied on and was not verified. Not verified: lock screen, Do Not Disturb, the position of the Intention in the collapsed view (the rotation Template puts it at about character 66, see section 9.4). Needed to close D17 is unchanged: lock screen check and owner approval. Source: `docs/validation/step-b-detection-device.md`.
+
 ### 4.6 D18: intervention limits (Closed)
 
 **Approved values.**
@@ -402,6 +410,17 @@ When a PoC changes an app-op or a similar system setting, the harness restores t
 | Consecutive Rejections that block | Three, until the next local day | 3 |
 
 **Interpretation.** "Later" is fixed at 60 minutes. The 15 to 240 minute range applies only to Pauses the Person chooses, not to "Later". Limits can never be turned off completely.
+
+#### D18 evidence note, B2 device check (20 Nov 2026). The decision stays Closed; no value changes.
+
+- Verified on the device: "Later" set a Pause of exactly 60 minutes (21:11:15 to 22:11:15) and did not count as a Rejection (consecutive Rejections stayed 0).
+- Verified on the device: the daily cap of 3 was reached (3 records on 2026-11-20) and, together with the Pause, blocked further Invitations without writing a notification or a record.
+- Verified on the device: an accepted response left the consecutive Rejections at 0.
+- The limits also apply in Demo_Mode.
+- Not verified on the device: the 3-consecutive-Rejections block, quiet hours (the session ended before 22:00), `not_delivered` counting toward the daily cap.
+- The notification expiry of 30 minutes and the reconciliation grace of 10 seconds are PROVISIONAL injected values (D18 and 7.11 give no default; PoC-7 measured up to 30 minutes). They have NOT been verified on the device (P7 and P8 not run).
+
+Source: `docs/validation/step-b-detection-device.md`.
 
 ### 4.7 D23: license (Closed)
 
@@ -709,3 +728,16 @@ Optional: rename the GitHub repository to `fuga-android` (see 1.2).
 - A6 (fate of an Arrival whose Space was deleted).
 - D23 (Apache-2.0 license).
 - D24 (`:demo-feed` as minimal demo infrastructure).
+
+### 9.4 Owner decisions from the B2 device check (20 Nov 2026). Status: OPEN, for the owner
+
+These come from the device check described in `docs/validation/step-b-detection-device.md`. None is decided. No code, requirement or design meaning was changed because of them.
+
+| # | Item | Facts | Options |
+|---|---|---|---|
+| 1 | B2-H1: catch-up on start | The monitor loop resumes from the persisted cursor and evaluates a Session that began before detection was started. On the device, a Session that began at 20:54:35 received an Invitation at the first tick after detection was started at 20:58:35 (209 s; body "about 3 minutes"). This follows the current rules (requirements 4.4, 4.7). | (a) Ignore Sessions that began before the start. (b) Start the cursor at "now" when the service starts. (c) Keep the current behavior. |
+| 2 | B2-H2: settings lost on deselect | Deselecting an observed app removes its row, so its preferred Intention and any custom Threshold are lost. The owner deselected the other observed app for the test and selected it again; its preferred Intention must be set again. | (a) Warn before deselecting. (b) Keep the settings when an app is deselected. (c) Keep the current behavior. |
+| 3 | "Ahora" versus "View options" | The contract action is "View options" (Spanish "Ver opciones", kept). The owner raised "Ahora". | Keep the contract wording, or change the contract by an owner decision. |
+| 4 | Template position of the Intention | The rotation Template puts the Intention at about character 66; the collapsed notification shows about 40 characters (the linked Template: about 34). | Reword the Templates so the Intention comes earlier, or accept it (the expanded view shows the whole body). |
+
+Related D17 and D2 notes are in sections 4.5 and 4.2. D2, D10, D12 and D17 stay OPEN.
