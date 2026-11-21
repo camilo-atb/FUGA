@@ -80,9 +80,33 @@ class MigrationTest {
         .build()
 
     @Test
-    fun exportedSchemasForVersions1To5ExistAndMigrationsCoverThem() {
-        for (v in 1..5) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
-        assertEquals(listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+    fun exportedSchemasForVersions1To6ExistAndMigrationsCoverThem() {
+        for (v in 1..6) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
+        assertEquals(listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+    }
+
+    @Test
+    fun migrating5To6KeepsEveryObservedAppRowAsObservedWithItsConfiguration() = runBlocking {
+        createVersion(
+            5,
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id) VALUES ('a.one', 'One', 20, 1)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id) VALUES ('a.two', 'Two', 45, NULL)",
+        )
+        val db = room()
+        try {
+            val apps = db.observedApps().observeAll().first()
+            assertEquals(listOf("a.one", "a.two"), apps.map { it.packageName })
+            assertEquals(listOf(20, 45), apps.map { it.thresholdMinutes })
+            assertEquals(listOf<Long?>(1L, null), apps.map { it.preferredIntentionId })
+            assertTrue(apps.all { it.observed })
+            // The new column works: deselecting keeps the row, selecting again restores it.
+            db.observedApps().setObserved("a.one", false)
+            assertEquals(listOf("a.two"), db.observedApps().observeAll().first().map { it.packageName })
+            assertEquals(20, db.observedApps().anyByPackage("a.one")!!.thresholdMinutes)
+        } finally {
+            db.close()
+        }
     }
 
     @Test

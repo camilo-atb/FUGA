@@ -295,11 +295,12 @@ class InvitationPublisherTest {
     }
 
     @Test
-    fun theLinkedTemplatePutsTheIntentionWithinTheFirst40CharactersAndTheRotationOneDoesNot() {
-        val linked = provider.compose(facts("Feed"), IntentionRef(1, "Read", true), SelectionSource.PREFERRED, Language.EN).body
-        assertTrue(linked.indexOf("Read") in 0..40)
-        // Finding (reported to the owner): the rotation Template places the Intention after about 65 characters.
-        val rotation = provider.compose(facts("Feed"), IntentionRef(1, "Read", true), SelectionSource.ROTATION, Language.EN).body
-        assertTrue(rotation.indexOf("Read") > 40)
+    fun theIntentionComesFirstInBothTemplatesAndShowsInTheFirst40CharactersInBothLanguages() {
+        // B2 decision (21 Nov 2026), closes the finding that the rotation Template placed the Intention after about 65 characters.
+        for (lang in Language.entries) for (source in SelectionSource.entries) {
+            val body = provider.compose(facts("Feed"), IntentionRef(1, "Read the book", true), source, lang).body
+            assertTrue(body.indexOf("Read the book") in 0..12)
+            assertTrue(body.indexOf("Read the book") + "Read the book".length <= 40)
+        }
     }
 }

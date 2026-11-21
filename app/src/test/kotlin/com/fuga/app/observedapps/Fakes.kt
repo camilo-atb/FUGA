@@ -45,11 +45,11 @@ class FakeObservedAppRepository(private val intentions: FakeIntentionRepository 
     val store = MutableStateFlow(ObservedAppState())
     var failWrites = false
     var failReads = false
-    val items: List<ObservedApp> get() = store.value.apps
+    val items: List<ObservedApp> get() = store.value.observed
 
     override val count: StateFlow<Int?> = MutableStateFlow<Int?>(null)
     override fun observeAll(): Flow<List<ObservedApp>> =
-        if (failReads) flow { throw IOException("simulated read failure") } else store.map { it.apps }
+        if (failReads) flow { throw IOException("simulated read failure") } else store.map { it.observed }
 
     override suspend fun select(packageName: String, displayName: String) = apply { book.select(store.value, packageName, displayName) }
     override suspend fun deselect(packageName: String) = apply { book.deselect(store.value, packageName) }

@@ -65,6 +65,73 @@ class RoomObservedAppRepositoryTest {
         assertTrue(stored().isEmpty())
     }
 
+    // --- B2-H2 (owner decision 20-21 Nov 2026): deselecting keeps the configuration ---
+
+    @Test
+    fun deselectKeepsTheRowAndItsConfigurationButTheAppIsNoLongerObserved() = runBlocking {
+        apps.select("a.one", "One")
+        apps.select("a.two", "Two")
+        val id = newIntention("Read")
+        apps.setThreshold("a.one", 45)
+        apps.setPreferredIntention("a.one", id)
+        assertEquals(ObservedAppWriteResult.Saved, apps.deselect("a.one"))
+        // Not observed: the monitor set, the list of selected apps and the count see only the other app.
+        assertEquals(listOf("a.two"), stored().map { it.packageName })
+        assertNull(db.observedApps().byPackage("a.one"))
+        // ...but the row is still there with everything the Person had set.
+        val row = db.observedApps().anyByPackage("a.one")!!
+        assertEquals(false, row.observed)
+        assertEquals(45, row.thresholdMinutes)
+        assertEquals(id, row.preferredIntentionId)
+        assertEquals("One", row.displayName)
+    }
+
+    @Test
+    fun selectingADeselectedAppRestoresItsThresholdIntentionAndName() = runBlocking {
+        apps.select("a.one", "One")
+        val id = newIntention("Read")
+        apps.setThreshold("a.one", 45)
+        apps.setPreferredIntention("a.one", id)
+        apps.deselect("a.one")
+        assertEquals(ObservedAppWriteResult.Saved, apps.select("a.one", "One renamed"))
+        val back = stored().single()
+        assertEquals(45, back.thresholdMinutes)
+        assertEquals(id, back.preferredIntentionId)
+        assertEquals("One", back.displayName)
+        assertEquals(true, back.observed)
+        assertEquals(1, db.observedApps().observeAll().first().size) // still one row for the package
+    }
+
+    @Test
+    fun aDeselectedAppRefusesConfigurationWritesAndTheCountIgnoresIt() = runBlocking {
+        apps.select("a.one", "One")
+        apps.select("a.two", "Two")
+        apps.deselect("a.one")
+        assertEquals(ObservedAppWriteResult.Rejected(ObservedAppRejection.AppNotSelected), apps.setThreshold("a.one", 30))
+        val id = newIntention("Read")
+        assertEquals(ObservedAppWriteResult.Rejected(ObservedAppRejection.AppNotSelected), apps.setPreferredIntention("a.one", id))
+        assertEquals(rules.defaultThresholdMinutes, db.observedApps().anyByPackage("a.one")!!.thresholdMinutes)
+        val deadline = System.currentTimeMillis() + 5_000
+        while (apps.count.value != 1 && System.currentTimeMillis() < deadline) Thread.sleep(20)
+        assertEquals(1, apps.count.value)
+        apps.deselect("a.two")
+        while (apps.count.value != 0 && System.currentTimeMillis() < deadline) Thread.sleep(20)
+        assertEquals(0, apps.count.value) // every app deselected: Home shows no observed app
+    }
+
+    @Test
+    fun archivingTheIntentionAlsoClearsItFromADeselectedApp() = runBlocking {
+        apps.select("a.one", "One")
+        val id = newIntention("Read")
+        apps.setPreferredIntention("a.one", id)
+        apps.setThreshold("a.one", 40)
+        apps.deselect("a.one")
+        assertEquals(IntentionWriteResult.Saved, intentions.archive(id))
+        val row = db.observedApps().anyByPackage("a.one")!!
+        assertNull(row.preferredIntentionId)
+        assertEquals(40, row.thresholdMinutes)
+    }
+
     @Test
     fun selectingTwiceKeepsOneRowAndTheChosenThreshold() = runBlocking {
         apps.select("a.one", "One")

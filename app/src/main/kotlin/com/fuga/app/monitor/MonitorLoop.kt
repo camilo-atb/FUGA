@@ -38,7 +38,8 @@ enum class LoopStop { PERMISSION_MISSING, NO_APPS }
  * One tick:
  * 1. no Usage_Permission -> nothing happens, no heartbeat ([TickOutcome.PERMISSION_MISSING]); no Observed_App -> same
  *    ([TickOutcome.NO_APPS], 1.5);
- * 2. read the Observed_App set; first run (no checkpoint) starts the cursor at now, with no history scan;
+ * 2. read the Observed_App set; first run (no checkpoint) or a Person start ([freshStart]) starts the cursor at now, with
+ *    no history scan and no old tracker state (B2-H1);
  * 3. drop the open Sessions of apps that are no longer observed;
  * 4. query from the cursor (inclusive) to now, map non-observed apps to the anonymous signal (in the source);
  * 5. stable-sort by timestamp, remove the boundary duplicates ([Cursor.dedupAtCursor]);
@@ -55,7 +56,10 @@ enum class LoopStop { PERMISSION_MISSING, NO_APPS }
  * Nothing here is logged. Raw events are never stored (only the cursor, digests and the tracker state).
  *
  * @param usagePermission true while the Usage_Permission is granted (read every tick).
- * @param observedApps snapshot of the selected Observed_App package names.
+ * @param observedApps snapshot of the OBSERVED app package names (deselected apps are not in it, B2-H2).
+ * @param freshStart true when this run was requested by the Person from a visible screen (B2-H1: no retroactive
+ *   Invitations). False when Android restarts the service (null intent): the persisted checkpoint resumes, which only
+ *   holds events and Sessions that came after the Person's last start.
  */
 class MonitorLoop(
     private val source: UsageEventsSource,
@@ -68,6 +72,7 @@ class MonitorLoop(
     private val scheduler: TickScheduler,
     private val evaluator: SessionEvaluator? = null,
     private val schedulerProvider: (() -> TickScheduler)? = null,
+    private val freshStart: Boolean = false,
 ) {
     private var loaded = false
     private var cursor: CursorState = CursorState(0)
@@ -156,9 +161,12 @@ class MonitorLoop(
     }
 
     private suspend fun load(now: Long) {
-        val saved = checkpoints.load()
+        // B2-H1: when the Person started (or re-enabled) detection, the cursor starts at now, taken from the injected clock,
+        // and the saved checkpoint is discarded. A Session that began before this instant is never evaluated; one that
+        // begins at or after it is processed normally. The first committed tick overwrites the old checkpoint.
+        val saved = if (freshStart) null else checkpoints.load()
         if (saved == null) {
-            cursor = CursorState(now) // first run: start at now, no history scan
+            cursor = CursorState(now) // first run or Person start: start at now, no history scan
             state = tracker.initialState()
         } else {
             cursor = saved.cursor

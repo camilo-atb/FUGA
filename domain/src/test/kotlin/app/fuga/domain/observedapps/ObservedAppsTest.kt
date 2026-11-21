@@ -54,6 +54,47 @@ class ObservedAppsTest {
         assertNull(book.clearPreferred(t.state, "a.b").state.find("a.b")!!.preferredIntentionId)
     }
 
+    // B2-H2: deselecting keeps the configuration; the app is just not observed.
+    @Test
+    fun deselectKeepsTheConfigurationAndReselectRestoresIt() {
+        var s = book.select(empty, "a.b", "A").state
+        s = book.setThreshold(s, "a.b", 40).state
+        s = book.setPreferred(s, "a.b", Intention(7, "x", true)).state
+        val off = book.deselect(s, "a.b").state
+        assertEquals(ObservedAppWriteResult.Saved, book.deselect(s, "a.b").result)
+        assertNull(off.find("a.b")) // not observed
+        assertEquals(0, off.count)
+        assertTrue(off.observed.isEmpty())
+        assertEquals(ObservedApp("a.b", "A", 40, 7L, observed = false), off.findStored("a.b")) // row and settings kept
+        val on = book.select(off, "a.b", "A renamed").state
+        assertEquals(ObservedApp("a.b", "A", 40, 7L, observed = true), on.find("a.b"))
+        assertEquals(1, on.count)
+        assertEquals(1, on.apps.size)
+    }
+
+    @Test
+    fun aDeselectedAppIsNotCountedAndRefusesConfigurationWrites() {
+        var s = book.select(empty, "a.b", "A").state
+        s = book.select(s, "c.d", "C").state
+        s = book.deselect(s, "a.b").state
+        assertEquals(1, s.count)
+        assertEquals(listOf("c.d"), s.observed.map { it.packageName })
+        val t = book.setThreshold(s, "a.b", 30)
+        assertEquals(ObservedAppWriteResult.Rejected(ObservedAppRejection.AppNotSelected), t.result)
+        assertEquals(s, t.state)
+        assertEquals(ObservedAppRejection.AppNotSelected, book.setPreferred(s, "a.b", Intention(1, "x", true)).let { (it.result as ObservedAppWriteResult.Rejected).reason })
+        // Deselecting an unknown app changes nothing.
+        assertEquals(s, book.deselect(s, "z.z").state)
+    }
+
+    @Test
+    fun clearingAnIntentionAlsoClearsItFromADeselectedApp() {
+        var s = book.select(empty, "a.b", "A").state
+        s = book.setPreferred(s, "a.b", Intention(7, "x", true)).state
+        s = book.deselect(s, "a.b").state
+        assertNull(book.clearAssociationsTo(s, 7).findStored("a.b")!!.preferredIntentionId)
+    }
+
     @Test
     fun toStringDoesNotRevealPackageOrLabel() {
         assertTrue("a.b" !in ObservedApp("a.b", "Label", 15).toString() && "Label" !in ObservedApp("a.b", "Label", 15).toString())

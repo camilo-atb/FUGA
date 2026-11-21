@@ -27,6 +27,16 @@ class MonitorRunState {
     fun markStartRequested() {
         startRequestedInThisProcess = true
     }
+
+    private val freshStart = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** B2-H1: the Person started detection from a visible screen, so the next loop begins at "now" with no old checkpoint. */
+    fun requestFreshStart() {
+        freshStart.set(true)
+    }
+
+    /** Returns true once per Person start and clears it. A system restart of the service (null intent) finds false. */
+    fun consumeFreshStart(): Boolean = freshStart.getAndSet(false)
 }
 
 /** Starts and stops the foreground service. [start] returns false when the system refuses. */
@@ -86,13 +96,17 @@ class DetectionController(
 
     fun start(): StartOutcome {
         permissions.refresh()
+        // B2-H1: a Person start of a service that is not running begins at "now". When the service already runs, its loop
+        // keeps going and nothing is reset.
+        val wasRunning = runState.isRunning()
+        if (!wasRunning) runState.requestFreshStart()
         val result = when {
             !permissions.state.value.usageAccess -> StartOutcome.PERMISSION_MISSING
             (observedAppCount() ?: 0) <= 0 -> StartOutcome.NO_APPS
             !starter.start() -> StartOutcome.REFUSED
             else -> StartOutcome.REQUESTED
         }
-        if (result == StartOutcome.REQUESTED) runState.markStartRequested()
+        if (result == StartOutcome.REQUESTED) runState.markStartRequested() else if (!wasRunning) runState.consumeFreshStart()
         last.value = result.takeIf { it != StartOutcome.REQUESTED }
         return result
     }

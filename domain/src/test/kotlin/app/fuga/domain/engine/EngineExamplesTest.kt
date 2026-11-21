@@ -52,7 +52,7 @@ class EngineExamplesTest {
     fun demoThresholdOf15SecondsGivesZeroMinutesAndTheZeroTemplate() {
         val d = Fixtures.engine().decide(input(duration = 15, threshold = 15)) as Decision.Invite
         assertEquals(0, d.facts.thresholdMinutes)
-        assertEquals("You have been in Feed for less than a minute. Would you like to go back to \"Read ten pages\"?", d.content.body)
+        assertEquals("Back to: Read ten pages - Would you like to pick it up? You have been in Feed for less than a minute.", d.content.body)
     }
 
     @Test
@@ -88,7 +88,7 @@ class EngineExamplesTest {
         val linked = Fixtures.engine().decide(input(preferred = 2)) as Decision.Invite
         assertEquals("linked_intention", linked.content.templateId)
         assertEquals(SelectionSource.PREFERRED, linked.content.selectionSource)
-        assertEquals("Your intention for this moment is \"Take a walk\". Would you like to pick it up again?", linked.content.body)
+        assertEquals("Back to: Take a walk - Would you like to pick it up again? It is your intention for this moment.", linked.content.body)
         val rotation = Fixtures.engine().decide(input(state = LimitsState(lastOfferedIntentionId = 1))) as Decision.Invite
         assertEquals("go_back_rotation", rotation.content.templateId)
         assertEquals(2, rotation.content.offeredIntentionId)
@@ -98,7 +98,7 @@ class EngineExamplesTest {
     @Test
     fun spanishTemplatesAreUsedForTheSelectedLanguage() {
         val d = Fixtures.engine().decide(input(language = Language.ES, duration = 1_000)) as Decision.Invite
-        assertEquals("Llevas 16 minutos en Feed. ¿Quieres volver a \"Read ten pages\"?", d.content.body)
+        assertEquals("Volver a: Read ten pages - ¿Quieres retomarlo? Llevas 16 minutos en Feed.", d.content.body)
     }
 
     @Test

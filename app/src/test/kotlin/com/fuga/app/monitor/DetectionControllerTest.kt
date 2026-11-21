@@ -41,6 +41,32 @@ class DetectionControllerTest {
         DetectionController(FakePermissions(usage), { apps }, starter, run)
 
     @Test
+    fun aPersonStartOfAStoppedServiceRequestsAFreshStartOnceAndASystemRestartDoesNot() {
+        val run = MonitorRunState()
+        val c = controller(usage = true, apps = 1, starter = FakeStarter(), run = run)
+        assertFalse(run.consumeFreshStart()) // nothing requested yet: a restart by Android resumes the checkpoint
+        assertEquals(StartOutcome.REQUESTED, c.start())
+        assertTrue(run.consumeFreshStart()) // the new loop begins at "now"
+        assertFalse(run.consumeFreshStart()) // consumed once
+    }
+
+    @Test
+    fun startingWhileTheServiceRunsOrWhenRefusedRequestsNoFreshStart() {
+        val running = MonitorRunState().also { it.setRunning(true) }
+        controller(usage = true, apps = 1, starter = FakeStarter(), run = running).start()
+        assertFalse(running.consumeFreshStart())
+        val noPermission = MonitorRunState()
+        controller(usage = false, apps = 1, starter = FakeStarter(), run = noPermission).start()
+        assertFalse(noPermission.consumeFreshStart())
+        val noApps = MonitorRunState()
+        controller(usage = true, apps = 0, starter = FakeStarter(), run = noApps).start()
+        assertFalse(noApps.consumeFreshStart())
+        val refused = MonitorRunState()
+        controller(usage = true, apps = 1, starter = FakeStarter(accepts = false), run = refused).start()
+        assertFalse(refused.consumeFreshStart())
+    }
+
+    @Test
     fun noPermissionNeverStartsTheService() {
         val starter = FakeStarter()
         val c = controller(usage = false, apps = 2, starter = starter)

@@ -8,14 +8,20 @@ import app.fuga.domain.validation.ThresholdValidator
  * An Observed_App (R1): an app the Person chose to observe, with the Person's Threshold in minutes and an optional
  * preferred Intention (D22). [displayName] is only a label cache. toString is redacted: package names and labels are
  * never logged.
+ *
+ * [observed] (B2-H2): false when the Person deselected the app. The row keeps its Threshold, preferred Intention and
+ * name so that selecting the app again restores them, but the app is NOT observed: nothing monitors it and it does
+ * not count as an Observed_App.
  */
 data class ObservedApp(
     val packageName: String,
     val displayName: String,
     val thresholdMinutes: Int,
     val preferredIntentionId: Long? = null,
+    val observed: Boolean = true,
 ) {
-    override fun toString(): String = "ObservedApp(threshold=$thresholdMinutes, preferred=${preferredIntentionId != null})"
+    override fun toString(): String =
+        "ObservedApp(threshold=$thresholdMinutes, preferred=${preferredIntentionId != null}, observed=$observed)"
 }
 
 /** Why an Observed_App write was refused. A refusal never changes the stored state (1.7, 1.8). */
@@ -68,10 +74,23 @@ class ObservedAppRules(private val config: ThresholdConfig = ThresholdConfig()) 
     }
 }
 
-/** Immutable set of Observed_Apps keyed by package name, in package-name order. */
+/**
+ * Immutable set of stored apps keyed by package name, in package-name order. [apps] holds every stored row, including
+ * the deselected ones that only keep their configuration (B2-H2). Everything that means "observed" ([observed], [find],
+ * [count]) sees the observed rows only.
+ */
 data class ObservedAppState(val apps: List<ObservedApp> = emptyList()) {
-    fun find(packageName: String): ObservedApp? = apps.firstOrNull { it.packageName == packageName }
-    val count: Int get() = apps.size
+    /** The observed apps only. */
+    val observed: List<ObservedApp> get() = apps.filter { it.observed }
+
+    /** The OBSERVED app with that package, or null if it is unknown or deselected. */
+    fun find(packageName: String): ObservedApp? = apps.firstOrNull { it.packageName == packageName && it.observed }
+
+    /** The stored row with that package, observed or not. */
+    fun findStored(packageName: String): ObservedApp? = apps.firstOrNull { it.packageName == packageName }
+
+    /** Number of observed apps (deselected rows do not count). */
+    val count: Int get() = apps.count { it.observed }
 }
 
 data class ObservedAppTransition(val state: ObservedAppState, val result: ObservedAppWriteResult)
@@ -81,14 +100,26 @@ data class ObservedAppTransition(val state: ObservedAppState, val result: Observ
  * of test fakes; not a data source of the app.
  */
 class ObservedAppBook(private val rules: ObservedAppRules = ObservedAppRules()) {
-    /** Selecting an already selected app changes nothing. A new one starts with the default Threshold, no Intention. */
-    fun select(s: ObservedAppState, packageName: String, displayName: String): ObservedAppTransition =
-        if (s.find(packageName) != null) saved(s)
-        else saved(ObservedAppState((s.apps + ObservedApp(packageName, displayName, rules.defaultThresholdMinutes)).sortedBy { it.packageName }))
+    /**
+     * Selecting an already observed app changes nothing. Selecting a deselected app observes it again with the
+     * Threshold, preferred Intention and name it kept (B2-H2). A new one starts with the default Threshold, no Intention.
+     */
+    fun select(s: ObservedAppState, packageName: String, displayName: String): ObservedAppTransition {
+        val stored = s.findStored(packageName)
+        return when {
+            stored == null ->
+                saved(ObservedAppState((s.apps + ObservedApp(packageName, displayName, rules.defaultThresholdMinutes)).sortedBy { it.packageName }))
+            stored.observed -> saved(s)
+            else -> saved(s.copy(apps = s.apps.map { if (it.packageName == packageName) it.copy(observed = true) else it }))
+        }
+    }
 
-    /** Deselecting removes the app with its Threshold and association. Deselecting an unselected app changes nothing. */
+    /**
+     * Deselecting stops observing the app and KEEPS its row, Threshold, preferred Intention and name (B2-H2); it never
+     * deletes preferences. Deselecting an app that is not stored changes nothing.
+     */
     fun deselect(s: ObservedAppState, packageName: String): ObservedAppTransition =
-        saved(ObservedAppState(s.apps.filterNot { it.packageName == packageName }))
+        saved(s.copy(apps = s.apps.map { if (it.packageName == packageName) it.copy(observed = false) else it }))
 
     fun setThreshold(s: ObservedAppState, packageName: String, minutes: Int): ObservedAppTransition {
         if (s.find(packageName) == null) return rejected(s, ObservedAppRejection.AppNotSelected)

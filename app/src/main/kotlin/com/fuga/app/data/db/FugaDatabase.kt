@@ -83,28 +83,42 @@ data class ObservedAppEntity(
     @ColumnInfo(name = "display_name") val displayName: String,
     @ColumnInfo(name = "threshold_minutes") val thresholdMinutes: Int,
     @ColumnInfo(name = "preferred_intention_id") val preferredIntentionId: Long?,
+    /** B2-H2: false = deselected. The row keeps the configuration; the app is not observed. Rows from before version 6 are observed. */
+    @ColumnInfo(name = "observed", defaultValue = "1") val observed: Boolean = true,
 ) {
-    fun toDomain() = ObservedApp(packageName, displayName, thresholdMinutes, preferredIntentionId)
+    fun toDomain() = ObservedApp(packageName, displayName, thresholdMinutes, preferredIntentionId, observed)
 
     // Package names and labels are never logged.
-    override fun toString(): String = "ObservedAppEntity(threshold=$thresholdMinutes)"
+    override fun toString(): String = "ObservedAppEntity(threshold=$thresholdMinutes, observed=$observed)"
 }
 
 @Dao
 interface ObservedAppDao {
-    @Query("SELECT * FROM observed_app ORDER BY package_name")
+    /** OBSERVED apps only (B2-H2): the monitor, the evaluation and the list of selected apps read this. */
+    @Query("SELECT * FROM observed_app WHERE observed = 1 ORDER BY package_name")
     fun observeAll(): Flow<List<ObservedAppEntity>>
 
-    @Query("SELECT COUNT(*) FROM observed_app")
+    /** Observed apps only: a deselected app that keeps its configuration does not count. */
+    @Query("SELECT COUNT(*) FROM observed_app WHERE observed = 1")
     fun observeCount(): Flow<Int>
 
-    @Query("SELECT * FROM observed_app WHERE package_name = :packageName")
+    /** The OBSERVED app with that package, or null if it is unknown or deselected. */
+    @Query("SELECT * FROM observed_app WHERE package_name = :packageName AND observed = 1")
     suspend fun byPackage(packageName: String): ObservedAppEntity?
 
-    /** Returns the new row id, or -1 if the app was already selected (nothing changes then). */
+    /** The stored row, observed or deselected. Used by select, which restores a deselected row. */
+    @Query("SELECT * FROM observed_app WHERE package_name = :packageName")
+    suspend fun anyByPackage(packageName: String): ObservedAppEntity?
+
+    /** Returns the new row id, or -1 if a row for the app exists (nothing changes then). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIfAbsent(entity: ObservedAppEntity): Long
 
+    /** Deselect (observed = 0) or select again (observed = 1). Never touches the Threshold, the Intention or the name. */
+    @Query("UPDATE observed_app SET observed = :observed WHERE package_name = :packageName")
+    suspend fun setObserved(packageName: String, observed: Boolean): Int
+
+    /** Removes the row. Not used by deselect (B2-H2); reserved for the uninstall path (1.9). */
     @Query("DELETE FROM observed_app WHERE package_name = :packageName")
     suspend fun delete(packageName: String): Int
 
@@ -339,7 +353,7 @@ interface LimitStateDao {
 /**
  * The app database (task 2.4 / 3.2). Version 2 adds the Observed_App table (Increment E); version 3 adds the Space
  * table (Increment F, F1); version 4 adds the single-row monitor checkpoint (B1); version 5 adds the Invitation record
- * and the single-row limit state (B2a). The schema is exported to `app/schemas`.
+ * and the single-row limit state (B2a); version 6 adds `observed_app.observed` (B2-H2, deselect keeps the configuration). The schema is exported to `app/schemas`.
  * There is no destructive fallback: a missing Migration fails loudly instead of erasing data (13.8).
  */
 @Database(
@@ -347,7 +361,7 @@ interface LimitStateDao {
         IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class, MonitorCheckpointEntity::class,
         InvitationRecordEntity::class, LimitStateEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class FugaDatabase : RoomDatabase() {
@@ -427,7 +441,17 @@ abstract class FugaDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        /**
+         * Version 5 to 6 (B2-H2): `observed_app.observed`. Every existing row is an observed app (DEFAULT 1), so nothing
+         * changes for the Person; a deselected app now keeps its row with `observed = 0`.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `observed_app` ADD COLUMN `observed` INTEGER NOT NULL DEFAULT 1")
+            }
+        }
+
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 
         fun build(context: Context, name: String = NAME): FugaDatabase =
             Room.databaseBuilder(context.applicationContext, FugaDatabase::class.java, name)

@@ -35,12 +35,19 @@ class RoomObservedAppRepository(
     override fun observeAll(): Flow<List<ObservedApp>> = dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun select(packageName: String, displayName: String): ObservedAppWriteResult = write {
-        dao.insertIfAbsent(ObservedAppEntity(packageName, displayName, rules.defaultThresholdMinutes, null))
+        val stored = dao.anyByPackage(packageName)
+        when {
+            stored == null ->
+                dao.insertIfAbsent(ObservedAppEntity(packageName, displayName, rules.defaultThresholdMinutes, null))
+            // B2-H2: a deselected app is observed again with the Threshold, Intention and name it kept.
+            !stored.observed -> dao.setObserved(packageName, true)
+        }
         ObservedAppWriteResult.Saved
     }
 
+    /** B2-H2: stops observing the app and keeps its row and configuration. Nothing is deleted. */
     override suspend fun deselect(packageName: String): ObservedAppWriteResult = write {
-        dao.delete(packageName)
+        dao.setObserved(packageName, false)
         ObservedAppWriteResult.Saved
     }
 

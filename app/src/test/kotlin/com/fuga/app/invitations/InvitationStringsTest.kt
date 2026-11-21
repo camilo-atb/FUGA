@@ -46,5 +46,19 @@ class InvitationStringsTest {
         assertEquals("View options", en.getValue("invitation_action_view"))
         assertEquals("Later", en.getValue("invitation_action_later"))
         assertEquals("Not now", en.getValue("invitation_action_not_now"))
+        val es = strings("values-es")
+        assertEquals("Ver opciones", es.getValue("invitation_action_view"))
+        assertEquals("Más tarde", es.getValue("invitation_action_later"))
+        assertEquals("Ahora no", es.getValue("invitation_action_not_now"))
+    }
+
+    // B2 decision (item 3): "Ahora" is never an action label; it only appears in "Ahora no", never next to it as an action.
+    @Test
+    fun noActionLabelIsTheBareWordAhora() {
+        for (dir in listOf("values", "values-es")) {
+            val labels = strings(dir).filterKeys { it.startsWith("invitation_action_") }.values
+            assertTrue(labels.none { it.trim().equals("Ahora", ignoreCase = true) || it.trim().equals("Now", ignoreCase = true) }, "$dir: $labels")
+            assertEquals(labels.size, labels.toSet().size, "two actions share a label in $dir")
+        }
     }
 }

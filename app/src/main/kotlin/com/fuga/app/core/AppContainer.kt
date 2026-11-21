@@ -182,6 +182,8 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
         evaluator = { session -> invitationCoordinator.evaluate(session) },
         // 1 s in Demo_Mode, 10 s otherwise; read on every iteration.
         schedulerProvider = { if (demoModeHolder.enabled.value) schedulerDemo else schedulerNormal },
+        // B2-H1: true when the Person started detection (no retroactive Invitations); false when Android restarts the service.
+        freshStart = monitorRunState.consumeFreshStart(),
     )
 
     // Intentions are persisted in Room (Increment D). Archive and delete clear the Observed_App preferred Intention

@@ -10,16 +10,19 @@ import kotlinx.coroutines.flow.StateFlow
  * refused or failed write keeps the previous state (1.3, 1.7, 1.8).
  */
 interface ObservedAppRepository {
-    /** Number of selected apps (Home, 1.5). Null until the first read from storage completes or if it fails. */
+    /** Number of OBSERVED apps (Home, 1.5); deselected apps that keep their configuration do not count. Null until the first read completes or if it fails. */
     val count: StateFlow<Int?>
 
-    /** Selected apps in package-name order. The Flow throws if storage cannot be read. */
+    /** OBSERVED apps in package-name order (deselected ones are not returned). The Flow throws if storage cannot be read. */
     fun observeAll(): Flow<List<ObservedApp>>
 
-    /** Selects an app with the default Threshold and no preferred Intention. Selecting a selected app changes nothing. */
+    /**
+     * Selects an app. A new app gets the default Threshold and no preferred Intention; an app that was deselected is
+     * observed again with the Threshold, Intention and name it kept (B2-H2). Selecting an observed app changes nothing.
+     */
     suspend fun select(packageName: String, displayName: String): ObservedAppWriteResult
 
-    /** Removes the app from the selection with its Threshold and association. */
+    /** Stops observing the app. Its Threshold, preferred Intention and name are kept for a later selection (B2-H2). */
     suspend fun deselect(packageName: String): ObservedAppWriteResult
 
     suspend fun setThreshold(packageName: String, minutes: Int): ObservedAppWriteResult
