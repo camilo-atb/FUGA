@@ -52,6 +52,16 @@ object DomainDefaults {
     const val BODY_MAX_CODE_POINTS: Int = 160
     const val APP_NAME_MAX_CODE_POINTS: Int = 40
     const val ARRIVAL_LINK_WINDOW_MINUTES: Int = 60
+
+    /** How long the neutral "visit noted" message stays (9.4 "2 s", PoC-8 probe median 75 ms). Injected from AppContainer. */
+    const val ARRIVAL_MESSAGE_MS: Long = 2_000
+
+    /**
+     * Two reads of the same Space closer than this are one touch (a repeated delivery of the same intent, onCreate plus
+     * onNewIntent, a tag held in the field). PROVISIONAL: chosen by the agent, not measured, not owner-approved yet.
+     * Injected from AppContainer; never read inside the domain classes.
+     */
+    const val ARRIVAL_DEBOUNCE_MS: Long = 5_000
 }
 
 /**

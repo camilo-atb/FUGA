@@ -80,9 +80,53 @@ class MigrationTest {
         .build()
 
     @Test
-    fun exportedSchemasForVersions1To6ExistAndMigrationsCoverThem() {
-        for (v in 1..6) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
-        assertEquals(listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6), FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion })
+    fun exportedSchemasForVersions1To7ExistAndMigrationsCoverThem() {
+        for (v in 1..7) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
+        assertEquals(
+            listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 7),
+            FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion },
+        )
+    }
+
+    @Test
+    fun migrating6To7KeepsEveryRowAndAddsAnEmptyArrivalTableThatSurvivesASpaceDeletion() = runBlocking {
+        val hash = ByteArray(32) { 9 }.joinToString("") { "%02X".format(it) }
+        createVersion(
+            6,
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id, observed) VALUES ('a.one', 'One', 20, 1, 0)",
+            "INSERT INTO space (id, name, token_hash, intention_id) VALUES (1, 'Desk', X'$hash', 1)",
+            "INSERT INTO invitation_record (id, session_key, decided_at_ms, local_day, package_name, session_duration_seconds, " +
+                "session_started_at_ms, offered_intention_id, chosen_intention_id, response, demo, published_at_ms, responded_at_ms, notification_id) " +
+                "VALUES (1, 'k', 1000, '2026-06-01', 'a.one', 900, 100, 1, 1, 'accepted', 0, 1100, 1200, 7)",
+            "INSERT INTO limit_state (id, daily_count, daily_date_key, consecutive_rejections, rejections_date_key, paused_until_ms, last_offered_intention_id) " +
+                "VALUES (1, 2, '2026-06-01', 1, '2026-06-01', 5, 1)",
+        )
+        val db = room()
+        try {
+            // Everything from version 6 is kept.
+            assertEquals(listOf("Read a chapter"), db.intentions().observeAll().first().map { it.text })
+            assertEquals(20, db.observedApps().anyByPackage("a.one")!!.thresholdMinutes)
+            assertEquals(listOf("Desk"), db.spaces().observeAll().first().map { it.name })
+            assertEquals("accepted", db.invitations().byId(1)!!.response)
+            assertEquals(2, db.limitState().load()!!.dailyCount)
+            // The new table starts empty and works.
+            assertEquals(0, db.arrivals().count())
+            val id = db.arrivals().insert(ArrivalEntity(spaceId = 1, arrivedAtMs = 5_000, invitationId = 1, demo = false))
+            assertEquals(1L, db.arrivals().byId(id)!!.spaceId)
+            // One Arrival per Invitation (unique link); independent Arrivals can be many.
+            assertTrue(runCatching { db.arrivals().insert(ArrivalEntity(spaceId = 1, arrivedAtMs = 6_000, invitationId = 1, demo = false)) }.isFailure)
+            db.arrivals().insert(ArrivalEntity(spaceId = 1, arrivedAtMs = 7_000, invitationId = null, demo = true))
+            db.arrivals().insert(ArrivalEntity(spaceId = null, arrivedAtMs = 8_000, invitationId = null, demo = false))
+            // A6: deleting the Space keeps the Arrivals and their time; the reference becomes null.
+            db.spaces().delete(1)
+            val rows = db.arrivals().observeAll().first().sortedBy { it.arrivedAtMs }
+            assertEquals(listOf(5_000L, 7_000L, 8_000L), rows.map { it.arrivedAtMs })
+            assertTrue(rows.all { it.spaceId == null })
+            assertEquals(1L, rows[0].invitationId)
+        } finally {
+            db.close()
+        }
     }
 
     @Test

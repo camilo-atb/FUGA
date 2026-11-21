@@ -140,8 +140,13 @@ data class SpacesUiState(
     val noticeSpaceId: Long? = null,
     /** The register action was pressed with the maximum of Spaces reached. Nothing was opened or written. */
     val limitMessage: SpaceMessage? = null,
-    /** What the last tag read outside a registration was (F3). No Arrival, no write. */
+    /** What the last tag read outside a registration was (F3), when no Arrival was recorded. No write to the tag. */
     val readResult: SpaceMessage? = null,
+    /**
+     * The neutral confirmation of a Recognized read: the visit to the Space was noted (9.4). Shown for a short time in a
+     * polite live region, never a notification, never blocking. It says nothing about any activity (9.17).
+     */
+    val arrivalNotice: SpaceMessage? = null,
     val nfc: NfcAvailability = NfcAvailability.NoHardware,
     /** The system NFC settings could not be opened (9.9). */
     val settingsNotOpened: Boolean = false,
@@ -168,8 +173,11 @@ class SpacesController(
     private val scope: CoroutineScope,
     private val registration: SpaceRegistration,
     private val tagIo: TagIo,
+    private val arrivals: ArrivalRecorder,
     val rules: SpaceRules = SpaceRules(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** How long the "visit noted" message stays (9.4: about 2 s). Injected; the default comes from the domain defaults. */
+    private val arrivalNoticeMs: Long = DomainDefaults.ARRIVAL_MESSAGE_MS,
 ) {
     private val ui = MutableStateFlow(SpacesUiState(nfc = nfc.availability.value))
     val state: StateFlow<SpacesUiState> = ui
@@ -178,6 +186,7 @@ class SpacesController(
     private var timer: Job? = null
     private var screenVisible = false
     private var launchRead: Job? = null
+    private var noticeJob: Job? = null
 
     /** Compositions of the Spaces screen alive now. Two exist for a moment when a second Activity instance is created. */
     private var screensShown = 0
@@ -254,6 +263,7 @@ class SpacesController(
         screenVisible = false
         registration.cancel()
         registration.dismiss()
+        if (!activityGoingAway) noticeJob?.cancel()
         ui.update {
             it.copy(
                 form = null,
@@ -262,6 +272,7 @@ class SpacesController(
                 noticeSpaceId = null,
                 limitMessage = null,
                 readResult = if (activityGoingAway) it.readResult else null,
+                arrivalNotice = if (activityGoingAway) it.arrivalNotice else null,
             )
         }
         publish()
@@ -375,22 +386,30 @@ class SpacesController(
         ui.update { it.copy(notice = null) }
     }
 
-    // ------------------------------------------------------------------ reading outside a registration (F3). No Arrival.
+    // ------------------------------------------------------------------ reading outside a registration (F3, B3: Arrival)
 
     fun dismissReadResult() {
         ui.update { it.copy(readResult = null) }
     }
 
+    /** Closes the "visit noted" message before its time is up. */
+    fun dismissArrivalNotice() {
+        noticeJob?.cancel()
+        ui.update { it.copy(arrivalNotice = null) }
+    }
+
     /**
      * A tag opened FUGA (NDEF_DISCOVERED). [message] is the bytes of its NDEF message, or null if none came. Classifies
-     * with the same function as a tag read on this screen and shows the result. Writes nothing.
+     * with the same function as a tag read on this screen and shows the result. Writes nothing to the tag. A Recognized
+     * tag records an Arrival unless [recordArrival] is false (the onboarding is on screen: no Arrival before it is done).
      */
-    fun onLaunchMessage(message: ByteArray?) {
-        // Only the latest tag counts: an earlier classification still running is dropped.
+    fun onLaunchMessage(message: ByteArray?, recordArrival: Boolean = true) {
+        // Only the latest tag counts: an earlier classification still running is dropped. A write already admitted by the
+        // recorder is not cancelled (see ArrivalRecorder).
         launchRead?.cancel()
         launchRead = scope.launch {
             val read = tagReads.classify(message, FreshRead.Message(message))
-            showRead(read)
+            showRead(read, recordArrival)
         }
     }
 
@@ -410,12 +429,22 @@ class SpacesController(
         }
     }
 
-    private suspend fun showRead(read: TagRead) {
-        val message = try {
+    private suspend fun showRead(read: TagRead, recordArrival: Boolean = true) {
+        val message: SpaceMessage? = try {
             val stored = spaces.observeAll().first()
             when (val outcome = readOutcomes.classify(read, stored)) {
-                is ReadOutcome.Recognized ->
-                    SpaceMessage(R.string.spaces_read_recognized, listOf(stored.firstOrNull { it.id == outcome.spaceId }?.name.orEmpty()))
+                is ReadOutcome.Recognized -> when {
+                    !recordArrival -> SpaceMessage(R.string.spaces_read_setup_open)
+                    else -> when (arrivals.record(outcome.spaceId)) {
+                        // A repeated touch is the same visit: it was already noted, so the same message is shown again.
+                        ArrivalResult.Recorded, ArrivalResult.RepeatedTouch -> {
+                            showArrivalNotice(stored.firstOrNull { it.id == outcome.spaceId }?.name.orEmpty())
+                            null
+                        }
+                        ArrivalResult.SpaceMissing -> SpaceMessage(R.string.spaces_read_unregistered)
+                        ArrivalResult.NotSaved -> SpaceMessage(R.string.spaces_arrival_not_saved)
+                    }
+                }
                 ReadOutcome.Unregistered -> SpaceMessage(R.string.spaces_read_unregistered)
                 ReadOutcome.InvalidFormat -> SpaceMessage(R.string.spaces_read_invalid)
                 ReadOutcome.IncompleteRead -> SpaceMessage(R.string.spaces_read_incomplete)
@@ -426,7 +455,20 @@ class SpacesController(
             // Unknown is not "unregistered": say that the tag could not be checked.
             SpaceMessage(R.string.spaces_read_unchecked)
         }
-        ui.update { it.copy(readResult = message) }
+        if (message != null) {
+            noticeJob?.cancel()
+            ui.update { it.copy(readResult = message, arrivalNotice = null) }
+        }
+    }
+
+    /** Shows the confirmation and removes it after [arrivalNoticeMs]. A newer one replaces it and restarts the time. */
+    private fun showArrivalNotice(spaceName: String) {
+        noticeJob?.cancel()
+        ui.update { it.copy(arrivalNotice = SpaceMessage(R.string.spaces_arrival_noted, listOf(spaceName)), readResult = null) }
+        noticeJob = scope.launch {
+            delay(arrivalNoticeMs)
+            ui.update { it.copy(arrivalNotice = null) }
+        }
     }
 
     fun onNameChange(text: String) {

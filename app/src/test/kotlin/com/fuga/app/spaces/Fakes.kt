@@ -2,6 +2,7 @@ package com.fuga.app.spaces
 
 import android.content.Context
 import app.fuga.domain.model.Clock
+import app.fuga.domain.nfc.ArrivalDebounce
 import app.fuga.domain.nfc.FreshRead
 import app.fuga.domain.nfc.NfcTokenCodec
 import app.fuga.domain.nfc.RandomBytes
@@ -15,6 +16,9 @@ import app.fuga.domain.spaces.SpaceBook
 import app.fuga.domain.spaces.SpaceState
 import app.fuga.domain.spaces.SpaceTransition
 import app.fuga.domain.spaces.SpaceWriteResult
+import com.fuga.app.data.repo.ArrivalCommit
+import com.fuga.app.data.repo.ArrivalRecord
+import com.fuga.app.data.repo.ArrivalRepository
 import com.fuga.app.data.repo.SpaceRepository
 import com.fuga.app.intentions.FakeIntentionRepository
 import com.fuga.app.platform.nfc.NfcAvailability
@@ -135,8 +139,8 @@ class FakeTagIo : TagIo {
 }
 
 /** Monotonic clock set by the test. */
-class FakeClock(var elapsed: Long = 1_000) : Clock {
-    override fun nowWallMs(): Long = 0
+class FakeClock(var elapsed: Long = 1_000, var wall: Long = 0) : Clock {
+    override fun nowWallMs(): Long = wall
     override fun elapsedRealtimeMs(): Long = elapsed
     override fun zone(): ZoneId = ZoneId.of("UTC")
 }
@@ -149,6 +153,27 @@ class CountingBytes : RandomBytes {
     override fun next(count: Int): ByteArray = ByteArray(count) { (issued + 1 + it).toByte() }.also { issued++ }
 }
 
+/** Test-only Arrival store: remembers what was asked to be recorded; never a token or a hash. */
+class FakeArrivalRepository : ArrivalRepository {
+    /** (spaceId, atMs, demo) in call order. */
+    val recorded = mutableListOf<Triple<Long, Long, Boolean>>()
+    var failWrites = false
+    var spaceMissing = false
+    private val all = MutableStateFlow<List<ArrivalRecord>>(emptyList())
+
+    override suspend fun record(spaceId: Long, atMs: Long, demo: Boolean): ArrivalCommit {
+        if (failWrites) throw IOException("simulated write failure")
+        if (spaceMissing) return ArrivalCommit.SpaceMissing
+        recorded += Triple(spaceId, atMs, demo)
+        val id = recorded.size.toLong()
+        all.value = listOf(ArrivalRecord(id, spaceId, atMs, null, demo)) + all.value
+        return ArrivalCommit.Recorded(id, null)
+    }
+
+    override fun observeAll(): Flow<List<ArrivalRecord>> = all
+    override suspend fun count(): Int = recorded.size
+}
+
 /** A controller wired with test doubles; the dispatchers are the caller's scope. */
 fun newSpacesController(
     spaces: FakeSpaceRepository,
@@ -158,10 +183,18 @@ fun newSpacesController(
     tagIo: FakeTagIo = FakeTagIo(),
     clock: FakeClock = FakeClock(),
     bytes: CountingBytes = CountingBytes(),
+    arrivalRepository: FakeArrivalRepository = FakeArrivalRepository(),
+    demo: () -> Boolean = { false },
+    arrivalNoticeMs: Long = 60_000,
+    debounceMs: Long = 5_000,
 ): SpacesController {
     val rules = SpaceRules()
     val registration = SpaceRegistration(clock, Duration.ofSeconds(30), NfcTokenCodec(bytes), rules)
-    return SpacesController(spaces, intentions, nfc, scope, registration, tagIo, rules, io = Dispatchers.Unconfined)
+    val recorder = ArrivalRecorder(arrivalRepository, clock, demo, ArrivalDebounce(debounceMs))
+    return SpacesController(
+        spaces, intentions, nfc, scope, registration, tagIo, recorder, rules,
+        io = Dispatchers.Unconfined, arrivalNoticeMs = arrivalNoticeMs,
+    )
 }
 
 /** A 32-byte hash filled with [seed], for tests (never a real token hash). */

@@ -27,7 +27,8 @@ class SpacesEditingControllerTest {
     private val nfc = FakeNfcSpaceManager(NfcAvailability.Available)
     private val tagIo = FakeTagIo()
     private val codec = NfcTokenCodec()
-    private val controller = newSpacesController(spaces, intentions, nfc, scope, tagIo)
+    private val arrivalRepo = FakeArrivalRepository()
+    private val controller = newSpacesController(spaces, intentions, nfc, scope, tagIo, arrivalRepository = arrivalRepo)
     private val ui get() = controller.state.value
 
     @After
@@ -221,8 +222,11 @@ class SpacesEditingControllerTest {
         open()
         val before = spaces.items
         readWith(ExistingTag.Fuga(knownValue.copyOf()))
-        assertEquals(R.string.spaces_read_recognized, ui.readResult!!.resId)
-        assertEquals(listOf<Any>("Desk"), ui.readResult!!.args)
+        // A Recognized read is not a read result card: it records an Arrival and shows the short confirmation.
+        assertNull(ui.readResult)
+        assertEquals(R.string.spaces_arrival_noted, ui.arrivalNotice!!.resId)
+        assertEquals(listOf<Any>("Desk"), ui.arrivalNotice!!.args)
+        assertEquals(1, arrivalRepo.recorded.size)
         assertEquals(before, spaces.items)
         assertTrue(tagIo.attempts.isEmpty())
     }
@@ -348,9 +352,12 @@ class SpacesEditingControllerTest {
         registerKnown()
         open()
         controller.onLaunchMessage(codec.buildRecord(knownValue))
-        assertEquals(R.string.spaces_read_recognized, ui.readResult!!.resId)
+        assertEquals(R.string.spaces_arrival_noted, ui.arrivalNotice!!.resId)
         controller.onLaunchMessage(codec.buildRecord(ByteArray(16) { 7 }))
         assertEquals(R.string.spaces_read_unregistered, ui.readResult!!.resId)
+        // Another kind of result replaces the confirmation, and records no Arrival.
+        assertNull(ui.arrivalNotice)
+        assertEquals(1, arrivalRepo.recorded.size)
         controller.onLaunchMessage(byteArrayOf(0xD1.toByte(), 0x01, 0x03, 0x54, 0x02, 0x65, 0x6E))
         assertEquals(R.string.spaces_read_invalid, ui.readResult!!.resId)
         controller.onLaunchMessage(null)

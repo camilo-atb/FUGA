@@ -61,7 +61,8 @@ class TagLaunchTest {
     private fun waitForResult() {
         repeat(100) {
             shadowOf(Looper.getMainLooper()).idle()
-            if (container.spacesController.state.value.readResult != null) return
+            val s = container.spacesController.state.value
+            if (s.readResult != null || s.arrivalNotice != null) return
             Thread.sleep(50)
         }
     }
@@ -76,8 +77,9 @@ class TagLaunchTest {
     fun aStoredSpaceTagOpensTheSpacesScreenWithTheRecognizedResult() {
         Robolectric.buildActivity(MainActivity::class.java, tagIntent(codec.buildRecord(value))).setup()
         waitForResult()
-        assertEquals(R.string.spaces_read_recognized, container.spacesController.state.value.readResult!!.resId)
-        assertSpacesScreenShows("This tag is your Space: Desk.")
+        assertEquals(R.string.spaces_arrival_noted, container.spacesController.state.value.arrivalNotice!!.resId)
+        assertEquals(1, runBlocking { container.arrivals.count() })
+        assertSpacesScreenShows("Visit noted: Desk. Only that you were near is recorded.")
         assertTrue(runBlocking { container.spaces.findByHash(codec.hash(value)) } != null)
     }
 
@@ -95,8 +97,9 @@ class TagLaunchTest {
         assertNull(container.spacesController.state.value.readResult)
         controller.newIntent(tagIntent(codec.buildRecord(value)))
         waitForResult()
-        assertEquals(R.string.spaces_read_recognized, container.spacesController.state.value.readResult!!.resId)
-        assertSpacesScreenShows("This tag is your Space: Desk.")
+        assertEquals(R.string.spaces_arrival_noted, container.spacesController.state.value.arrivalNotice!!.resId)
+        assertEquals(1, runBlocking { container.arrivals.count() })
+        assertSpacesScreenShows("Visit noted: Desk. Only that you were near is recorded.")
         // A second instance is never needed: the same Activity is still the one in front.
         assertTrue(!controller.get().isDestroyed)
     }
@@ -106,13 +109,41 @@ class TagLaunchTest {
         val controller = Robolectric.buildActivity(MainActivity::class.java, tagIntent(codec.buildRecord(value))).setup()
         waitForResult()
         assertEquals(null, controller.get().intent.action.takeIf { it == NfcAdapter.ACTION_NDEF_DISCOVERED })
-        container.spacesController.dismissReadResult()
+        container.spacesController.dismissArrivalNotice()
         controller.recreate()
         repeat(10) {
             shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(20)
         }
+        // A recreation (a screen rotation) replays nothing: still one Arrival and no new message.
         assertNull(container.spacesController.state.value.readResult)
+        assertNull(container.spacesController.state.value.arrivalNotice)
+        assertEquals(1, runBlocking { container.arrivals.count() })
+    }
+
+    @Test
+    fun theSameTagIntentDeliveredTwiceIsOneArrival() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java, tagIntent(codec.buildRecord(value))).setup()
+        waitForResult()
+        // The same touch reaching the Activity again (onNewIntent with an identical intent) is not a second visit.
+        controller.newIntent(tagIntent(codec.buildRecord(value)))
+        controller.newIntent(tagIntent(codec.buildRecord(value)))
+        settle()
+        assertEquals(1, runBlocking { container.arrivals.count() })
+        assertEquals(R.string.spaces_arrival_noted, container.spacesController.state.value.arrivalNotice!!.resId)
+    }
+
+    @Test
+    fun anIntentRestoredFromTheRecentsListIsNotANewTouch() {
+        val replay = tagIntent(codec.buildRecord(value)).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        assertTrue(isReplayedFromHistory(replay))
+        Robolectric.buildActivity(MainActivity::class.java, replay).setup()
+        settle()
+        assertEquals(0, runBlocking { container.arrivals.count() })
+        assertNull(container.spacesController.state.value.arrivalNotice)
+        assertNull(container.spacesController.state.value.readResult)
+        assertTrue(!isReplayedFromHistory(tagIntent(codec.buildRecord(value))))
+        assertTrue(!isReplayedFromHistory(null))
     }
 
     @Test
@@ -141,7 +172,7 @@ class TagLaunchTest {
         rule.onNodeWithText(context.getString(R.string.spaces_list_heading)).assertDoesNotExist()
         controller.newIntent(tagIntent(codec.buildRecord(value)))
         waitForResult()
-        assertSpacesScreenShows("This tag is your Space: Desk.")
+        assertSpacesScreenShows("Visit noted: Desk. Only that you were near is recorded.")
         assertTrue(!controller.get().isDestroyed)
     }
 
@@ -156,8 +187,9 @@ class TagLaunchTest {
         old.stop().destroy()
         waitForResult()
         settle()
-        assertEquals(R.string.spaces_read_recognized, container.spacesController.state.value.readResult!!.resId)
-        assertSpacesScreenShows("This tag is your Space: Desk.")
+        assertEquals(R.string.spaces_arrival_noted, container.spacesController.state.value.arrivalNotice!!.resId)
+        assertEquals(1, runBlocking { container.arrivals.count() })
+        assertSpacesScreenShows("Visit noted: Desk. Only that you were near is recorded.")
         assertTrue(!fresh.get().isDestroyed)
     }
 
@@ -185,10 +217,14 @@ class TagLaunchTest {
         // The onboarding is not interrupted and nothing navigates.
         assertTrue(container.onboarding.visible.value)
         assertNull(container.navigationRequest.value)
-        assertEquals(R.string.spaces_read_recognized, container.spacesController.state.value.readResult!!.resId)
+        // No Arrival before the onboarding is done: the Person is told to touch the tag again.
+        assertEquals(R.string.spaces_read_setup_open, container.spacesController.state.value.readResult!!.resId)
+        assertNull(container.spacesController.state.value.arrivalNotice)
+        assertEquals(0, runBlocking { container.arrivals.count() })
         container.onboarding.leave()
         settle()
-        assertSpacesScreenShows("This tag is your Space: Desk.")
+        assertSpacesScreenShows(context.getString(R.string.spaces_read_setup_open))
+        assertEquals(0, runBlocking { container.arrivals.count() })
         assertEquals(1, runBlocking { container.spaces.observeAll().first() }.size)
     }
 
@@ -201,7 +237,8 @@ class TagLaunchTest {
         waitForResult()
         settle()
         assertNull(container.navigationRequest.value)
-        assertEquals(R.string.spaces_read_recognized, container.spacesController.state.value.readResult!!.resId)
+        assertEquals(R.string.spaces_read_setup_open, container.spacesController.state.value.readResult!!.resId)
+        assertEquals(0, runBlocking { container.arrivals.count() })
         container.onboarding.leave()
         settle()
         assertEquals(Destination.Spaces, container.navigationRequest.value)

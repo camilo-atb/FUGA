@@ -87,13 +87,17 @@ data class LinkCandidate(
     val chosenIntentionId: Long?,
     val acceptedAtMs: Long,
     val alreadyHasArrival: Boolean,
+    /** The Invitation was a Demo_Mode one. */
+    val demo: Boolean = false,
 )
 
 /**
  * Pure Arrival link rule (DD3, closed): an Arrival links to an accepted Invitation whose chosen Intention is the one
- * linked to that Space, accepted at most [windowMinutes] before the Arrival; the most recent qualifying one wins; an
- * Invitation that already has an Arrival is not linked again. The window is a parameter (default 60).
- * An Arrival proves proximity to the Space only (9.17).
+ * linked to that Space, accepted at most [windowMinutes] before the Arrival (both ends inclusive); the most recent
+ * qualifying one wins; an Invitation that already has an Arrival is not linked again (the later Arrival stays
+ * independent). A Demo Invitation links only to a Demo Arrival and a normal one only to a normal Arrival (the spec is
+ * silent; the owner reviews this). An acceptance later than the Arrival (the wall clock went backwards) never links.
+ * The window is a parameter (default 60). An Arrival proves proximity to the Space only (9.17).
  */
 class ArrivalLinker(val windowMinutes: Int = DomainDefaults.ARRIVAL_LINK_WINDOW_MINUTES) {
     init {
@@ -101,13 +105,47 @@ class ArrivalLinker(val windowMinutes: Int = DomainDefaults.ARRIVAL_LINK_WINDOW_
     }
 
     /** Id of the Invitation to link, or null (the Arrival is then saved independently). */
-    fun link(arrivalAtMs: Long, spaceIntentionId: Long?, candidates: List<LinkCandidate>): Long? {
+    fun link(
+        arrivalAtMs: Long,
+        spaceIntentionId: Long?,
+        candidates: List<LinkCandidate>,
+        arrivalDemo: Boolean = false,
+    ): Long? {
         if (spaceIntentionId == null) return null
         val windowMs = windowMinutes * 60_000L
         return candidates
-            .filter { !it.alreadyHasArrival && it.chosenIntentionId == spaceIntentionId }
+            .filter { !it.alreadyHasArrival && it.chosenIntentionId == spaceIntentionId && it.demo == arrivalDemo }
             .filter { arrivalAtMs - it.acceptedAtMs in 0..windowMs }
             .maxWithOrNull(compareBy<LinkCandidate>({ it.acceptedAtMs }, { it.invitationId }))
             ?.invitationId
+    }
+}
+
+/**
+ * One touch is one Arrival. Two reads of the same Space less than [windowMs] apart (monotonic time) are the same touch:
+ * the second is not recorded. Covers a repeated delivery of the same intent, onCreate plus onNewIntent and a tag held
+ * in the field. Pure and thread-safe; the caller passes the monotonic time. Different Spaces never suppress each other.
+ */
+class ArrivalDebounce(val windowMs: Long = DomainDefaults.ARRIVAL_DEBOUNCE_MS) {
+    init {
+        require(windowMs >= 0) { "windowMs must not be negative" }
+    }
+
+    private val last = HashMap<Long, Long>()
+
+    /** True when this read is a new touch (and remembers it); false when it repeats the last one. */
+    @Synchronized
+    fun admit(spaceId: Long, nowMs: Long): Boolean {
+        val before = last[spaceId]
+        // A time that went backwards is treated as a new touch: recording twice is better than losing a visit.
+        if (before != null && nowMs - before in 0 until windowMs) return false
+        last[spaceId] = nowMs
+        return true
+    }
+
+    /** Forgets the last touch of [spaceId] (the write failed, so the next touch must be recorded). */
+    @Synchronized
+    fun release(spaceId: Long) {
+        last.remove(spaceId)
     }
 }

@@ -12,6 +12,13 @@ import android.os.Parcelable
 fun isTagLaunch(intent: Intent?): Boolean = intent?.action == NfcAdapter.ACTION_NDEF_DISCOVERED
 
 /**
+ * True when the system re-delivers an old launch intent: the task was brought back from the recents list
+ * (FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY). That is not a new touch, so it never records an Arrival (B3: one Arrival per touch).
+ */
+fun isReplayedFromHistory(intent: Intent?): Boolean =
+    intent != null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+
+/**
  * The bytes of the first NDEF message of a launch intent, or null when none came (the caller then classifies it as an
  * incomplete read). EXTRA_NDEF_MESSAGES first; the message the system cached on EXTRA_TAG as a fallback. The bytes are
  * handed to the pure classification and never logged or stored.

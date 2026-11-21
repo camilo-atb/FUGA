@@ -57,8 +57,8 @@ import com.fuga.app.platform.nfc.NfcAvailability
 
 /**
  * Spaces screen (R9, tasks 3.6 and 9.4, Increments F1 and F2): what NFC can do on this phone, registering a Space with
- * a tag (form, wait, outcome), how to hold a tag, what a Space does and does not mean, and the stored Spaces. Reading a
- * tag for an Arrival comes later. The NFC state is text, never color alone (14.7). The whole screen scrolls (200 % font).
+ * a tag (form, wait, outcome), how to hold a tag, what a Space does and does not mean, and the stored Spaces. A read of a
+ * registered tag shows a short "visit noted" message (B3). The NFC state is text, never color alone (14.7). The whole screen scrolls (200 % font).
  */
 @Composable
 fun SpacesScreen(controller: SpacesController) {
@@ -84,6 +84,7 @@ fun SpacesScreen(controller: SpacesController) {
             Text(stringResource(R.string.spaces_settings_not_opened), style = MaterialTheme.typography.bodyMedium)
         }
         state.readResult?.let { ReadResultCard(it, controller::dismissReadResult) }
+        state.arrivalNotice?.let { ArrivalNotice(it) }
         RegistrationSection(state, controller)
         SpacesList(state, controller)
         SectionHeading(stringResource(R.string.spaces_help_heading))
@@ -264,6 +265,21 @@ private fun NameField(
     }
 }
 
+/**
+ * The confirmation of a Recognized read (9.4): a short message in a polite live region. Not a notification, no action,
+ * nothing to dismiss: the controller removes it after about 2 s. It says the visit was noted, never that anything was done.
+ */
+@Composable
+private fun ArrivalNotice(message: SpaceMessage) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            message.text(),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+}
+
 /** The result of a tag read outside a registration (F3). Neutral wording, polite live region, no action but Close. */
 @Composable
 private fun ReadResultCard(message: SpaceMessage, onClose: () -> Unit) {
@@ -358,7 +374,13 @@ private fun DeleteDialog(controller: SpacesController) {
     AlertDialog(
         onDismissRequest = controller::cancelEdit,
         title = { Text(stringResource(R.string.spaces_delete_title)) },
-        text = { Text(stringResource(R.string.spaces_delete_body)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.spaces_delete_body))
+                // A6, 9.8: the Arrivals already noted stay.
+                Text(stringResource(R.string.spaces_delete_arrivals_kept))
+            }
+        },
         confirmButton = { TextButton(onClick = controller::confirmDelete) { Text(stringResource(R.string.spaces_delete_confirm)) } },
         dismissButton = { TextButton(onClick = controller::cancelEdit) { Text(stringResource(R.string.spaces_cancel)) } },
     )

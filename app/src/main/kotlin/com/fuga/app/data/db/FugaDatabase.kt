@@ -200,6 +200,76 @@ interface SpaceDao {
 }
 
 /**
+ * Arrival row (design "Room entities", R9, 10.16, DD3, A6). An Arrival records that a registered tag was read: proximity
+ * to a Space, never proof of an activity (9.17). It is its own record and can exist without an Invitation.
+ *
+ * - [spaceId]: the Space, with ON DELETE SET NULL. Deleting a Space keeps the Arrival and its time; a null [spaceId]
+ *   is shown as "Space removed" (A6, 9.8). No Space name, token or hash is copied here. (design.md draws "no FK"; task
+ *   3.2 asks for SET NULL; SET NULL is used so a deleted Space cannot be confused with a live one.)
+ * - [arrivedAtMs]: UTC epoch from the injected Clock at the moment the read was accepted.
+ * - [invitationId]: the linked accepted Invitation, with ON DELETE SET NULL (retention may delete the record, the Arrival
+ *   stays). UNIQUE: an Invitation links at most one Arrival; SQLite allows many NULLs. NO foreign key to `intention`
+ *   (10.14).
+ * - [demo]: the Arrival was recorded in Demo_Mode (like `invitation_record.demo`), so the History can mark it.
+ */
+@Entity(
+    tableName = "arrival",
+    foreignKeys = [
+        ForeignKey(entity = SpaceEntity::class, parentColumns = ["id"], childColumns = ["space_id"], onDelete = ForeignKey.SET_NULL),
+        ForeignKey(
+            entity = InvitationRecordEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["invitation_id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+    ],
+    indices = [Index("space_id"), Index("arrived_at_ms"), Index("invitation_id", unique = true)],
+)
+data class ArrivalEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "space_id") val spaceId: Long?,
+    @ColumnInfo(name = "arrived_at_ms") val arrivedAtMs: Long,
+    @ColumnInfo(name = "invitation_id") val invitationId: Long?,
+    @ColumnInfo(name = "demo") val demo: Boolean,
+)
+
+/** An accepted Invitation as the link rule sees it (a query row, not a table). */
+data class LinkCandidateRow(
+    @ColumnInfo(name = "invitation_id") val invitationId: Long,
+    @ColumnInfo(name = "chosen_intention_id") val chosenIntentionId: Long?,
+    @ColumnInfo(name = "accepted_at_ms") val acceptedAtMs: Long,
+    @ColumnInfo(name = "demo") val demo: Boolean,
+    @ColumnInfo(name = "has_arrival") val hasArrival: Boolean,
+)
+
+@Dao
+interface ArrivalDao {
+    @Insert
+    suspend fun insert(entity: ArrivalEntity): Long
+
+    @Query("SELECT * FROM arrival WHERE id = :id")
+    suspend fun byId(id: Long): ArrivalEntity?
+
+    /** Newest first. */
+    @Query("SELECT * FROM arrival ORDER BY arrived_at_ms DESC, id DESC")
+    fun observeAll(): Flow<List<ArrivalEntity>>
+
+    @Query("SELECT COUNT(*) FROM arrival")
+    suspend fun count(): Int
+
+    /**
+     * Accepted Invitations whose acceptance response (`responded_at_ms`) is at or after [sinceMs]. The domain rule picks the
+     * one to link; this only narrows the rows. No package name or Intention text leaves the query.
+     */
+    @Query(
+        "SELECT r.id AS invitation_id, r.chosen_intention_id AS chosen_intention_id, r.responded_at_ms AS accepted_at_ms, " +
+            "r.demo AS demo, EXISTS(SELECT 1 FROM arrival a WHERE a.invitation_id = r.id) AS has_arrival " +
+            "FROM invitation_record r WHERE r.response = 'accepted' AND r.responded_at_ms IS NOT NULL AND r.responded_at_ms >= :sinceMs",
+    )
+    suspend fun acceptedSince(sinceMs: Long): List<LinkCandidateRow>
+}
+
+/**
  * Monitor checkpoint (design "MonitorCheckpoint", task 3.2/7.3): ONE row (`id` is always 1) written on every monitor tick.
  *
  * - [cursorMs]: Event_Cursor, inclusive start of the next query (D2-N3).
@@ -353,15 +423,15 @@ interface LimitStateDao {
 /**
  * The app database (task 2.4 / 3.2). Version 2 adds the Observed_App table (Increment E); version 3 adds the Space
  * table (Increment F, F1); version 4 adds the single-row monitor checkpoint (B1); version 5 adds the Invitation record
- * and the single-row limit state (B2a); version 6 adds `observed_app.observed` (B2-H2, deselect keeps the configuration). The schema is exported to `app/schemas`.
+ * and the single-row limit state (B2a); version 6 adds `observed_app.observed` (B2-H2, deselect keeps the configuration); version 7 adds the `arrival` table (B3). The schema is exported to `app/schemas`.
  * There is no destructive fallback: a missing Migration fails loudly instead of erasing data (13.8).
  */
 @Database(
     entities = [
         IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class, MonitorCheckpointEntity::class,
-        InvitationRecordEntity::class, LimitStateEntity::class,
+        InvitationRecordEntity::class, LimitStateEntity::class, ArrivalEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class FugaDatabase : RoomDatabase() {
@@ -371,6 +441,7 @@ abstract class FugaDatabase : RoomDatabase() {
     abstract fun monitorCheckpoint(): MonitorCheckpointDao
     abstract fun invitations(): InvitationRecordDao
     abstract fun limitState(): LimitStateDao
+    abstract fun arrivals(): ArrivalDao
 
     companion object {
         const val NAME = "fuga.db"
@@ -451,7 +522,26 @@ abstract class FugaDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        /**
+         * Version 6 to 7 (B3, Arrival): the `arrival` table. Existing tables are untouched; the new table starts empty.
+         * Space and Invitation references use ON DELETE SET NULL, so deleting either keeps the Arrival (A6, 9.8).
+         */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `arrival` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`space_id` INTEGER, `arrived_at_ms` INTEGER NOT NULL, `invitation_id` INTEGER, `demo` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`space_id`) REFERENCES `space`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , " +
+                        "FOREIGN KEY(`invitation_id`) REFERENCES `invitation_record`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_arrival_space_id` ON `arrival` (`space_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_arrival_arrived_at_ms` ON `arrival` (`arrived_at_ms`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_arrival_invitation_id` ON `arrival` (`invitation_id`)")
+            }
+        }
+
+        val ALL_MIGRATIONS: Array<Migration> =
+            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
 
         fun build(context: Context, name: String = NAME): FugaDatabase =
             Room.databaseBuilder(context.applicationContext, FugaDatabase::class.java, name)

@@ -18,6 +18,7 @@ import com.fuga.app.core.theme.FugaTheme
 import com.fuga.app.core.theme.resolveDarkTheme
 import com.fuga.app.invitations.InvitationIntents
 import com.fuga.app.onboarding.OnboardingHost
+import com.fuga.app.platform.nfc.isReplayedFromHistory
 import com.fuga.app.platform.nfc.isTagLaunch
 import com.fuga.app.platform.nfc.ndefMessageOf
 
@@ -76,9 +77,11 @@ class MainActivity : AppCompatActivity() {
      */
     private fun handleTagLaunch(intent: Intent?) {
         if (!isTagLaunch(intent)) return
-        val message = ndefMessageOf(intent!!)
+        // A task restored from the recents list re-delivers its first intent: that is not a new touch (one Arrival per touch).
+        val replayed = isReplayedFromHistory(intent)
+        val message = if (replayed) null else ndefMessageOf(intent!!)
         setIntent(Intent(Intent.ACTION_MAIN))
-        container.onTagLaunched(message)
+        if (!replayed) container.onTagLaunched(message)
     }
 
     override fun onResume() {

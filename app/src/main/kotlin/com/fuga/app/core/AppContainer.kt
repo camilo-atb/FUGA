@@ -5,7 +5,12 @@ import app.fuga.domain.detection.DetectionPolicy
 import android.app.Activity
 import app.fuga.domain.model.Clock
 import app.fuga.domain.model.DomainDefaults
+import app.fuga.domain.nfc.ArrivalDebounce
+import app.fuga.domain.nfc.ArrivalLinker
 import app.fuga.domain.nfc.SpaceRegistration
+import com.fuga.app.data.repo.ArrivalRepository
+import com.fuga.app.data.repo.RoomArrivalRepository
+import com.fuga.app.spaces.ArrivalRecorder
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.platform.nfc.AndroidTagIo
 import java.time.Duration
@@ -211,8 +216,20 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
         rules = spaceRules,
     )
 
+    /**
+     * Arrivals (B3, DD3). The link window is the domain default (60 minutes, closed) and the debounce window is PROVISIONAL
+     * (5 s, agent choice, not owner-approved); both are injected here. Demo flag read at the moment of the touch.
+     */
+    val arrivals: ArrivalRepository = RoomArrivalRepository(database, ArrivalLinker(DomainDefaults.ARRIVAL_LINK_WINDOW_MINUTES))
+    private val arrivalRecorder = ArrivalRecorder(
+        arrivals = arrivals,
+        clock = clock,
+        demo = { demoModeHolder.enabled.value },
+        debounce = ArrivalDebounce(DomainDefaults.ARRIVAL_DEBOUNCE_MS),
+    )
+
     val spacesController: SpacesController by lazy {
-        SpacesController(spaces, intentions, nfc, scope, registration, AndroidTagIo(), spaceRules)
+        SpacesController(spaces, intentions, nfc, scope, registration, AndroidTagIo(), arrivalRecorder, spaceRules)
     }
 
     /** Observed_Apps persisted in Room (Increment E). */
@@ -358,7 +375,8 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
      * Otherwise the Spaces screen is requested at once. Nothing is persisted.
      */
     fun onTagLaunched(message: ByteArray?) {
-        spacesController.onLaunchMessage(message)
+        // No Arrival is recorded while the onboarding is on screen: the visit is not noted until it is done (F3-3, B3).
+        spacesController.onLaunchMessage(message, recordArrival = !onboarding.visible.value)
         if (onboarding.visible.value) {
             tagWaitingForOnboarding = true
         } else {

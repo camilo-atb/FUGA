@@ -262,8 +262,11 @@
     <string name="spaces_op_failed">La operación no se completó. No se cambió nada.</string>
     <string name="spaces_delete_title">¿Eliminar este Espacio?</string>
     <string name="spaces_delete_body">La etiqueta en sí no se modifica. Después se leerá como una etiqueta sin registrar.</string>
+    <string name="spaces_delete_arrivals_kept">Las visitas ya anotadas se conservan, con su hora, como \"Espacio eliminado\".</string>
     <string name="spaces_delete_confirm">Eliminar</string>
-    <string name="spaces_read_recognized">Esta etiqueta es tu Espacio: %1$s.</string>
+    <string name="spaces_arrival_noted">Visita anotada: %1$s. Solo se anota que estuviste cerca.</string>
+    <string name="spaces_arrival_not_saved">No se pudo anotar la visita. No se cambió nada.</string>
+    <string name="spaces_read_setup_open">Esta etiqueta es de uno de tus Espacios. Termina la configuración y acércala de nuevo para anotar una visita.</string>
     <string name="spaces_read_unregistered">Esta etiqueta no está registrada como un Espacio.</string>
     <string name="spaces_read_invalid">Esta no es una etiqueta de Espacio de FUGA.</string>
     <string name="spaces_read_incomplete">No se pudo leer la etiqueta. Mantén el teléfono quieto con la etiqueta cerca.</string>

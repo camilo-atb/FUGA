@@ -268,8 +268,11 @@
     <string name="spaces_op_failed">The operation was not completed. Nothing was changed.</string>
     <string name="spaces_delete_title">Delete this Space?</string>
     <string name="spaces_delete_body">The tag itself is not changed. It will read as an unregistered tag afterwards.</string>
+    <string name="spaces_delete_arrivals_kept">Visits already noted are kept, with their time, as \"Space removed\".</string>
     <string name="spaces_delete_confirm">Delete</string>
-    <string name="spaces_read_recognized">This tag is your Space: %1$s.</string>
+    <string name="spaces_arrival_noted">Visit noted: %1$s. Only that you were near is recorded.</string>
+    <string name="spaces_arrival_not_saved">The visit could not be noted. Nothing was changed.</string>
+    <string name="spaces_read_setup_open">This tag belongs to one of your Spaces. Finish setting up and touch it again to note a visit.</string>
     <string name="spaces_read_unregistered">This tag is not registered as a Space.</string>
     <string name="spaces_read_invalid">This is not a FUGA Space tag.</string>
     <string name="spaces_read_incomplete">The tag could not be read. Hold the phone still with the tag close.</string>
