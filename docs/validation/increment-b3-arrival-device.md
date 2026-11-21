@@ -24,7 +24,7 @@ Rules while testing: do not print the device serial, tokens, hashes or Intention
 | A10 | Same, but read it after more than 60 minutes (measured from the `responded_at_ms` of the record) | The row has `invitation_id` NULL | NOT verified on the device |
 | A11 | Read the same Space again after A9 (more than 5 s later) | A second row with `invitation_id` NULL (one Arrival per Invitation) | NOT verified on the device |
 | A12 | Read a Space with no Intention after accepting an Invitation | `invitation_id` NULL | NOT verified on the device |
-| A13 | Delete the Space of an existing Arrival (confirmation text says the Arrivals already noted are kept) | The Arrival row remains with its time and `space_id` NULL; the History (next part) will show "Space removed" | NOT verified on the device |
+| A13 | Delete the Space of an existing Arrival (confirmation text says the Arrivals already noted are kept) | The Arrival row remains with its time and `space_id` NULL; the History screen shows "Space removed" with that time (check H4 in `docs/validation/increment-b3-history-device.md`) | NOT verified on the device |
 | A14 | Read the tag of the deleted Space | "not registered" card; no row | NOT verified on the device |
 | A15 | Read a registered tag while the onboarding is visible (only possible on a fresh install or after resetting the onboarding) | No row; after leaving the onboarding the Spaces screen says to touch the tag again | NOT verified on the device |
 | A16 | TalkBack on: touch a registered tag | The message is announced politely; no focus jump | NOT verified on the device |
@@ -34,4 +34,4 @@ Rules while testing: do not print the device serial, tokens, hashes or Intention
 ## Notes for the owner
 - The 60-minute window is counted from the acceptance response (`responded_at_ms`), both ends inclusive.
 - With Demo_Mode on, Invitations and Arrivals carry the Demo flag; a Demo Invitation links only to a Demo Arrival (the spec is silent; see `decisions.md` 9.5).
-- The "Space removed" label is shown by the History screen, which is built in the next part.
+- The "Space removed" label is shown by the History screen (B3 part 2); the device check is H4 in `docs/validation/increment-b3-history-device.md`.

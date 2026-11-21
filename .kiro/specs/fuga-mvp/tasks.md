@@ -674,22 +674,28 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
 - [ ] 10. Neutral History (MVP)
   - Increment: Invitation list with responses and confirmed delete.
   - Not to build: statistics, charts, trends. The 7-day view is STRETCH (14.3).
-  - [ ] 10.1 `HistoryRepository` and presentation model (MVP)
+  - [x] 10.1 `HistoryRepository` and presentation model (MVP)
+    - Status (21 Nov 2026, B3 part 2): BUILT and tested on the PC, NOT verified on the device. One merged list of ended Invitation records and Arrivals (`HistoryRepository`, domain `HistoryMerger`; order: time descending, Arrival before Invitation at the same instant, higher id first); neutral response labels; "Intention deleted" when the Intention row is gone (an archived one keeps its text); "Space removed" when `space_id` is NULL, time kept, other entries unchanged; a new Space with an old name never picks up an old Arrival; no package name shown ("an observed app" when the app is unknown); a list cap of 1 000 (PROVISIONAL). Ticked on the evidence of `HistoryTest` (:domain) and `RoomHistoryRepositoryTest`. See `decisions.md` 9.6.
     - Joins Invitation and Arrival; "Intention deleted"; Arrivals of a deleted Space keep their time and show "Space removed" per 3.1, with no retroactive change to other History entries.
     - _Requirements: 10.1, 10.14, 10.16_
   - [ ] 10.2 History screen (MVP)
+    - Status (21 Nov 2026, B3 part 2): BUILT and tested on the PC, NOT verified on the device. `HistoryScreen` (lazy list, empty state, "Demo" label, one reading sentence per row, delete action and dialog, English and Spanish, 200 % font on Robolectric) reached by the existing History destination (bottom bar, side rail unchanged). `HistoryScreenTest`, `HistoryControllerTest` and `HistoryStringsTest` pass. NOT ticked: TalkBack, 200 % font, dark theme and the side rail below 480 dp of height were not checked on the device (`docs/validation/increment-b3-history-device.md`).
     - Reverse order, empty state, "Demo" label.
     - _Requirements: 10.3, 10.4, 10.5_
-  - [ ] 10.3 Delete-all with confirmation (MVP)
+  - [x] 10.3 Delete-all with confirmation (MVP)
+    - Status (21 Nov 2026, B3 part 2): BUILT and tested on the PC, NOT verified on the device. Two options (Delete, Cancel; dismissing is Cancel); the text says that Invitation records and visits are deleted and that Intentions, Spaces, observed apps and their settings, tags, the daily limit and any Pause are not. One transaction deletes ended records and Arrivals; a failure rolls back, informs and keeps everything. `limit_state` is never touched (RN10, 10.7; conservative choice listed in `decisions.md` 9.6, points 1 to 3). Ticked on the evidence of `RoomHistoryRepositoryTest`, `HistoryControllerTest` and `HistoryScreenTest`.
     - Two options only; cancel keeps everything; failure informs.
     - _Requirements: 10.6, 10.7, 10.10, 10.15_
   - [ ] 10.4 Retention triggers (MVP)
+    - Status (21 Nov 2026, B3 part 2): BUILT and tested on the PC, NOT verified on the device. 90 days (10.8, closed) injected as `RetentionPolicy`; on every app open (`AppContainer.onResume`) and on the first committed monitor cycle of each local day (`MonitorLoop(onCommitted)` and `DailyGate`); atomic and idempotent; strictly older than the limit (exactly 90 days is kept); no time zone involved; a record of a Session still open in the checkpoint is kept, so the unique Session key still blocks a duplicate; a failure keeps everything and is retried at the next check. NOT ticked: the real first cycle of a day in the running service was not observed on the device.
     - On app open and in the first monitor cycle of each day.
     - _Requirements: 10.8, 10.10_
-  - [ ] 10.5 Local counts for the observable measures (MVP)
+  - [x] 10.5 Local counts for the observable measures (MVP)
+    - Status (21 Nov 2026, B3 part 2): BUILT and tested on the PC. `HistoryRepository.counts()` returns plain numbers (decided, published, by response, with a chosen Intention, Arrivals linked to an Invitation), computed on demand, not stored, shown nowhere; Skip results are not persisted. Ticked on the evidence of `HistoryTest` and `RoomHistoryRepositoryTest`.
     - Computable counts, no score UI. Skip results are not persisted.
     - _Requirements: 10.11, 10.13, 10.17_
-  - [ ] 10.6 Tests: History and neutrality (MVP)
+  - [x] 10.6 Tests: History and neutrality (MVP)
+    - Status (21 Nov 2026, B3 part 2): DONE on the PC. `HistoryTest` (:domain, seeded property-style tests of 200 iterations: order, no loss, no duplicate, input-order independence), `RoomHistoryRepositoryTest`, `HistoryControllerTest`, `HistoryScreenTest`, `HistoryStringsTest` (both forbidden-term sets plus the other retired and judging words, applied to ALL History strings in English and Spanish), `MonitorRetentionHookTest`. Property 23 (10.7, optional) is not written as a numbered property.
     - Resource test applying the forbidden-term sets to all strings (extended per language in 12.6); a deleted Space's Arrival shows its time and "Space removed" (A6).
     - _Requirements: 10.3, 10.5, 10.9_
   - [ ]* 10.7 Write property test for History order
@@ -713,6 +719,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - On every screen and in the service notification; "does not represent real usage" text.
     - _Requirements: 11.2, 11.5_
   - [ ] 11.4 Demo settings and record flag (MVP)
+    - Status (21 Nov 2026, B3 part 2): only the History part (10.4) is built: the "Demo" label on records and Arrivals made in Demo_Mode, tested in `HistoryScreenTest`; NOT verified on the device. The Demo limits profile and every Demo value are untouched. Not ticked.
     - A failed change keeps the previous state.
     - _Requirements: 10.4, 11.6, 11.8_
   - [ ] 11.5 Unit tests: effective Threshold (MVP)
