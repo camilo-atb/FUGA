@@ -25,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.fuga.app.core.navigation.Destination
+import com.fuga.app.history.HistoryScreen
 import com.fuga.app.home.HomeScreen
 import com.fuga.app.intentions.IntentionsScreen
 import com.fuga.app.observedapps.ObservedAppsScreen
@@ -92,6 +93,9 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                 composable(Destination.Spaces.route) {
                     SpacesScreen(container.spacesController)
                 }
+                composable(Destination.History.route) {
+                    HistoryScreen(container.historyController, container.historyTimeFormatter::format)
+                }
                 composable(
                     OPTIONS_ROUTE_PATTERN,
                     arguments = listOf(navArgument(OPTIONS_ARG) { type = NavType.LongType }),
@@ -100,7 +104,7 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                     OptionsScreen(container.optionsController, recordId) { navController.popBackStack() }
                 }
                 val placeholders = setOf(
-                    Destination.Settings, Destination.Home, Destination.Intentions, Destination.ObservedApps, Destination.Spaces,
+                    Destination.Settings, Destination.Home, Destination.Intentions, Destination.ObservedApps, Destination.Spaces, Destination.History,
                 )
                 Destination.entries.filter { it !in placeholders }.forEach { destination ->
                     composable(destination.route) { PlaceholderScreen(destination.title, destination.body) }

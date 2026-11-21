@@ -21,7 +21,7 @@
     <string name="body_intentions">Unas pocas palabras sobre aquello a lo que te gustaría volver. FUGA las guarda solo en este teléfono.</string>
     <string name="body_observed_apps">Elige las apps a las que FUGA presta atención. Cada una tiene su propio umbral.</string>
     <string name="body_spaces">Un Espacio es un lugar con una etiqueta NFC, como un escritorio o un sillón de lectura. FUGA puede anotar que tu teléfono estuvo cerca.</string>
-    <string name="body_history">Un registro neutral de los últimos días aparecerá aquí.</string>
+    <string name="body_history">Un registro neutral de tus Invitaciones y visitas. Se queda en este teléfono.</string>
     <string name="body_settings">Los límites, las horas de silencio y la información de privacidad aparecerán aquí.</string>
 
     <!-- Appearance and language -->
@@ -293,4 +293,36 @@
     <string name="options_not_now_done">Entendido.</string>
     <string name="options_failed">No se pudo guardar. No se cambió nada. Puedes intentarlo de nuevo.</string>
     <string name="options_loading">Cargando…</string>
+
+    <!-- Historial (R10): solo palabras neutrales; una llegada se llama visita, como en el resto de la interfaz -->
+    <string name="history_loading">Cargando el Historial…</string>
+    <string name="history_load_failed_title">No se pudo leer el Historial</string>
+    <string name="history_load_failed_body">No se cambió nada. Puedes intentarlo de nuevo.</string>
+    <string name="history_retry">Intentar de nuevo</string>
+    <string name="history_empty_title">Aún no hay registros</string>
+    <string name="history_empty_body">Las Invitaciones y las visitas aparecerán aquí cuando las haya.</string>
+    <string name="history_kind_invitation">Invitación</string>
+    <string name="history_kind_arrival">Visita</string>
+    <string name="history_response_accepted">Aceptada</string>
+    <string name="history_response_later">Más tarde</string>
+    <string name="history_response_not_now">Ahora no</string>
+    <string name="history_response_ignored">Sin respuesta</string>
+    <string name="history_response_not_delivered">No mostrada</string>
+    <string name="history_response_closed_no_intention">Cerrada sin una Intención</string>
+    <string name="history_invitation_line">Respuesta: %1$s</string>
+    <string name="history_app_line">App: %1$s</string>
+    <string name="history_app_unknown">una app observada</string>
+    <string name="history_intention_line">Intención: %1$s</string>
+    <string name="history_intention_deleted">Intención eliminada</string>
+    <string name="history_arrival_line">Espacio: %1$s</string>
+    <string name="history_space_removed">Espacio eliminado</string>
+    <string name="history_after_invitation">Después de una Invitación</string>
+    <string name="history_demo">Demo</string>
+    <string name="history_delete_action">Eliminar el Historial</string>
+    <string name="history_delete_title">¿Eliminar el Historial?</string>
+    <string name="history_delete_body">Se eliminan los registros de Invitaciones y las visitas anotadas en este teléfono. No se eliminan tus Intenciones, tus Espacios, las apps observadas y sus ajustes, ni tus etiquetas. El límite diario y cualquier Pausa se mantienen como están. Esto no se puede deshacer.</string>
+    <string name="history_delete_confirm">Eliminar</string>
+    <string name="history_delete_cancel">Cancelar</string>
+    <string name="history_deleted">Se eliminó el Historial.</string>
+    <string name="history_delete_failed">No se completó la eliminación. No se eliminó nada.</string>
 </resources>

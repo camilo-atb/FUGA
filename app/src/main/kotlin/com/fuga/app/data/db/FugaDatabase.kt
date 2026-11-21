@@ -233,6 +233,37 @@ data class ArrivalEntity(
     @ColumnInfo(name = "demo") val demo: Boolean,
 )
 
+/** An Arrival as the History reads it (a query row, not a table). The Space name is never logged. */
+data class HistoryArrivalRow(
+    @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "at_ms") val atMs: Long,
+    @ColumnInfo(name = "demo") val demo: Boolean,
+    @ColumnInfo(name = "space_name") val spaceName: String?,
+    @ColumnInfo(name = "linked") val linked: Boolean,
+) {
+    override fun toString(): String = "HistoryArrivalRow(id=$id)"
+}
+
+/** An ended Invitation record as the History reads it (a query row, not a table). Texts and labels are never logged. */
+data class HistoryInvitationRow(
+    @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "at_ms") val atMs: Long,
+    @ColumnInfo(name = "demo") val demo: Boolean,
+    @ColumnInfo(name = "response") val response: String,
+    @ColumnInfo(name = "app_label") val appLabel: String?,
+    @ColumnInfo(name = "chosen_id") val chosenId: Long?,
+    @ColumnInfo(name = "intention_text") val intentionText: String?,
+) {
+    override fun toString(): String = "HistoryInvitationRow(id=$id, response=$response)"
+}
+
+/** What the local counts need from one Invitation record (10.11). */
+data class RecordFactRow(
+    @ColumnInfo(name = "response") val response: String?,
+    @ColumnInfo(name = "has_chosen") val hasChosen: Boolean,
+    @ColumnInfo(name = "published") val published: Boolean,
+)
+
 /** An accepted Invitation as the link rule sees it (a query row, not a table). */
 data class LinkCandidateRow(
     @ColumnInfo(name = "invitation_id") val invitationId: Long,
@@ -256,6 +287,29 @@ interface ArrivalDao {
 
     @Query("SELECT COUNT(*) FROM arrival")
     suspend fun count(): Int
+
+    /**
+     * The History rows (B3 part 2, 10.16, A6): newest first, at most [limit]. The Space name comes from a LEFT JOIN on the
+     * id, so an Arrival whose Space was deleted (`space_id` NULL) has a NULL [HistoryArrivalRow.spaceName]. Ids are never
+     * reused (AUTOINCREMENT), so a new Space with the same name is another row and never picks up an old Arrival.
+     */
+    @Query(
+        "SELECT a.id AS id, a.arrived_at_ms AS at_ms, a.demo AS demo, s.name AS space_name, " +
+            "(a.invitation_id IS NOT NULL) AS linked FROM arrival a LEFT JOIN space s ON s.id = a.space_id " +
+            "ORDER BY a.arrived_at_ms DESC, a.id DESC LIMIT :limit",
+    )
+    fun observeHistoryRows(limit: Int): Flow<List<HistoryArrivalRow>>
+
+    /** Arrivals linked to an Invitation record (10.11). */
+    @Query("SELECT COUNT(*) FROM arrival WHERE invitation_id IS NOT NULL")
+    suspend fun countLinked(): Int
+
+    @Query("DELETE FROM arrival")
+    suspend fun deleteAll(): Int
+
+    /** Arrivals strictly older than [cutoffMs] (retention, 10.8). */
+    @Query("DELETE FROM arrival WHERE arrived_at_ms < :cutoffMs")
+    suspend fun deleteOlderThan(cutoffMs: Long): Int
 
     /**
      * Accepted Invitations whose acceptance response (`responded_at_ms`) is at or after [sinceMs]. The domain rule picks the
@@ -370,6 +424,34 @@ interface InvitationRecordDao {
 
     @Query("SELECT COUNT(*) FROM invitation_record")
     suspend fun count(): Int
+
+    /**
+     * The ENDED Invitation records for the History (B3 part 2): newest first, at most [limit]. A pending record (no response
+     * yet) is not an ended Invitation and is not listed. The app label comes from the Person's own Observed_App row (the key
+     * is never selected); the chosen Intention text comes from a LEFT JOIN on the id, so a deleted Intention gives NULL text.
+     */
+    @Query(
+        "SELECT r.id AS id, r.decided_at_ms AS at_ms, r.demo AS demo, r.response AS response, o.display_name AS app_label, " +
+            "r.chosen_intention_id AS chosen_id, i.text AS intention_text FROM invitation_record r " +
+            "LEFT JOIN observed_app o ON o.package_name = r.package_name LEFT JOIN intention i ON i.id = r.chosen_intention_id " +
+            "WHERE r.response IS NOT NULL ORDER BY r.decided_at_ms DESC, r.id DESC LIMIT :limit",
+    )
+    fun observeHistoryRows(limit: Int): Flow<List<HistoryInvitationRow>>
+
+    /** Every record's counting facts (10.11). A projection of three columns: no package name, no text. */
+    @Query("SELECT response AS response, (chosen_intention_id IS NOT NULL) AS has_chosen, (published_at_ms IS NOT NULL) AS published FROM invitation_record")
+    suspend fun recordFacts(): List<RecordFactRow>
+
+    /** Ended records only: a pending record is a live Invitation and keeps its Session key (4.5). */
+    @Query("DELETE FROM invitation_record WHERE response IS NOT NULL")
+    suspend fun deleteEnded(): Int
+
+    /**
+     * Ended records strictly older than [cutoffMs] (retention, 10.8), except those whose Session key is in [protectedKeys]
+     * (a Session that is still open must not lose its unique key, 4.5).
+     */
+    @Query("DELETE FROM invitation_record WHERE response IS NOT NULL AND decided_at_ms < :cutoffMs AND session_key NOT IN (:protectedKeys)")
+    suspend fun deleteEndedOlderThan(cutoffMs: Long, protectedKeys: List<String>): Int
 
     /** Only a pending, unpublished row can be marked published. */
     @Query(

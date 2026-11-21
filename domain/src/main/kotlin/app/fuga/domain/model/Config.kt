@@ -62,6 +62,16 @@ object DomainDefaults {
      * Injected from AppContainer; never read inside the domain classes.
      */
     const val ARRIVAL_DEBOUNCE_MS: Long = 5_000
+
+    /** History retention (10.8, closed by the requirement): records older than 90 days are removed. Injected from AppContainer. */
+    const val HISTORY_RETENTION_DAYS: Int = 90
+
+    /**
+     * The most entries the History list shows (newest first). PROVISIONAL: chosen by the agent, not owner-approved. At the
+     * daily cap (3) and 90 days of retention the Invitation records alone stay under 300, so the cap is a safety bound for
+     * Arrivals; older entries are not hidden by it for long because retention removes them. Injected from AppContainer.
+     */
+    const val HISTORY_LIST_CAP: Int = 1_000
 }
 
 /**

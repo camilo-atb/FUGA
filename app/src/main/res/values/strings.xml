@@ -23,7 +23,7 @@
     <string name="body_intentions">A few words about what you would like to get back to. FUGA keeps them only on this phone.</string>
     <string name="body_observed_apps">Choose the apps FUGA pays attention to. Each one has its own Threshold.</string>
     <string name="body_spaces">A Space is a place with an NFC tag, such as a desk or a reading chair. FUGA can note that your phone was near it.</string>
-    <string name="body_history">A neutral record of recent days will appear here.</string>
+    <string name="body_history">A neutral record of your Invitations and visits. It stays on this phone.</string>
     <string name="body_settings">Limits, quiet hours and privacy information will appear here.</string>
 
     <!-- Appearance and language -->
@@ -299,4 +299,36 @@
     <string name="options_not_now_done">Understood.</string>
     <string name="options_failed">That could not be saved. Nothing was changed. You can try again.</string>
     <string name="options_loading">Loading…</string>
+
+    <!-- History (R10): neutral words only; an Arrival is called a visit, as elsewhere in the interface -->
+    <string name="history_loading">Loading the History…</string>
+    <string name="history_load_failed_title">The History could not be read</string>
+    <string name="history_load_failed_body">Nothing was changed. You can try again.</string>
+    <string name="history_retry">Try again</string>
+    <string name="history_empty_title">No records yet</string>
+    <string name="history_empty_body">Invitations and visits will appear here when there are some.</string>
+    <string name="history_kind_invitation">Invitation</string>
+    <string name="history_kind_arrival">Visit</string>
+    <string name="history_response_accepted">Accepted</string>
+    <string name="history_response_later">Later</string>
+    <string name="history_response_not_now">Not now</string>
+    <string name="history_response_ignored">Not answered</string>
+    <string name="history_response_not_delivered">Not shown</string>
+    <string name="history_response_closed_no_intention">Closed without an Intention</string>
+    <string name="history_invitation_line">Response: %1$s</string>
+    <string name="history_app_line">App: %1$s</string>
+    <string name="history_app_unknown">an observed app</string>
+    <string name="history_intention_line">Intention: %1$s</string>
+    <string name="history_intention_deleted">Intention deleted</string>
+    <string name="history_arrival_line">Space: %1$s</string>
+    <string name="history_space_removed">Space removed</string>
+    <string name="history_after_invitation">After an Invitation</string>
+    <string name="history_demo">Demo</string>
+    <string name="history_delete_action">Delete the History</string>
+    <string name="history_delete_title">Delete the History?</string>
+    <string name="history_delete_body">This deletes the Invitation records and the visits noted on this phone. Your Intentions, Spaces, observed apps and their settings, and your tags are not deleted. The daily limit and any Pause stay as they are. This cannot be undone.</string>
+    <string name="history_delete_confirm">Delete</string>
+    <string name="history_delete_cancel">Cancel</string>
+    <string name="history_deleted">The History was deleted.</string>
+    <string name="history_delete_failed">The deletion was not completed. Nothing was deleted.</string>
 </resources>

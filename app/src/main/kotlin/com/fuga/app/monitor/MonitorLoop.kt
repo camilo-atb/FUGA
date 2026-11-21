@@ -73,6 +73,8 @@ class MonitorLoop(
     private val evaluator: SessionEvaluator? = null,
     private val schedulerProvider: (() -> TickScheduler)? = null,
     private val freshStart: Boolean = false,
+    /** Called after each committed tick, once the Sessions were evaluated (History retention, 10.8). A failure never stops the loop. */
+    private val onCommitted: (suspend () -> Unit)? = null,
 ) {
     private var loaded = false
     private var cursor: CursorState = CursorState(0)
@@ -138,6 +140,7 @@ class MonitorLoop(
         open.value = tracker.openSessions(state, now)
         for (c in applied.closed + settled.closed) closedFlow.tryEmit(c)
         evaluateOpenSessions()
+        runOnCommitted()
         return TickOutcome.COMMITTED
     }
 
@@ -157,6 +160,17 @@ class MonitorLoop(
             } catch (e: Exception) {
                 // Nothing is logged: the Session identifies an app.
             }
+        }
+    }
+
+    private suspend fun runOnCommitted() {
+        val hook = onCommitted ?: return
+        try {
+            hook()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The hook retries at its own next check; nothing is logged.
         }
     }
 

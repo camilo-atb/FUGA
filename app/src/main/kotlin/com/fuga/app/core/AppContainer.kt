@@ -3,7 +3,14 @@ package com.fuga.app.core
 import android.content.Context
 import app.fuga.domain.detection.DetectionPolicy
 import android.app.Activity
+import app.fuga.domain.history.DailyGate
+import app.fuga.domain.history.RetentionPolicy
 import app.fuga.domain.model.Clock
+import com.fuga.app.data.repo.HistoryRepository
+import com.fuga.app.data.repo.RoomHistoryRepository
+import com.fuga.app.history.HistoryController
+import com.fuga.app.history.HistoryRetention
+import com.fuga.app.history.HistoryTimeFormatter
 import app.fuga.domain.model.DomainDefaults
 import app.fuga.domain.nfc.ArrivalDebounce
 import app.fuga.domain.nfc.ArrivalLinker
@@ -189,6 +196,8 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
         schedulerProvider = { if (demoModeHolder.enabled.value) schedulerDemo else schedulerNormal },
         // B2-H1: true when the Person started detection (no retroactive Invitations); false when Android restarts the service.
         freshStart = monitorRunState.consumeFreshStart(),
+        // 10.8: the first committed cycle of each local day runs the retention (a failed run is retried at the next cycle).
+        onCommitted = { historyRetention.onMonitorCycle() },
     )
 
     // Intentions are persisted in Room (Increment D). Archive and delete clear the Observed_App preferred Intention
@@ -231,6 +240,20 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
     val spacesController: SpacesController by lazy {
         SpacesController(spaces, intentions, nfc, scope, registration, AndroidTagIo(), arrivalRecorder, spaceRules)
     }
+
+    /**
+     * The local History (B3 part 2, R10). Retention is 90 days (10.8, closed) and the list cap is PROVISIONAL (agent choice);
+     * both come from the domain defaults and are injected here. The time is shown in the zone and language in effect when
+     * the screen is drawn.
+     */
+    val history: HistoryRepository = RoomHistoryRepository(
+        database,
+        RetentionPolicy(DomainDefaults.HISTORY_RETENTION_DAYS),
+        DomainDefaults.HISTORY_LIST_CAP,
+    )
+    private val historyRetention = HistoryRetention(history, clock, DailyGate())
+    val historyController: HistoryController by lazy { HistoryController(history, scope) }
+    val historyTimeFormatter = HistoryTimeFormatter(zone = { clock.zone() }, locale = { Locale.getDefault() })
 
     /** Observed_Apps persisted in Room (Increment E). */
     val observedApps: ObservedAppRepository = RoomObservedAppRepository(database, scope)
@@ -396,6 +419,8 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
                 // Nothing is claimed; the next start or resume tries again.
             }
         }
+        // 10.8: the retention check on every app open. Idempotent; a failure keeps every record and retries at the next check.
+        scope.launch(Dispatchers.IO) { historyRetention.onAppOpen() }
         detectionStatus.refresh()
         nfc.refresh()
         nfc.startObserving()
