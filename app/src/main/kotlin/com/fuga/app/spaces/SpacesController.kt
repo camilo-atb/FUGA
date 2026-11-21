@@ -178,6 +178,8 @@ class SpacesController(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     /** How long the "visit noted" message stays (9.4: about 2 s). Injected; the default comes from the domain defaults. */
     private val arrivalNoticeMs: Long = DomainDefaults.ARRIVAL_MESSAGE_MS,
+    /** Called once per saved Arrival (never for a repeated touch or any error). */
+    private val feedback: ArrivalFeedback = ArrivalFeedback.None,
 ) {
     private val ui = MutableStateFlow(SpacesUiState(nfc = nfc.availability.value))
     val state: StateFlow<SpacesUiState> = ui
@@ -435,10 +437,12 @@ class SpacesController(
             when (val outcome = readOutcomes.classify(read, stored)) {
                 is ReadOutcome.Recognized -> when {
                     !recordArrival -> SpaceMessage(R.string.spaces_read_setup_open)
-                    else -> when (arrivals.record(outcome.spaceId)) {
+                    else -> when (val result = arrivals.record(outcome.spaceId)) {
                         // A repeated touch is the same visit: it was already noted, so the same message is shown again.
                         ArrivalResult.Recorded, ArrivalResult.RepeatedTouch -> {
                             showArrivalNotice(stored.firstOrNull { it.id == outcome.spaceId }?.name.orEmpty())
+                            // Only a saved Arrival is confirmed physically, once, after the card state is set.
+                            if (result == ArrivalResult.Recorded) feedback.arrivalRecorded()
                             null
                         }
                         ArrivalResult.SpaceMissing -> SpaceMessage(R.string.spaces_read_unregistered)

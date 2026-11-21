@@ -33,6 +33,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import com.fuga.app.platform.haptics.HapticArrivalFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -61,9 +63,15 @@ import com.fuga.app.platform.nfc.NfcAvailability
  * registered tag shows a short "visit noted" message (B3). The NFC state is text, never color alone (14.7). The whole screen scrolls (200 % font).
  */
 @Composable
-fun SpacesScreen(controller: SpacesController) {
+fun SpacesScreen(controller: SpacesController, haptics: HapticArrivalFeedback? = null) {
     val state by controller.state.collectAsState()
     val context = LocalContext.current
+    // The haptic confirmation of a recorded Arrival is delivered through this view, once (see HapticArrivalFeedback).
+    val view = LocalView.current
+    DisposableEffect(haptics, view) {
+        haptics?.attach(view)
+        onDispose { haptics?.detach(view) }
+    }
     LaunchedEffect(controller) { controller.load() }
     // The reader is wanted only while this screen is shown; leaving it cancels a wait (nothing was written).
     val lifecycle = LocalLifecycleOwner.current.lifecycle

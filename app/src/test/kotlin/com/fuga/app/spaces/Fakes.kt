@@ -187,13 +187,14 @@ fun newSpacesController(
     demo: () -> Boolean = { false },
     arrivalNoticeMs: Long = 60_000,
     debounceMs: Long = 5_000,
+    feedback: ArrivalFeedback = ArrivalFeedback.None,
 ): SpacesController {
     val rules = SpaceRules()
     val registration = SpaceRegistration(clock, Duration.ofSeconds(30), NfcTokenCodec(bytes), rules)
     val recorder = ArrivalRecorder(arrivalRepository, clock, demo, ArrivalDebounce(debounceMs))
     return SpacesController(
         spaces, intentions, nfc, scope, registration, tagIo, recorder, rules,
-        io = Dispatchers.Unconfined, arrivalNoticeMs = arrivalNoticeMs,
+        io = Dispatchers.Unconfined, arrivalNoticeMs = arrivalNoticeMs, feedback = feedback,
     )
 }
 

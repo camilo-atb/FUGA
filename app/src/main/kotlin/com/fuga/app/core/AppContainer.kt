@@ -17,6 +17,7 @@ import app.fuga.domain.nfc.ArrivalLinker
 import app.fuga.domain.nfc.SpaceRegistration
 import com.fuga.app.data.repo.ArrivalRepository
 import com.fuga.app.data.repo.RoomArrivalRepository
+import com.fuga.app.platform.haptics.HapticArrivalFeedback
 import com.fuga.app.spaces.ArrivalRecorder
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.platform.nfc.AndroidTagIo
@@ -240,8 +241,17 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
         debounce = ArrivalDebounce(DomainDefaults.ARRIVAL_DEBOUNCE_MS),
     )
 
+    /** Brief standard haptic confirmation of a recorded Arrival (owner decision of 22 Nov 2026). One-shot, no VIBRATE permission. */
+    val arrivalHaptics = HapticArrivalFeedback(
+        nowMs = clock::elapsedRealtimeMs,
+        validMs = DomainDefaults.ARRIVAL_MESSAGE_MS,
+    )
+
     val spacesController: SpacesController by lazy {
-        SpacesController(spaces, intentions, nfc, scope, registration, AndroidTagIo(), arrivalRecorder, spaceRules)
+        SpacesController(
+            spaces, intentions, nfc, scope, registration, AndroidTagIo(), arrivalRecorder, spaceRules,
+            feedback = arrivalHaptics,
+        )
     }
 
     /**
