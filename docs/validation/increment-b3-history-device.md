@@ -33,3 +33,7 @@ Rules while testing: do not print the device serial, tokens, hashes or Intention
 - Delete-all and retention never reset the daily limit or a Pause (`decisions.md` 9.6, point 1). The confirmation says so.
 - Delete-all while a Session that already produced an Invitation is still open, followed by a process restart, could allow one more Invitation for that Session (`decisions.md` 9.6, point 3). It is listed for your decision.
 - A record still waiting for its response is not listed and is not deleted.
+
+## Update 22 Nov 2026: owner-assisted session, read-only baseline
+
+Build observed: ed403ca (code 7b70032, Room 8), existing installation; device time 13:06–13:22. The read-only baseline verified Room integrity, 1 Intention, 2 observed apps, 5 Spaces, 3 Invitation records, 0 Arrivals, one normal limit row and zero Demo limit rows. No History action was performed because the onboarding remained pending and the requested session did not authorize completing or resetting it. H1–H16 therefore remain **NOT VERIFIED**, except the previously recorded rows above. Delete History was not pressed.

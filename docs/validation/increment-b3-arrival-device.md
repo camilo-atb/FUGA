@@ -35,3 +35,9 @@ Rules while testing: do not print the device serial, tokens, hashes or Intention
 - The 60-minute window is counted from the acceptance response (`responded_at_ms`), both ends inclusive.
 - With Demo_Mode on, Invitations and Arrivals carry the Demo flag; a Demo Invitation links only to a Demo Arrival (the spec is silent; see `decisions.md` 9.5).
 - The "Space removed" label is shown by the History screen (B3 part 2); the device check is H4 in `docs/validation/increment-b3-history-device.md`.
+
+## Update 22 Nov 2026: owner-assisted session, partial device results
+
+Build observed: ed403ca (code 7b70032, Room 8), existing installation; device time 13:06–13:22. NFC was enabled and the device was available. A read was attempted with FUGA closed and outside Recents, but FUGA did not come to the foreground and the database still had 0 Arrivals, so A1 remains **NOT VERIFIED**. The onboarding was then opened normally and was visibly pending; the owner read Space 1 once while onboarding was visible. The database remained unchanged at 0 Arrivals, 3 Invitation records, one normal limit row and zero Demo limit rows. A15 is **VERIFIED** for this run: no Arrival was written while onboarding was visible. The neutral Arrival message was not observed.
+
+A2–A7 and A9–A14, A16–A18 are **NOT VERIFIED**. A8 is **SKIPPED** because no unregistered, foreign or weak test tag was used. A4 and A17 remain **PENDING** because no accessibility or font setting was changed. A18 was not measured. No device time or time zone was changed. The onboarding was not reset or completed, and no Space, Intention, History, limit or Invitation data was deleted or reset.

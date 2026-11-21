@@ -26,3 +26,7 @@ Rules while testing: do not print the device serial, tokens, hashes, Intention t
 | D16 | 200 % font and dark theme, Settings and the banner | Nothing is cut off; the banner text is complete; the dialog is usable | NOT verified on the device |
 | D17 | Spanish: repeat D2, D4, D12 and D13 | All texts are in Spanish and neutral ("Modo demostración", "Restablecer los límites de demostración") | NOT verified on the device |
 | D18 | Zone change with Demo_Mode on (phone time zone changed, then restored) | The 04:00 to 05:00 window follows the local time in effect; records keep the day they were decided in | NOT verified on the device |
+
+## Update 22 Nov 2026: owner-assisted session, read-only baseline
+
+Build observed: ed403ca (code 7b70032, Room 8), existing installation; device time 13:06–13:22. NFC was enabled. The read-only baseline verified Room integrity, 3 existing Invitation records, one normal limit row and zero Demo limit rows; the normal limits were not changed. Demo_Mode was not enabled, detection was not started, and no reset action was pressed. Because onboarding remained pending and was not reset or completed, D2–D10 and D13–D18 remain **NOT VERIFIED** for this session. D11 and D12 retain their previously recorded device results. No Demo or normal limit data was changed.
