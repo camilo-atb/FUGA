@@ -759,3 +759,17 @@ Rules of item 2:
 - There is no limit on the number of observed apps in the requirements; the only counts are "at least one observed app" (1.5, 4.1, `DetectionController`), and they now count observed apps only.
 
 Related D17 and D2 notes are in sections 4.5 and 4.2. D2, D10, D12 and D17 stay OPEN. Pending device checks are listed in `docs/validation/step-b-detection-device.md`.
+
+### 9.5 B3 part 1: Arrival, implementation choices for the owner's review (no decision is closed here)
+The owner approved B3 on 20-21 Nov 2026. DD3 (the 60-minute link rule) and A6 (Arrivals of a deleted Space are kept) are applied as already closed. D2, D10, D12 and D17 stay OPEN. The points below were not specified and were decided conservatively by the agent; each is listed for the owner to confirm or change. Built and tested on the PC, NOT verified on the device. Details: requirement notes under 9.17 and 10.16, `design.md` "Arrival as built", `docs/validation/increment-b3-arrival-device.md`.
+| # | Point | Choice made |
+|---|---|---|
+| 1 | Acceptance timestamp | `invitation_record.responded_at_ms` of a record with `response = accepted`. |
+| 2 | Same Invitation, second Arrival | Independent (unique `arrival.invitation_id`). The rule then falls back to an older accepted Invitation that still qualifies and has no Arrival; this is how the existing `ArrivalLinker` behaved. Stricter alternative: link only to the most recent one, else independent. |
+| 3 | Demo versus normal | Link only when the Demo flags are equal (the spec is silent). |
+| 4 | Clock going backwards | An acceptance stamped after the Arrival never links; the debounce uses the monotonic clock. |
+| 5 | Arrival to Space reference | `arrival.space_id` with `ON DELETE SET NULL` (design.md drew "no FK"; task 3.2 asks for `SET NULL`). A null reference is "Space removed". |
+| 6 | One Arrival per touch | Same Space within 5 s (monotonic) is one touch. The 5 s is PROVISIONAL (agent choice). A repeated touch still shows the "visit noted" message. An intent restored from the recents list is ignored. |
+| 7 | Onboarding | A Recognized tag read while the onboarding is visible records no Arrival; the Person sees "touch it again after setup". Alternative: keep the tag and record when the onboarding ends (the time would then be the end of the onboarding). |
+| 8 | Message | About 2 s, polite live region, no action. A touch that could not be saved says so ("could not be noted"). The F3 card is kept for every other outcome. |
+| 9 | Unlinked Space | A Space with no Intention records an independent Arrival. |

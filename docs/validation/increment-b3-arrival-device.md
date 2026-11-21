@@ -1,0 +1,37 @@
+# B3 part 1, Arrival: device validation checklist
+Reference device: Motorola Edge 60 Fusion, Android 16. **Nothing in this file has been run on the device.** Every row is "NOT verified on the device" until the owner or the agent runs it and writes the real result under it. Do not record a result that was not observed.
+
+What was built (PC, JVM tests only): an Arrival is recorded when a registered tag is read; Room 6 to 7 (`arrival` table); the DD3 link rule (60 minutes) wired to the repositories; one Arrival per touch; a neutral "visit noted" message. See `docs/current-status.md` and `design.md` "Arrival as built".
+
+Rules while testing: do not print the device serial, tokens, hashes or Intention text. Reading the database from the PC is read-only (a copy). Use Demo_Mode only if the limits allow Invitations; the Arrival checks that do not need an Invitation can be done without it.
+
+## Setup
+1. Install the build with `adb install -r` (data kept). Expected: `PRAGMA user_version` = 7, table `arrival` exists and is empty, the earlier rows (Intentions, observed apps, Spaces, Invitation records, `limit_state`) are unchanged. Result: NOT verified on the device.
+2. NFC on. At least one registered Space linked to an active Intention (for the link checks) and one Space with no Intention. Do not delete the data the owner wants to keep.
+
+## Checks
+| # | Check | Expected | Result |
+|---|---|---|---|
+| A1 | Read a registered tag with FUGA closed (not in recents) | FUGA opens on the Spaces screen, one `arrival` row, the message "Visit noted: <Space>. Only that you were near is recorded." for about 2 s, no chooser | NOT verified on the device |
+| A2 | Read the same tag with FUGA open on the Spaces screen (reader mode) | One more row, same message | NOT verified on the device |
+| A3 | Read it with FUGA open on another screen (Intentions) | FUGA goes to Spaces, one row, same message | NOT verified on the device |
+| A4 | Read it with the screen on and the phone on the lock screen | Record what happens (the design says nothing is read while the screen is off; lock screen was never tested) | NOT verified on the device |
+| A5 | Touch the same tag once and hold it, or tap twice within 5 s | One row only (debounce window 5 s is PROVISIONAL); the message may show again | NOT verified on the device |
+| A6 | Rotate the phone right after a touch | No second row; the message is not shown again | NOT verified on the device |
+| A7 | Open FUGA from the recents list after a tag launch | No new row | NOT verified on the device |
+| A8 | Read an unregistered tag, a foreign tag, and a weak read | The F3 card (not the visit message); no row | NOT verified on the device |
+| A9 | Accept an Invitation (choose the Intention that the Space is linked to), then read the Space within 60 minutes | The Arrival row has `invitation_id` = that record; `limit_state` and the Invitation record are unchanged by the Arrival | NOT verified on the device |
+| A10 | Same, but read it after more than 60 minutes (measured from the `responded_at_ms` of the record) | The row has `invitation_id` NULL | NOT verified on the device |
+| A11 | Read the same Space again after A9 (more than 5 s later) | A second row with `invitation_id` NULL (one Arrival per Invitation) | NOT verified on the device |
+| A12 | Read a Space with no Intention after accepting an Invitation | `invitation_id` NULL | NOT verified on the device |
+| A13 | Delete the Space of an existing Arrival (confirmation text says the Arrivals already noted are kept) | The Arrival row remains with its time and `space_id` NULL; the History (next part) will show "Space removed" | NOT verified on the device |
+| A14 | Read the tag of the deleted Space | "not registered" card; no row | NOT verified on the device |
+| A15 | Read a registered tag while the onboarding is visible (only possible on a fresh install or after resetting the onboarding) | No row; after leaving the onboarding the Spaces screen says to touch the tag again | NOT verified on the device |
+| A16 | TalkBack on: touch a registered tag | The message is announced politely; no focus jump | NOT verified on the device |
+| A17 | Font scale 200 %: touch a registered tag | The message is fully visible | NOT verified on the device |
+| A18 | Time from the touch to the message | Measure and write the number; the target is "within 2 s" (9.4) | NOT verified on the device |
+
+## Notes for the owner
+- The 60-minute window is counted from the acceptance response (`responded_at_ms`), both ends inclusive.
+- With Demo_Mode on, Invitations and Arrivals carry the Demo flag; a Demo Invitation links only to a Demo Arrival (the spec is silent; see `decisions.md` 9.5).
+- The "Space removed" label is shown by the History screen, which is built in the next part.
