@@ -758,39 +758,68 @@ Rules of item 2:
 - Persisted data never holds events of a non-observed app: the checkpoint tracker drops the Sessions of an app that is no longer observed at the next tick, and the usage source maps non-observed apps to an anonymous signal.
 - There is no limit on the number of observed apps in the requirements; the only counts are "at least one observed app" (1.5, 4.1, `DetectionController`), and they now count observed apps only.
 
+The conservative choice of the "Note for the owner" (a restart by Android resumes the checkpoint; a Person start begins at now) was approved on 21 Nov 2026, see 9.7.
+
 Related D17 and D2 notes are in sections 4.5 and 4.2. D2, D10, D12 and D17 stay OPEN. Pending device checks are listed in `docs/validation/step-b-detection-device.md`.
 
-### 9.5 B3 part 1: Arrival, implementation choices for the owner's review (no decision is closed here)
+### 9.5 B3 part 1: Arrival, implementation choices for the owner's review (points 2, 3, 6 and 7 approved on 21 Nov 2026, see 9.7)
 The owner approved B3 on 20-21 Nov 2026. DD3 (the 60-minute link rule) and A6 (Arrivals of a deleted Space are kept) are applied as already closed. D2, D10, D12 and D17 stay OPEN. The points below were not specified and were decided conservatively by the agent; each is listed for the owner to confirm or change. Built and tested on the PC, NOT verified on the device. Details: requirement notes under 9.17 and 10.16, `design.md` "Arrival as built", `docs/validation/increment-b3-arrival-device.md`.
 | # | Point | Choice made |
 |---|---|---|
 | 1 | Acceptance timestamp | `invitation_record.responded_at_ms` of a record with `response = accepted`. |
-| 2 | Same Invitation, second Arrival | Independent (unique `arrival.invitation_id`). The rule then falls back to an older accepted Invitation that still qualifies and has no Arrival; this is how the existing `ArrivalLinker` behaved. Stricter alternative: link only to the most recent one, else independent. |
-| 3 | Demo versus normal | Link only when the Demo flags are equal (the spec is silent). |
+| 2 | Same Invitation, second Arrival | Independent (unique `arrival.invitation_id`). The rule then falls back to an older accepted Invitation that still qualifies and has no Arrival; this is how the existing `ArrivalLinker` behaved. Stricter alternative: link only to the most recent one, else independent. **Approved by the owner, 21 Nov 2026 (see 9.7).** |
+| 3 | Demo versus normal | Link only when the Demo flags are equal (the spec is silent). **Approved by the owner, 21 Nov 2026 (see 9.7).** |
 | 4 | Clock going backwards | An acceptance stamped after the Arrival never links; the debounce uses the monotonic clock. |
 | 5 | Arrival to Space reference | `arrival.space_id` with `ON DELETE SET NULL` (design.md drew "no FK"; task 3.2 asks for `SET NULL`). A null reference is "Space removed". |
-| 6 | One Arrival per touch | Same Space within 5 s (monotonic) is one touch. The 5 s is PROVISIONAL (agent choice). A repeated touch still shows the "visit noted" message. An intent restored from the recents list is ignored. |
-| 7 | Onboarding | A Recognized tag read while the onboarding is visible records no Arrival; the Person sees "touch it again after setup". Alternative: keep the tag and record when the onboarding ends (the time would then be the end of the onboarding). |
+| 6 | One Arrival per touch | Same Space within 5 s (monotonic) is one touch. The 5 s is PROVISIONAL (agent choice). A repeated touch still shows the "visit noted" message. An intent restored from the recents list is ignored. The 5 s stays PROVISIONAL (approved to keep, 21 Nov 2026, see 9.7). |
+| 7 | Onboarding | A Recognized tag read while the onboarding is visible records no Arrival; the Person sees "touch it again after setup". Alternative: keep the tag and record when the onboarding ends (the time would then be the end of the onboarding). **Approved by the owner, 21 Nov 2026 (see 9.7).** |
 | 8 | Message | About 2 s, polite live region, no action. A touch that could not be saved says so ("could not be noted"). The F3 card is kept for every other outcome. |
 | 9 | Unlinked Space | A Space with no Intention records an independent Arrival. |
 
-### 9.6 B3 part 2: History, implementation choices for the owner's review (no decision is closed here)
+### 9.6 B3 part 2: History, implementation choices for the owner's review (points 1, 8 and 12 approved on 21 Nov 2026, see 9.7)
 The owner approved B3 on 20-21 Nov 2026. A6 (Arrivals of a deleted Space are kept and shown as "Space removed"), 10.8 (90 days) and RN10 (deleting the History cannot reset the limits) are applied as already closed. D2, D10, D12 and D17 stay OPEN. The points below were not specified and were decided conservatively by the agent; each is listed for the owner to confirm or change. Built and tested on the PC, NOT verified on the device. Details: requirement note after 10.17, `design.md` "History as built", `docs/validation/increment-b3-history-device.md`.
 | # | Point | Choice made |
 |---|---|---|
-| 1 | `limit_state` on delete-all and on retention | Never touched: the daily count, the consecutive Rejections, the Pause and the last offered Intention survive (10.7, RN10, D18). The confirmation text tells the Person that the daily limit and any Pause stay as they are. Alternative: reset the counters on delete-all (rejected: it would let the limits be bypassed). |
+| 1 | `limit_state` on delete-all and on retention | Never touched: the daily count, the consecutive Rejections, the Pause and the last offered Intention survive (10.7, RN10, D18). The confirmation text tells the Person that the daily limit and any Pause stay as they are. Alternative: reset the counters on delete-all (rejected: it would let the limits be bypassed). **Approved by the owner, 21 Nov 2026 (see 9.7).** |
 | 2 | Pending records | An Invitation with no response yet is a live Invitation, not a History entry: not listed, and neither delete-all nor retention removes it. Consequence: a pending record that never gets a response (published but never reconciled, or never published) stays until it ends. |
 | 3 | Delete-all and an open Session | Delete-all removes every ended record, as 10.7 says. Residual risk: if it runs while a Session that already produced an Invitation is still open and the process then restarts, the unique Session key is gone and one more Invitation could be created for that same Session (the daily cap still applies). Alternatives: keep the records of open Sessions in delete-all too (the History would not be empty after "delete"), or add a small tombstone table (Room 8). |
 | 4 | Retention and an open Session | Retention keeps a record whose Session is still open in the monitor checkpoint, so the unique Session key still blocks a duplicate. A 90-day-old open Session is practically impossible; the rule exists so the edge cannot appear. An unreadable checkpoint protects nothing. |
 | 5 | Retention clock | 90 x 24 h of elapsed time before now, measured on the decision time of a record and the arrival time of an Arrival; strictly older is removed, exactly 90 days is kept. No time zone is involved, so a zone change or DST never moves the limit. |
 | 6 | Retention triggers | On every return to the foreground (idempotent) and on the first committed monitor cycle of each local day. The "once per day" gate is in memory (a new process runs it again) and is reopened by a zone change. A failed run marks nothing and is retried at the next check. |
 | 7 | Arrival after its Invitation was removed | Each record has its own time. An Arrival outlives its Invitation (it is later), loses the link (`ON DELETE SET NULL`) and is then listed as an independent visit without "After an Invitation". |
-| 8 | Which Intention is shown | The chosen Intention only (nothing for responses without a choice). An archived Intention keeps its text (design.md); "Intention deleted" appears only when the Intention no longer exists (10.14). |
+| 8 | Which Intention is shown | The chosen Intention only (nothing for responses without a choice). An archived Intention keeps its text (design.md); "Intention deleted" appears only when the Intention no longer exists (10.14). **Approved by the owner, 21 Nov 2026 (see 9.7).** |
 | 9 | App of an Invitation | The label stored in the Person's own Observed_App row (also when the app is deselected); otherwise "an observed app". A package name is never shown. This replaces the design.md line "falling back to the package name". |
 | 10 | Wording | An Arrival is called a "visit" (as in the Spaces screen). Responses: Accepted, Later, Not now, Not answered (ignored), Not shown (not delivered), Closed without an Intention. Spanish: Aceptada, Más tarde, Ahora no, Sin respuesta, No mostrada, Cerrada sin una Intención. |
 | 11 | Order and ties | Time descending; at the same instant an Arrival comes before an Invitation; then the higher id first. A total order, independent of the database. |
-| 12 | List cap | 1 000 newest entries (PROVISIONAL). With the daily cap of 3 and 90 days the Invitation records stay under 300; the cap only bounds Arrivals. No paging. |
+| 12 | List cap | 1 000 newest entries (PROVISIONAL). With the daily cap of 3 and 90 days the Invitation records stay under 300; the cap only bounds Arrivals. No paging. The 1 000 stays PROVISIONAL (approved to keep, 21 Nov 2026, see 9.7). |
 | 13 | Counts (10.11) | Built as `HistoryRepository.counts()` (plain numbers, computed on demand, not stored) and shown nowhere. Tested only. |
 | 14 | Delete action | Shown only when the list is not empty. Dismissing the dialog (back, outside tap) is the same as Cancel. |
 | 15 | Property 23 (task 10.7, optional) | Not written as a numbered property. The order, no-loss and no-duplicate rules are covered by seeded property-style tests in `HistoryTest`. |
-| 16 | Demo | Only the "Demo" label on records and Arrivals made in Demo_Mode. No Demo limits profile and no Demo value was changed. |
+| 16 | Demo | Only the "Demo" label on records and Arrivals made in Demo_Mode. No Demo limits profile and no Demo value was changed here; the profile was approved on 21 Nov 2026 and built afterwards (see 9.7). |
+
+### 9.7 Demo limits profile and minor decisions approved by the owner (21 Nov 2026). Status: APPROVED; the profile is built and tested on the PC, NOT verified on the device
+The owner approved on 21 Nov 2026 a limits profile that applies ONLY while Demo_Mode is on (requirement 11.7, task 11.2). D2, D10, D12 and D17 stay OPEN. Nothing here was run on the device.
+
+| Item | Approved value or rule |
+|---|---|
+| Daily cap | 6 Invitations per day (D18 range 1 to 6). Normal mode keeps 3. |
+| Quiet hours | 04:00 to 05:00, a one-hour window that does not cross midnight (the D18 minimum of 1 hour). Start included, end excluded, as in 8.4. Normal mode keeps 22:00 to 08:00. |
+| "Later" | The fixed 60-minute Pause, unchanged. |
+| Consecutive Rejections | 3, the same rule as in normal mode. |
+| Counters | A separate Demo LimitState (daily count, consecutive Rejections, Pause). Invitations decided while Demo_Mode is on read and write only the Demo state; while it is off, only the normal state. A response follows the Demo flag of its record, not the mode at the moment of the tap. Turning Demo_Mode on or off never copies, resets or merges counters. Stored in its own table demo_limit_state (Room 7 to 8, additive, no destructive migration); the normal limit_state row is not read, altered or copied by the migration. |
+| Reset | A visible action "Reset demo limits" in Settings, available only while Demo_Mode is on, with a confirmation (Cancel / Reset) and a neutral message. It clears only the Demo state. It never deletes History records, Arrivals, Intentions, Spaces, observed apps and their configuration, tags, or the normal limit state. A failure informs and keeps the state. |
+| Where the values live | Injected parameters (DemoLimitsProfile, LimitProfiles) built in AppContainer from DomainDefaults; validated by the same rules as 8.10 and 8.11 (the profile is refused outside the D18 ranges). The limits are never disabled. The profile only affects the demonstration. |
+
+Minor decisions approved by the owner on 21 Nov 2026 (they move from "for review" to "approved" in 9.4 to 9.6):
+
+| # | Decision | Where |
+|---|---|---|
+| 1 | Keep the checkpoint when Android restarts the service. | 9.4, note for the owner |
+| 2 | The cursor starts at "now" on a Person start. | 9.4, item 1 |
+| 3 | Later Arrivals stay independent (one Arrival per Invitation; the next one is independent). | 9.5, point 2 |
+| 4 | Link an Arrival to an Invitation only when their Demo flags are equal. | 9.5, point 3 |
+| 5 | No Arrival is recorded while the onboarding is on screen. | 9.5, point 7 |
+| 6 | Delete-all and retention do not reset the limits. | 9.6, point 1 |
+| 7 | An archived Intention keeps its text in the History. | 9.6, point 8 |
+| 8 | The Arrival debounce of 5 s is kept as PROVISIONAL (not measured). | 9.5, point 6 |
+| 9 | The History list cap of 1 000 is kept as PROVISIONAL. | 9.6, point 12 |

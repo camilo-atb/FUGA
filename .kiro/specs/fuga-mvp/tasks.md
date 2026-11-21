@@ -708,21 +708,26 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 11.1 `EffectiveThreshold` and separate Demo Thresholds (MVP)
     - Status (16 Nov 2026, B2a): partial, NOT VERIFIED on the device. Built: Demo_Mode setting (DataStore key `demo_enabled`, switch in Settings with an explanation, banner on the main screens, flag stored in every record) and the effective Threshold = Demo_Mode ? 15 s : the app's minutes (Property 22). Polling 1 s in Demo_Mode and 10 s normal are PROVISIONAL (D2 open). Demo_Mode is OFF on the device.
     - Status (20 Nov 2026, B2 device check): partial. Verified on the device: with Demo_Mode ON the effective Threshold was 15 s and the polling 1 s (publication 351 to 635 ms after the Threshold); the flag is stored (test records have demo 1); Demo_Mode was turned OFF afterwards. NOT verified: the normal Threshold (P11), the banner on the main screens (not reported), the service notification text with Demo_Mode. D2 stays OPEN. Not ticked.
+    - Status (21 Nov 2026, Demo limits profile): unchanged in behavior; the effective Threshold and the Demo mark still hold (Property 22 tests in `InvitationPlannerTest`, `InvitationCoordinatorTest`, and the new `DemoLimitsProfileTest`, `DemoLimitsCoordinatorTest`). Not ticked: the normal Threshold (P11) and the service notification text with Demo_Mode are still NOT verified on the device; D2 stays OPEN.
     - Demo_Mode Threshold of 15 seconds (D2 initial target, as validated or raised in 1.7 per the PoC-2 polling result); stored separately from the Person's values. It is outside the normal 5 to 120 minute range on purpose, is accepted only while Demo_Mode is active and is never applied in normal mode.
     - _Requirements: 11.1, 11.3, 11.4, 11.9_
-  - [ ] 11.2 Demo limits profile (MVP)
+  - [x] 11.2 Demo limits profile (MVP)
     - Status (16 Nov 2026, B2): not built as a separate profile. The normal limits also apply in Demo_Mode (quiet hours, daily cap 3, 3 consecutive Rejections, Pause 60 min), which the demo script must account for.
     - Status (20 Nov 2026, B2 device check): the finding is confirmed on the device. In Demo_Mode, at the daily cap of 3 and with a Pause until 22:11:15, no further Invitation or record appeared; the demo script must account for this (and for the test records and counters kept on the device until the owner cleans them). Not ticked: no separate profile exists.
+    - Status (21 Nov 2026, owner approval; BUILT and tested on the PC, NOT verified on the device): the profile is cap 6, quiet hours 04:00 to 05:00, "Later" 60 minutes, 3 consecutive Rejections, with its own LimitState (`demo_limit_state`, Room 7 to 8, schema `8.json`; the normal row is untouched). Injected from `AppContainer` through `DemoLimitsProfile` and `LimitProfiles`, validated by the 8.10 and 8.11 rules, never disabling a limit. Tests: `DemoLimitsProfileTest` (values, ranges, quiet window at 04:00 and 05:00, zone change, DST, cap 6 and 7th blocked, normal cap 3, independence, Later, Rejections, toggling, a seeded property of 200 iterations), `DemoLimitsRoomTest`, `DemoLimitsCoordinatorTest`, `MigrationTest` 7 to 8 (the normal row, daily count 3 of 2026-11-20, survives). Ticked on that JVM evidence; the device checks are in `docs/validation/increment-b3-demo-profile-device.md`. See decisions.md 9.7.
     - Always visible, marked, validated by the same rules as 8.10 and 8.11, never disabling limits. Values are injected parameters within the D18 ranges. If the normal limits already fit the recording, keep them and adjust the demo script.
     - _Requirements: 8.10, 11.4, 11.7_
   - [ ] 11.3 Persistent Demo indicator (MVP)
+    - Status (21 Nov 2026): BUILT, NOT verified on the device, not ticked. The banner "Demo mode: does not represent real usage. Its limits are separate." (EN/ES) is on every main screen and the options screen (`AppScaffold`) and now on the onboarding; the service notification text follows the mode without a restart (`MonitorServiceTest`). No automated test renders the banner on every screen; the device checks are in `docs/validation/increment-b3-demo-profile-device.md`.
     - On every screen and in the service notification; "does not represent real usage" text.
     - _Requirements: 11.2, 11.5_
-  - [ ] 11.4 Demo settings and record flag (MVP)
+  - [x] 11.4 Demo settings and record flag (MVP)
     - Status (21 Nov 2026, B3 part 2): only the History part (10.4) is built: the "Demo" label on records and Arrivals made in Demo_Mode, tested in `HistoryScreenTest`; NOT verified on the device. The Demo limits profile and every Demo value are untouched. Not ticked.
+    - Status (21 Nov 2026, Demo limits profile): the Settings block is built: the explanation (the Demo profile has its own limits and counters and affects only the demonstration) and the action "Reset demo limits", only while Demo_Mode is on, with a two-option confirmation and a neutral message; it clears only the Demo limit state (`DemoLimitsResetTest`, `DemoLimitsRoomTest` prove it never touches History, Arrivals, Intentions, Spaces, observed apps, tags or the normal state; a failure keeps the state). Ticked on JVM evidence (this and the History label above); NOT verified on the device.
     - A failed change keeps the previous state.
     - _Requirements: 10.4, 11.6, 11.8_
-  - [ ] 11.5 Unit tests: effective Threshold (MVP)
+  - [x] 11.5 Unit tests: effective Threshold (MVP)
+    - Status (21 Nov 2026): covered by existing and new JVM tests (`ValidatorsTest`, `InvitationPlannerTest` Property 22, `InvitationCoordinatorTest`, `DemoLimitsProfileTest`, `DemoLimitsCoordinatorTest`); all green. Ticked on that evidence only.
     - _Requirements: 11.1, 11.3, 11.4_
   - [ ]* 11.6 Write property test for the effective Threshold
     - **Property 22: Effective Threshold and Demo mark**

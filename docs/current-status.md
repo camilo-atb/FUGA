@@ -1,4 +1,16 @@
-# Current status (after B3 part 2; the sections below it are the previous state)
+# Current status (after the Demo limits profile; the sections below it are the previous state)
+
+The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
+
+## Update 21 Nov 2026: Demo limits profile, built and tested on the PC, NOT verified on the device
+- **Owner approval (21 Nov 2026):** while Demo_Mode is on, daily cap 6, quiet hours 04:00 to 05:00, "Later" = 60-minute Pause, 3 consecutive Rejections (same rule as normal). Normal values (cap 3, quiet hours 22:00 to 08:00) are unchanged. Nine minor decisions of 9.4 to 9.6 are now approved (`decisions.md` 9.7); the 5 s Arrival debounce and the 1 000 History list cap stay PROVISIONAL. D2, D10, D12 and D17 stay OPEN.
+- **Built:** `DemoLimitsProfile` and `LimitProfiles` (domain, injected from `AppContainer`, validated by the 8.10 and 8.11 rules); `LimitsBook` and `InvitationPlanner.plan(request, book, profiles)`; a separate Demo LimitState in the new table `demo_limit_state` (Room 7 to 8, `MIGRATION_7_8`, schema `8.json`; the normal `limit_state` row is untouched; no destructive migration). A decision reads and writes the row of its mode; a response follows the record's Demo flag. Settings: explanation of the Demo profile and the action "Reset demo limits" (only while Demo_Mode is on, confirmation with Cancel / Reset, neutral message; clears only the Demo state). The Demo banner now also shows on the onboarding and says its limits are separate. EN and ES strings.
+- **Tests on the PC:** `:domain` 280, `:app` 595, 0 failures, `lintDebug` 0 errors (11 warnings), privacy-check OK. New: `DemoLimitsProfileTest` (:domain, includes a seeded property of 200 iterations: a decision in one mode never reads or changes the other state), `DemoLimitsRoomTest`, `DemoLimitsCoordinatorTest`, `DemoLimitsResetTest`, `MigrationTest` 7 to 8 (the normal row, daily count 3 of 2026-11-20, survives unchanged).
+- **Specs:** implementation notes under requirements 8.10, 11.2 and 11.7, `design.md` "Demo profile as built", `decisions.md` 9.7 (approval and the nine minor decisions; 9.4 to 9.6 updated), `tasks.md` 11.1 to 11.5 (11.2, 11.4 and 11.5 ticked on JVM evidence; 11.1 and 11.3 stay unticked because of device-only checks). Ids unchanged. No spec format validator exists in this workspace, so none was run.
+- **NOT verified on the device:** everything above. The checklist is `docs/validation/increment-b3-demo-profile-device.md`. The installed build on the device is still the previous one.
+- **Not built:** the settings screen for the normal limits (task 8.7); no AI; no FUTURE item.
+
+# Previous state (after B3 part 2)
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 

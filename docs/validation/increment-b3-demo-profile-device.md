@@ -1,0 +1,28 @@
+# Demo limits profile: device validation checklist
+Reference device: Motorola Edge 60 Fusion, Android 16. **Nothing in this file has been run on the device.** Every row is "NOT verified on the device" until the owner or the agent runs it and writes the real result under it. Do not record a result that was not observed.
+What was built (PC, JVM and Robolectric tests only): the Demo limits profile (owner approval, 21 Nov 2026): while Demo_Mode is on, daily cap 6 and quiet hours 04:00 to 05:00, "Later" = 60-minute Pause, 3 consecutive Rejections; its own LimitState in the new table `demo_limit_state` (Room 7 to 8); the Settings action "Reset demo limits" with a confirmation; the Demo banner now also on the onboarding. Normal limits (cap 3, quiet hours 22:00 to 08:00) are unchanged. See `docs/current-status.md`, `design.md` "Demo profile as built" and `decisions.md` 9.7.
+Rules while testing: do not print the device serial, tokens, hashes, Intention text or third-party package names. Reading the database from the PC is read-only (a copy). The device holds the normal limit row (daily count 3 of 2026-11-20, 3 test records) from the B2 check: the migration must keep it unchanged, and the Demo profile must not use it.
+## Setup
+1. Install the build with `adb install -r` (data kept). Expected: `PRAGMA user_version` is 8; the `limit_state` row is unchanged (daily count 3, 2026-11-20); the table `demo_limit_state` exists and is empty; Intentions, observed apps, Spaces, records and Arrivals are unchanged. Result: NOT verified on the device.
+2. At least one observed app (the demo feed), an active Intention, notifications allowed, detection started by the Person.
+## Checks
+| # | Check | Expected | Result |
+|---|---|---|---|
+| D1 | Migration with data kept (setup 1) | As in setup 1; the app opens without a crash or a data reset | NOT verified on the device |
+| D2 | Turn Demo_Mode on (Settings) | The banner "Demo mode: does not represent real usage. Its limits are separate." is on top of Home, Intentions, Apps, Spaces, History, Settings and the options screen; the Settings text says the Demo profile has its own limits (up to 6 invitations a day, quiet hours 04:00 to 05:00) and that your own limits are not changed | NOT verified on the device |
+| D3 | Same, while the onboarding is on screen (clean install or a reset onboarding, Demo_Mode on) | The banner is shown on the onboarding too | NOT verified on the device |
+| D4 | Service notification with Demo_Mode on, then off, without stopping detection | The text starts with "Demo mode: does not represent real usage" while on and returns to the normal text when off; detection is not restarted (heartbeat keeps advancing) | NOT verified on the device |
+| D5 | In Demo_Mode, with the normal row at the daily count 3 of an older day or of today, run Sessions of the demo feed | Invitations still appear in Demo_Mode (the Demo state is separate); the records carry the Demo flag; the normal `limit_state` row does not change (compare a copy before and after) | NOT verified on the device |
+| D6 | In Demo_Mode, reach 6 Invitations in one day | The 6th is published, the 7th is blocked (no notification, no record); `demo_limit_state.daily_count` is 6 | NOT verified on the device |
+| D7 | Demo_Mode off after D6, run a Session beyond the normal Threshold | Normal mode uses its own counters: its cap is 3 (blocked only if `limit_state` says so); the Demo count stays 6 and is not copied or reset | NOT verified on the device |
+| D8 | Demo_Mode on, tap Later on a Demo Invitation | The Pause is exactly 60 minutes in `demo_limit_state`; `limit_state` is unchanged; after Demo_Mode off, normal mode is not paused by it | NOT verified on the device |
+| D9 | Demo_Mode on, three "Not now" in a row | The next Demo Invitation is blocked (spacing); normal mode is not affected | NOT verified on the device |
+| D10 | Quiet window: with Demo_Mode on, test just before 04:00, at 04:00, at 04:59 and at 05:00 (device time; change it only if the owner accepts it, and restore it) | No Invitation from 04:00 to 04:59:59; one is possible again at 05:00; at 22:30 a Demo Invitation is possible while normal mode is quiet | NOT verified on the device |
+| D11 | Settings with Demo_Mode off | "Reset demo limits" is not shown; the Demo explanation is shown | NOT verified on the device |
+| D12 | Settings with Demo_Mode on: tap "Reset demo limits", then Cancel (and also back / tap outside) | Nothing changes, no message | NOT verified on the device |
+| D13 | Tap "Reset demo limits", then Reset | The message "The demo limits were reset."; `demo_limit_state` has no row; `limit_state`, History records, Arrivals, Intentions, Spaces, observed apps and tags are unchanged (compare copies) | NOT verified on the device |
+| D14 | After D13, run Demo Sessions | The Demo count starts again at 0 (a new Invitation is possible even if the Demo cap had been reached) | NOT verified on the device |
+| D15 | TalkBack on, Settings | The explanation is read; the action is a button of at least 48 dp; the dialog reads its title, text and two buttons; the result message is announced politely | NOT verified on the device |
+| D16 | 200 % font and dark theme, Settings and the banner | Nothing is cut off; the banner text is complete; the dialog is usable | NOT verified on the device |
+| D17 | Spanish: repeat D2, D4, D12 and D13 | All texts are in Spanish and neutral ("Modo demostración", "Restablecer los límites de demostración") | NOT verified on the device |
+| D18 | Zone change with Demo_Mode on (phone time zone changed, then restored) | The 04:00 to 05:00 window follows the local time in effect; records keep the day they were decided in | NOT verified on the device |
