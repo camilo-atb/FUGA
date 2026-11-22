@@ -759,6 +759,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [x] 12.5 Approved palette, `PaletteTokens` and contrast test (MVP)
     - Use the approved base palette (D25): primary `#1773CF`, secondary `#9333EA`, success green `#10B981`, dark background `#0F172A`, light background `#F8FAFC`, slate `#1E293B`, deep accent `#312E81`. Build the `PaletteTokens` table per mode with the usage rules of 17.8: green mainly as status or accent, never as normal text on the light background; deep accent only as a fill behind white text; slate on dark only for surface elevation. The derived variants are approved and used only where contrast needs them: green text or icon on light `#047857`, blue text on dark `#60A5FA`, purple text on dark `#C084FC`. A unit test computes the WCAG ratio over the closed list of text and graphic color pairs in both modes (4.5:1 normal text, 3:1 large text and graphics); it is authoritative over the ratios written in the documents. No color picker; Theme_Mode and Language_Setting are the only appearance options.
     - _Requirements: 14.3, 17.8, 17.9, 17.10_
+    - Status (visual pass 1, PC only): the pairs table was extended with the tonal surface roles (neutral, state, Intention, setup border) and the Demo banner against the page, in both modes; ratios in docs/visual-direction.md. Still PC evidence only; contrast by eye on the device is not verified.
   - [ ] 12.6 Neutrality check per language (MVP)
     - Apply the English and Spanish forbidden-term sets to `:app` string resources and `:domain` Template files; zero hits (includes "exito", "fracaso", "cumplimiento", "racha", "penalizacion" with accents in the Spanish set). Extends Property 13 to resource files.
     - Status (21 Nov 2026, B2 decisions): the four Template files were reworded (Intention first). The forbidden-term check on the fixed text of every Template (both sets, both languages) passes in JVM tests (`TemplateTest`, `InvitationStringsTest`). Not ticked here; no device result.
@@ -782,6 +783,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 14.1, 14.5_
   - [ ] 13.3 200 % font, touch targets, contrast, no color-only state (MVP)
     - _Requirements: 14.2, 14.3, 14.4, 14.7, 14.8_
+    - Status (visual pass 1, PC only): Robolectric tests cover 48 dp targets, headings, icon plus text states and a 200 % font smoke test for Home and the empty states. This task stays open: the device checks are listed in docs/validation/visual-pass-1-device.md and none was run.
   - [ ] 13.4 Airplane-mode test (MVP)
     - Every MVP function without a network.
     - _Requirements: 9.12, 12.1_

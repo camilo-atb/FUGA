@@ -227,3 +227,30 @@ Start detection when you want FUGA to watch the apps you selected.
 - Keep privacy visible through restraint: no package names, no raw event detail, no private Intention text in examples, and no cloud-shaped metaphors.
 - Avoid decorative gradients, dense metric panels, animated urgency, and visual patterns borrowed from blockers or competitive tracking tools.
 - Treat accessibility as part of the visual direction: text labels, color-independent states, readable contrast, 48 dp targets, TalkBack order, and 200% font behavior are required qualities.
+
+## Implemented in the first visual pass (PC only)
+
+Scope: Home, the three empty states and the shared card components. Built and tested on the PC with Robolectric. **Nothing was checked on the device**; see `docs/validation/visual-pass-1-device.md`.
+
+**Implemented**
+- Surface roles (`SurfaceRole`, `FugaCard`, `LocalSurfaces`): *Neutral* (context, records, empty states), *State* (detection active), *Intention* (Intention cards and the "no active Intention" card), *Setup* (neutral fill with a primary-colored border: setup steps, stopped or restricted detection, notifications off).
+- Home: reading order is the state, the Intention, observed apps, notifications, then the optional battery hint. Every card has an icon and text. Exactly one filled action per state (tag `primary_action`), chosen by `leadRank`: continue setup, then restricted or missing usage access, then no apps, no Intention, notifications off, detection stopped (start), detection active (stop), battery hint. The other actions are outlined (label in the on-surface color, outline in the primary color). The battery hint is a text button. Button behavior, notices and data are unchanged.
+- `EmptyState` (Intentions, Spaces, History): decorative icon badge, heading, one sentence. Intentions keeps its create action (now filled). Spaces keeps the existing register action directly above the area (shown only with NFC on); it is not repeated. History has no action.
+- `NoticeCard` takes a role, an icon, a prominence and an action emphasis. Existing callers keep working with the Neutral role.
+- Intention cards, Space cards and History rows use `FugaCard`. No new strings: the existing texts were already neutral and positive.
+
+**Tokens and blends (all from the approved palette; computed in `PaletteTokens.blend`)**
+
+| Role | Light | Dark |
+|---|---|---|
+| Neutral surface | `#FFFFFF` (white) | `#1E293B` (slate) |
+| State surface | 10 % `#1773CF` over `#F8FAFC` = `#E2EDF8` | 14 % `#60A5FA` over slate |
+| Intention surface | 8 % `#9333EA` over `#F8FAFC` = `#F0EAFB` | 14 % `#C084FC` over slate |
+| Setup border | `#1773CF` | `#60A5FA` |
+
+Ratios (from `ContrastTest`, which is authoritative): light text on neutral 14.63, on state 12.33, on Intention 12.45; primary text on white 4.78; primary icon on state 4.03; secondary icon on Intention 4.58. Dark text on neutral 13.98, on state 10.99, on Intention 11.07; primary icon on state 4.52; secondary icon on Intention 4.38; Demo banner against the page 10.92 (light) and 7.02 (dark), banner text 11.42 and 7.02. Because `#1773CF` text on a tinted surface falls below 4.5, outlined and quiet buttons use the on-surface color for their label.
+
+**Remaining**
+- The logo is not integrated and not approved; no app mark was added.
+- Not touched: the Invitation notification and options screen, the onboarding flow, the Arrival cards, Observed apps and Settings internals, and the "paused or quiet" Home state (Home shows no pause today, and no new data was added).
+- Everything physical (light and dark by eye, TalkBack order, 200 % font, side rail) is pending.
