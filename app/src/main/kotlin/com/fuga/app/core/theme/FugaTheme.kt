@@ -5,6 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 
 private fun c(argb: Long) = Color(argb)
@@ -52,5 +54,8 @@ private fun PaletteTokens.ModeTokens.toColorScheme(dark: Boolean): ColorScheme {
 @Composable
 fun FugaTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     val tokens = if (darkTheme) PaletteTokens.dark else PaletteTokens.light
-    MaterialTheme(colorScheme = tokens.toColorScheme(darkTheme), content = content)
+    val surfaces = remember(darkTheme) { surfacesFor(tokens) }
+    CompositionLocalProvider(LocalSurfaces provides surfaces) {
+        MaterialTheme(colorScheme = tokens.toColorScheme(darkTheme), content = content)
+    }
 }

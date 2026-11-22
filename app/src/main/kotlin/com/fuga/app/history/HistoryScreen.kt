@@ -10,7 +10,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +36,8 @@ import app.fuga.domain.history.HistoryIntention
 import app.fuga.domain.history.HistorySpace
 import app.fuga.domain.model.UserResponse
 import com.fuga.app.R
+import com.fuga.app.core.ui.EmptyState
+import com.fuga.app.core.ui.FugaCard
 import com.fuga.app.core.ui.NoticeCard
 import com.fuga.app.core.ui.QuietAction
 import com.fuga.app.core.ui.ScreenHeading
@@ -95,7 +98,8 @@ fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
             is HistoryLoad.Ready -> {
                 if (load.entries.isEmpty()) {
                     item {
-                        NoticeCard(
+                        EmptyState(
+                            icon = Icons.Filled.DateRange,
                             title = stringResource(R.string.history_empty_title),
                             body = stringResource(R.string.history_empty_body),
                         )
@@ -176,7 +180,7 @@ private fun HistoryRow(entry: HistoryEntry, formatTime: (Long) -> String) {
     val demo = stringResource(R.string.history_demo)
     // One sentence for a screen reader: time, kind, then the lines; "Demo" first when the record was made in Demo_Mode.
     val sentence = (listOfNotNull(demo.takeIf { entry.demo }, time, kind) + lines).joinToString(". ")
-    Card(
+    FugaCard(
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { contentDescription = sentence },

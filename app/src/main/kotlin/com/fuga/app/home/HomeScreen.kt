@@ -5,6 +5,14 @@ import android.annotation.SuppressLint
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +31,8 @@ import app.fuga.domain.home.HomeStateReducer
 import com.fuga.app.R
 import com.fuga.app.core.AppContainer
 import com.fuga.app.core.navigation.Destination
+import com.fuga.app.core.theme.SurfaceRole
+import com.fuga.app.core.ui.ActionEmphasis
 import com.fuga.app.core.ui.NoticeCard
 import com.fuga.app.core.ui.ScreenHeading
 import com.fuga.app.core.ui.ScrollableScreen
@@ -109,7 +119,35 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     )
 }
 
-/** Stateless Home content (JVM-testable). One detection card, then the other notices in reducer order. */
+/**
+ * Which notice leads: its action is the one filled button of the screen (visual-direction "one primary action per state").
+ * Lower is more urgent. Setup steps come before detection, which comes before optional hints. Nothing here changes what
+ * a button does, only which one is drawn as the primary action.
+ */
+internal fun leadRank(notice: HomeNotice): Int = when (notice) {
+    HomeNotice.ContinueSetup -> 0
+    is HomeNotice.Detection -> when (notice.status) {
+        DetectionStatus.RESTRICTED, DetectionStatus.PERMISSION_MISSING -> 1
+        DetectionStatus.DETECTION_STOPPED -> 5
+        DetectionStatus.ACTIVE -> 6
+    }
+    HomeNotice.NoApps -> 2
+    HomeNotice.NoIntention -> 3
+    HomeNotice.NotificationsMissing -> 4
+    HomeNotice.BatteryHint -> 7
+}
+
+/** Reading order on screen: the state first, then the Intention, the observed apps, notifications and the optional hint. */
+private fun displayRank(notice: HomeNotice): Int = when (notice) {
+    HomeNotice.ContinueSetup -> 0
+    is HomeNotice.Detection -> 1
+    HomeNotice.NoIntention -> 2
+    HomeNotice.NoApps -> 3
+    HomeNotice.NotificationsMissing -> 4
+    HomeNotice.BatteryHint -> 5
+}
+
+/** Stateless Home content (JVM-testable). One detection card, then the other notices in reading order. */
 @Composable
 fun HomeContent(
     notices: List<HomeNotice>,
@@ -124,21 +162,31 @@ fun HomeContent(
     canRequestNotificationPermission: Boolean = false,
     onAllowNotifications: () -> Unit = {},
 ) {
+    val lead = notices.minByOrNull(::leadRank)
+    fun emphasis(notice: HomeNotice) = when {
+        notice == lead -> ActionEmphasis.Primary
+        notice == HomeNotice.BatteryHint -> ActionEmphasis.Quiet
+        else -> ActionEmphasis.Secondary
+    }
     ScrollableScreen {
         ScreenHeading(stringResource(R.string.title_home))
         Text(stringResource(R.string.body_home), style = MaterialTheme.typography.bodyLarge)
-        notices.forEach { notice ->
+        notices.sortedBy(::displayRank).forEach { notice ->
             when (notice) {
                 HomeNotice.ContinueSetup -> NoticeCard(
                     title = stringResource(R.string.home_continue_title),
                     body = stringResource(R.string.home_continue_body),
                     actionText = stringResource(R.string.home_continue_action),
                     onAction = onContinueSetup,
+                    role = SurfaceRole.Setup,
+                    icon = Icons.Filled.Create,
+                    emphasis = emphasis(notice),
                 )
                 is HomeNotice.Detection -> DetectionCard(
                     status = notice.status,
                     exitExplanation = exitExplanation,
                     startOutcome = startOutcome,
+                    emphasis = emphasis(notice),
                     onOpenSettings = onOpenSettings,
                     onStart = onStartDetection,
                     onStop = onStopDetection,
@@ -148,6 +196,9 @@ fun HomeContent(
                     body = stringResource(R.string.home_noapps_body),
                     actionText = stringResource(R.string.home_noapps_action),
                     onAction = { onNavigate(Destination.ObservedApps) },
+                    role = SurfaceRole.Neutral,
+                    icon = Icons.Filled.Search,
+                    emphasis = emphasis(notice),
                 )
                 HomeNotice.NotificationsMissing -> NoticeCard(
                     title = stringResource(R.string.home_notif_title),
@@ -157,18 +208,27 @@ fun HomeContent(
                     onAction = {
                         if (canRequestNotificationPermission) onAllowNotifications() else onOpenSettings(SettingsTarget.APP_NOTIFICATIONS)
                     },
+                    role = SurfaceRole.Setup,
+                    icon = Icons.Filled.Notifications,
+                    emphasis = emphasis(notice),
                 )
                 HomeNotice.BatteryHint -> NoticeCard(
                     title = stringResource(R.string.home_battery_title),
                     body = stringResource(R.string.home_battery_body),
                     actionText = stringResource(R.string.home_battery_action),
                     onAction = { onOpenSettings(SettingsTarget.BATTERY_OPTIMIZATION_LIST) },
+                    role = SurfaceRole.Neutral,
+                    icon = Icons.Filled.Info,
+                    emphasis = emphasis(notice),
                 )
                 HomeNotice.NoIntention -> NoticeCard(
                     title = stringResource(R.string.home_nointention_title),
                     body = stringResource(R.string.home_nointention_body),
                     actionText = stringResource(R.string.home_nointention_action),
                     onAction = { onNavigate(Destination.Intentions) },
+                    role = SurfaceRole.Intention,
+                    icon = Icons.Filled.Favorite,
+                    emphasis = emphasis(notice),
                 )
             }
         }
@@ -178,12 +238,13 @@ fun HomeContent(
     }
 }
 
-/** The detection area: exactly one of four states, always as text (14.7). */
+/** The detection area: exactly one of four states, always as an icon plus text (14.7). */
 @Composable
 private fun DetectionCard(
     status: DetectionStatus,
     exitExplanation: ExitExplanation?,
     startOutcome: StartOutcome?,
+    emphasis: ActionEmphasis,
     onOpenSettings: (SettingsTarget) -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
@@ -194,6 +255,10 @@ private fun DetectionCard(
             body = stringResource(R.string.home_detection_active_body),
             actionText = stringResource(R.string.home_detection_stop_action),
             onAction = onStop,
+            role = SurfaceRole.State,
+            icon = Icons.Filled.CheckCircle,
+            prominent = true,
+            emphasis = emphasis,
         )
         DetectionStatus.DETECTION_STOPPED -> {
             val exitText = exitExplanation?.let {
@@ -216,6 +281,10 @@ private fun DetectionCard(
                 body = listOfNotNull(stringResource(R.string.home_detection_stopped_body), exitText, startText).joinToString("\n\n"),
                 actionText = stringResource(R.string.home_detection_start_action),
                 onAction = onStart,
+                role = SurfaceRole.Setup,
+                icon = Icons.Filled.Info,
+                prominent = true,
+                emphasis = emphasis,
             )
         }
         DetectionStatus.RESTRICTED -> NoticeCard(
@@ -223,12 +292,20 @@ private fun DetectionCard(
             body = stringResource(R.string.home_detection_restricted_body),
             actionText = stringResource(R.string.home_detection_restricted_action),
             onAction = { onOpenSettings(SettingsTarget.APP_DETAILS) },
+            role = SurfaceRole.Setup,
+            icon = Icons.Filled.Settings,
+            prominent = true,
+            emphasis = emphasis,
         )
         DetectionStatus.PERMISSION_MISSING -> NoticeCard(
             title = stringResource(R.string.home_detection_inactive),
             body = stringResource(R.string.home_detection_inactive_body),
             actionText = stringResource(R.string.home_usage_action),
             onAction = { onOpenSettings(SettingsTarget.USAGE_ACCESS) },
+            role = SurfaceRole.Setup,
+            icon = Icons.Filled.Info,
+            prominent = true,
+            emphasis = emphasis,
         )
     }
 }

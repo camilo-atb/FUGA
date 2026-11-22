@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +40,9 @@ import app.fuga.domain.intentions.Intention
 import app.fuga.domain.model.TextRules
 import app.fuga.domain.validation.IntentionValidator
 import com.fuga.app.R
+import com.fuga.app.core.theme.SurfaceRole
+import com.fuga.app.core.ui.EmptyState
+import com.fuga.app.core.ui.FugaCard
 import com.fuga.app.core.ui.NoticeCard
 import com.fuga.app.core.ui.PrimaryAction
 import com.fuga.app.core.ui.QuietAction
@@ -84,7 +88,8 @@ fun IntentionsScreen(controller: IntentionsController, rules: TextRules = TextRu
                 CreateSection(state, controller, rules, focus)
                 StatusLine(state.notice, rules)
                 if (load.active.isEmpty()) {
-                    NoticeCard(
+                    EmptyState(
+                        icon = Icons.Filled.Favorite,
                         title = stringResource(R.string.intentions_empty_title),
                         body = stringResource(R.string.intentions_empty_body),
                         actionText = stringResource(R.string.intentions_empty_action),
@@ -193,7 +198,7 @@ private fun IntentionItem(intention: Intention, controller: IntentionsController
     val archiveCd = stringResource(R.string.intentions_archive_cd, intention.text)
     val reactivateCd = stringResource(R.string.intentions_reactivate_cd, intention.text)
     val deleteCd = stringResource(R.string.intentions_delete_cd, intention.text)
-    Card(modifier = Modifier.fillMaxWidth()) {
+    FugaCard(modifier = Modifier.fillMaxWidth(), role = SurfaceRole.Intention) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(intention.text, style = MaterialTheme.typography.bodyLarge)
             if (intention.isActive) {

@@ -71,4 +71,30 @@ class ContrastTest {
         assertTrue(ratio(PaletteTokens.GREEN, PaletteTokens.LIGHT_BACKGROUND) < 3.0)
         assertTrue(ratio(PaletteTokens.GREEN_ON_LIGHT, PaletteTokens.LIGHT_BACKGROUND) >= 4.5)
     }
+
+    @Test
+    fun surfaceBlendsAreComputedFromPaletteTokensOnly() {
+        // Documented in docs/visual-direction.md (first visual pass): a low-alpha blend of a base color over its page.
+        assertEquals(0xFFE2EDF8, PaletteTokens.light.stateSurface)
+        assertEquals(0xFFF0EAFB, PaletteTokens.light.intentionSurface)
+        assertEquals(PaletteTokens.blend(PaletteTokens.BLUE, PaletteTokens.LIGHT_BACKGROUND, 0.10), PaletteTokens.light.stateSurface)
+        assertEquals(PaletteTokens.blend(PaletteTokens.PURPLE, PaletteTokens.LIGHT_BACKGROUND, 0.08), PaletteTokens.light.intentionSurface)
+        assertEquals(PaletteTokens.blend(PaletteTokens.BLUE_ON_DARK, PaletteTokens.SLATE, 0.14), PaletteTokens.dark.stateSurface)
+        assertEquals(PaletteTokens.blend(PaletteTokens.PURPLE_ON_DARK, PaletteTokens.SLATE, 0.14), PaletteTokens.dark.intentionSurface)
+        assertEquals(PaletteTokens.WHITE, PaletteTokens.light.neutralSurface)
+        assertEquals(PaletteTokens.SLATE, PaletteTokens.dark.neutralSurface)
+    }
+
+    @Test
+    fun everyNewSurfaceHasItsTextAndGraphicPairsInBothModes() {
+        for (mode in listOf(PaletteTokens.light, PaletteTokens.dark)) {
+            val names = PaletteTokens.pairs(mode).map { it.name }
+            for (surface in listOf("neutralSurface", "stateSurface", "intentionSurface")) {
+                assertTrue(names.any { it.startsWith("onSurface on $surface") }, "no text pair for $surface")
+            }
+            assertTrue(names.any { it.contains("icon") && it.contains("stateSurface") })
+            assertTrue(names.any { it.contains("secondary icon vs intentionSurface") })
+            assertTrue(names.any { it.contains("Demo banner") })
+        }
+    }
 }

@@ -12,6 +12,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
@@ -48,6 +50,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.fuga.app.R
+import com.fuga.app.core.ui.EmptyState
+import com.fuga.app.core.ui.FugaCard
 import com.fuga.app.core.ui.NoticeCard
 import app.fuga.domain.spaces.SpaceRules
 import com.fuga.app.core.ui.PrimaryAction
@@ -144,7 +148,7 @@ private fun SpacesList(state: SpacesUiState, controller: SpacesController) {
         )
         is SpacesLoad.Ready ->
             if (load.spaces.isEmpty()) {
-                NoticeCard(stringResource(R.string.spaces_empty_title), stringResource(R.string.spaces_empty_body))
+                EmptyState(Icons.Filled.Place, stringResource(R.string.spaces_empty_title), stringResource(R.string.spaces_empty_body))
             } else {
                 load.spaces.forEach { SpaceItem(it, state, controller) }
             }
@@ -318,7 +322,7 @@ private fun SpaceItem(row: SpaceRow, state: SpacesUiState, controller: SpacesCon
             keyboard?.hide()
         }
     }
-    Card(modifier = Modifier.fillMaxWidth().testTag(SPACE_CARD_TAG_PREFIX + row.id)) {
+    FugaCard(modifier = Modifier.fillMaxWidth().testTag(SPACE_CARD_TAG_PREFIX + row.id)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(row.name, style = MaterialTheme.typography.bodyLarge)
