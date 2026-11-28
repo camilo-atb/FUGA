@@ -170,8 +170,8 @@ fun HomeContent(
     // those has no filled button at all.
     val lead = notices.filter { !isActiveDetection(it) && it != HomeNotice.BatteryHint }.minByOrNull(::leadRank)
     fun emphasis(notice: HomeNotice) = when {
-        isActiveDetection(notice) -> ActionEmphasis.Secondary
-        notice == HomeNotice.BatteryHint -> ActionEmphasis.Quiet
+        isActiveDetection(notice) -> ActionEmphasis.Outlined
+        notice == HomeNotice.BatteryHint -> ActionEmphasis.Tertiary
         notice == lead -> ActionEmphasis.Primary
         else -> ActionEmphasis.Secondary
     }

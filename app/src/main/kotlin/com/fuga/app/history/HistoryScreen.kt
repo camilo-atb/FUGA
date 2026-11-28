@@ -25,7 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -37,9 +39,11 @@ import app.fuga.domain.history.HistorySpace
 import app.fuga.domain.model.UserResponse
 import com.fuga.app.R
 import com.fuga.app.core.ui.EmptyState
-import com.fuga.app.core.ui.FugaCard
+import com.fuga.app.core.ui.DestructiveDialogButton
+import com.fuga.app.core.ui.ListRow
+import com.fuga.app.core.ui.OverflowItem
+import com.fuga.app.core.ui.OverflowMenu
 import com.fuga.app.core.ui.NoticeCard
-import com.fuga.app.core.ui.QuietAction
 import com.fuga.app.core.ui.ScreenHeading
 
 /** Test tag of the list (stable across languages). */
@@ -64,7 +68,14 @@ fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ScreenHeading(stringResource(R.string.title_history))
+                val deleteLabel = stringResource(R.string.history_delete_action)
+                val hasEntries = (state.load as? HistoryLoad.Ready)?.entries?.isNotEmpty() == true
+                ScreenHeading(
+                    stringResource(R.string.title_history),
+                    Modifier.semantics {
+                        if (hasEntries) customActions = listOf(CustomAccessibilityAction(deleteLabel) { controller.requestDelete(); true })
+                    },
+                )
                 Text(stringResource(R.string.body_history), style = MaterialTheme.typography.bodyLarge)
             }
         }
@@ -105,7 +116,7 @@ fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
                         )
                     }
                 } else {
-                    item { QuietAction(stringResource(R.string.history_delete_action), controller::requestDelete) }
+                    item { DeleteHistoryMenu(controller::requestDelete) }
                     items(load.entries, key = { rowKey(it) }) { entry -> HistoryRow(entry, formatTime) }
                 }
             }
@@ -119,11 +130,26 @@ fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
             title = { Text(stringResource(R.string.history_delete_title)) },
             text = { Text(stringResource(R.string.history_delete_body)) },
             confirmButton = {
-                TextButton(onClick = controller::confirmDelete) { Text(stringResource(R.string.history_delete_confirm)) }
+                DestructiveDialogButton(stringResource(R.string.history_delete_confirm), controller::confirmDelete)
             },
             dismissButton = {
                 TextButton(onClick = controller::cancelDelete) { Text(stringResource(R.string.history_delete_cancel)) }
             },
+        )
+    }
+}
+
+/**
+ * Deleting the whole History is destructive: it is an entry of the overflow menu (not a loose button) and also a custom action of
+ * the screen heading for screen readers. The confirmation dialog stays as it was.
+ */
+@Composable
+private fun DeleteHistoryMenu(onRequest: () -> Unit) {
+    val label = stringResource(R.string.history_delete_action)
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        OverflowMenu(
+            contentDescription = stringResource(R.string.more_actions_cd),
+            items = listOf(OverflowItem(label = label, onClick = onRequest, destructive = true)),
         )
     }
 }
@@ -180,12 +206,10 @@ private fun HistoryRow(entry: HistoryEntry, formatTime: (Long) -> String) {
     val demo = stringResource(R.string.history_demo)
     // One sentence for a screen reader: time, kind, then the lines; "Demo" first when the record was made in Demo_Mode.
     val sentence = (listOfNotNull(demo.takeIf { entry.demo }, time, kind) + lines).joinToString(". ")
-    FugaCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = sentence },
+    ListRow(
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = sentence },
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (entry.demo) Text(demo, style = MaterialTheme.typography.labelLarge)
             Text(time, style = MaterialTheme.typography.titleSmall)
             Text(kind, style = MaterialTheme.typography.labelMedium)

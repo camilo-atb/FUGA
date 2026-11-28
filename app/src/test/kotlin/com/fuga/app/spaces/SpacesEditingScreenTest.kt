@@ -110,16 +110,27 @@ class SpacesEditingScreenTest {
 
     private fun action(id: Int, name: String = "Desk") = rule.onNode(hasContentDescription(s(id, name)) and hasClickAction())
 
+    /** Delete is destructive: only reachable through the overflow menu of the row (task 19.3). */
+    private fun overflow(name: String = "Desk") = rule.onNode(hasContentDescription(s(R.string.more_actions_for_cd, name)) and hasClickAction())
+
+    private fun deleteViaOverflow() {
+        click(overflow())
+        tap(action(R.string.spaces_action_delete_desc))
+    }
+
     @Test
     fun eachRowActionNamesTheSpaceOnceAndTheNameIsOneNode() {
         show()
-        listOf(R.string.spaces_action_rename_desc to "Rename Desk", R.string.spaces_action_relink_desc to "Change the Intention of Desk", R.string.spaces_action_delete_desc to "Delete Desk")
+        listOf(R.string.spaces_action_rename_desc to "Rename Desk", R.string.spaces_action_relink_desc to "Change the Intention of Desk")
             .forEach { (id, expected) ->
                 assertEquals(expected, s(id, "Desk"))
                 action(id).assertExists()
             }
         // The name is spoken by one node (the text block); the actions carry it in their description, not as text.
         assertEquals(1, rule.onAllNodes(hasText("Desk")).fetchSemanticsNodes().size)
+        // Rename, relink and the overflow button name the Space; Delete is inside the overflow menu (closed here).
+        action(R.string.spaces_action_delete_desc).assertDoesNotExist()
+        overflow().assertExists()
         assertEquals(3, rule.onAllNodes(hasContentDescription("Desk", substring = true)).fetchSemanticsNodes().size)
         rule.onNodeWithText(s(R.string.spaces_linked, "Read"), useUnmergedTree = false).assertExists()
     }
@@ -172,7 +183,7 @@ class SpacesEditingScreenTest {
     @Test
     fun deleteAsksFirstCancelKeepsTheSpaceAndConfirmRemovesIt() {
         show()
-        click(action(R.string.spaces_action_delete_desc))
+        deleteViaOverflow()
         rule.onNodeWithText("Delete this Space?").assertExists()
         rule.onNodeWithText("The tag itself is not changed. It will read as an unregistered tag afterwards.").assertExists()
         tap(rule.onNode(hasText(s(R.string.spaces_cancel)) and hasClickAction() and hasAnyAncestor(isDialog())))
@@ -180,7 +191,7 @@ class SpacesEditingScreenTest {
         assertEquals(1, spaces.items.size)
         rule.onNodeWithText("Desk").assertExists()
 
-        click(action(R.string.spaces_action_delete_desc))
+        deleteViaOverflow()
         tap(rule.onNode(hasText(s(R.string.spaces_delete_confirm)) and hasClickAction() and hasAnyAncestor(isDialog())))
         assertEquals(0, spaces.items.size)
         rule.onNodeWithText("Desk").assertDoesNotExist()
@@ -192,7 +203,7 @@ class SpacesEditingScreenTest {
     @Test
     fun aFailedDeleteSaysTheOperationWasNotCompletedAndKeepsTheRow() {
         show()
-        click(action(R.string.spaces_action_delete_desc))
+        deleteViaOverflow()
         spaces.failWrites = true
         tap(rule.onNode(hasText(s(R.string.spaces_delete_confirm)) and hasClickAction() and hasAnyAncestor(isDialog())))
         assertEquals(1, spaces.items.size)
@@ -224,8 +235,9 @@ class SpacesEditingScreenTest {
         show()
         rule.onNodeWithContentDescription("Renombrar Desk").assertExists()
         rule.onNodeWithContentDescription("Cambiar la Intención de Desk").assertExists()
-        rule.onNodeWithContentDescription("Eliminar Desk").assertExists()
-        click(action(R.string.spaces_action_delete_desc))
+        rule.onNodeWithContentDescription("Más acciones para Desk").assertExists()
+        deleteViaOverflow()
+        rule.onNodeWithContentDescription("Eliminar Desk").assertDoesNotExist()
         rule.onNodeWithText("¿Eliminar este Espacio?").assertExists()
         rule.onNodeWithText("La etiqueta en sí no se modifica. Después se leerá como una etiqueta sin registrar.").assertExists()
         tap(rule.onNode(hasText("Cancelar") and hasClickAction() and hasAnyAncestor(isDialog())))
@@ -247,15 +259,17 @@ class SpacesEditingScreenTest {
         val scroller = hasScrollAction() and hasAnyDescendant(hasText(s(R.string.spaces_list_heading)))
         rule.onNode(scroller).performScrollToNode(hasText(s(R.string.spaces_read_unregistered)))
         rule.onNodeWithText(s(R.string.spaces_read_unregistered)).assertIsDisplayed()
-        listOf(R.string.spaces_action_rename_desc, R.string.spaces_action_relink_desc, R.string.spaces_action_delete_desc).forEach {
+        listOf(R.string.spaces_action_rename_desc, R.string.spaces_action_relink_desc).forEach {
             rule.onNode(scroller).performScrollToNode(hasContentDescription(s(it, "Desk")))
             action(it).assertIsDisplayed()
         }
+        rule.onNode(scroller).performScrollToNode(hasContentDescription(s(R.string.more_actions_for_cd, "Desk")))
+        overflow().assertIsDisplayed()
         click(action(R.string.spaces_action_rename_desc))
         rule.onNode(scroller).performScrollToNode(hasText(s(R.string.spaces_rename_save)))
         rule.onNode(hasText(s(R.string.spaces_rename_save)) and hasClickAction()).assertIsDisplayed()
         click(rule.onNode(hasText(s(R.string.spaces_cancel)) and hasClickAction()))
-        click(action(R.string.spaces_action_delete_desc))
+        deleteViaOverflow()
         rule.onNode(hasText(s(R.string.spaces_delete_confirm)) and hasClickAction() and hasAnyAncestor(isDialog())).assertIsDisplayed()
         rule.onNode(hasText(s(R.string.spaces_cancel)) and hasClickAction() and hasAnyAncestor(isDialog())).assertIsDisplayed()
     }

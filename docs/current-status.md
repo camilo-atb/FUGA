@@ -2,6 +2,10 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Task 19.3 surfaces, chips and action hierarchy done on the PC (not ticked: 72 dp bar and Undo open)
+- **Done:** shared components in `core/ui/Components.kt` (`IntentionSurface`, `BaseSurface`, `ListRow`, `StateChip`, `PrimaryAction`, `SecondaryAction` tonal, `OutlinedAction` for Stop detection only, `TertiaryAction`, `DestructiveDialogButton`, `OverflowMenu`, field colors and `FieldErrorMessage`); role palettes in `core/theme/ComponentPalettes.kt`; shapes in `Shapes.kt` (12/16/20/28 dp); navigation colors with filled selected and outlined unselected icons. Delete moved into overflow menus on Intentions, Spaces and History (also custom actions for TalkBack); the three delete dialogs use the destructive button. `SurfaceRole` maps onto the surface types (`Surfaces.kt`).
+- **Not done (needs the owner or the device):** the navigation bar stays at the Material 80 dp (72 dp needs the insets handled by hand and there is no device check of two-line labels at 200 % font); no Undo snackbar (behavior change); the chip is not on Home yet (19.4); Fraunces is not applied to Intentions yet (19.4 and 19.6); TalkBack and 200 % font on the phone.
+
 ## Task 19.2 Bosque tokens, FugaTheme and ContrastTest done (PC only)
 - `PaletteTokens` (15 roles, Bosque dark and light, `Landscape` enum with only BOSQUE), `FugaColors` through `FugaTheme.colors` and `MaterialTheme.fugaColors`, Material 3 scheme mapped (the mapping is a 19.2 decision documented in `FugaTheme.kt`, since design.md does not define it). D25 values are gone from main sources. `ContrastTest` covers the 26 pairs of design.md in both modes. Pass-1 surfaces map onto Bosque (Neutral, State, Setup = superficie; Intention = intencionContenedor); the redesign is 19.3. Device checks (Accessibility Scanner, eye) remain manual.
 

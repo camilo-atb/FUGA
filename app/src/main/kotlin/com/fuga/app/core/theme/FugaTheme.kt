@@ -128,12 +128,15 @@ internal fun FugaColors.toColorScheme(dark: Boolean): ColorScheme {
 @Composable
 fun FugaTheme(darkTheme: Boolean, landscape: Landscape = PaletteTokens.defaultLandscape, content: @Composable () -> Unit) {
     val colors = remember(darkTheme, landscape) { FugaColors.from(PaletteTokens.of(landscape, darkTheme)) }
-    val surfaces = remember(colors) { surfacesFor(colors) }
     CompositionLocalProvider(
         LocalFugaColors provides colors,
-        LocalSurfaces provides surfaces,
         LocalFugaTextStyles provides FugaTextStylesDefault,
     ) {
-        MaterialTheme(colorScheme = colors.toColorScheme(darkTheme), typography = fugaMaterialTypography(), content = content)
+        MaterialTheme(
+            colorScheme = colors.toColorScheme(darkTheme),
+            shapes = FugaShapes,
+            typography = fugaMaterialTypography(),
+            content = content,
+        )
     }
 }

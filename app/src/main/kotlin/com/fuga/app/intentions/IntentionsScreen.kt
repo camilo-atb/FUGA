@@ -28,7 +28,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -40,15 +42,19 @@ import app.fuga.domain.intentions.Intention
 import app.fuga.domain.model.TextRules
 import app.fuga.domain.validation.IntentionValidator
 import com.fuga.app.R
-import com.fuga.app.core.theme.SurfaceRole
 import com.fuga.app.core.ui.EmptyState
-import com.fuga.app.core.ui.FugaCard
 import com.fuga.app.core.ui.NoticeCard
 import com.fuga.app.core.ui.PrimaryAction
-import com.fuga.app.core.ui.QuietAction
 import com.fuga.app.core.ui.ScreenHeading
 import com.fuga.app.core.ui.ScrollableScreen
-import com.fuga.app.core.ui.SecondaryAction
+import com.fuga.app.core.ui.DestructiveDialogButton
+import com.fuga.app.core.ui.FieldErrorMessage
+import com.fuga.app.core.ui.ListRow
+import com.fuga.app.core.ui.OverflowItem
+import com.fuga.app.core.ui.OverflowMenu
+import com.fuga.app.core.ui.TertiaryAction
+import com.fuga.app.core.ui.fugaFieldShape
+import com.fuga.app.core.ui.fugaTextFieldColors
 
 /** Test tag of the text field (the label text is also unique, but the tag is stable across languages). */
 const val INTENTION_FIELD_TAG = "intention_field"
@@ -113,7 +119,7 @@ fun IntentionsScreen(controller: IntentionsController, rules: TextRules = TextRu
             title = { Text(stringResource(R.string.intentions_delete_title)) },
             text = { Text(stringResource(R.string.intentions_delete_body, target.text)) },
             confirmButton = {
-                TextButton(onClick = controller::confirmDelete) { Text(stringResource(R.string.intentions_delete_confirm)) }
+                DestructiveDialogButton(stringResource(R.string.intentions_delete_confirm), controller::confirmDelete)
             },
             dismissButton = {
                 TextButton(onClick = controller::cancelDelete) { Text(stringResource(R.string.intentions_delete_cancel)) }
@@ -135,10 +141,10 @@ private fun CreateSection(state: IntentionsUiState, controller: IntentionsContro
         onValueChange = controller::onDraftChange,
         label = { Text(stringResource(R.string.intentions_field_label)) },
         // On a refusal the message replaces the counter and the typed text stays (5.3).
-        supportingText = errorMessage?.let { message ->
-            { Text(message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
-        },
+        supportingText = errorMessage?.let { message -> { FieldErrorMessage(message) } },
         isError = errorMessage != null,
+        shape = fugaFieldShape(),
+        colors = fugaTextFieldColors(),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { controller.create() }),
         modifier = Modifier
@@ -190,34 +196,49 @@ private fun SectionHeading(text: String) {
 }
 
 /**
- * One Intention. The section heading above says whether it is active or archived. Each action names the Intention
- * for screen readers, so several "Archive" buttons are not ambiguous. Buttons are full width with 48 dp height.
+ * One Intention, as a row (no surface). The section heading above says whether it is active or archived. Each action names
+ * the Intention for screen readers. Archive and Reactivate are tertiary actions. Delete is destructive, so it lives in the
+ * overflow menu and is also exposed as a custom action of the Intention text for screen readers.
  */
 @Composable
 private fun IntentionItem(intention: Intention, controller: IntentionsController, busy: Boolean) {
     val archiveCd = stringResource(R.string.intentions_archive_cd, intention.text)
     val reactivateCd = stringResource(R.string.intentions_reactivate_cd, intention.text)
     val deleteCd = stringResource(R.string.intentions_delete_cd, intention.text)
-    FugaCard(modifier = Modifier.fillMaxWidth(), role = SurfaceRole.Intention) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(intention.text, style = MaterialTheme.typography.bodyLarge)
-            if (intention.isActive) {
-                SecondaryAction(
-                    stringResource(R.string.intentions_archive),
-                    { if (!busy) controller.archive(intention.id) },
-                    Modifier.semantics { contentDescription = archiveCd },
-                )
-            } else {
-                SecondaryAction(
-                    stringResource(R.string.intentions_reactivate),
-                    { if (!busy) controller.reactivate(intention.id) },
-                    Modifier.semantics { contentDescription = reactivateCd },
-                )
-            }
-            QuietAction(
-                stringResource(R.string.intentions_delete),
-                { if (!busy) controller.requestDelete(intention) },
-                Modifier.semantics { contentDescription = deleteCd },
+    val moreCd = stringResource(R.string.more_actions_for_cd, intention.text)
+    val requestDelete = { if (!busy) controller.requestDelete(intention) }
+    ListRow(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                intention.text,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f).semantics {
+                    customActions = listOf(CustomAccessibilityAction(deleteCd) { requestDelete(); true })
+                },
+            )
+            OverflowMenu(
+                contentDescription = moreCd,
+                items = listOf(
+                    OverflowItem(
+                        label = stringResource(R.string.intentions_delete),
+                        onClick = { requestDelete() },
+                        description = deleteCd,
+                        destructive = true,
+                    ),
+                ),
+            )
+        }
+        if (intention.isActive) {
+            TertiaryAction(
+                stringResource(R.string.intentions_archive),
+                { if (!busy) controller.archive(intention.id) },
+                Modifier.semantics { contentDescription = archiveCd },
+            )
+        } else {
+            TertiaryAction(
+                stringResource(R.string.intentions_reactivate),
+                { if (!busy) controller.reactivate(intention.id) },
+                Modifier.semantics { contentDescription = reactivateCd },
             )
         }
     }

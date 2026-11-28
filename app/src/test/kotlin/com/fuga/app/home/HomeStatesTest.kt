@@ -111,11 +111,12 @@ class HomeStatesTest {
         rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(0)
     }
 
-    /** Stop detection is present as an outlined action: clickable, at least 48 dp high. */
+    /** Stop detection is present as the outlined exception: clickable, at least 56 dp high, never the tagged primary action. */
     private fun assertStopIsSecondary() {
         rule.onNode(hasText(s(R.string.home_detection_stop_action)) and hasClickAction())
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(56.dp)
+        rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(0)
     }
 
     // ---- one test per state ----

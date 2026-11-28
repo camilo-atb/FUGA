@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -71,6 +72,14 @@ class HistoryScreenTest {
         rule.setContent { FugaTheme(darkTheme = false) { HistoryScreen(controller) { "T$it" } } }
         rule.waitForIdle()
         return controller
+    }
+
+    /** Deleting the whole History is destructive, so it is only reachable through the overflow menu (task 19.3). */
+    private fun openOverflow() = rule.onNodeWithContentDescription(s(R.string.more_actions_cd)).performClick()
+
+    private fun requestDeleteViaOverflow() {
+        openOverflow()
+        rule.onNodeWithText(s(R.string.history_delete_action)).performClick()
     }
 
     private fun top(description: String) = rule.onNode(hasContentDescription(description)).getUnclippedBoundsInRoot().top
@@ -152,7 +161,7 @@ class HistoryScreenTest {
     fun theConfirmationHasExactlyTwoOptionsAndCancelKeepsEverything() {
         val repo = FakeHistoryRepository(listOf(inv(1, 1_000), arr(1, 2_000)))
         show(repo)
-        rule.onNodeWithText(s(R.string.history_delete_action)).performClick()
+        requestDeleteViaOverflow()
         rule.onNode(isDialog()).assertIsDisplayed()
         rule.onNodeWithText(s(R.string.history_delete_title)).assertIsDisplayed()
         rule.onNodeWithText(s(R.string.history_delete_body)).assertIsDisplayed()
@@ -181,7 +190,7 @@ class HistoryScreenTest {
     fun confirmingDeletesEverythingShowsTheEmptyStateAndAnnouncesIt() {
         val repo = FakeHistoryRepository(listOf(inv(1, 1_000), arr(1, 2_000)))
         show(repo)
-        rule.onNodeWithText(s(R.string.history_delete_action)).performClick()
+        requestDeleteViaOverflow()
         rule.onNodeWithText(s(R.string.history_delete_confirm)).performClick()
         rule.waitForIdle()
         assertEquals(1, repo.deleteCalls)
@@ -194,13 +203,14 @@ class HistoryScreenTest {
     fun aFailedDeletionInformsAndKeepsEveryRecord() {
         val repo = FakeHistoryRepository(listOf(inv(1, 1_000), arr(1, 2_000))).also { it.failDelete = true }
         show(repo)
-        rule.onNodeWithText(s(R.string.history_delete_action)).performClick()
+        requestDeleteViaOverflow()
         rule.onNodeWithText(s(R.string.history_delete_confirm)).performClick()
         rule.waitForIdle()
         rule.onNodeWithText(s(R.string.history_delete_failed)).assertIsDisplayed()
         assertEquals(2, repo.entries.value.size)
         rule.onNodeWithText(s(R.string.history_empty_title)).assertDoesNotExist()
-        // The Person can try again.
+        // The Person can try again: the overflow menu is still there and still offers the action.
+        openOverflow()
         rule.onNodeWithText(s(R.string.history_delete_action)).assertIsDisplayed()
     }
 
@@ -220,6 +230,7 @@ class HistoryScreenTest {
         show(FakeHistoryRepository(listOf(arr(1, 1_000, HistorySpace.Removed), inv(1, 500, UserResponse.IGNORED))))
         rule.onNodeWithText("Espacio eliminado").assertIsDisplayed()
         rule.onNodeWithText("Respuesta: Sin respuesta").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Más acciones").performClick()
         rule.onNodeWithText("Eliminar el Historial").assertIsDisplayed()
     }
 }

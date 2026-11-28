@@ -29,7 +29,7 @@ import com.fuga.app.R
 import com.fuga.app.core.AppContainer
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.core.ui.PrimaryAction
-import com.fuga.app.core.ui.QuietAction
+import com.fuga.app.core.ui.TertiaryAction
 import com.fuga.app.core.ui.ScreenHeading
 import com.fuga.app.core.ui.ScrollableScreen
 import com.fuga.app.core.ui.SecondaryAction
@@ -86,7 +86,7 @@ private fun WelcomeStep(container: AppContainer) {
     Body(R.string.onb_welcome_body_1, R.string.onb_welcome_body_2, R.string.onb_welcome_body_3)
     Spacer(Modifier.height(8.dp))
     PrimaryAction(stringResource(R.string.onb_start), { container.onboarding.record(OnboardingStep.WELCOME, StepResult.DONE) })
-    QuietAction(stringResource(R.string.onb_later), { container.onboarding.leave() })
+    TertiaryAction(stringResource(R.string.onb_later), { container.onboarding.leave() })
 }
 
 /** Permission state as text: "Usage access: Granted" (2.3). Announced politely when it changes. */
@@ -106,7 +106,7 @@ private fun UsageStep(container: AppContainer) {
         ScreenHeading(stringResource(R.string.onb_usage_title))
         Body(R.string.onb_usage_why, R.string.onb_usage_stored, R.string.onb_usage_without)
         PrimaryAction(stringResource(R.string.onb_continue), { requesting = true })
-        QuietAction(stringResource(R.string.onb_skip_step), { container.onboarding.record(OnboardingStep.USAGE_ACCESS, StepResult.SKIPPED) })
+        TertiaryAction(stringResource(R.string.onb_skip_step), { container.onboarding.record(OnboardingStep.USAGE_ACCESS, StepResult.SKIPPED) })
     } else {
         ScreenHeading(stringResource(R.string.onb_usage_request_title))
         Body(R.string.onb_usage_request_body)
@@ -141,7 +141,7 @@ private fun NotificationsStep(container: AppContainer) {
         ScreenHeading(stringResource(R.string.onb_notif_title))
         Body(R.string.onb_notif_why, R.string.onb_notif_without)
         PrimaryAction(stringResource(R.string.onb_continue), { requesting = true })
-        QuietAction(stringResource(R.string.onb_skip_step), { container.onboarding.record(OnboardingStep.NOTIFICATIONS, StepResult.SKIPPED) })
+        TertiaryAction(stringResource(R.string.onb_skip_step), { container.onboarding.record(OnboardingStep.NOTIFICATIONS, StepResult.SKIPPED) })
     } else {
         ScreenHeading(stringResource(R.string.onb_notif_request_title))
         Body(if (runtimeRequest) R.string.onb_notif_request_body else R.string.onb_notif_request_body_settings)
@@ -177,7 +177,7 @@ private fun BatteryStep(container: AppContainer) {
         ScreenHeading(stringResource(R.string.onb_battery_title))
         Body(R.string.onb_battery_why, R.string.onb_battery_optional)
         PrimaryAction(stringResource(R.string.onb_continue), { requesting = true })
-        QuietAction(stringResource(R.string.onb_skip_step), { container.onboarding.record(OnboardingStep.BATTERY_EXEMPTION, StepResult.SKIPPED) })
+        TertiaryAction(stringResource(R.string.onb_skip_step), { container.onboarding.record(OnboardingStep.BATTERY_EXEMPTION, StepResult.SKIPPED) })
     } else {
         ScreenHeading(stringResource(R.string.onb_battery_request_title))
         Body(R.string.onb_battery_request_body)

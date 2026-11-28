@@ -16,7 +16,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +50,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.fuga.domain.intentions.Intention
 import com.fuga.app.R
+import com.fuga.app.core.ui.FieldErrorMessage
+import com.fuga.app.core.ui.ListRow
 import com.fuga.app.core.ui.NoticeCard
+import com.fuga.app.core.ui.fugaFieldShape
+import com.fuga.app.core.ui.fugaTextFieldColors
 import com.fuga.app.core.ui.ScreenHeading
 import com.fuga.app.core.ui.SecondaryAction
 
@@ -150,8 +153,8 @@ private fun AppItem(
     val observeCd = stringResource(R.string.apps_select_cd, row.label)
     val stateText = stringResource(if (row.selected) R.string.apps_state_selected else R.string.apps_state_unselected)
     val icon by produceState<ImageBitmap?>(null, row.packageName) { value = controller.icon(row.packageName)?.asImageBitmap() }
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    ListRow {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -212,12 +215,14 @@ private fun ThresholdSection(row: AppRow, state: ObservedAppsUiState, controller
         supportingText = {
             // The error is a polite live region and replaces the help; the help is not announced on every keystroke.
             if (message != null) {
-                Text(message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                FieldErrorMessage(message)
             } else {
                 Text(stringResource(R.string.apps_threshold_help, rangeHelp.first, rangeHelp.second))
             }
         },
         isError = message != null,
+        shape = fugaFieldShape(),
+        colors = fugaTextFieldColors(),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { controller.saveThreshold(row) }),

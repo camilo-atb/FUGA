@@ -3,11 +3,9 @@ package com.fuga.app.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,6 +16,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fuga.app.R
+import com.fuga.app.core.ui.SecondaryAction
 import com.fuga.app.data.repo.LimitStateRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -97,9 +96,7 @@ fun DemoLimitsSection(
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.settings_demo_limits_explanation, dailyCap, quietStart, quietEnd), style = MaterialTheme.typography.bodyMedium)
         if (demoEnabled) {
-            OutlinedButton(onClick = onRequest, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.settings_demo_limits_reset))
-            }
+            SecondaryAction(stringResource(R.string.settings_demo_limits_reset), onRequest)
             val message = when (state) {
                 DemoLimitsResetState.DONE -> R.string.settings_demo_limits_reset_done
                 DemoLimitsResetState.FAILED -> R.string.settings_demo_limits_reset_failed

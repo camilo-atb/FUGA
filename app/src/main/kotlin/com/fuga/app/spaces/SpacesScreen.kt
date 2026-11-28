@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -41,7 +40,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -51,11 +52,18 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.fuga.app.R
 import com.fuga.app.core.ui.EmptyState
-import com.fuga.app.core.ui.FugaCard
+import com.fuga.app.core.ui.BaseSurface
+import com.fuga.app.core.ui.DestructiveDialogButton
+import com.fuga.app.core.ui.FieldErrorMessage
+import com.fuga.app.core.ui.ListRow
+import com.fuga.app.core.ui.OverflowItem
+import com.fuga.app.core.ui.OverflowMenu
+import com.fuga.app.core.ui.TertiaryAction
+import com.fuga.app.core.ui.fugaFieldShape
+import com.fuga.app.core.ui.fugaTextFieldColors
 import com.fuga.app.core.ui.NoticeCard
 import app.fuga.domain.spaces.SpaceRules
 import com.fuga.app.core.ui.PrimaryAction
-import com.fuga.app.core.ui.QuietAction
 import com.fuga.app.core.ui.ScreenHeading
 import com.fuga.app.core.ui.ScrollableScreen
 import com.fuga.app.core.ui.SecondaryAction
@@ -255,10 +263,10 @@ private fun NameField(
         value = name,
         onValueChange = onChange,
         label = { Text(stringResource(R.string.spaces_name_label)) },
-        supportingText = nameError?.let { message ->
-            { Text(message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
-        },
+        supportingText = nameError?.let { message -> { FieldErrorMessage(message) } },
         isError = nameError != null,
+        shape = fugaFieldShape(),
+        colors = fugaTextFieldColors(),
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
@@ -283,11 +291,11 @@ private fun NameField(
  */
 @Composable
 private fun ArrivalNotice(message: SpaceMessage) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    BaseSurface(modifier = Modifier.fillMaxWidth()) {
         Text(
             message.text(),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
 }
@@ -295,8 +303,8 @@ private fun ArrivalNotice(message: SpaceMessage) {
 /** The result of a tag read outside a registration (F3). Neutral wording, polite live region, no action but Close. */
 @Composable
 private fun ReadResultCard(message: SpaceMessage, onClose: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    BaseSurface(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 message.text(),
                 style = MaterialTheme.typography.bodyLarge,
@@ -322,18 +330,38 @@ private fun SpaceItem(row: SpaceRow, state: SpacesUiState, controller: SpacesCon
             keyboard?.hide()
         }
     }
-    FugaCard(modifier = Modifier.fillMaxWidth().testTag(SPACE_CARD_TAG_PREFIX + row.id)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(row.name, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    row.intentionText?.let { stringResource(R.string.spaces_linked, it) } ?: stringResource(R.string.spaces_not_linked),
-                    style = MaterialTheme.typography.bodyMedium,
+    val deleteCd = stringResource(R.string.spaces_action_delete_desc, row.name)
+    val moreCd = stringResource(R.string.more_actions_for_cd, row.name)
+    ListRow(modifier = Modifier.testTag(SPACE_CARD_TAG_PREFIX + row.id)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Delete is destructive: it lives in the overflow menu and is also a custom action of the name block.
+                Column(
+                    Modifier.weight(1f).semantics(mergeDescendants = true) {
+                        customActions = listOf(CustomAccessibilityAction(deleteCd) { controller.askDelete(row.id); true })
+                    },
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(row.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        row.intentionText?.let { stringResource(R.string.spaces_linked, it) } ?: stringResource(R.string.spaces_not_linked),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                OverflowMenu(
+                    contentDescription = moreCd,
+                    items = listOf(
+                        OverflowItem(
+                            label = stringResource(R.string.spaces_action_delete),
+                            onClick = { controller.askDelete(row.id) },
+                            description = deleteCd,
+                            destructive = true,
+                        ),
+                    ),
                 )
             }
             RowAction(R.string.spaces_action_rename, R.string.spaces_action_rename_desc, row.name) { controller.startRename(row.id) }
             RowAction(R.string.spaces_action_relink, R.string.spaces_action_relink_desc, row.name) { controller.startRelink(row.id) }
-            RowAction(R.string.spaces_action_delete, R.string.spaces_action_delete_desc, row.name) { controller.askDelete(row.id) }
             when (edit) {
                 is SpaceEdit.Rename -> RenamePanel(edit, controller)
                 is SpaceEdit.Relink -> RelinkPanel(edit, row, state.options, controller)
@@ -348,7 +376,7 @@ private fun SpaceItem(row: SpaceRow, state: SpacesUiState, controller: SpacesCon
 @Composable
 private fun RowAction(@StringRes label: Int, @StringRes description: Int, name: String, onClick: () -> Unit) {
     val spoken = stringResource(description, name)
-    QuietAction(stringResource(label), onClick, Modifier.semantics { contentDescription = spoken })
+    TertiaryAction(stringResource(label), onClick, Modifier.semantics { contentDescription = spoken })
 }
 
 @Composable
@@ -393,7 +421,7 @@ private fun DeleteDialog(controller: SpacesController) {
                 Text(stringResource(R.string.spaces_delete_arrivals_kept))
             }
         },
-        confirmButton = { TextButton(onClick = controller::confirmDelete) { Text(stringResource(R.string.spaces_delete_confirm)) } },
+        confirmButton = { DestructiveDialogButton(stringResource(R.string.spaces_delete_confirm), controller::confirmDelete) },
         dismissButton = { TextButton(onClick = controller::cancelEdit) { Text(stringResource(R.string.spaces_cancel)) } },
     )
 }
@@ -416,8 +444,8 @@ private fun IntentionChoice(text: String, selected: Boolean, onSelect: () -> Uni
 
 @Composable
 private fun WaitingCard(waiting: RegistrationUi.Waiting, onCancel: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    BaseSurface(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Polite live region: announced once when the wait starts, not on every tick.
             Text(
                 stringResource(R.string.spaces_waiting_title),
@@ -443,8 +471,8 @@ private fun WaitingCard(waiting: RegistrationUi.Waiting, onCancel: () -> Unit) {
 
 @Composable
 private fun OutcomeCard(outcome: RegistrationUi.Outcome, controller: SpacesController) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    BaseSurface(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 outcome.message.text(),
                 style = MaterialTheme.typography.bodyLarge,

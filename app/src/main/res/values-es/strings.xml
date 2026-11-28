@@ -34,6 +34,8 @@
 
     <!-- Accessibility -->
     <string name="cd_open_settings">Abrir ajustes</string>
+    <string name="more_actions_cd">Más acciones</string>
+    <string name="more_actions_for_cd">Más acciones para %1$s</string>
 
     <!-- Permission states and shared actions -->
     <string name="perm_granted">Concedido</string>

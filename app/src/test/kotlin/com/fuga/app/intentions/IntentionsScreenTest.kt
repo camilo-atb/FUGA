@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -62,6 +63,12 @@ class IntentionsScreenTest {
     private fun field(): SemanticsNodeInteraction = rule.onNodeWithTag(INTENTION_FIELD_TAG)
     private fun save() = rule.onNodeWithText(s(R.string.intentions_save)).performScrollTo().performClick()
     private fun byDescription(text: String) = rule.onNodeWithContentDescription(text).performScrollTo()
+
+    /** Delete is destructive, so it is only reachable through the overflow menu of the row (task 19.3). */
+    private fun deleteViaOverflow(name: String) {
+        byDescription(s(R.string.more_actions_for_cd, name)).performClick()
+        rule.onNodeWithContentDescription(s(R.string.intentions_delete_cd, name)).performClick()
+    }
 
     @Test
     fun emptyStateThenCreateShowsTheIntentionAsActive() {
@@ -212,13 +219,13 @@ class IntentionsScreenTest {
     fun deleteAsksForConfirmationAndCancelKeepsTheIntention() {
         val repo = FakeIntentionRepository(listOf("Walk"))
         show(repo)
-        byDescription(s(R.string.intentions_delete_cd, "Walk")).performClick()
+        deleteViaOverflow("Walk")
         rule.onNodeWithText(s(R.string.intentions_delete_title)).assertIsDisplayed()
         rule.onNode(hasText(s(R.string.intentions_delete_cancel)) and hasAnyAncestor(isDialog())).performClick()
         rule.onNodeWithText(s(R.string.intentions_delete_title)).assertDoesNotExist()
         assertEquals(1, repo.items.size)
 
-        byDescription(s(R.string.intentions_delete_cd, "Walk")).performClick()
+        deleteViaOverflow("Walk")
         rule.onNode(hasText(s(R.string.intentions_delete_confirm)) and hasAnyAncestor(isDialog())).performClick()
         rule.onNodeWithText(s(R.string.intentions_deleted)).assertExists()
         rule.onNodeWithText("Walk").assertDoesNotExist()
@@ -248,7 +255,7 @@ class IntentionsScreenTest {
     fun actionsHaveAtLeast48dpTouchTargets() {
         show(FakeIntentionRepository(listOf("Walk")))
         byDescription(s(R.string.intentions_archive_cd, "Walk")).assertHeightIsAtLeast(48.dp)
-        byDescription(s(R.string.intentions_delete_cd, "Walk")).assertHeightIsAtLeast(48.dp)
+        byDescription(s(R.string.more_actions_for_cd, "Walk")).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
         rule.onNodeWithText(s(R.string.intentions_save)).performScrollTo().assertHeightIsAtLeast(48.dp)
     }
 

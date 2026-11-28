@@ -1,4 +1,4 @@
-﻿package com.fuga.app.core
+package com.fuga.app.core
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +19,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemColors
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRailItemColors
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -33,6 +37,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.fuga.app.R
 import com.fuga.app.core.navigation.Destination
+import com.fuga.app.core.theme.fugaColors
+import com.fuga.app.core.theme.navigationPalette
 
 /** Material "compact height" boundary: below this the window is too short for a top bar plus a bottom bar (V-1). */
 const val COMPACT_HEIGHT_DP = 480
@@ -75,15 +81,17 @@ fun AppNavigationLayout(
             )
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = navigationPalette(MaterialTheme.fugaColors).container) {
                 Destination.entries.filter { it.inBottomBar }.forEach { destination ->
+                    val selected = currentRoute == destination.route
                     NavigationBarItem(
-                        selected = currentRoute == destination.route,
+                        selected = selected,
                         onClick = { onNavigate(destination) },
                         // The visible label names the item, so the icon is decorative for screen readers.
-                        icon = { Icon(destination.icon, contentDescription = null) },
+                        icon = { Icon(if (selected) destination.icon else destination.outlinedIcon, contentDescription = null) },
                         label = { CappedLabel(destination) },
                         alwaysShowLabel = true,
+                        colors = fugaNavigationItemColors(),
                     )
                 }
             }
@@ -98,7 +106,7 @@ fun AppNavigationLayout(
  */
 @Composable
 private fun SideRail(currentRoute: String?, onNavigate: (Destination) -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(color = navigationPalette(MaterialTheme.fugaColors).container) {
         Column(
             modifier = Modifier.width(88.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
         ) {
@@ -106,20 +114,24 @@ private fun SideRail(currentRoute: String?, onNavigate: (Destination) -> Unit) {
                 selected = currentRoute == Destination.Settings.route,
                 onClick = { onNavigate(Destination.Settings) },
                 icon = {
+                    val selected = currentRoute == Destination.Settings.route
                     Icon(
-                        imageVector = Destination.Settings.icon,
+                        imageVector = if (selected) Destination.Settings.icon else Destination.Settings.outlinedIcon,
                         contentDescription = stringResource(R.string.cd_open_settings),
                     )
                 },
                 alwaysShowLabel = false,
+                colors = fugaNavigationRailItemColors(),
             )
             Destination.entries.filter { it.inBottomBar }.forEach { destination ->
+                val selected = currentRoute == destination.route
                 NavigationRailItem(
-                    selected = currentRoute == destination.route,
+                    selected = selected,
                     onClick = { onNavigate(destination) },
-                    icon = { Icon(destination.icon, contentDescription = null) },
+                    icon = { Icon(if (selected) destination.icon else destination.outlinedIcon, contentDescription = null) },
                     label = { CappedLabel(destination) },
                     alwaysShowLabel = true,
+                    colors = fugaNavigationRailItemColors(),
                 )
             }
         }
@@ -134,4 +146,33 @@ private fun CappedLabel(destination: Destination) {
     CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1.0f))) {
         Text(stringResource(destination.navLabel), maxLines = 2)
     }
+}
+
+/**
+ * Colors of the bar items (steering section 6): the indicator pill is primarioSuave (decorative, 3.4), the selected icon is
+ * primario (4.93:1 or more on the pill), and the label is always texto, selected or not (never violet).
+ */
+@Composable
+internal fun fugaNavigationItemColors(): NavigationBarItemColors {
+    val p = navigationPalette(MaterialTheme.fugaColors)
+    return NavigationBarItemDefaults.colors(
+        selectedIconColor = p.selectedIcon,
+        selectedTextColor = p.selectedLabel,
+        indicatorColor = p.indicator,
+        unselectedIconColor = p.unselectedIcon,
+        unselectedTextColor = p.unselectedLabel,
+    )
+}
+
+/** Same colors for the side rail used on short windows. */
+@Composable
+internal fun fugaNavigationRailItemColors(): NavigationRailItemColors {
+    val p = navigationPalette(MaterialTheme.fugaColors)
+    return NavigationRailItemDefaults.colors(
+        selectedIconColor = p.selectedIcon,
+        selectedTextColor = p.selectedLabel,
+        indicatorColor = p.indicator,
+        unselectedIconColor = p.unselectedIcon,
+        unselectedTextColor = p.unselectedLabel,
+    )
 }
