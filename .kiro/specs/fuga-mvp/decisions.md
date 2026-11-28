@@ -428,6 +428,16 @@ The built Invitation channel uses DEFAULT importance with no sound and no vibrat
 
 Source: `docs/validation/step-b-detection-device.md`.
 
+#### 8.7 scope approved by the owner, 28 Nov 2026. D18 stays Closed; no D18 value or range changed.
+
+1. Settings screen "Limits" for the NORMAL profile: daily cap editable within 1 to 6 (default 3); quiet hours start and end editable (local time, start included, end excluded, may cross midnight, duration 1 to 12 hours, start different from end); validation never clamps silently and explains each refusal next to the field (EN/ES); values persisted locally in DataStore and applied by the planner as the normal `LimitsSettings`. Demo_Mode keeps its separate profile (D28 and 9.7); the normal settings never read or change the Demo profile.
+2. Shown as FIXED information, not editable: "Later" = 60 minutes; three consecutive Rejections pause Invitations until the next local day (Property 12 unchanged).
+3. Person-chosen Pause included: 15 to 240 minutes or "until the end of the day"; cancel an active Pause; the active Pause shown on Home as a quiet line with a cancel action; it writes the normal `limit_state` only. "Later" and the Person-chosen Pause share the single `paused_until_ms` field, as in the current model.
+4. The normal Threshold stays per app on the Apps screen (5 to 120 minutes, default 15; D2 stays OPEN). Settings shows a row "Thresholds per app" that opens Apps. No global default Threshold.
+5. "Restore defaults" with a two-option confirmation: cap 3 and quiet hours 22:00 to 08:00. It never resets today's counters, never cancels an active Pause, never touches the Demo profile or Demo counters, never deletes History. Limits can never be turned off (8.10).
+
+Recorded in requirements 8.13 to 8.15 (and the note under 8.10), design "Limits settings screen (8.7) as designed" and task 8.7. Not built yet.
+
 ### 4.7 D23: license (Closed)
 
 Apache-2.0 is chosen. It is OSI approved and includes an explicit patent grant. The unmodified `LICENSE` file exists at the repository root. The delivery tasks document the license in the README (license section), in the Release notes, and in the GitHub About section, where GitHub must detect it once the repository exists.
