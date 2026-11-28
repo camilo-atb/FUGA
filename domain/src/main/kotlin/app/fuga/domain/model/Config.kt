@@ -185,7 +185,12 @@ class DemoLimitsProfile(
  * Which [LimitsSettings] apply to a decision: the Person's [normal] settings, or the [demo] profile while Demo_Mode is on.
  * Both are injected (AppContainer); nothing here is a literal.
  */
-class LimitProfiles(val normal: LimitsSettings = LimitsSettings(), val demo: DemoLimitsProfile = DemoLimitsProfile()) {
+class LimitProfiles(private val normalSource: () -> LimitsSettings, val demo: DemoLimitsProfile = DemoLimitsProfile()) {
+    constructor(normal: LimitsSettings = LimitsSettings(), demo: DemoLimitsProfile = DemoLimitsProfile()) : this({ normal }, demo)
+
+    /** The Person's stored settings, read once per call (a snapshot per decision). The Demo profile never reads them. */
+    val normal: LimitsSettings get() = normalSource()
+
     fun settingsFor(demoMode: Boolean): LimitsSettings = if (demoMode) demo.settings else normal
 }
 

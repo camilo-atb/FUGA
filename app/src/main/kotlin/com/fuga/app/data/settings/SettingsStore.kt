@@ -5,8 +5,11 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.fuga.domain.limits.LimitEdits
+import app.fuga.domain.model.LimitsSettings
 import app.fuga.domain.model.ThemeMode
 import app.fuga.domain.onboarding.OnboardingProgress
 import app.fuga.domain.onboarding.OnboardingStep
@@ -17,6 +20,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
+/** What the Limits settings need from storage (a seam so a failing write can be tested). */
+interface LimitsStorage {
+    val limits: Flow<LimitsSettings>
+    suspend fun setLimits(dailyCap: Int, quietStartMin: Int, quietEndMin: Int)
+    suspend fun restoreLimitDefaults()
+}
+
 internal val Context.fugaDataStore: DataStore<Preferences> by preferencesDataStore(name = "fuga_settings")
 
 /**
@@ -25,7 +35,7 @@ internal val Context.fugaDataStore: DataStore<Preferences> by preferencesDataSto
  * Invalid or missing values fall back to defaults without error (17.13 style). Excluded from backup by
  * the extraction rules (domain "file"). Nothing here is a usage event or a name.
  */
-class SettingsStore(context: Context) {
+class SettingsStore(context: Context) : LimitsStorage {
     private val store = context.applicationContext.fugaDataStore
 
     private fun stepKey(step: OnboardingStep) = stringPreferencesKey("onboarding_step_${step.name}")
@@ -77,6 +87,35 @@ class SettingsStore(context: Context) {
         store.edit { it[landscapeKey] = landscape.name }
     }
 
+    // Limits of the NORMAL profile (task 8.7). The Demo profile never reads or writes these keys.
+    private val limitsCapKey = intPreferencesKey("limits_daily_cap")
+    private val limitsStartKey = intPreferencesKey("limits_quiet_start_min")
+    private val limitsEndKey = intPreferencesKey("limits_quiet_end_min")
+
+    /** The stored normal limits. A missing, wrongly typed or invalid set gives the D18 defaults as a whole, never a clamped value. */
+    override val limits: Flow<LimitsSettings> = store.data.map { limitsOf(it) }
+
+    /** Saves an already validated cap and quiet window in one atomic edit. Throws if the write fails: the caller keeps the old values. */
+    override suspend fun setLimits(dailyCap: Int, quietStartMin: Int, quietEndMin: Int) {
+        store.edit {
+            it[limitsCapKey] = dailyCap
+            it[limitsStartKey] = quietStartMin
+            it[limitsEndKey] = quietEndMin
+        }
+    }
+
+    /** "Restore defaults": writes the D18 defaults to the three keys and touches nothing else. */
+    override suspend fun restoreLimitDefaults() {
+        val d = LimitsSettings()
+        setLimits(d.dailyCap, LimitEdits.minuteOf(d.quietStart), LimitEdits.minuteOf(d.quietEnd))
+    }
+
+    private fun limitsOf(prefs: Preferences): LimitsSettings {
+        // A value of another type (for example a string) reads as missing.
+        fun int(key: Preferences.Key<Int>): Int? = try { prefs[key] } catch (_: ClassCastException) { null }
+        return LimitEdits.fromStored(int(limitsCapKey), int(limitsStartKey), int(limitsEndKey))
+    }
+
     /** Test/support only: forget all stored settings. */
     suspend fun clearAll() {
         store.edit { it.clear() }
@@ -92,6 +131,7 @@ class SettingsStore(context: Context) {
             demoMode = prefs[demoKey] ?: false,
             onboardingDeferred = prefs[deferredKey] ?: false,
             landscape = landscapeOf(prefs),
+            limits = limitsOf(prefs),
         )
     }
 
@@ -111,5 +151,6 @@ class SettingsStore(context: Context) {
         val demoMode: Boolean = false,
         val onboardingDeferred: Boolean = false,
         val landscape: Landscape = PaletteTokens.defaultLandscape,
+        val limits: LimitsSettings = LimitsSettings(),
     )
 }

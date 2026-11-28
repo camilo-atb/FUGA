@@ -497,6 +497,10 @@ interface LimitStateDao {
     @Query("SELECT * FROM limit_state WHERE id = 1")
     suspend fun load(): LimitStateEntity?
 
+    /** Only the Pause end of the normal row (null: no row or no Pause). Home shows it (8.13). */
+    @Query("SELECT paused_until_ms FROM limit_state WHERE id = 1")
+    fun observePausedUntil(): kotlinx.coroutines.flow.Flow<Long?>
+
     /** Replaces the single row in one statement. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: LimitStateEntity)

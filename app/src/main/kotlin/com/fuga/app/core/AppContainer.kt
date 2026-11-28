@@ -71,6 +71,9 @@ import com.fuga.app.invitations.InvitationResponder
 import com.fuga.app.invitations.OptionsController
 import com.fuga.app.platform.locale.LanguageResolver
 import com.fuga.app.settings.DemoLimitsController
+import com.fuga.app.settings.LimitsSettingsController
+import com.fuga.app.settings.PauseController
+import com.fuga.app.data.repo.RoomPauseRepository
 import com.fuga.app.settings.DemoModeHolder
 import java.util.Locale
 import app.fuga.domain.model.SessionPolicy
@@ -121,6 +124,13 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
         scope.launch { settings.setLandscape(landscape) }
     }
     val localeProvider: LocaleProvider = LocaleProvider()
+
+    /**
+     * Limits of the NORMAL profile (task 8.7): the daily cap and quiet window the Person set, stored under the DataStore keys
+     * `limits_daily_cap`, `limits_quiet_start_min` and `limits_quiet_end_min` (defaults when missing or invalid). The planner reads
+     * [LimitsSettingsController.saved] once per decision; the Demo profile never reads it.
+     */
+    val limitsController: LimitsSettingsController = LimitsSettingsController(settings, initial.limits, scope)
 
     val permissions: PermissionChecker = AndroidPermissionChecker(context)
 
@@ -291,7 +301,7 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
         invitations = invitationRepository,
         clock = clock,
         notifications = invitationPublisher,
-        settings = { LimitsSettings() },
+        settings = { limitsController.saved },
     )
 
     /** The receiver works on its own scope so it never depends on the UI scope. */
@@ -313,7 +323,12 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
      * minutes) and the spacing after 3 Rejections are the same in both modes. The Demo profile has its own counters (separate
      * LimitState row) and affects only the demonstration.
      */
-    val limitProfiles: LimitProfiles = LimitProfiles(normal = LimitsSettings(), demo = DemoLimitsProfile())
+    val limitProfiles: LimitProfiles = LimitProfiles(normalSource = { limitsController.saved }, demo = DemoLimitsProfile())
+
+    /** The Person-chosen Pause of the normal state (task 8.7): start, cancel, and the end Home shows. Never touches the Demo row. */
+    val pauseController: PauseController by lazy {
+        PauseController(RoomPauseRepository(database), clock, scope).also { it.start() }
+    }
 
     /** "Reset demo limits" (Settings, only while Demo_Mode is on). Clears only the Demo LimitState. */
     val demoLimitsController: DemoLimitsController by lazy {

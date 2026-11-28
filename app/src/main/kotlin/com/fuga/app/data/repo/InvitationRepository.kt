@@ -239,7 +239,7 @@ private fun InvitationRecordEntity.toRecord() = InvitationRecord(
     notificationId = notificationId,
 )
 
-private fun LimitsState.toEntity() = LimitStateEntity(
+internal fun LimitsState.toEntity() = LimitStateEntity(
     dailyCount = dailyCount,
     dailyDateKey = dailyDateKey,
     consecutiveRejections = consecutiveRejections,
@@ -266,7 +266,7 @@ private fun DemoLimitStateEntity.toDomain() = LimitsState(
     lastOfferedIntentionId = lastOfferedIntentionId,
 )
 
-private fun LimitStateEntity.toDomain() = LimitsState(
+internal fun LimitStateEntity.toDomain() = LimitsState(
     dailyCount = dailyCount,
     dailyDateKey = dailyDateKey,
     consecutiveRejections = consecutiveRejections,
