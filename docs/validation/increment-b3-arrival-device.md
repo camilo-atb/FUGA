@@ -1,4 +1,6 @@
 # B3 part 1, Arrival: device validation checklist
+
+> Note (F12, 28 Nov 2026): the app now says Arrival / Llegada instead of visit / Visita. Mentions of "visit" below are the wording at the time of the checks.
 Reference device: Motorola Edge 60 Fusion, Android 16. **Only setup 1 was run on the device (21 Nov 2026, agent side); every check row is not verified, because no tag was read.** Every row is "NOT verified on the device" until the owner or the agent runs it and writes the real result under it. Do not record a result that was not observed.
 
 What was built (PC, JVM tests only): an Arrival is recorded when a registered tag is read; Room 6 to 7 (`arrival` table); the DD3 link rule (60 minutes) wired to the repositories; one Arrival per touch; a neutral "visit noted" message. See `docs/current-status.md` and `design.md` "Arrival as built".

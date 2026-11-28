@@ -1,4 +1,6 @@
 # B3 part 2, History: device validation checklist
+
+> Note (F12, 28 Nov 2026): the app now says Arrival / Llegada instead of visit / Visita. Mentions of "visit" below are the wording at the time of the checks.
 Reference device: Motorola Edge 60 Fusion, Android 16. **Part of this file was run on the device on 21 Nov 2026 (agent side, see the rows marked Verified or Partial); every other row is not verified.** Every row is "NOT verified on the device" until the owner or the agent runs it and writes the real result under it. Do not record a result that was not observed.
 
 What was built (PC, JVM and Robolectric tests only): the local History (one list of Invitation records and visits, newest first), the "Demo" label, "Intention deleted" and "Space removed", delete-all with a confirmation, 90-day retention on app open and on the first monitor cycle of each local day, plain local counts (no screen). No Room change (version stays 7). See `docs/current-status.md`, `design.md` "History as built" and `decisions.md` 9.6.

@@ -215,7 +215,7 @@ class SpacesEditingScreenTest {
         show()
         rule.runOnUiThread { controller.onLaunchMessage(codec.buildRecord(value)) }
         rule.waitForIdle()
-        assertPolite("Visit noted: Desk. Only that you were near is recorded.")
+        assertPolite("Arrival noted: Desk. Only that you were near is recorded.")
         rule.runOnUiThread { controller.onLaunchMessage(codec.buildRecord(ByteArray(16) { 9 })) }
         rule.waitForIdle()
         assertPolite("This tag is not registered as a Space.")
@@ -243,7 +243,7 @@ class SpacesEditingScreenTest {
         tap(rule.onNode(hasText("Cancelar") and hasClickAction() and hasAnyAncestor(isDialog())))
         rule.runOnUiThread { controller.onLaunchMessage(codec.buildRecord(value)) }
         rule.waitForIdle()
-        rule.onNodeWithText("Visita anotada: Desk. Solo se anota que estuviste cerca.").assertExists()
+        rule.onNodeWithText("Llegada anotada: Desk. Solo se anota que estuviste cerca.").assertExists()
         rule.runOnUiThread { controller.onLaunchMessage(null) }
         rule.waitForIdle()
         rule.onNodeWithText("No se pudo leer la etiqueta. Mantén el teléfono quieto con la etiqueta cerca.").assertExists()

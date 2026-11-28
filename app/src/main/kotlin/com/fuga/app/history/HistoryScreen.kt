@@ -48,7 +48,7 @@ import com.fuga.app.core.ui.ScreenHeading
 const val HISTORY_LIST_TAG = "history_list"
 
 /**
- * The local History (R10, task 10.2): ONE list, newest first, of Invitation records and visits (Arrivals). Neutral words
+ * The local History (R10, task 10.2): ONE list, newest first, of Invitation records and Arrivals. Neutral words
  * only. No counts, charts, trends or scores (10.13). Every state is text, never colour alone (14.7). Each row is one
  * accessibility node that reads its whole sentence (time, kind, response, Space or Intention). A lazy list, so a long
  * History stays cheap; the list is capped by the repository.
@@ -56,7 +56,7 @@ const val HISTORY_LIST_TAG = "history_list"
 @Composable
 fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
     val state by controller.state.collectAsState()
-    // A message belongs to the visit that caused it.
+    // A message belongs to the arrival that caused it.
     DisposableEffect(controller) { onDispose { controller.clearNotice() } }
 
     LazyColumn(
@@ -168,7 +168,7 @@ private fun responseText(response: UserResponse): String = stringResource(
 
 /**
  * The lines of a row, in reading order, after the time. An Invitation: the response, the app (a label or "an observed
- * app", never a package name) and the chosen Intention or "Intention deleted". A visit: the Space or "Space removed" and,
+ * app", never a package name) and the chosen Intention or "Intention deleted". An Arrival: the Space or "Space removed" and,
  * when it is linked, "After an Invitation" (never "completed" or "achieved").
  */
 @Composable

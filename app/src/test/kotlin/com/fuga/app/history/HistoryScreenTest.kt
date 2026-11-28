@@ -103,14 +103,14 @@ class HistoryScreenTest {
                 ),
             ),
         )
-        val visit = "T4000. ${s(R.string.history_kind_arrival)}. ${s(R.string.history_arrival_line, "Desk")}. ${s(R.string.history_after_invitation)}"
+        val arrivalRow = "T4000. ${s(R.string.history_kind_arrival)}. ${s(R.string.history_arrival_line, "Desk")}. ${s(R.string.history_after_invitation)}"
         val notNow = "T3000. ${s(R.string.history_kind_invitation)}. ${s(R.string.history_invitation_line, s(R.string.history_response_not_now))}. " +
             s(R.string.history_app_line, s(R.string.history_app_unknown))
         val accepted = "T1000. ${s(R.string.history_kind_invitation)}. ${s(R.string.history_invitation_line, s(R.string.history_response_accepted))}. " +
             "${s(R.string.history_app_line, "Reader app")}. ${s(R.string.history_intention_line, "Read")}"
         // The exact sentences exist as single nodes: time, kind, response, app and Intention or Space in one reading.
-        listOf(visit, notNow, accepted).forEach { rule.onNode(hasContentDescription(it)).assertIsDisplayed() }
-        assertTrue(top(visit) < top(notNow))
+        listOf(arrivalRow, notNow, accepted).forEach { rule.onNode(hasContentDescription(it)).assertIsDisplayed() }
+        assertTrue(top(arrivalRow) < top(notNow))
         assertTrue(top(notNow) < top(accepted))
     }
 
@@ -180,8 +180,8 @@ class HistoryScreenTest {
     @Test
     fun theConfirmationNamesWhatIsAndIsNotDeleted() {
         val body = s(R.string.history_delete_body)
-        // Deleted: Invitation records and visits. Kept: Intentions, Spaces, observed apps and settings, tags, limits.
-        listOf("Invitation records", "visits", "Intentions", "Spaces", "observed apps", "tags", "daily limit", "Pause").forEach {
+        // Deleted: Invitation records and arrivals. Kept: Intentions, Spaces, observed apps and settings, tags, limits.
+        listOf("Invitation records", "arrivals", "Intentions", "Spaces", "observed apps", "tags", "daily limit", "Pause").forEach {
             assertTrue(it, body.contains(it))
         }
     }

@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Arrival message investigation (owner saw no message on a real touch). Timing of the "visit noted" state with the REAL
+ * Arrival message investigation (owner saw no message on a real touch). Timing of the "arrival noted" state with the REAL
  * duration ([DomainDefaults.ARRIVAL_MESSAGE_MS], 3000 ms, F10) in virtual time, and what navigation does to it.
  *
  * Findings recorded here (no production code changed): the state is set right after the Arrival is written and the

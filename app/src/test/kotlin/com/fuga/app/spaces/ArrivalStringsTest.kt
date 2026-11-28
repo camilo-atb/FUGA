@@ -41,11 +41,27 @@ class ArrivalStringsTest {
         val en = strings("values").getValue("spaces_arrival_noted")
         val es = strings("values-es").getValue("spaces_arrival_noted")
         assertTrue(en.contains("%1\$s") && es.contains("%1\$s"))
-        assertEquals("Visit noted: %1\$s. Only that you were near is recorded.", en)
-        assertEquals("Visita anotada: %1\$s. Solo se anota que estuviste cerca.", es)
+        assertEquals("Arrival noted: %1\$s. Only that you were near is recorded.", en)
+        assertEquals("Llegada anotada: %1\$s. Solo se anota que estuviste cerca.", es)
         // It never says that something was done, achieved or verified.
         listOf("did", "done", "completed", "achieved", "verified", "hecho", "completado", "logrado", "verificado").forEach {
             assertFalse(en.contains(it, ignoreCase = true) || es.contains(it, ignoreCase = true), it)
+        }
+    }
+
+    @Test
+    fun noStringInEitherLanguageSaysVisitOrVisita() {
+        val root = System.getProperty("app.res.dir") ?: error("app.res.dir not set")
+        val word = Regex("\\bvisit(s|a|as)?\\b", RegexOption.IGNORE_CASE)
+        for (dir in listOf("values", "values-es")) {
+            val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(root, "$dir/strings.xml"))
+            for (tag in listOf("string", "item")) {
+                val nodes = doc.getElementsByTagName(tag)
+                for (i in 0 until nodes.length) {
+                    val text = nodes.item(i).textContent
+                    assertFalse(word.containsMatchIn(text), "$dir uses the retired word: $text")
+                }
+            }
         }
     }
 

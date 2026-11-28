@@ -327,7 +327,7 @@ class RoomHistoryRepositoryTest {
     @Test
     fun deletingAnOldInvitationKeepsItsArrivalAsAnIndependentOne() {
         val old = record(now - 100 * day)
-        val a = arrival(now - 80 * day, invitationId = old) // the visit is newer than the retention limit
+        val a = arrival(now - 80 * day, invitationId = old) // the arrival is newer than the retention limit
         runBlocking { history.purgeExpired(now) }
         val left = entries().single() as HistoryEntry.Arrival
         assertEquals(a, left.id)

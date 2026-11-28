@@ -620,7 +620,7 @@ Cada estado vacío tiene: glifo de crestas de 96 dp (`primario` al 40 %), un tí
 | Intention | Intención | Intention |
 | Space | Espacio | Space |
 | Invitation | Invitación | Invitation |
-| Arrival | Llegada (reemplaza "Visita"; **[APROBACIÓN PENDIENTE]**, hoy la interfaz dice "Visita") | Arrival (**[APROBACIÓN PENDIENTE]**, reemplaza "Visit"; hoy son 9 cadenas por idioma, ver la revisión, conflicto C8) |
+| Arrival | Llegada (reemplaza "Visita"; aprobado y aplicado el 28 nov 2026, F12) | Arrival (reemplaza "Visit"; aprobado y aplicado el 28 nov 2026, F12) |
 | Observed apps | Apps observadas | Watched apps (**[APROBACIÓN PENDIENTE]**; hoy la interfaz y los requisitos dicen "Observed apps"; el cambio de nombre en inglés espera aprobación) |
 | History | Historial | History |
 | Detection | Detección | Detection |
@@ -823,7 +823,7 @@ Las fases son las que definió el propietario. Todo lo que aparece en este docum
 
 ### 17.2 Siguen PENDIENTES (NO aprobadas; no se aplican)
 
-1. Vocabulario "Llegada" (español) y "Arrival" (inglés) frente a "Visita" y "Visit" actuales.
+1. (Resuelto: Llegada / Arrival se aprobó y se aplicó el 28 nov 2026, F12; ya no está pendiente.)
 2. Cambios de cadenas a sentence case.
 3. "Watched apps" en inglés (hoy "Observed apps").
 4. Colapsar el Historial con "×N" (recomendado: no; cada Invitación y cada Llegada es una entrada).

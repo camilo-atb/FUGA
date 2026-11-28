@@ -37,7 +37,7 @@ class ArrivalRecorder(
     suspend fun record(spaceId: Long): ArrivalResult {
         if (!debounce.admit(spaceId, clock.elapsedRealtimeMs())) return ArrivalResult.RepeatedTouch
         return try {
-            // Once a touch is admitted its write is not cancelled by a newer tag arriving: the visit is not lost.
+            // Once a touch is admitted its write is not cancelled by a newer tag arriving: the arrival is not lost.
             val commit = withContext(NonCancellable) { arrivals.record(spaceId, clock.nowWallMs(), demo()) }
             when (commit) {
                 is ArrivalCommit.Recorded -> ArrivalResult.Recorded

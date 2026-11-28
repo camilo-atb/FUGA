@@ -102,7 +102,7 @@ class ArrivalRingTest {
         rule.runOnUiThread { nfc.deliver() }
         rule.waitForIdle()
 
-        val sentence = "Visit noted: Desk. Only that you were near is recorded."
+        val sentence = "Arrival noted: Desk. Only that you were near is recorded."
         val polite = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
         val live = rule.onAllNodes(polite, useUnmergedTree = true).fetchSemanticsNodes()
         assertEquals(1, live.size)

@@ -684,7 +684,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Reverse order, empty state, "Demo" label.
     - _Requirements: 10.3, 10.4, 10.5_
   - [x] 10.3 Delete-all with confirmation (MVP)
-    - Status (21 Nov 2026, B3 part 2): BUILT and tested on the PC, NOT verified on the device. Two options (Delete, Cancel; dismissing is Cancel); the text says that Invitation records and visits are deleted and that Intentions, Spaces, observed apps and their settings, tags, the daily limit and any Pause are not. One transaction deletes ended records and Arrivals; a failure rolls back, informs and keeps everything. `limit_state` is never touched (RN10, 10.7; conservative choice listed in `decisions.md` 9.6, points 1 to 3). Ticked on the evidence of `RoomHistoryRepositoryTest`, `HistoryControllerTest` and `HistoryScreenTest`.
+    - Status (21 Nov 2026, B3 part 2): BUILT and tested on the PC, NOT verified on the device. Two options (Delete, Cancel; dismissing is Cancel); the text says that Invitation records and arrivals are deleted and that Intentions, Spaces, observed apps and their settings, tags, the daily limit and any Pause are not. One transaction deletes ended records and Arrivals; a failure rolls back, informs and keeps everything. `limit_state` is never touched (RN10, 10.7; conservative choice listed in `decisions.md` 9.6, points 1 to 3). Ticked on the evidence of `RoomHistoryRepositoryTest`, `HistoryControllerTest` and `HistoryScreenTest`.
     - Two options only; cancel keeps everything; failure informs.
     - _Requirements: 10.6, 10.7, 10.10, 10.15_
   - [ ] 10.4 Retention triggers (MVP)

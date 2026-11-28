@@ -79,7 +79,7 @@ class TagLaunchTest {
         waitForResult()
         assertEquals(R.string.spaces_arrival_noted, container.spacesController.state.value.arrivalNotice!!.resId)
         assertEquals(1, runBlocking { container.arrivals.count() })
-        assertSpacesScreenShows("Visit noted: Desk. Only that you were near is recorded.")
+        assertSpacesScreenShows("Arrival noted: Desk. Only that you were near is recorded.")
         assertTrue(runBlocking { container.spaces.findByHash(codec.hash(value)) } != null)
     }
 
@@ -99,7 +99,7 @@ class TagLaunchTest {
         waitForResult()
         assertEquals(R.string.spaces_arrival_noted, container.spacesController.state.value.arrivalNotice!!.resId)
         assertEquals(1, runBlocking { container.arrivals.count() })
-        assertSpacesScreenShows("Visit noted: Desk. Only that you were near is recorded.")
+        assertSpacesScreenShows("Arrival noted: Desk. Only that you were near is recorded.")
         // A second instance is never needed: the same Activity is still the one in front.
         assertTrue(!controller.get().isDestroyed)
     }
@@ -125,7 +125,7 @@ class TagLaunchTest {
     fun theSameTagIntentDeliveredTwiceIsOneArrival() {
         val controller = Robolectric.buildActivity(MainActivity::class.java, tagIntent(codec.buildRecord(value))).setup()
         waitForResult()
-        // The same touch reaching the Activity again (onNewIntent with an identical intent) is not a second visit.
+        // The same touch reaching the Activity again (onNewIntent with an identical intent) is not a second arrival.
         controller.newIntent(tagIntent(codec.buildRecord(value)))
         controller.newIntent(tagIntent(codec.buildRecord(value)))
         settle()
@@ -172,7 +172,7 @@ class TagLaunchTest {
         rule.onNodeWithText(context.getString(R.string.spaces_list_heading)).assertDoesNotExist()
         controller.newIntent(tagIntent(codec.buildRecord(value)))
         waitForResult()
-        assertSpacesScreenShows("Visit noted: Desk. Only that you were near is recorded.")
+        assertSpacesScreenShows("Arrival noted: Desk. Only that you were near is recorded.")
         assertTrue(!controller.get().isDestroyed)
     }
 
@@ -189,7 +189,7 @@ class TagLaunchTest {
         settle()
         assertEquals(R.string.spaces_arrival_noted, container.spacesController.state.value.arrivalNotice!!.resId)
         assertEquals(1, runBlocking { container.arrivals.count() })
-        assertSpacesScreenShows("Visit noted: Desk. Only that you were near is recorded.")
+        assertSpacesScreenShows("Arrival noted: Desk. Only that you were near is recorded.")
         assertTrue(!fresh.get().isDestroyed)
     }
 

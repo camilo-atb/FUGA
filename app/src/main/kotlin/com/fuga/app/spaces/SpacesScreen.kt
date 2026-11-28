@@ -77,7 +77,7 @@ import com.fuga.app.platform.nfc.NfcAvailability
 /**
  * Spaces screen (R9, tasks 3.6 and 9.4, Increments F1 and F2): what NFC can do on this phone, registering a Space with
  * a tag (form, wait, outcome), how to hold a tag, what a Space does and does not mean, and the stored Spaces. A read of a
- * registered tag shows a short "visit noted" message (B3). The NFC state is text, never color alone (14.7). The whole screen scrolls (200 % font).
+ * registered tag shows a short "arrival noted" message (B3). The NFC state is text, never color alone (14.7). The whole screen scrolls (200 % font).
  */
 @Composable
 fun SpacesScreen(controller: SpacesController, haptics: HapticArrivalFeedback? = null) {
@@ -301,7 +301,7 @@ private fun NameField(
 /**
  * The confirmation of a Recognized read (9.4): a short message in a polite live region. Not a notification, no action,
  * nothing to dismiss: the controller removes it after about 3 s (F10, owner-approved 28 Nov 2026). It is drawn over the
- * content at the bottom (tonal `superficieElevada`, no shadow, not clickable) and says the visit was noted, never that
+ * content at the bottom (tonal `superficieElevada`, no shadow, not clickable) and says the arrival was noted, never that
  * anything was done.
  */
 @Composable

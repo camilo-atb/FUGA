@@ -21,7 +21,7 @@
     <string name="body_intentions">Unas pocas palabras sobre aquello a lo que te gustaría volver. FUGA las guarda solo en este teléfono.</string>
     <string name="body_observed_apps">Elige las apps a las que FUGA presta atención. Cada una tiene su propio umbral.</string>
     <string name="body_spaces">Un Espacio es un lugar con una etiqueta NFC, como un escritorio o un sillón de lectura. FUGA puede anotar que tu teléfono estuvo cerca.</string>
-    <string name="body_history">Un registro neutral de tus Invitaciones y visitas. Se queda en este teléfono.</string>
+    <string name="body_history">Un registro neutral de tus Invitaciones y llegadas. Se queda en este teléfono.</string>
     <string name="body_settings">Los límites, las horas de silencio y la información de privacidad aparecerán aquí.</string>
 
     <!-- Appearance and language -->
@@ -114,7 +114,7 @@
     <string name="settings_demo_limits_explanation">El modo demostración tiene sus propios límites, solo para la demostración: hasta %1$d invitaciones al día y horas de silencio de %2$s a %3$s. Tienen sus propios contadores y tus límites no cambian.</string>
     <string name="settings_demo_limits_reset">Restablecer los límites de demostración</string>
     <string name="settings_demo_limits_reset_title">¿Restablecer los límites de demostración?</string>
-    <string name="settings_demo_limits_reset_body">Esto borra solo los contadores de la demostración: las invitaciones contadas hoy, la cuenta de \"Ahora no\" y cualquier pausa. Tu Historial, tus visitas, Intenciones, Espacios, apps y tus propios límites se quedan como están.</string>
+    <string name="settings_demo_limits_reset_body">Esto borra solo los contadores de la demostración: las invitaciones contadas hoy, la cuenta de \"Ahora no\" y cualquier pausa. Tu Historial, tus llegadas, Intenciones, Espacios, apps y tus propios límites se quedan como están.</string>
     <string name="settings_demo_limits_reset_confirm">Restablecer</string>
     <string name="settings_demo_limits_reset_cancel">Cancelar</string>
     <string name="settings_demo_limits_reset_done">Los límites de demostración se restablecieron.</string>
@@ -280,11 +280,11 @@
     <string name="spaces_op_failed">La operación no se completó. No se cambió nada.</string>
     <string name="spaces_delete_title">¿Eliminar este Espacio?</string>
     <string name="spaces_delete_body">La etiqueta en sí no se modifica. Después se leerá como una etiqueta sin registrar.</string>
-    <string name="spaces_delete_arrivals_kept">Las visitas ya anotadas se conservan, con su hora, como \"Espacio eliminado\".</string>
+    <string name="spaces_delete_arrivals_kept">Las llegadas ya anotadas se conservan, con su hora, como \"Espacio eliminado\".</string>
     <string name="spaces_delete_confirm">Eliminar</string>
-    <string name="spaces_arrival_noted">Visita anotada: %1$s. Solo se anota que estuviste cerca.</string>
-    <string name="spaces_arrival_not_saved">No se pudo anotar la visita. No se cambió nada.</string>
-    <string name="spaces_read_setup_open">Esta etiqueta es de uno de tus Espacios. Termina la configuración y acércala de nuevo para anotar una visita.</string>
+    <string name="spaces_arrival_noted">Llegada anotada: %1$s. Solo se anota que estuviste cerca.</string>
+    <string name="spaces_arrival_not_saved">No se pudo anotar la llegada. No se cambió nada.</string>
+    <string name="spaces_read_setup_open">Esta etiqueta es de uno de tus Espacios. Termina la configuración y acércala de nuevo para anotar una llegada.</string>
     <string name="spaces_read_unregistered">Esta etiqueta no está registrada como un Espacio.</string>
     <string name="spaces_read_invalid">Esta no es una etiqueta de Espacio de FUGA.</string>
     <string name="spaces_read_incomplete">No se pudo leer la etiqueta. Mantén el teléfono quieto con la etiqueta cerca.</string>
@@ -312,15 +312,15 @@
     <string name="options_failed">No se pudo guardar. No se cambió nada. Puedes intentarlo de nuevo.</string>
     <string name="options_loading">Cargando…</string>
 
-    <!-- Historial (R10): solo palabras neutrales; una llegada se llama visita, como en el resto de la interfaz -->
+    <!-- Historial (R10): solo palabras neutrales; una llegada se llama llegada en toda la interfaz -->
     <string name="history_loading">Cargando el Historial…</string>
     <string name="history_load_failed_title">No se pudo leer el Historial</string>
     <string name="history_load_failed_body">No se cambió nada. Puedes intentarlo de nuevo.</string>
     <string name="history_retry">Intentar de nuevo</string>
     <string name="history_empty_title">Aún no hay registros</string>
-    <string name="history_empty_body">Las Invitaciones y las visitas aparecerán aquí cuando las haya.</string>
+    <string name="history_empty_body">Las Invitaciones y las llegadas aparecerán aquí cuando las haya.</string>
     <string name="history_kind_invitation">Invitación</string>
-    <string name="history_kind_arrival">Visita</string>
+    <string name="history_kind_arrival">Llegada</string>
     <string name="history_response_accepted">Aceptada</string>
     <string name="history_response_later">Más tarde</string>
     <string name="history_response_not_now">Ahora no</string>
@@ -338,7 +338,7 @@
     <string name="history_demo">Demo</string>
     <string name="history_delete_action">Eliminar el Historial</string>
     <string name="history_delete_title">¿Eliminar el Historial?</string>
-    <string name="history_delete_body">Se eliminan los registros de Invitaciones y las visitas anotadas en este teléfono. No se eliminan tus Intenciones, tus Espacios, las apps observadas y sus ajustes, ni tus etiquetas. El límite diario y cualquier Pausa se mantienen como están. Esto no se puede deshacer.</string>
+    <string name="history_delete_body">Se eliminan los registros de Invitaciones y las llegadas anotadas en este teléfono. No se eliminan tus Intenciones, tus Espacios, las apps observadas y sus ajustes, ni tus etiquetas. El límite diario y cualquier Pausa se mantienen como están. Esto no se puede deshacer.</string>
     <string name="history_delete_confirm">Eliminar</string>
     <string name="history_delete_cancel">Cancelar</string>
     <string name="history_deleted">Se eliminó el Historial.</string>

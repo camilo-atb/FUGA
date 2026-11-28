@@ -143,7 +143,7 @@ data class SpacesUiState(
     /** What the last tag read outside a registration was (F3), when no Arrival was recorded. No write to the tag. */
     val readResult: SpaceMessage? = null,
     /**
-     * The neutral confirmation of a Recognized read: the visit to the Space was noted (9.4). Shown for a short time in a
+     * The neutral confirmation of a Recognized read: the arrival at the Space was noted (9.4). Shown for a short time in a
      * polite live region, never a notification, never blocking. It says nothing about any activity (9.17).
      */
     val arrivalNotice: SpaceMessage? = null,
@@ -176,7 +176,7 @@ class SpacesController(
     private val arrivals: ArrivalRecorder,
     val rules: SpaceRules = SpaceRules(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
-    /** How long the "visit noted" message stays (9.4: about 2 s). Injected; the default comes from the domain defaults. */
+    /** How long the "arrival noted" message stays (9.4: about 2 s). Injected; the default comes from the domain defaults. */
     private val arrivalNoticeMs: Long = DomainDefaults.ARRIVAL_MESSAGE_MS,
     /** Called once per saved Arrival (never for a repeated touch or any error). */
     private val feedback: ArrivalFeedback = ArrivalFeedback.None,
@@ -394,7 +394,7 @@ class SpacesController(
         ui.update { it.copy(readResult = null) }
     }
 
-    /** Closes the "visit noted" message before its time is up. */
+    /** Closes the "arrival noted" message before its time is up. */
     fun dismissArrivalNotice() {
         noticeJob?.cancel()
         ui.update { it.copy(arrivalNotice = null) }
@@ -438,7 +438,7 @@ class SpacesController(
                 is ReadOutcome.Recognized -> when {
                     !recordArrival -> SpaceMessage(R.string.spaces_read_setup_open)
                     else -> when (val result = arrivals.record(outcome.spaceId)) {
-                        // A repeated touch is the same visit: it was already noted, so the same message is shown again.
+                        // A repeated touch is the same arrival: it was already noted, so the same message is shown again.
                         ArrivalResult.Recorded, ArrivalResult.RepeatedTouch -> {
                             showArrivalNotice(stored.firstOrNull { it.id == outcome.spaceId }?.name.orEmpty())
                             // Only a saved Arrival is confirmed physically, once, after the card state is set.

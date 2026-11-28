@@ -205,7 +205,7 @@ No code was changed in this review.
 | F9 | Spaces: rows not separated, actions stacked, Space names and Intention not styled, "NFC is on" card redundant |
 | F10 | Arrival card too short to read and causes a layout jump |
 | F11 | History: rows not separated, entries too long, no day grouping, lone kebab, no Fraunces, violet or nodes, "Visita" |
-| F12 | Vocabulary "Visita" to "Llegada" pending implementation |
+| F12 | Vocabulary "Visita" to "Llegada" (implemented, see the fix below) |
 
 ## Fixes after the review
 
@@ -244,6 +244,10 @@ No code was changed in this review.
 ### F10 Arrival card about 3 s, as an overlay (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
 - `DomainDefaults.ARRIVAL_MESSAGE_MS` is 3 000 ms (was 2 000); the haptic delivery window uses the same constant through `AppContainer`. The card is no longer inserted in the scrolling column: `SpacesScreen` draws it in a `Box` over the list, aligned at the bottom of the content area (above the bottom bar, 20 dp margin, `superficieElevada`, 20 dp radius, no shadow, max width 560 dp). It is not clickable, takes no focus and keeps its one polite live region. Ring, haptic, debounce, recording and the other read result cards are unchanged (they use their own composable).
 - Tests: `SpacesArrivalOverlayTest` (list and first row do not move, card inside the window at font scale 1.0 and 2.0, one polite live region, no click, no Intention text); `SpacesArrivalNoticeTimingTest` (visible at 2 999 ms, gone at 3 000 ms with the real constant); `SpacesArrivalControllerTest` and `HapticArrivalFeedbackTest` expectations moved to 3 s.
+### F12 Visit/Visita becomes Arrival/Llegada (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
+- What changed: 10 strings per language in `values/strings.xml` and `values-es/strings.xml` (same keys). The arrival confirmation now reads "Arrival noted: <Space>. Only that you were near is recorded." / "Llegada anotada: <Space>. Solo se anota que estuviste cerca."; the History kind label is Arrival / Llegada; the History, empty and delete texts say arrivals / llegadas. Meaning is unchanged (an Arrival records proximity only).
+- Tests: `ArrivalStringsTest` (exact sentences and a new check that no string in either language contains visit or visita), plus the Arrival, History and tag-launch tests that quoted the old sentences.
+- Note: the quotes of "Visit noted", "Visita" and "Visit" earlier in this file are what the app said during the device review; the UI now says Arrival / Llegada.
 ## 12. Not verified
 
 - TalkBack (including A21 and the Home and empty-state order).

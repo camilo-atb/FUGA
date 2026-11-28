@@ -105,7 +105,7 @@ class SpacesArrivalControllerTest {
         clock.elapsed += 4_999
         touch(deskValue)
         assertEquals(1, arrivals.recorded.size)
-        assertNotNull(ui.arrivalNotice) // the visit was noted: the message stays true
+        assertNotNull(ui.arrivalNotice) // the arrival was noted: the message stays true
     }
 
     @Test

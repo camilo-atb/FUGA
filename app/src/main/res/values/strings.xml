@@ -23,7 +23,7 @@
     <string name="body_intentions">A few words about what you would like to get back to. FUGA keeps them only on this phone.</string>
     <string name="body_observed_apps">Choose the apps FUGA pays attention to. Each one has its own Threshold.</string>
     <string name="body_spaces">A Space is a place with an NFC tag, such as a desk or a reading chair. FUGA can note that your phone was near it.</string>
-    <string name="body_history">A neutral record of your Invitations and visits. It stays on this phone.</string>
+    <string name="body_history">A neutral record of your Invitations and arrivals. It stays on this phone.</string>
     <string name="body_settings">Limits, quiet hours and privacy information will appear here.</string>
 
     <!-- Appearance and language -->
@@ -119,7 +119,7 @@
     <string name="settings_demo_limits_explanation">Demo mode has its own limits, only for the demonstration: up to %1$d invitations a day, and quiet hours from %2$s to %3$s. They have their own counters, and your own limits are not changed.</string>
     <string name="settings_demo_limits_reset">Reset demo limits</string>
     <string name="settings_demo_limits_reset_title">Reset demo limits?</string>
-    <string name="settings_demo_limits_reset_body">This clears only the demo counters: the invitations counted today, the \"Not now\" count and any pause. Your History, visits, Intentions, Spaces, apps and your own limits stay as they are.</string>
+    <string name="settings_demo_limits_reset_body">This clears only the demo counters: the invitations counted today, the \"Not now\" count and any pause. Your History, arrivals, Intentions, Spaces, apps and your own limits stay as they are.</string>
     <string name="settings_demo_limits_reset_confirm">Reset</string>
     <string name="settings_demo_limits_reset_cancel">Cancel</string>
     <string name="settings_demo_limits_reset_done">The demo limits were reset.</string>
@@ -285,11 +285,11 @@
     <string name="spaces_op_failed">The operation was not completed. Nothing was changed.</string>
     <string name="spaces_delete_title">Delete this Space?</string>
     <string name="spaces_delete_body">The tag itself is not changed. It will read as an unregistered tag afterwards.</string>
-    <string name="spaces_delete_arrivals_kept">Visits already noted are kept, with their time, as \"Space removed\".</string>
+    <string name="spaces_delete_arrivals_kept">Arrivals already noted are kept, with their time, as \"Space removed\".</string>
     <string name="spaces_delete_confirm">Delete</string>
-    <string name="spaces_arrival_noted">Visit noted: %1$s. Only that you were near is recorded.</string>
-    <string name="spaces_arrival_not_saved">The visit could not be noted. Nothing was changed.</string>
-    <string name="spaces_read_setup_open">This tag belongs to one of your Spaces. Finish setting up and touch it again to note a visit.</string>
+    <string name="spaces_arrival_noted">Arrival noted: %1$s. Only that you were near is recorded.</string>
+    <string name="spaces_arrival_not_saved">The arrival could not be noted. Nothing was changed.</string>
+    <string name="spaces_read_setup_open">This tag belongs to one of your Spaces. Finish setting up and touch it again to note an arrival.</string>
     <string name="spaces_read_unregistered">This tag is not registered as a Space.</string>
     <string name="spaces_read_invalid">This is not a FUGA Space tag.</string>
     <string name="spaces_read_incomplete">The tag could not be read. Hold the phone still with the tag close.</string>
@@ -317,15 +317,15 @@
     <string name="options_failed">That could not be saved. Nothing was changed. You can try again.</string>
     <string name="options_loading">Loading…</string>
 
-    <!-- History (R10): neutral words only; an Arrival is called a visit, as elsewhere in the interface -->
+    <!-- History (R10): neutral words only; an Arrival is called an arrival everywhere in the interface -->
     <string name="history_loading">Loading the History…</string>
     <string name="history_load_failed_title">The History could not be read</string>
     <string name="history_load_failed_body">Nothing was changed. You can try again.</string>
     <string name="history_retry">Try again</string>
     <string name="history_empty_title">No records yet</string>
-    <string name="history_empty_body">Invitations and visits will appear here when there are some.</string>
+    <string name="history_empty_body">Invitations and arrivals will appear here when there are some.</string>
     <string name="history_kind_invitation">Invitation</string>
-    <string name="history_kind_arrival">Visit</string>
+    <string name="history_kind_arrival">Arrival</string>
     <string name="history_response_accepted">Accepted</string>
     <string name="history_response_later">Later</string>
     <string name="history_response_not_now">Not now</string>
@@ -343,7 +343,7 @@
     <string name="history_demo">Demo</string>
     <string name="history_delete_action">Delete the History</string>
     <string name="history_delete_title">Delete the History?</string>
-    <string name="history_delete_body">This deletes the Invitation records and the visits noted on this phone. Your Intentions, Spaces, observed apps and their settings, and your tags are not deleted. The daily limit and any Pause stay as they are. This cannot be undone.</string>
+    <string name="history_delete_body">This deletes the Invitation records and the arrivals noted on this phone. Your Intentions, Spaces, observed apps and their settings, and your tags are not deleted. The daily limit and any Pause stay as they are. This cannot be undone.</string>
     <string name="history_delete_confirm">Delete</string>
     <string name="history_delete_cancel">Cancel</string>
     <string name="history_deleted">The History was deleted.</string>

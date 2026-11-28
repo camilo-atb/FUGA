@@ -83,8 +83,8 @@ class HistoryStringsTest {
     fun theDeleteConfirmationSaysWhatIsAndIsNotDeletedInBothLanguages() {
         val en = strings("values").getValue("history_delete_body")
         val es = strings("values-es").getValue("history_delete_body")
-        listOf("Invitation records", "visits", "Intentions", "Spaces", "observed apps", "tags").forEach { assertTrue(en.contains(it), it) }
-        listOf("registros de Invitaciones", "visitas", "Intenciones", "Espacios", "apps observadas", "etiquetas").forEach { assertTrue(es.contains(it), it) }
+        listOf("Invitation records", "arrivals", "Intentions", "Spaces", "observed apps", "tags").forEach { assertTrue(en.contains(it), it) }
+        listOf("registros de Invitaciones", "llegadas", "Intenciones", "Espacios", "apps observadas", "etiquetas").forEach { assertTrue(es.contains(it), it) }
     }
 
     @Test

@@ -44,7 +44,7 @@ class SpacesArrivalHapticScreenTest {
     private val tagIo = FakeTagIo()
     private val codec = NfcTokenCodec()
     private val value = ByteArray(16) { (it + 3).toByte() }
-    private val text = "Visit noted: Desk. Only that you were near is recorded."
+    private val text = "Arrival noted: Desk. Only that you were near is recorded."
     private var performed = 0
     private val haptics = HapticArrivalFeedback(nowMs = { System.nanoTime() / 1_000_000 }, validMs = 2_000, perform = { _, _ -> performed++ })
     private lateinit var controller: SpacesController

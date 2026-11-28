@@ -80,7 +80,7 @@ class SpacesArrivalFeedbackTest {
         touch()
         controller.onLaunchMessage(codec.buildRecord(deskValue)) // onCreate plus onNewIntent
         clock.elapsed += 4_999
-        touch() // still the same visit
+        touch() // still the same arrival
         assertEquals(1, feedback.calls)
         assertNotNull(controller.state.value.arrivalNotice) // the card is shown again, silently
     }

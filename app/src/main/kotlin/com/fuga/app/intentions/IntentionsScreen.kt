@@ -66,7 +66,7 @@ const val INTENTION_FIELD_TAG = "intention_field"
 fun IntentionsScreen(controller: IntentionsController, rules: TextRules = TextRules()) {
     val state by controller.state.collectAsState()
     val focus = remember { FocusRequester() }
-    // A message belongs to the visit that caused it.
+    // A message belongs to the arrival that caused it.
     DisposableEffect(controller) { onDispose { controller.clearNotice() } }
 
     ScrollableScreen {

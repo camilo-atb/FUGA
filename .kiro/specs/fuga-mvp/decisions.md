@@ -1,4 +1,4 @@
-﻿# FUGA Decision Log
+# FUGA Decision Log
 
 ## 1. Header
 
@@ -797,7 +797,7 @@ The owner approved B3 on 20-21 Nov 2026. DD3 (the 60-minute link rule) and A6 (A
 | 3 | Demo versus normal | Link only when the Demo flags are equal (the spec is silent). **Approved by the owner, 21 Nov 2026 (see 9.7).** |
 | 4 | Clock going backwards | An acceptance stamped after the Arrival never links; the debounce uses the monotonic clock. |
 | 5 | Arrival to Space reference | `arrival.space_id` with `ON DELETE SET NULL` (design.md drew "no FK"; task 3.2 asks for `SET NULL`). A null reference is "Space removed". |
-| 6 | One Arrival per touch | Same Space within 5 s (monotonic) is one touch. The 5 s is PROVISIONAL (agent choice). A repeated touch still shows the "visit noted" message. An intent restored from the recents list is ignored. The 5 s stays PROVISIONAL (approved to keep, 21 Nov 2026, see 9.7). |
+| 6 | One Arrival per touch | Same Space within 5 s (monotonic) is one touch. The 5 s is PROVISIONAL (agent choice). A repeated touch still shows the "arrival noted" message. An intent restored from the recents list is ignored. The 5 s stays PROVISIONAL (approved to keep, 21 Nov 2026, see 9.7). |
 | 7 | Onboarding | A Recognized tag read while the onboarding is visible records no Arrival; the Person sees "touch it again after setup". Alternative: keep the tag and record when the onboarding ends (the time would then be the end of the onboarding). **Approved by the owner, 21 Nov 2026 (see 9.7).** |
 | 8 | Message | About 2 s, polite live region, no action. A touch that could not be saved says so ("could not be noted"). The F3 card is kept for every other outcome. |
 | 9 | Unlinked Space | A Space with no Intention records an independent Arrival. |
@@ -812,10 +812,10 @@ The owner approved B3 on 20-21 Nov 2026. A6 (Arrivals of a deleted Space are kep
 | 4 | Retention and an open Session | Retention keeps a record whose Session is still open in the monitor checkpoint, so the unique Session key still blocks a duplicate. A 90-day-old open Session is practically impossible; the rule exists so the edge cannot appear. An unreadable checkpoint protects nothing. |
 | 5 | Retention clock | 90 x 24 h of elapsed time before now, measured on the decision time of a record and the arrival time of an Arrival; strictly older is removed, exactly 90 days is kept. No time zone is involved, so a zone change or DST never moves the limit. |
 | 6 | Retention triggers | On every return to the foreground (idempotent) and on the first committed monitor cycle of each local day. The "once per day" gate is in memory (a new process runs it again) and is reopened by a zone change. A failed run marks nothing and is retried at the next check. |
-| 7 | Arrival after its Invitation was removed | Each record has its own time. An Arrival outlives its Invitation (it is later), loses the link (`ON DELETE SET NULL`) and is then listed as an independent visit without "After an Invitation". |
+| 7 | Arrival after its Invitation was removed | Each record has its own time. An Arrival outlives its Invitation (it is later), loses the link (`ON DELETE SET NULL`) and is then listed as an independent arrival without "After an Invitation". |
 | 8 | Which Intention is shown | The chosen Intention only (nothing for responses without a choice). An archived Intention keeps its text (design.md); "Intention deleted" appears only when the Intention no longer exists (10.14). **Approved by the owner, 21 Nov 2026 (see 9.7).** |
 | 9 | App of an Invitation | The label stored in the Person's own Observed_App row (also when the app is deselected); otherwise "an observed app". A package name is never shown. This replaces the design.md line "falling back to the package name". |
-| 10 | Wording | An Arrival is called a "visit" (as in the Spaces screen). Responses: Accepted, Later, Not now, Not answered (ignored), Not shown (not delivered), Closed without an Intention. Spanish: Aceptada, Más tarde, Ahora no, Sin respuesta, No mostrada, Cerrada sin una Intención. |
+| 10 | Wording | An Arrival was first called a "visit" in the interface; since F12 (28 Nov 2026) it is "arrival" (Llegada in Spanish). Responses: Accepted, Later, Not now, Not answered (ignored), Not shown (not delivered), Closed without an Intention. Spanish: Aceptada, Más tarde, Ahora no, Sin respuesta, No mostrada, Cerrada sin una Intención. |
 | 11 | Order and ties | Time descending; at the same instant an Arrival comes before an Invitation; then the higher id first. A total order, independent of the database. |
 | 12 | List cap | 1 000 newest entries (PROVISIONAL). With the daily cap of 3 and 90 days the Invitation records stay under 300; the cap only bounds Arrivals. No paging. The 1 000 stays PROVISIONAL (approved to keep, 21 Nov 2026, see 9.7). |
 | 13 | Counts (10.11) | Built as `HistoryRepository.counts()` (plain numbers, computed on demand, not stored) and shown nowhere. Tested only. |
@@ -862,7 +862,7 @@ Owner decision of 28 Nov 2026 (F10, after the P0 device review): the Arrival car
 
 | # | Item | What stays meanwhile |
 |---|---|---|
-| 1 | Vocabulary "Llegada" (Spanish) and "Arrival" (English) instead of the current "Visita" and "Visit" | The current strings |
+| 1 | Vocabulary "Llegada" (Spanish) and "Arrival" (English) instead of "Visita" and "Visit". **APPROVED and IMPLEMENTED on 28 Nov 2026 (F12)**, no longer pending | Every user-visible string, test and document uses Arrival / Llegada; PC only, NOT verified on the device |
 | 2 | Sentence-case string changes | The current capitalization |
 | 3 | "Watched apps" wording in English | "Observed apps" |
 | 4 | Collapsing the History with "x N" (recommended: no) | Each Invitation and each Arrival is its own entry |

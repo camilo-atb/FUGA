@@ -29,7 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The "visit noted" confirmation on the Spaces screen (9.4, 9.17): polite live region, neutral words, no action, leaves by itself. */
+/** The "arrival noted" confirmation on the Spaces screen (9.4, 9.17): polite live region, neutral words, no action, leaves by itself. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 class SpacesArrivalScreenTest {
@@ -71,7 +71,7 @@ class SpacesArrivalScreenTest {
         show()
         touch()
         assertEquals(1, arrivals.recorded.size)
-        val text = "Visit noted: Desk. Only that you were near is recorded."
+        val text = "Arrival noted: Desk. Only that you were near is recorded."
         assertPolite(text)
         // Nothing to press.
         assertEquals(0, rule.onAllNodes(hasText(context.getString(R.string.spaces_action_close))).fetchSemanticsNodes().size)
@@ -82,16 +82,16 @@ class SpacesArrivalScreenTest {
     fun theConfirmationIsInSpanishToo() {
         show()
         touch()
-        assertPolite("Visita anotada: Desk. Solo se anota que estuviste cerca.")
+        assertPolite("Llegada anotada: Desk. Solo se anota que estuviste cerca.")
     }
 
     @Test
     fun theConfirmationLeavesByItselfAndTheRecordStays() {
         show(noticeMs = 400)
         touch()
-        rule.onNodeWithText("Visit noted: Desk. Only that you were near is recorded.").assertExists()
+        rule.onNodeWithText("Arrival noted: Desk. Only that you were near is recorded.").assertExists()
         rule.waitUntil(timeoutMillis = 5_000) {
-            rule.onAllNodes(hasText("Visit noted", substring = true)).fetchSemanticsNodes().isEmpty()
+            rule.onAllNodes(hasText("Arrival noted", substring = true)).fetchSemanticsNodes().isEmpty()
         }
         assertEquals(1, arrivals.recorded.size)
     }

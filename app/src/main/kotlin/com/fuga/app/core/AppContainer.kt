@@ -424,7 +424,7 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
      * Otherwise the Spaces screen is requested at once. Nothing is persisted.
      */
     fun onTagLaunched(message: ByteArray?) {
-        // No Arrival is recorded while the onboarding is on screen: the visit is not noted until it is done (F3-3, B3).
+        // No Arrival is recorded while the onboarding is on screen: the arrival is not noted until it is done (F3-3, B3).
         spacesController.onLaunchMessage(message, recordArrival = !onboarding.visible.value)
         if (onboarding.visible.value) {
             tagWaitingForOnboarding = true

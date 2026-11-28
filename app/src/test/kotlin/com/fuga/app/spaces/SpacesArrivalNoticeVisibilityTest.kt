@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * Arrival message investigation: is the "visit noted" card on screen, with its polite live region, right after the state is
+ * Arrival message investigation: is the "arrival noted" card on screen, with its polite live region, right after the state is
  * set? Also on a short phone-sized viewport with many Spaces (content taller than the viewport) and with the list at
  * the top. The compose clock is not the notice timer, so a long notice time keeps the card for the whole test.
  */
@@ -48,7 +48,7 @@ class SpacesArrivalNoticeVisibilityTest {
     private val tagIo = FakeTagIo()
     private val codec = NfcTokenCodec()
     private val value = ByteArray(16) { (it + 3).toByte() }
-    private val text = "Visit noted: Desk. Only that you were near is recorded."
+    private val text = "Arrival noted: Desk. Only that you were near is recorded."
 
     @After
     fun tearDown() = scope.cancel()

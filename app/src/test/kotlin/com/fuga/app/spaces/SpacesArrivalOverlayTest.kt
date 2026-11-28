@@ -53,7 +53,7 @@ class SpacesArrivalOverlayTest {
     private val tagIo = FakeTagIo()
     private val codec = NfcTokenCodec()
     private val value = ByteArray(16) { (it + 3).toByte() }
-    private val sentence = "Visit noted: Desk. Only that you were near is recorded."
+    private val sentence = "Arrival noted: Desk. Only that you were near is recorded."
 
     @After
     fun tearDown() = scope.cancel()
