@@ -76,6 +76,9 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
         compactHeight = compactHeight,
         currentRoute = currentRoute,
         onNavigate = { navController.navigateTo(it) },
+        // The Claro goes behind the bar on Home. With the Demo banner on top it would be hidden under the bar, so then the
+        // content keeps its place below the bar.
+        contentBehindTopBar = currentRoute == Destination.Home.route && !demoEnabled,
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding)) {
             // Demo_Mode indicator (11.2): on every main screen while the mode is on; it cannot be hidden.

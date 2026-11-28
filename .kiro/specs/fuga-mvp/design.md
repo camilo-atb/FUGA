@@ -886,6 +886,8 @@ stateDiagram-v2
 
 `HomeStateReducer` is a pure function of `PermissionsState`, number of apps, number of active Intentions, `NfcAvailability`, `MonitorState`, `DetectionStatus` and `LimitState`. The detection area always shows one of the four `DetectionStatus` states as text (Active, Detection stopped, Restricted, Permission missing) while detection is expected, never by color alone (14.7). The state **`NoIntention`** (3.7, D16) shows a neutral text that explains that creating an Intention turns on the personal experience, with an action to create one. It coexists with the other notices and is never presented as a fault.
 
+*Note, 28 Nov 2026 (owner-approved fixes F5 to F7, ids unchanged):* the "Continue setup" notice is a quiet row and never the filled action; the battery notice is one line plus a text action and shows its explanation only when detection is restricted or stopped by the system and the exemption is not granted; on Home the top bar is transparent over the Claro. The filled action of Home is chosen among detection recovery or start, no apps, no Intention and notifications. Details in `docs/validation/p0-visual-device.md`.
+
 ## Session reconstruction
 
 Design level. The event list and the values below are PROVISIONAL (source: PoC-1 and PoC-2 on the Motorola Edge 60 Fusion, API 36, single device). D2 stays open: the values do not close it, and they still depend on PoC-3 (battery cost of polling) and PoC-4 (foreground service survival, Doze, App Standby). Scope: MVP.

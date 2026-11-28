@@ -68,6 +68,7 @@ class HomeLayoutTest {
     private val navigated = ArrayList<Destination>()
     private var setupTotal = 0
     private var setupResolved = 0
+    private var setupClicks = 0
 
     private fun show(status: DetectionStatus, apps: Int = 1, activeIntentions: Int = 1, shown: HomeIntentions? = null, pending: Boolean = false) {
         notices.value = HomeStateReducer.reduce(
@@ -82,7 +83,7 @@ class HomeLayoutTest {
                         exitExplanation = null,
                         startOutcome = null,
                         openFailed = false,
-                        onContinueSetup = {},
+                        onContinueSetup = { setupClicks++ },
                         onNavigate = { navigated += it },
                         onOpenSettings = {},
                         onStartDetection = {},
@@ -228,15 +229,31 @@ class HomeLayoutTest {
         setupResolved = 2
         setupTotal = 5
         show(DetectionStatus.ACTIVE, apps = 0, shown = HomeIntentions(twoLines, null, emptyList()), pending = true)
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText(s(R.string.home_continue_body)))
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText(context.getString(R.string.home_continue_count, 2, 5)))
         rule.onNodeWithText(context.getString(R.string.home_continue_count, 2, 5)).assertExists()
         for (id in listOf(R.string.home_continue_action, R.string.home_noapps_action)) {
             rule.onNode(hasScrollAction()).performScrollToNode(hasText(s(id)) and hasClickAction())
             rule.onNode(hasText(s(id)) and hasClickAction()).assertHeightIsAtLeast(48.dp)
         }
-        // The setup step leads: exactly one filled action.
+        // F5: the setup row never leads; the filled action is the next candidate (Choose apps).
         rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(1)
-        rule.onNodeWithTag(PRIMARY_ACTION_TAG).assert(hasText(s(R.string.home_continue_action)))
+        rule.onNodeWithTag(PRIMARY_ACTION_TAG).assert(hasText(s(R.string.home_noapps_action)))
+    }
+
+    @Test
+    fun theSetupRowIsQuietReachableAndShowsNOfMWhileDetectionIsActive() {
+        setupResolved = 3
+        setupTotal = 5
+        show(DetectionStatus.ACTIVE, shown = HomeIntentions(twoLines, null, emptyList()), pending = true)
+        rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(0)
+        val row = rule.onNode(hasText(s(R.string.home_continue_action)) and hasClickAction())
+        row.assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithText(context.getString(R.string.home_continue_count, 3, 5)).assertIsDisplayed()
+        // Reading order: the state comes before the quiet setup row.
+        val chip = rule.onNodeWithText(s(R.string.home_detection_active)).getUnclippedBoundsInRoot()
+        assertTrue(chip.bottom <= row.getUnclippedBoundsInRoot().top)
+        row.performClick()
+        assertEquals(1, setupClicks)
     }
 
     @Test

@@ -91,7 +91,6 @@
     <string name="onb_finish_home">Go to Home</string>
 
     <!-- Home (R3, 4.35) -->
-    <string name="home_continue_title">Continue setup</string>
     <string name="home_continue_body">A few steps are still open. You can continue whenever you like.</string>
     <string name="home_continue_action">Continue setup</string>
     <string name="home_detection_active">Detection is active</string>
@@ -140,6 +139,7 @@
     <string name="home_notif_action">Open notification settings</string>
     <string name="home_battery_title">Battery</string>
     <string name="home_battery_body">Android may limit background activity, and the system may stop detection. This is optional: FUGA keeps working without it.</string>
+    <string name="home_battery_short">Optional: helps detection keep running in the background.</string>
     <string name="home_battery_action">Open battery settings</string>
     <!-- Home, task 19.4: the empty state (steering section 9), the setup count and the linked Space chip -->
     <string name="home_empty_title">Start with an intention</string>

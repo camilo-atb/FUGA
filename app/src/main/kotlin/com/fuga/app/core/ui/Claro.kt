@@ -137,6 +137,7 @@ fun Claro(
     active: Boolean,
     modifier: Modifier = Modifier,
     height: Dp = ClaroHeightHome,
+    topExtra: Dp = 0.dp,
     localTime: () -> LocalTime = { LocalTime.NOON },
     reduceMotion: Boolean = rememberReduceMotion(),
 ) {
@@ -159,21 +160,24 @@ fun Claro(
         label = "claroLight",
     )
     val disc = lightDiscPosition(time)
-    Canvas(modifier.fillMaxWidth().height(height).clearAndSetSemantics { }) {
+    Canvas(modifier.fillMaxWidth().height(height + topExtra).clearAndSetSemantics { }) {
         val w = size.width
-        val h = size.height
+        // [topExtra] is the sky that continues behind the status bar and the top bar; the disc and the ridges keep their
+        // place in the [height] below it.
+        val extra = topExtra.toPx()
+        val h = size.height - extra
         // Sky: from the page color to primarioSuave at 50 %, the only gradient allowed by the steering besides the disc.
         drawRect(Brush.verticalGradient(listOf(skyColorAt(colors, 0f), skyColorAt(colors, 1f))))
-        val center = Offset(w * disc.x, h * disc.y)
+        val center = Offset(w * disc.x, extra + h * disc.y)
         val radius = 90.dp.toPx()
         drawCircle(
             brush = Brush.radialGradient(listOf(discColor(colors, dark).copy(alpha = light), Color.Transparent), center, radius),
             radius = radius,
             center = center,
         )
-        drawRidge(base = h * 0.62f, amplitude = h * 0.10f, seed = 1, color = colors.primario.copy(alpha = 0.14f))
-        drawRidge(base = h * 0.74f, amplitude = h * 0.12f, seed = 2, color = colors.primario.copy(alpha = 0.26f))
-        drawRidge(base = h * 0.88f, amplitude = h * 0.10f, seed = 3, color = colors.superficie)
+        drawRidge(base = extra + h * 0.62f, amplitude = h * 0.10f, seed = 1, color = colors.primario.copy(alpha = 0.14f))
+        drawRidge(base = extra + h * 0.74f, amplitude = h * 0.12f, seed = 2, color = colors.primario.copy(alpha = 0.26f))
+        drawRidge(base = extra + h * 0.88f, amplitude = h * 0.10f, seed = 3, color = colors.superficie)
     }
 }
 

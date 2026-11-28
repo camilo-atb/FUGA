@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -20,7 +21,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -36,6 +39,7 @@ import app.fuga.domain.templates.ForbiddenTerms
 import com.fuga.app.R
 import com.fuga.app.core.theme.FugaTheme
 import com.fuga.app.core.ui.PRIMARY_ACTION_TAG
+import com.fuga.app.platform.detection.ExitExplanation
 import com.fuga.app.settings.DemoBanner
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -60,6 +64,7 @@ class HomeStatesTest {
 
     private val notices = mutableStateOf<List<HomeNotice>>(emptyList())
     private val dark = mutableStateOf(false)
+    private val exit = mutableStateOf<ExitExplanation?>(null)
 
     private fun show(first: List<HomeNotice>, demo: Boolean = false, darkTheme: Boolean = false) {
         notices.value = first
@@ -78,15 +83,19 @@ class HomeStatesTest {
     @androidx.compose.runtime.Composable
     private fun HomeUnderTest() = HomeContent(
         notices = notices.value,
-        exitExplanation = null,
+        exitExplanation = exit.value,
         startOutcome = null,
         openFailed = false,
-        onContinueSetup = {},
+        onContinueSetup = { setupClicks++ },
         onNavigate = {},
         onOpenSettings = {},
         onStartDetection = {},
         onStopDetection = {},
+        setupResolved = 2,
+        setupTotal = 5,
     )
+
+    private var setupClicks = 0
 
     private fun detection(status: DetectionStatus) = listOf<HomeNotice>(HomeNotice.Detection(status))
 
@@ -162,13 +171,47 @@ class HomeStatesTest {
     }
 
     @Test
-    fun waitingForSetupLeadsWithContinueSetupAndKeepsTheRestQuieter() {
+    fun continueSetupNeverLeadsAndTheRestOfTheHighestRankedStillDoes() {
         show(inputs(DetectionStatus.DETECTION_STOPPED, apps = 0, intentions = 0, notifications = false, battery = false, onboardingPending = true))
-        assertOnePrimary(R.string.home_continue_action)
+        // F5: the setup row is quiet; the filled action is the next candidate by rank (Choose apps).
+        assertOnePrimary(R.string.home_noapps_action)
         // The other actions are still there, as non-primary buttons.
-        for (id in listOf(R.string.home_detection_start_action, R.string.home_noapps_action, R.string.home_notif_action, R.string.home_empty_action)) {
+        for (id in listOf(R.string.home_continue_action, R.string.home_detection_start_action, R.string.home_notif_action, R.string.home_empty_action)) {
             rule.onNode(hasText(s(id)) and hasClickAction()).assertExists()
         }
+    }
+
+    @Test
+    fun activeDetectionWithPendingSetupHasNoFilledButtonAndAReachableSetupRow() {
+        show(inputs(DetectionStatus.ACTIVE, onboardingPending = true, battery = true))
+        assertNoPrimary()
+        assertStopIsSecondary()
+        val row = rule.onNode(hasText(s(R.string.home_continue_action)) and hasClickAction())
+        row.assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithText(context.getString(R.string.home_continue_count, 2, 5)).assertExists()
+        row.performClick()
+        assertEquals(1, setupClicks)
+    }
+
+    @Test
+    fun stoppedWithPendingSetupHasExactlyOnePrimaryStartDetection() {
+        show(inputs(DetectionStatus.DETECTION_STOPPED, onboardingPending = true))
+        assertOnePrimary(R.string.home_detection_start_action)
+        rule.onNode(hasText(s(R.string.home_continue_action)) and hasClickAction()).assertIsDisplayed()
+    }
+
+    @Test
+    fun restrictedWithPendingSetupKeepsTheRecoveryAsThePrimaryAction() {
+        show(inputs(DetectionStatus.RESTRICTED, onboardingPending = true))
+        assertOnePrimary(R.string.home_detection_restricted_action)
+    }
+
+    @Test
+    fun theSetupRowIsNeverAHeadingBlockOrTheFilledAction() {
+        show(inputs(DetectionStatus.ACTIVE, onboardingPending = true))
+        assertEquals(0, rule.onAllNodesWithText(s(R.string.home_continue_body)).fetchSemanticsNodes().size)
+        rule.onNode(hasText(s(R.string.home_continue_action)) and hasClickAction())
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
     }
 
     @Test
@@ -196,6 +239,45 @@ class HomeStatesTest {
         assertNoPrimary()
         assertStopIsSecondary()
         rule.onNode(hasText(s(R.string.home_battery_action)) and hasClickAction()).assertHeightIsAtLeast(48.dp)
+        // F6: detection is fine, so the notice is one short line and the action: no title, no long explanation.
+        rule.onNodeWithText(s(R.string.home_battery_short)).assertIsDisplayed()
+        assertEquals(0, rule.onAllNodesWithText(s(R.string.home_battery_title)).fetchSemanticsNodes().size)
+        assertEquals(0, rule.onAllNodesWithText(s(R.string.home_battery_body)).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun batteryIsEmphasizedOnlyWhenAndroidRestrictedOrStoppedDetection() {
+        show(inputs(DetectionStatus.RESTRICTED, battery = false))
+        for ((status, reason, emphasized) in listOf(
+            Triple(DetectionStatus.RESTRICTED, null, true),
+            Triple(DetectionStatus.DETECTION_STOPPED, ExitExplanation.SYSTEM_STOPPED, true),
+            Triple(DetectionStatus.DETECTION_STOPPED, ExitExplanation.CLOSED_FROM_SETTINGS, false),
+            Triple(DetectionStatus.DETECTION_STOPPED, null, false),
+            Triple(DetectionStatus.ACTIVE, ExitExplanation.SYSTEM_STOPPED, false),
+        )) {
+            exit.value = reason
+            notices.value = inputs(status, battery = false)
+            rule.waitForIdle()
+            val label = "$status $reason"
+            assertEquals(label, if (emphasized) 1 else 0, rule.onAllNodesWithText(s(R.string.home_battery_body)).fetchSemanticsNodes().size)
+            assertEquals(label, if (emphasized) 1 else 0, rule.onAllNodesWithText(s(R.string.home_battery_title)).fetchSemanticsNodes().size)
+            assertEquals(label, if (emphasized) 0 else 1, rule.onAllNodesWithText(s(R.string.home_battery_short)).fetchSemanticsNodes().size)
+            // The action is always there, and never filled.
+            rule.onNode(hasText(s(R.string.home_battery_action)) and hasClickAction()).assertHeightIsAtLeast(48.dp)
+        }
+    }
+
+    @Test
+    fun batteryEmphasisIsPureAndNeverAppliesWhenTheExemptionIsGranted() {
+        for (status in DetectionStatus.entries) {
+            for (reason in listOf<ExitExplanation?>(null) + ExitExplanation.entries) {
+                assertEquals(false, batteryNoticeEmphasized(status, reason, exemptionGranted = true))
+                val expected = status == DetectionStatus.RESTRICTED ||
+                    (status == DetectionStatus.DETECTION_STOPPED && reason == ExitExplanation.SYSTEM_STOPPED)
+                assertEquals("$status $reason", expected, batteryNoticeEmphasized(status, reason, exemptionGranted = false))
+            }
+        }
+        assertEquals(false, batteryNoticeEmphasized(null, ExitExplanation.SYSTEM_STOPPED, exemptionGranted = false))
     }
 
     // ---- Demo marker, headings, targets ----
@@ -217,7 +299,7 @@ class HomeStatesTest {
         val count = actions.fetchSemanticsNodes().size
         assertTrue(count >= 5)
         for (i in 0 until count) actions[i].assertHeightIsAtLeast(48.dp)
-        for (id in listOf(R.string.home_empty_title, R.string.home_noapps_title, R.string.home_notif_title, R.string.home_battery_title)) {
+        for (id in listOf(R.string.home_empty_title, R.string.home_noapps_title, R.string.home_notif_title)) {
             rule.onNode(hasScrollAction()).performScrollToNode(hasText(s(id)))
             rule.onNodeWithText(s(id)).assert(heading())
         }
@@ -228,7 +310,7 @@ class HomeStatesTest {
         show(inputs(DetectionStatus.ACTIVE, apps = 0, intentions = 0, notifications = false, battery = false))
         val tops = listOf(
             R.string.home_empty_title, R.string.home_detection_active, R.string.home_noapps_title,
-            R.string.home_notif_title, R.string.home_battery_title,
+            R.string.home_notif_title, R.string.home_battery_short,
         ).map { rule.onNodeWithText(s(it)).getUnclippedBoundsInRoot().top.value }
         assertEquals(tops.sorted(), tops)
     }

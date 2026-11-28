@@ -86,7 +86,6 @@
     <string name="onb_finish_home">Ir a Inicio</string>
 
     <!-- Home (R3, 4.35) -->
-    <string name="home_continue_title">Continuar la configuración</string>
     <string name="home_continue_body">Quedan algunos pasos abiertos. Puedes continuar cuando quieras.</string>
     <string name="home_continue_action">Continuar la configuración</string>
     <string name="home_detection_active">La detección está activa</string>
@@ -135,6 +134,7 @@
     <string name="home_notif_action">Abrir ajustes de notificaciones</string>
     <string name="home_battery_title">Batería</string>
     <string name="home_battery_body">Android puede limitar la actividad en segundo plano y el sistema puede detener la detección. Es opcional: FUGA sigue funcionando sin ello.</string>
+    <string name="home_battery_short">Opcional: ayuda a que la detección siga en segundo plano.</string>
     <string name="home_battery_action">Abrir ajustes de batería</string>
     <!-- Home, tarea 19.4: estado vacío (dirección visual, sección 9), conteo de la configuración y chip del Espacio vinculado -->
     <string name="home_empty_title">Empieza con una intención</string>

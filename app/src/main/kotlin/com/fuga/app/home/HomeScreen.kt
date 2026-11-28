@@ -5,11 +5,13 @@ import android.annotation.SuppressLint
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +44,7 @@ import app.fuga.domain.home.HomeStateReducer
 import app.fuga.domain.onboarding.OnboardingStep
 import com.fuga.app.R
 import com.fuga.app.core.AppContainer
+import com.fuga.app.core.LocalTopBarOverlay
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.core.theme.fugaColors
 import com.fuga.app.core.theme.fugaText
@@ -53,6 +58,7 @@ import com.fuga.app.core.ui.OutlinedAction
 import com.fuga.app.core.ui.PrimaryAction
 import com.fuga.app.core.ui.SecondaryAction
 import com.fuga.app.core.ui.StateChip
+import com.fuga.app.core.ui.TouchTarget
 import com.fuga.app.core.ui.detectionGlyph
 import com.fuga.app.core.ui.TertiaryAction
 import com.fuga.app.core.ui.rememberReduceMotion
@@ -165,12 +171,13 @@ private fun isActiveDetection(notice: HomeNotice): Boolean =
 
 /**
  * Which notice leads: its action is the one filled button of the screen (visual-direction "one primary action per state").
- * Lower is more urgent. Setup steps come before detection, which comes before Intention and app hints. Active detection
- * and the battery hint are ranked only for completeness: [HomeContent] never lets them lead. Nothing here changes what
+ * Lower is more urgent. Recovery and missing apps come before detection, which comes before the Intention and notifications.
+ * Active detection, the setup row and the battery hint are ranked only for completeness: [HomeContent] never lets them lead
+ * (owner-approved 28 Nov 2026, F5: "Continue setup" is a quiet row, not the filled action). Nothing here changes what
  * a button does, only which one is drawn as the primary action.
  */
 internal fun leadRank(notice: HomeNotice): Int = when (notice) {
-    HomeNotice.ContinueSetup -> 0
+    HomeNotice.ContinueSetup -> 8
     is HomeNotice.Detection -> when (notice.status) {
         DetectionStatus.RESTRICTED, DetectionStatus.PERMISSION_MISSING -> 1
         DetectionStatus.DETECTION_STOPPED -> 5
@@ -218,23 +225,28 @@ fun HomeContent(
     localTime: () -> LocalTime = { LocalTime.NOON },
     reduceMotion: Boolean = rememberReduceMotion(),
 ) {
-    // Running detection and the optional battery hint never lead: their actions are not filled, so a state that has only
-    // those has no filled button at all.
-    val lead = notices.filter { !isActiveDetection(it) && it != HomeNotice.BatteryHint }.minByOrNull(::leadRank)
+    // Running detection, the setup row and the battery hint never lead: their actions are not filled, so a state that has
+    // only those has no filled button at all.
+    val lead = notices.filter { !isActiveDetection(it) && !it.isQuietRow() }.minByOrNull(::leadRank)
     fun emphasis(notice: HomeNotice) = when {
         isActiveDetection(notice) -> ActionEmphasis.Outlined
-        notice == HomeNotice.BatteryHint -> ActionEmphasis.Tertiary
+        notice.isQuietRow() -> ActionEmphasis.Tertiary
         notice == lead -> ActionEmphasis.Primary
         else -> ActionEmphasis.Secondary
     }
     val detection = notices.filterIsInstance<HomeNotice.Detection>().firstOrNull()
     val colors = MaterialTheme.fugaColors
+    val overlay = LocalTopBarOverlay.current
+    val scroll = rememberScrollState()
+    // The top bar is transparent over the Claro; once the screen scrolls it becomes opaque so it never sits over text.
+    LaunchedEffect(scroll) { snapshotFlow { scroll.value > 0 }.collect { overlay.reportScrolled(it) } }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag(HOME_SCREEN_TAG),
+        modifier = Modifier.fillMaxSize().verticalScroll(scroll).testTag(HOME_SCREEN_TAG),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Claro(
+            topExtra = overlay.inset,
             active = detection != null && isActiveDetection(detection),
             localTime = localTime,
             reduceMotion = reduceMotion,
@@ -281,12 +293,8 @@ fun HomeContent(
             // (d) Pending items as quiet rows. Only the lead one is filled.
             notices.filter { it !is HomeNotice.Detection && it != HomeNotice.NoIntention }.sortedBy(::pendingRank).forEach { notice ->
                 when (notice) {
-                    HomeNotice.ContinueSetup -> PendingItem(
-                        title = stringResource(R.string.home_continue_title),
-                        body = stringResource(R.string.home_continue_body),
-                        actionText = stringResource(R.string.home_continue_action),
-                        onAction = onContinueSetup,
-                        emphasis = emphasis(notice),
+                    HomeNotice.ContinueSetup -> SetupRow(
+                        onClick = onContinueSetup,
                         count = if (setupTotal > 0) stringResource(R.string.home_continue_count, setupResolved, setupTotal) else null,
                         countDescription = if (setupTotal > 0) pluralStringResource(R.plurals.home_continue_count_cd, setupTotal, setupResolved, setupTotal) else null,
                     )
@@ -307,12 +315,10 @@ fun HomeContent(
                         },
                         emphasis = emphasis(notice),
                     )
-                    HomeNotice.BatteryHint -> PendingItem(
-                        title = stringResource(R.string.home_battery_title),
-                        body = stringResource(R.string.home_battery_body),
-                        actionText = stringResource(R.string.home_battery_action),
-                        onAction = { onOpenSettings(SettingsTarget.BATTERY_OPTIMIZATION_LIST) },
-                        emphasis = emphasis(notice),
+                    HomeNotice.BatteryHint -> BatteryNotice(
+                        // The notice only exists while the exemption is not granted (HomeStateReducer).
+                        emphasized = batteryNoticeEmphasized(detection?.status, exitExplanation, exemptionGranted = false),
+                        onOpenSettings = { onOpenSettings(SettingsTarget.BATTERY_OPTIMIZATION_LIST) },
                     )
                     else -> Unit
                 }
@@ -332,6 +338,74 @@ fun HomeContent(
             if (openFailed) {
                 Text(stringResource(R.string.settings_open_failed), style = MaterialTheme.typography.bodyMedium, color = colors.texto)
             }
+        }
+    }
+}
+
+/** Notices drawn as quiet rows: never the filled action. */
+private fun HomeNotice.isQuietRow(): Boolean = this == HomeNotice.BatteryHint || this == HomeNotice.ContinueSetup
+
+/**
+ * The battery notice is emphasized (explanation in a base surface plus the text action) only when it matters for detection:
+ * Android restricted it, or the system stopped it, and the exemption is not granted. Otherwise it is one quiet line.
+ * Owner-approved 28 Nov 2026 (F6). Pure, so it is tested without a screen.
+ */
+internal fun batteryNoticeEmphasized(status: DetectionStatus?, exit: ExitExplanation?, exemptionGranted: Boolean): Boolean =
+    !exemptionGranted && (
+        status == DetectionStatus.RESTRICTED ||
+            (status == DetectionStatus.DETECTION_STOPPED && exit == ExitExplanation.SYSTEM_STOPPED)
+        )
+
+/**
+ * "Continue setup" as a quiet row (F5): the whole row is one button, at least 48 dp, with the "N of M" note. It is never the
+ * filled action. The label is the same words as the Settings entry.
+ */
+@Composable
+private fun SetupRow(onClick: () -> Unit, count: String?, countDescription: String?) {
+    val colors = MaterialTheme.fugaColors
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.home_continue_action),
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.primario,
+            modifier = Modifier.weight(1f),
+        )
+        if (count != null) {
+            Text(
+                count,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textoSuave,
+                modifier = Modifier.padding(start = 12.dp).semantics { if (countDescription != null) contentDescription = countDescription },
+            )
+        }
+    }
+}
+
+/**
+ * The battery notice (F6). Compact: one short line and the text action. Emphasized: the full explanation in a base surface
+ * with its title and the text action. Never a filled button.
+ */
+@Composable
+private fun BatteryNotice(emphasized: Boolean, onOpenSettings: () -> Unit) {
+    val colors = MaterialTheme.fugaColors
+    if (emphasized) {
+        BaseSurface(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.home_battery_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.texto,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(R.string.home_battery_body), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+            TertiaryAction(stringResource(R.string.home_battery_action), onOpenSettings)
+        }
+    } else {
+        Column(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.home_battery_short), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+            TertiaryAction(stringResource(R.string.home_battery_action), onOpenSettings)
         }
     }
 }

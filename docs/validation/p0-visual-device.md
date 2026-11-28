@@ -224,6 +224,23 @@ No code was changed in this review.
 - `lightAlpha(active, dark)`, `discColor(colors, dark)`, `skyColorAt` and `discCenterColor` are pure. Dark: `primario` at 0.45 (active) and 0.18 (stopped). Light: `superficieElevada` (white) at 0.85 (active) and 0.40 (stopped). The 400 ms fade, reduced motion, ridges and decorative semantics are unchanged.
 - Relative luminance of the disc center against the sky (Bosque, disc at y 0.25 / 0.55 of the Claro): dark sky 0.013 / 0.018, stopped 0.045 / 0.052, active 0.138 / 0.148. Light sky 0.890 / 0.867, stopped 0.930 / 0.918, active 0.980 / 0.980. `ClaroTest` requires the center to be lighter than the sky in both states and active lighter than stopped. A white disc on a pale sky is subtle by nature; the look needs the owner's eye on the device.
 
+### F5 "Continue setup" is a quiet row (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
+
+- The row is one button (role Button, at least 48 dp): the "Continue setup" text in `primario` and the "N of M" note. No title block, no explanation line, never the filled action. `leadRank` no longer lets `ContinueSetup` lead (like the battery hint). The filled action of Home is now: Start detection (stopped), the restricted or usage-access recovery, and, by rank among what remains, Choose apps, Write my intention, notifications. With detection active and only setup or battery pending, Home has no filled button. Reading order is unchanged: Claro, Intention, chip and its action, quiet rows, other Intentions.
+- Strings: `home_continue_title` was removed (unused); `home_continue_body` stays unused by the UI and is only asserted absent by a test.
+- Tests: `HomeStatesTest` (never primary; active plus pending setup has 0 primary; stopped plus pending setup has exactly one, Start detection; restricted keeps its recovery; the row is reachable, at least 48 dp, role Button, shows "N of M"), `HomeLayoutTest`.
+
+### F6 Battery notice is low weight (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
+
+- Compact (default): one line (`home_battery_short`, new, EN and ES) and the text action "Open battery settings"; no title, no long explanation. Emphasized (the old block as a base surface: title, explanation, text action) only when `batteryNoticeEmphasized(status, exit, exemptionGranted)` is true: detection is `RESTRICTED`, or `DETECTION_STOPPED` with the exit explanation `SYSTEM_STOPPED`, and the exemption is not granted. The notice still exists only while the exemption is not granted (`HomeStateReducer` unchanged), so no information was removed from Home. Never a filled button.
+- Tests: `HomeStatesTest` (compact in ACTIVE and in a stop that is not `SYSTEM_STOPPED`; emphasized in `RESTRICTED` and `SYSTEM_STOPPED`; truth table of the pure function).
+
+### F7 Top bar over the Claro (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
+
+- On Home the top bar container is `Color.Transparent` (`topBarContainerColor(colors, home, scrolled)`) and the Claro is drawn from the top of the window: its height is 220 dp plus the status bar and bar height (`Claro(topExtra)`), with the disc and ridges kept in the lower 220 dp. Content is not under the bar. Wordmark and Settings use `texto` (4.5:1 and 3:1 on `skyColorAt(0)` = `fondo`, checked for Bosque light and dark in `HomeTopBarTest`). The Settings button is now sized to 48 dp (it was 40 dp plus invisible padding). Status bar icons use the existing `enableEdgeToEdge` with `SystemBarStyle.auto`.
+- Not asked, added to avoid text under a transparent bar: once Home scrolls by one pixel the bar becomes opaque `fondo` (same color as the sky top, so nothing visibly changes at first). With the Demo banner on, the Claro keeps its place below the bar (the banner would otherwise be hidden). Other screens keep the opaque `fondo` bar. The compact-height side rail has no top bar and is unchanged.
+- Tests: `HomeTopBarTest` (colors, Claro top at 0 on Home, content below the Claro, other screens start below the bar, Settings description and 48 dp, contrast); `DestinationsReachableTest` and `AppNavigationLayoutTest` unchanged and green.
+
 ## 12. Not verified
 
 - TalkBack (including A21 and the Home and empty-state order).

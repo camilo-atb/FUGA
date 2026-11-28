@@ -7,6 +7,11 @@ The newest dated section below (the first one) wins. Older sections are historic
 - **What:** owner-approved fix F1. "Configure later" stores `onboarding_deferred` (DataStore, default false), so later launches go to Home; a kill mid-way still resumes at the first unresolved step. Home's "Continue setup" row and a new Settings entry (shown only while steps are pending) reopen the onboarding at the first unresolved step. No new strings, steps, screens or Room change. Details: `docs/validation/p0-visual-device.md` ("Fixes after the review"); note under requirement 2.8.
 - **Not done:** nothing was verified on the device.
 
+## F5, F6, F7 quiet setup row, quiet battery notice, top bar over the Claro (28 Nov 2026, PC only)
+
+- **What:** owner-approved. F5: "Continue setup" is a quiet row (whole row a button, at least 48 dp, "N of M"), never the filled action; Home has no filled button while detection is active and only setup or battery is pending. F6: the battery notice is one line plus a text action, and the full explanation (base surface) only when detection is `RESTRICTED` or stopped by the system (`SYSTEM_STOPPED`) and the exemption is not granted. F7: on Home the top bar is transparent and the Claro starts at the top of the window; other screens keep the opaque bar. Added beyond the request: the bar turns opaque once Home scrolls, and with the Demo banner on the Claro stays below the bar. Details: `docs/validation/p0-visual-device.md` ("Fixes after the review").
+- **Not done:** nothing was verified on the device.
+
 ## F2, F3, F4 detection chip and Claro light (28 Nov 2026, PC only)
 
 - **What:** owner-approved. The detection chip keeps one icon (the light-disc glyph) and no dot. The Claro disc is now `primario` at 45 % / 18 % (active / stopped) in dark and `superficieElevada` at 85 % / 40 % in light; a test checks the disc center is lighter than the sky and active is brighter than stopped. No string, logic or animation change. Details: `docs/validation/p0-visual-device.md` ("Fixes after the review").

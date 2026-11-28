@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
@@ -30,12 +33,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLayoutDirection
 import com.fuga.app.R
+import com.fuga.app.core.theme.FugaColors
+import com.fuga.app.core.ui.TouchTarget
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.core.theme.fugaColors
 import com.fuga.app.core.theme.navigationPalette
@@ -54,6 +69,7 @@ fun AppNavigationLayout(
     compactHeight: Boolean,
     currentRoute: String?,
     onNavigate: (Destination) -> Unit,
+    contentBehindTopBar: Boolean = currentRoute == Destination.Home.route,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     if (compactHeight) {
@@ -65,13 +81,23 @@ fun AppNavigationLayout(
         }
         return
     }
+    // Home draws the Claro behind the status bar and the top bar; Home reports once it is scrolled (see TopBarOverlay).
+    var scrolled by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.fugaColors
     Scaffold(
         topBar = {
             TopAppBar(
+                modifier = Modifier.testTag(TOP_BAR_TAG),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = topBarContainerColor(colors, contentBehindTopBar, scrolled),
+                    scrolledContainerColor = topBarContainerColor(colors, contentBehindTopBar, scrolled),
+                    titleContentColor = colors.texto,
+                    actionIconContentColor = colors.texto,
+                ),
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     // IconButton keeps a 48 dp touch target.
-                    IconButton(onClick = { onNavigate(Destination.Settings) }) {
+                    IconButton(onClick = { onNavigate(Destination.Settings) }, modifier = Modifier.size(TouchTarget)) {
                         Icon(
                             imageVector = Destination.Settings.icon,
                             contentDescription = stringResource(R.string.cd_open_settings),
@@ -96,9 +122,41 @@ fun AppNavigationLayout(
                 }
             }
         },
-        content = content,
-    )
+    ) { inner ->
+        if (contentBehindTopBar) {
+            val direction = LocalLayoutDirection.current
+            val padding = PaddingValues(
+                start = inner.calculateStartPadding(direction),
+                end = inner.calculateEndPadding(direction),
+                bottom = inner.calculateBottomPadding(),
+            )
+            CompositionLocalProvider(LocalTopBarOverlay provides TopBarOverlay(inner.calculateTopPadding()) { scrolled = it }) {
+                content(padding)
+            }
+        } else {
+            content(inner)
+        }
+    }
 }
+
+/** Test tag of the top bar. */
+const val TOP_BAR_TAG = "top_bar"
+
+/**
+ * What a screen drawn behind the top bar needs to know: [inset] is the height of the status bar plus the bar (the part of the
+ * screen the content must make room for), and [reportScrolled] tells the layout the content has moved up, so the bar stops
+ * being transparent and never sits over text. The default is "nothing behind the bar".
+ */
+class TopBarOverlay(val inset: Dp, val reportScrolled: (Boolean) -> Unit)
+
+val LocalTopBarOverlay = compositionLocalOf { TopBarOverlay(0.dp) { } }
+
+/**
+ * Container of the top bar. On Home, over the Claro and before any scrolling, it is transparent: the sky starts at `fondo`, so
+ * the wordmark (`texto`) keeps the contrast it has on every screen. Everywhere else, and once Home scrolls, it is `fondo`.
+ */
+fun topBarContainerColor(colors: FugaColors, home: Boolean, scrolled: Boolean = false): Color =
+    if (home && !scrolled) Color.Transparent else colors.fondo
 
 /**
  * Side rail for short windows. It scrolls by itself, so at 200 % font every destination stays reachable even when
