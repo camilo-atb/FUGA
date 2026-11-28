@@ -24,7 +24,7 @@
     <string name="body_observed_apps">Choose the apps FUGA pays attention to. Each one has its own Threshold.</string>
     <string name="body_spaces">A Space is a place with an NFC tag, such as a desk or a reading chair. FUGA can note that your phone was near it.</string>
     <string name="body_history">A neutral record of your Invitations and arrivals. It stays on this phone.</string>
-    <string name="body_settings">Limits, quiet hours and privacy information will appear here.</string>
+    <string name="body_settings">Appearance, language, how often FUGA invites you, and demo mode.</string>
 
     <!-- Appearance and language -->
     <string name="settings_theme_heading">Theme</string>
@@ -128,6 +128,57 @@
     <string name="settings_demo_limits_reset_cancel">Cancel</string>
     <string name="settings_demo_limits_reset_done">The demo limits were reset.</string>
     <string name="settings_demo_limits_reset_failed">The reset was not completed. The demo limits are kept as they were.</string>
+    <!-- Limits and Pause settings (task 8.7). Neutral wording; "Later" and the spacing rule are fixed text. -->
+    <string name="settings_limits_heading">Invitation pace</string>
+    <string name="settings_limits_cap_label">Invitations a day</string>
+    <string name="settings_limits_cap_hint">Choose from 1 to 6. FUGA does not offer more than this in one day.</string>
+    <plurals name="settings_limits_cap_option_cd">
+        <item quantity="one">%1$d invitation a day</item>
+        <item quantity="other">%1$d invitations a day</item>
+    </plurals>
+    <string name="settings_limits_quiet_label">Quiet hours</string>
+    <string name="settings_limits_quiet_value">%1$s to %2$s</string>
+    <string name="settings_limits_quiet_value_cd">From %1$s to %2$s</string>
+    <string name="settings_limits_quiet_change">Change quiet hours</string>
+    <string name="settings_limits_quiet_title">Quiet hours</string>
+    <string name="settings_limits_quiet_help">FUGA does not invite you from the start time until the end time. They can cross midnight and last from 1 to 12 hours.</string>
+    <string name="settings_limits_quiet_start">Start</string>
+    <string name="settings_limits_quiet_end">End</string>
+    <string name="settings_limits_start_hour">Start hour</string>
+    <string name="settings_limits_start_minute">Start minutes</string>
+    <string name="settings_limits_end_hour">End hour</string>
+    <string name="settings_limits_end_minute">End minutes</string>
+    <string name="settings_limits_step_more">Increase: %1$s</string>
+    <string name="settings_limits_step_less">Decrease: %1$s</string>
+    <string name="settings_limits_quiet_save">Save</string>
+    <string name="settings_limits_quiet_cancel">Cancel</string>
+    <string name="settings_limits_error_cap">Choose a number from 1 to 6. The previous value is kept.</string>
+    <string name="settings_limits_error_same">Choose different start and end times. The previous quiet hours are kept.</string>
+    <string name="settings_limits_error_length">Quiet hours last from 1 to 12 hours. The previous quiet hours are kept.</string>
+    <string name="settings_limits_failed">The change was not completed. The previous values are kept.</string>
+    <string name="settings_limits_later_info">\"Later\" pauses invitations for %1$d minutes. This is fixed.</string>
+    <string name="settings_limits_rejections_info">After %1$d \"Not now\" answers or ignored invitations in a row, invitations pause until the next day. This is fixed.</string>
+    <string name="settings_limits_thresholds">Thresholds per app</string>
+    <string name="settings_limits_thresholds_hint">Each app has its own threshold. You set it in Apps.</string>
+    <string name="settings_limits_restore">Restore defaults</string>
+    <string name="settings_limits_restore_title">Restore defaults?</string>
+    <string name="settings_limits_restore_body">This sets %1$d invitations a day and quiet hours from %2$s to %3$s. Today\'s count, an active pause, your History and demo mode stay as they are.</string>
+    <string name="settings_limits_restore_confirm">Restore</string>
+    <string name="settings_limits_restore_cancel">Cancel</string>
+    <string name="settings_limits_restore_done">The defaults were restored.</string>
+    <string name="settings_pause_heading">Pause invitations</string>
+    <string name="settings_pause_explain">Choose how long FUGA waits before inviting you again.</string>
+    <string name="settings_pause_option_15">15 minutes</string>
+    <string name="settings_pause_option_30">30 minutes</string>
+    <string name="settings_pause_option_60">1 hour</string>
+    <string name="settings_pause_option_120">2 hours</string>
+    <string name="settings_pause_option_240">4 hours</string>
+    <string name="settings_pause_option_day">Until the end of the day</string>
+    <string name="settings_pause_start">Start the pause</string>
+    <string name="settings_pause_active">Invitations paused until %1$s</string>
+    <string name="settings_pause_active_tomorrow">Invitations paused until tomorrow</string>
+    <string name="settings_pause_cancel">Cancel the pause</string>
+    <string name="settings_pause_failed">The pause was not changed. You can try again.</string>
     <string name="demo_banner">Demo mode: does not represent real usage. Its limits are separate.</string>
     <string name="home_detection_restricted">Restricted background setting</string>
     <string name="home_detection_restricted_body">Android\'s \"Restricted\" background setting for FUGA keeps detection from running. You can change it in the app settings.</string>

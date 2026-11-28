@@ -34,7 +34,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.fuga.domain.detection.DetectionStatus
@@ -66,6 +68,9 @@ import com.fuga.app.monitor.StartOutcome
 import com.fuga.app.platform.detection.ExitExplanation
 import com.fuga.app.platform.permissions.SettingsTarget
 import com.fuga.app.platform.permissions.SystemSettings
+import com.fuga.app.settings.PauseLine
+import com.fuga.app.settings.pauseLineText
+import com.fuga.app.settings.rememberPauseLine
 import java.time.Instant
 import java.time.LocalTime
 import kotlinx.coroutines.delay
@@ -77,6 +82,10 @@ private const val DETECTION_REFRESH_MS = 2_000L
 
 /** Test tag of the scrollable Home column. */
 const val HOME_SCREEN_TAG = "home_screen"
+
+/** Test tags of the active-Pause line of Home and its cancel action. */
+const val HOME_PAUSE_TAG = "home_pause"
+const val HOME_PAUSE_CANCEL_TAG = "home_pause_cancel"
 
 /** Widest the Home content gets on big screens (steering section 4: 560 dp). The Claro still bleeds to the edges. */
 private val ContentMaxWidth = 560.dp
@@ -163,6 +172,9 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
         setupTotal = OnboardingStep.entries.size,
         // The injected Clock and the zone it reports (AppContainer.clock), the same ones the rest of the app uses.
         localTime = { LocalTime.ofInstant(Instant.ofEpochMilli(container.clock.nowWallMs()), container.clock.zone()) },
+        // The Pause of the NORMAL state only: Demo_Mode keeps its own state and is never shown as this one.
+        pause = rememberPauseLine(container.pauseController, container.clock),
+        onCancelPause = { container.pauseController.cancel() },
     )
 }
 
@@ -224,6 +236,8 @@ fun HomeContent(
     setupTotal: Int = 0,
     localTime: () -> LocalTime = { LocalTime.NOON },
     reduceMotion: Boolean = rememberReduceMotion(),
+    pause: PauseLine? = null,
+    onCancelPause: () -> Unit = {},
 ) {
     // Running detection, the setup row and the battery hint never lead: their actions are not filled, so a state that has
     // only those has no filled button at all.
@@ -292,6 +306,19 @@ fun HomeContent(
                     onStart = onStartDetection,
                     onStop = onStopDetection,
                 )
+            }
+
+            // (c2) An active Pause of the normal state (8.13): one quiet line and a text action, never the filled button.
+            if (pause != null) {
+                Column(Modifier.fillMaxWidth().testTag(HOME_PAUSE_TAG)) {
+                    Text(
+                        pauseLineText(pause),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textoSuave,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    TertiaryAction(stringResource(R.string.settings_pause_cancel), onCancelPause, Modifier.testTag(HOME_PAUSE_CANCEL_TAG))
+                }
             }
 
             // (d) Pending items as quiet rows. Only the lead one is filled.

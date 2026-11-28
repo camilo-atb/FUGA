@@ -36,6 +36,8 @@ import com.fuga.app.settings.AppearanceSettings
 import com.fuga.app.settings.ContinueSetupSetting
 import com.fuga.app.settings.DemoBanner
 import com.fuga.app.settings.DemoLimitsSection
+import com.fuga.app.settings.LimitsSection
+import com.fuga.app.settings.rememberPauseLine
 import com.fuga.app.settings.quietEdge
 import com.fuga.app.settings.DemoModeSetting
 import com.fuga.app.spaces.SpacesScreen
@@ -138,6 +140,23 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                             resolved = setupProgress.results.size,
                             total = OnboardingStep.entries.size,
                             onContinue = container.onboarding::resume,
+                        )
+                        val limitsState by container.limitsController.state.collectAsState()
+                        val pauseState by container.pauseController.state.collectAsState()
+                        val pauseLine = rememberPauseLine(container.pauseController, container.clock)
+                        LimitsSection(
+                            state = limitsState,
+                            pause = pauseLine,
+                            pauseFailed = pauseState.failed,
+                            quietProblems = container.limitsController::checkQuiet,
+                            onCap = { container.limitsController.saveCap(it) },
+                            onSaveQuiet = container.limitsController::saveQuiet,
+                            onOpenThresholds = { navController.navigateTo(Destination.ObservedApps) },
+                            onRequestRestore = container.limitsController::requestRestore,
+                            onCancelRestore = container.limitsController::cancelRestore,
+                            onConfirmRestore = { container.limitsController.confirmRestore() },
+                            onStartPause = { container.pauseController.begin(it) },
+                            onCancelPause = { container.pauseController.cancel() },
                         )
                         DemoModeSetting(
                             enabled = demoEnabled,

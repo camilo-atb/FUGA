@@ -22,7 +22,7 @@
     <string name="body_observed_apps">Elige las apps a las que FUGA presta atención. Cada una tiene su propio umbral.</string>
     <string name="body_spaces">Un Espacio es un lugar con una etiqueta NFC, como un escritorio o un sillón de lectura. FUGA puede anotar que tu teléfono estuvo cerca.</string>
     <string name="body_history">Un registro neutral de tus Invitaciones y llegadas. Se queda en este teléfono.</string>
-    <string name="body_settings">Los límites, las horas de silencio y la información de privacidad aparecerán aquí.</string>
+    <string name="body_settings">Apariencia, idioma, cada cuánto te invita FUGA y modo demostración.</string>
 
     <!-- Appearance and language -->
     <string name="settings_theme_heading">Tema</string>
@@ -123,6 +123,58 @@
     <string name="settings_demo_limits_reset_cancel">Cancelar</string>
     <string name="settings_demo_limits_reset_done">Los límites de demostración se restablecieron.</string>
     <string name="settings_demo_limits_reset_failed">El restablecimiento no se completó. Los límites de demostración se mantienen como estaban.</string>
+    <!-- Ajustes de ritmo y pausa (tarea 8.7). Texto neutro; "Más tarde" y el espaciado son texto fijo. -->
+    <string name="settings_limits_heading">Ritmo de las invitaciones</string>
+    <string name="settings_limits_cap_label">Invitaciones al día</string>
+    <string name="settings_limits_cap_hint">Elige de 1 a 6. FUGA no ofrece más que esto en un día.</string>
+    <plurals name="settings_limits_cap_option_cd">
+        <item quantity="one">%1$d invitación al día</item>
+        <item quantity="many">%1$d invitaciones al día</item>
+        <item quantity="other">%1$d invitaciones al día</item>
+    </plurals>
+    <string name="settings_limits_quiet_label">Horas de silencio</string>
+    <string name="settings_limits_quiet_value">de %1$s a %2$s</string>
+    <string name="settings_limits_quiet_value_cd">Desde las %1$s hasta las %2$s</string>
+    <string name="settings_limits_quiet_change">Cambiar las horas de silencio</string>
+    <string name="settings_limits_quiet_title">Horas de silencio</string>
+    <string name="settings_limits_quiet_help">FUGA no te invita desde la hora de inicio hasta la hora de fin. Pueden cruzar la medianoche y durar de 1 a 12 horas.</string>
+    <string name="settings_limits_quiet_start">Inicio</string>
+    <string name="settings_limits_quiet_end">Fin</string>
+    <string name="settings_limits_start_hour">Hora de inicio</string>
+    <string name="settings_limits_start_minute">Minutos de inicio</string>
+    <string name="settings_limits_end_hour">Hora de fin</string>
+    <string name="settings_limits_end_minute">Minutos de fin</string>
+    <string name="settings_limits_step_more">Aumentar: %1$s</string>
+    <string name="settings_limits_step_less">Disminuir: %1$s</string>
+    <string name="settings_limits_quiet_save">Guardar</string>
+    <string name="settings_limits_quiet_cancel">Cancelar</string>
+    <string name="settings_limits_error_cap">Elige un número de 1 a 6. Se mantiene el valor anterior.</string>
+    <string name="settings_limits_error_same">Elige una hora de inicio distinta de la de fin. Se mantienen las horas de silencio anteriores.</string>
+    <string name="settings_limits_error_length">Las horas de silencio duran de 1 a 12 horas. Se mantienen las horas de silencio anteriores.</string>
+    <string name="settings_limits_failed">El cambio no se completó. Se mantienen los valores anteriores.</string>
+    <string name="settings_limits_later_info">\"Más tarde\" pausa las invitaciones durante %1$d minutos. Es un valor fijo.</string>
+    <string name="settings_limits_rejections_info">Tras %1$d respuestas \"Ahora no\" o invitaciones ignoradas seguidas, las invitaciones se pausan hasta el día siguiente. Es un valor fijo.</string>
+    <string name="settings_limits_thresholds">Umbrales por app</string>
+    <string name="settings_limits_thresholds_hint">Cada app tiene su propio umbral. Lo eliges en Apps.</string>
+    <string name="settings_limits_restore">Restaurar los valores predeterminados</string>
+    <string name="settings_limits_restore_title">¿Restaurar los valores predeterminados?</string>
+    <string name="settings_limits_restore_body">Esto fija %1$d invitaciones al día y horas de silencio de %2$s a %3$s. La cuenta de hoy, una pausa activa, tu Historial y el modo demostración se quedan como están.</string>
+    <string name="settings_limits_restore_confirm">Restaurar</string>
+    <string name="settings_limits_restore_cancel">Cancelar</string>
+    <string name="settings_limits_restore_done">Se restauraron los valores predeterminados.</string>
+    <string name="settings_pause_heading">Pausar las invitaciones</string>
+    <string name="settings_pause_explain">Elige cuánto espera FUGA antes de volver a invitarte.</string>
+    <string name="settings_pause_option_15">15 minutos</string>
+    <string name="settings_pause_option_30">30 minutos</string>
+    <string name="settings_pause_option_60">1 hora</string>
+    <string name="settings_pause_option_120">2 horas</string>
+    <string name="settings_pause_option_240">4 horas</string>
+    <string name="settings_pause_option_day">Hasta el final del día</string>
+    <string name="settings_pause_start">Iniciar la pausa</string>
+    <string name="settings_pause_active">Invitaciones en pausa hasta las %1$s</string>
+    <string name="settings_pause_active_tomorrow">Invitaciones en pausa hasta mañana</string>
+    <string name="settings_pause_cancel">Cancelar la pausa</string>
+    <string name="settings_pause_failed">La pausa no cambió. Puedes intentarlo de nuevo.</string>
     <string name="demo_banner">Modo demostración: no representa un uso real. Sus límites son aparte.</string>
     <string name="home_detection_restricted">Ajuste de segundo plano restringido</string>
     <string name="home_detection_restricted_body">El ajuste de segundo plano \"Restringido\" de Android para FUGA impide que la detección funcione. Puedes cambiarlo en los ajustes de la app.</string>
