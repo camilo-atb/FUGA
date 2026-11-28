@@ -427,7 +427,7 @@ Orden de prioridad (de arriba abajo):
 
 - Se dibuja con `Canvas` (sin imágenes). Cielo en degradado vertical de `fondo` a `primarioSuave` (50 %). Tres crestas: lejana (`primario` 14 %), media (`primario` 26 %), cercana (`superficie`).
 - Un disco de luz (degradado radial de `primario`) que se mueve según la hora local (reloj inyectado) entre las 6 h y las 18 h; fuera de ese rango queda en el horizonte. La posición se calcula al mostrar la pantalla y como máximo una vez cada 15 minutos mientras está visible; nunca hay una animación continua.
-- Detección activa: luz al 35 %. Detenida: al 10 %, con la transición de 400 ms. Eso es lo único que se anima en Inicio.
+- Detección activa: luz al 35 %. Detenida: al 10 %, con la transición de 400 ms. Eso es lo único que se anima en Inicio. *Nota de implementación (28 nov 2026, aprobada por el propietario tras la revisión en el teléfono, F3 y F4): el color y el nivel dependen del tema. Oscuro: `primario` al 45 % activa y 18 % detenida. Claro: `superficieElevada` al 85 % y 40 %.*
 - Es decorativo para TalkBack; el estado se comunica por texto (ver sección 13).
 
 **Reglas**

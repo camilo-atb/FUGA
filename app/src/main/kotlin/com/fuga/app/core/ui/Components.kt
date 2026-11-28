@@ -287,9 +287,12 @@ fun FugaCard(
 
 // ---- State chip ----
 
+/** Test tag of the decorative dot of a [StateChip]; absent when the chip is given an icon. */
+const val STATE_DOT_TAG = "state_dot"
+
 /**
- * A state as a chip: a dot plus text (and an optional icon), never color alone. The dot is a filled disc when [active] and a
- * ring when not, so the two states also differ by shape. [announceChanges] makes it a polite live region, for a state that
+ * A state as a chip: one decorative marker plus text, never color alone. The marker is the [icon] when given, otherwise a dot:
+ * a filled disc when [active] and a ring when not, so the two states also differ by shape. [announceChanges] makes it a polite live region, for a state that
  * changes while the screen is shown (the detection state). When [onClick] is set the chip is a button and at least 48 dp high.
  */
 @Composable
@@ -323,8 +326,8 @@ fun StateChip(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            StateDot(active, p.dot)
-            if (icon != null) Icon(icon, contentDescription = null, tint = p.content, modifier = Modifier.size(18.dp))
+            // One decorative marker only: the icon when given (its shape differs by state), otherwise the dot.
+            if (icon != null) Icon(icon, contentDescription = null, tint = p.content, modifier = Modifier.size(18.dp)) else StateDot(active, p.dot)
             Text(text, style = MaterialTheme.typography.labelLarge)
         }
     }
@@ -363,7 +366,7 @@ fun IntentionChip(text: String, icon: ImageVector, modifier: Modifier = Modifier
 /** Decorative: a filled disc (active) or a ring (not active). The chip text carries the meaning. */
 @Composable
 private fun StateDot(active: Boolean, color: Color) {
-    val dot = Modifier.size(10.dp)
+    val dot = Modifier.size(10.dp).testTag(STATE_DOT_TAG)
     Box(if (active) dot.background(color, CircleShape) else dot.border(2.dp, color, CircleShape))
 }
 

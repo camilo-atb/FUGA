@@ -152,6 +152,18 @@ class SharedComponentsTest {
     }
 
     @Test
+    fun aChipWithAnIconHasNoDotAndAChipWithoutOneKeepsIt() {
+        show {
+            StateChip("With icon", active = true, icon = FugaIcons.LightDiscFull)
+            StateChip("With icon stopped", active = false, icon = FugaIcons.LightDiscDim)
+            StateChip("No icon", active = true)
+        }
+        rule.onAllNodesWithTag(STATE_DOT_TAG, useUnmergedTree = true).assertCountEquals(1)
+        rule.onNodeWithText("With icon").assertIsDisplayed()
+        rule.onNodeWithText("With icon stopped").assertIsDisplayed()
+    }
+
+    @Test
     fun aChipThatChangesIsAPoliteLiveRegionAndAPlainOneIsNot() {
         show {
             StateChip("Changing", active = true, announceChanges = true)

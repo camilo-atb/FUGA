@@ -6,7 +6,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fuga.app.core.theme.FugaColors
 import com.fuga.app.core.theme.FugaTheme
+import com.fuga.app.core.theme.PaletteTokens
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -78,10 +80,48 @@ class ClaroTest {
     // ---- Light level and fade ----
 
     @Test
-    fun lightIsThirtyFivePercentWhenActiveAndTenWhenStopped() {
-        assertEquals(0.35f, lightAlpha(true), 0f)
-        assertEquals(0.10f, lightAlpha(false), 0f)
+    fun lightAlphaPerStateAndTheme() {
+        assertEquals(0.45f, lightAlpha(active = true, dark = true), 0f)
+        assertEquals(0.18f, lightAlpha(active = false, dark = true), 0f)
+        assertEquals(0.85f, lightAlpha(active = true, dark = false), 0f)
+        assertEquals(0.40f, lightAlpha(active = false, dark = false), 0f)
     }
+
+    @Test
+    fun discColorIsPrimarioInDarkAndSuperficieElevadaInLight() {
+        val dark = FugaColors.from(PaletteTokens.bosqueDark)
+        val light = FugaColors.from(PaletteTokens.bosqueLight)
+        assertEquals(dark.primario, discColor(dark, dark = true))
+        assertEquals(light.superficieElevada, discColor(light, dark = false))
+        assertTrue(isDarkPalette(dark))
+        assertTrue(!isDarkPalette(light))
+    }
+
+    // WCAG relative luminance (same formula as ContrastTest), on opaque Compose colors.
+    private fun lum(c: androidx.compose.ui.graphics.Color): Double {
+        fun ch(v: Float): Double = v.toDouble().let { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+        return 0.2126 * ch(c.red) + 0.7152 * ch(c.green) + 0.0722 * ch(c.blue)
+    }
+
+    private fun assertDiscIsLighterThanTheSky(colors: FugaColors, dark: Boolean, minStateGap: Double, minOverSky: Double) {
+        // The disc sits between y 0.25 (noon) and 0.55 (horizon) of the Claro.
+        for (y in listOf(0.25f, 0.40f, 0.55f)) {
+            val sky = lum(skyColorAt(colors, y))
+            val stopped = lum(discCenterColor(colors, dark, active = false, yFraction = y))
+            val active = lum(discCenterColor(colors, dark, active = true, yFraction = y))
+            println("CLARO dark=$dark y=$y sky=$sky stopped=$stopped active=$active")
+            assertTrue("stopped lighter than sky (dark=$dark y=$y): $stopped vs $sky", stopped > sky + minOverSky)
+            assertTrue("active lighter than stopped (dark=$dark y=$y): $active vs $stopped", active > stopped + minStateGap)
+        }
+    }
+
+    @Test
+    fun theDiscCenterIsLighterThanTheSkyInBosqueDarkForBothStates() =
+        assertDiscIsLighterThanTheSky(FugaColors.from(PaletteTokens.bosqueDark), dark = true, minStateGap = 0.05, minOverSky = 0.02)
+
+    @Test
+    fun theDiscCenterIsLighterThanTheSkyInBosqueLightForBothStates() =
+        assertDiscIsLighterThanTheSky(FugaColors.from(PaletteTokens.bosqueLight), dark = false, minStateGap = 0.03, minOverSky = 0.02)
 
     @Test
     fun theFadeLastsFourHundredMsAndZeroWithReducedMotion() {

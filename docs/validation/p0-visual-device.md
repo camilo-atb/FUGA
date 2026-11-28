@@ -215,6 +215,15 @@ No code was changed in this review.
 - Continue: the "Continue setup" row on Home (with "N of M") and a new quiet entry in Settings (same strings, shown only while steps are pending) call `resume()`, which reopens the onboarding at the first unresolved step and clears the flag. Finishing all steps removes the row and the entry. No new strings, steps or screens; no Room change.
 - Tests: `OnboardingDeferTest` (fresh state, kill without deferring, deferred launch, continue from either entry, completion, flag persistence, Settings entry visible only while pending).
 
+### F2 One icon in the detection chip (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
+
+- `StateChip` draws the dot only when no icon is given. The detection chip now shows the light-disc glyph (full when active, dim with outline otherwise) plus the text. The dot carries the test tag `state_dot`. Tests: `SharedComponentsTest` (icon chip has no dot, plain chip keeps it), `HomeStatesTest` (no dot in the four states).
+
+### F3 and F4 The Claro light (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
+
+- `lightAlpha(active, dark)`, `discColor(colors, dark)`, `skyColorAt` and `discCenterColor` are pure. Dark: `primario` at 0.45 (active) and 0.18 (stopped). Light: `superficieElevada` (white) at 0.85 (active) and 0.40 (stopped). The 400 ms fade, reduced motion, ridges and decorative semantics are unchanged.
+- Relative luminance of the disc center against the sky (Bosque, disc at y 0.25 / 0.55 of the Claro): dark sky 0.013 / 0.018, stopped 0.045 / 0.052, active 0.138 / 0.148. Light sky 0.890 / 0.867, stopped 0.930 / 0.918, active 0.980 / 0.980. `ClaroTest` requires the center to be lighter than the sky in both states and active lighter than stopped. A white disc on a pale sky is subtle by nature; the look needs the owner's eye on the device.
+
 ## 12. Not verified
 
 - TalkBack (including A21 and the Home and empty-state order).

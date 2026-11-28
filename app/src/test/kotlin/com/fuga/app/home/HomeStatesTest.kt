@@ -131,6 +131,16 @@ class HomeStatesTest {
     }
 
     @Test
+    fun theDetectionChipHasNoDotInAnyState() {
+        show(inputs(DetectionStatus.ACTIVE))
+        for (status in listOf(DetectionStatus.ACTIVE, DetectionStatus.DETECTION_STOPPED, DetectionStatus.RESTRICTED, DetectionStatus.PERMISSION_MISSING)) {
+            notices.value = inputs(status)
+            rule.waitForIdle()
+            rule.onAllNodesWithTag(com.fuga.app.core.ui.STATE_DOT_TAG, useUnmergedTree = true).assertCountEquals(0)
+        }
+    }
+
+    @Test
     fun stoppedOffersStartAsThePrimaryAction() {
         show(inputs(DetectionStatus.DETECTION_STOPPED))
         rule.onNodeWithText(s(R.string.home_detection_stopped)).assertIsDisplayed()

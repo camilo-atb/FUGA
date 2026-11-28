@@ -18,6 +18,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -25,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.fuga.app.core.theme.FugaColors
 import com.fuga.app.core.theme.FugaTheme
 import java.time.LocalTime
 import kotlin.math.PI
@@ -33,11 +37,12 @@ import kotlinx.coroutines.delay
 
 // ---- Pure math of the Claro (design.md, "The Claro (Home) and motion"; steering 8.1) ----
 
-/** Light level of the disc while detection is active (steering 8.1). */
-const val CLARO_LIGHT_ACTIVE = 0.35f
-
-/** Light level of the disc while detection is stopped (steering 8.1). */
-const val CLARO_LIGHT_STOPPED = 0.10f
+// Light levels of the disc per theme (owner-approved 28 Nov 2026, device review F3/F4). Dark: a green disc (`primario`) on a
+// dark sky. Light: a white-ish disc (`superficieElevada`) on a pale sky, so it reads as light and not as a stain.
+const val CLARO_LIGHT_ACTIVE_DARK = 0.45f
+const val CLARO_LIGHT_STOPPED_DARK = 0.18f
+const val CLARO_LIGHT_ACTIVE_LIGHT = 0.85f
+const val CLARO_LIGHT_STOPPED_LIGHT = 0.40f
 
 /** Fade of the light on a state change (steering section 10). The only animation of Home. */
 const val CLARO_FADE_MS = 400
@@ -64,8 +69,30 @@ fun lightDiscPosition(localTime: LocalTime): Offset {
     return Offset(x, y)
 }
 
-/** Light level for the detection state: 35 % when active, 10 % when stopped. */
-fun lightAlpha(active: Boolean): Float = if (active) CLARO_LIGHT_ACTIVE else CLARO_LIGHT_STOPPED
+/** Light level for the detection state and theme. Dark: 45 % active, 18 % stopped. Light: 85 % active, 40 % stopped. */
+fun lightAlpha(active: Boolean, dark: Boolean): Float = when {
+    dark -> if (active) CLARO_LIGHT_ACTIVE_DARK else CLARO_LIGHT_STOPPED_DARK
+    else -> if (active) CLARO_LIGHT_ACTIVE_LIGHT else CLARO_LIGHT_STOPPED_LIGHT
+}
+
+/** Color of the light disc: `primario` (light green) in dark, `superficieElevada` (white) in light. Only existing roles. */
+fun discColor(colors: FugaColors, dark: Boolean): Color = if (dark) colors.primario else colors.superficieElevada
+
+/** The palette is dark when the page color is dark. The roles carry no mode flag. */
+fun isDarkPalette(colors: FugaColors): Boolean = colors.fondo.luminance() < 0.5f
+
+/**
+ * Sky color at [fraction] of the Claro height (0 top, 1 bottom): from `fondo` to `primarioSuave` at 50 % over `fondo`.
+ * Used by the drawing and by the luminance check.
+ */
+fun skyColorAt(colors: FugaColors, fraction: Float): Color {
+    val bottom = colors.primarioSuave.copy(alpha = 0.5f).compositeOver(colors.fondo)
+    return lerp(colors.fondo, bottom, fraction.coerceIn(0f, 1f))
+}
+
+/** Color at the center of the disc once drawn over the sky: the disc color at [lightAlpha] over the sky at [yFraction]. */
+fun discCenterColor(colors: FugaColors, dark: Boolean, active: Boolean, yFraction: Float): Color =
+    discColor(colors, dark).copy(alpha = lightAlpha(active, dark)).compositeOver(skyColorAt(colors, yFraction))
 
 /** Duration of the light fade: 400 ms, or 0 when the system animation scale is 0 (reduced motion). */
 fun fadeDurationMs(reduceMotion: Boolean): Int = if (reduceMotion) 0 else CLARO_FADE_MS
@@ -114,6 +141,7 @@ fun Claro(
     reduceMotion: Boolean = rememberReduceMotion(),
 ) {
     val colors = FugaTheme.colors
+    val dark = isDarkPalette(colors)
     var time by remember { mutableStateOf(localTime()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
@@ -126,7 +154,7 @@ fun Claro(
         }
     }
     val light by animateFloatAsState(
-        targetValue = lightAlpha(active),
+        targetValue = lightAlpha(active, dark),
         animationSpec = tween(durationMillis = fadeDurationMs(reduceMotion), easing = FastOutSlowInEasing),
         label = "claroLight",
     )
@@ -135,11 +163,11 @@ fun Claro(
         val w = size.width
         val h = size.height
         // Sky: from the page color to primarioSuave at 50 %, the only gradient allowed by the steering besides the disc.
-        drawRect(Brush.verticalGradient(listOf(colors.fondo, colors.primarioSuave.copy(alpha = 0.5f))))
+        drawRect(Brush.verticalGradient(listOf(skyColorAt(colors, 0f), skyColorAt(colors, 1f))))
         val center = Offset(w * disc.x, h * disc.y)
         val radius = 90.dp.toPx()
         drawCircle(
-            brush = Brush.radialGradient(listOf(colors.primario.copy(alpha = light), Color.Transparent), center, radius),
+            brush = Brush.radialGradient(listOf(discColor(colors, dark).copy(alpha = light), Color.Transparent), center, radius),
             radius = radius,
             center = center,
         )
