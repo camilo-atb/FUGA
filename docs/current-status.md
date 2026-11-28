@@ -2,6 +2,11 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## F1 "Configure later" no longer reopens the onboarding (28 Nov 2026, PC only)
+
+- **What:** owner-approved fix F1. "Configure later" stores `onboarding_deferred` (DataStore, default false), so later launches go to Home; a kill mid-way still resumes at the first unresolved step. Home's "Continue setup" row and a new Settings entry (shown only while steps are pending) reopen the onboarding at the first unresolved step. No new strings, steps, screens or Room change. Details: `docs/validation/p0-visual-device.md` ("Fixes after the review"); note under requirement 2.8.
+- **Not done:** nothing was verified on the device.
+
 ## P0 device review (28 Nov 2026)
 - **What:** owner-guided look at build 6d3dc7d on the Motorola Edge 60 Fusion (Android 16), 07:46 to 08:28, installed with `adb install -r` (data kept). Full record: `docs/validation/p0-visual-device.md`. No code, resource, test or Gradle change was made.
 - **Verified:** database identical before and after (user_version 8, integrity ok); no crash; Home in dark and light theme; detection light stopped versus active; English; 200 % font (visual); landscape (visual); one tag touch read twice gave exactly one Arrival (5 s debounce); full Demo_Mode flow (Invitation, linked Arrival, History). The owner's reaction to Home was very positive.

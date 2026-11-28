@@ -346,7 +346,7 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
         ObservedAppsController(appCatalog, observedApps, intentions, scope)
     }
 
-    val onboarding = OnboardingController(settings, scope, initial.progress, initial.onboardingDone)
+    val onboarding = OnboardingController(settings, scope, initial.progress, initial.onboardingDone, initial.onboardingDeferred)
 
     /** Intentions screen state. Creating an Intention resolves the onboarding Intention step (2.x). */
     val intentionsController: IntentionsController by lazy {

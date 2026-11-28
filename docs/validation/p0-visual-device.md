@@ -207,6 +207,14 @@ No code was changed in this review.
 | F11 | History: rows not separated, entries too long, no day grouping, lone kebab, no Fraunces, violet or nodes, "Visita" |
 | F12 | Vocabulary "Visita" to "Llegada" pending implementation |
 
+## Fixes after the review
+
+### F1 Onboarding reappears (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
+
+- What changed: "Configure later" now calls `OnboardingController.defer()`, which stores the DataStore boolean `onboarding_deferred` (default false). The next launch goes to Home. Stored step results are untouched and nothing is marked as resolved. Closing the app mid-way without choosing it still resumes at the first unresolved step. Back and the Intention step's exit still only hide the flow for the current process.
+- Continue: the "Continue setup" row on Home (with "N of M") and a new quiet entry in Settings (same strings, shown only while steps are pending) call `resume()`, which reopens the onboarding at the first unresolved step and clears the flag. Finishing all steps removes the row and the entry. No new strings, steps or screens; no Room change.
+- Tests: `OnboardingDeferTest` (fresh state, kill without deferring, deferred launch, continue from either entry, completion, flag persistence, Settings entry visible only while pending).
+
 ## 12. Not verified
 
 - TalkBack (including A21 and the Home and empty-state order).

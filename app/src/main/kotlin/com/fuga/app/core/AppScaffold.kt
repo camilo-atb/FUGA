@@ -29,7 +29,9 @@ import com.fuga.app.history.HistoryScreen
 import com.fuga.app.home.HomeScreen
 import com.fuga.app.intentions.IntentionsScreen
 import com.fuga.app.observedapps.ObservedAppsScreen
+import app.fuga.domain.onboarding.OnboardingStep
 import com.fuga.app.settings.AppearanceSettings
+import com.fuga.app.settings.ContinueSetupSetting
 import com.fuga.app.settings.DemoBanner
 import com.fuga.app.settings.DemoLimitsSection
 import com.fuga.app.settings.quietEdge
@@ -119,6 +121,13 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                             onThemeMode = container.themeModeHolder::set,
                             languageSetting = container.localeProvider.current(),
                             onLanguageSetting = container.localeProvider::apply,
+                        )
+                        val setupProgress by container.onboarding.progress.collectAsState()
+                        ContinueSetupSetting(
+                            pending = !setupProgress.isComplete(),
+                            resolved = setupProgress.results.size,
+                            total = OnboardingStep.entries.size,
+                            onContinue = container.onboarding::resume,
                         )
                         DemoModeSetting(
                             enabled = demoEnabled,

@@ -29,6 +29,7 @@ class SettingsStore(context: Context) {
     private fun stepKey(step: OnboardingStep) = stringPreferencesKey("onboarding_step_${step.name}")
     private val doneKey = booleanPreferencesKey("onboarding_done")
     private val themeKey = stringPreferencesKey("theme_mode")
+    private val deferredKey = booleanPreferencesKey("onboarding_deferred")
 
     // Design "DataStore keys": `demo_enabled`, Boolean, default false, persists across restarts (11.2).
     private val demoKey = booleanPreferencesKey("demo_enabled")
@@ -57,6 +58,11 @@ class SettingsStore(context: Context) {
         store.edit { it[doneKey] = done }
     }
 
+    /** "Configure later" was chosen (F1). Missing means false. Pending steps keep their own stored results. */
+    suspend fun setOnboardingDeferred(deferred: Boolean) {
+        store.edit { it[deferredKey] = deferred }
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[themeKey] = mode.name }
     }
@@ -74,6 +80,7 @@ class SettingsStore(context: Context) {
             onboardingDone = prefs[doneKey] ?: false,
             progress = progressOf(prefs),
             demoMode = prefs[demoKey] ?: false,
+            onboardingDeferred = prefs[deferredKey] ?: false,
         )
     }
 
@@ -88,5 +95,6 @@ class SettingsStore(context: Context) {
         val onboardingDone: Boolean,
         val progress: OnboardingProgress,
         val demoMode: Boolean = false,
+        val onboardingDeferred: Boolean = false,
     )
 }

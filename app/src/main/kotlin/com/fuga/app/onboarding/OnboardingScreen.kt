@@ -86,7 +86,7 @@ private fun WelcomeStep(container: AppContainer) {
     Body(R.string.onb_welcome_body_1, R.string.onb_welcome_body_2, R.string.onb_welcome_body_3)
     Spacer(Modifier.height(8.dp))
     PrimaryAction(stringResource(R.string.onb_start), { container.onboarding.record(OnboardingStep.WELCOME, StepResult.DONE) })
-    TertiaryAction(stringResource(R.string.onb_later), { container.onboarding.leave() })
+    TertiaryAction(stringResource(R.string.onb_later), { container.onboarding.defer() })
 }
 
 /** Permission state as text: "Usage access: Granted" (2.3). Announced politely when it changes. */
