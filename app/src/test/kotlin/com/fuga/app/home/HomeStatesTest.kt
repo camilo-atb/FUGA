@@ -106,14 +106,27 @@ class HomeStatesTest {
         rule.onNodeWithTag(PRIMARY_ACTION_TAG).assert(hasText(s(label))).assertHeightIsAtLeast(48.dp).assert(hasClickAction())
     }
 
+    /** The state has no filled button at all: no empty filled slot either. */
+    private fun assertNoPrimary() {
+        rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(0)
+    }
+
+    /** Stop detection is present as an outlined action: clickable, at least 48 dp high. */
+    private fun assertStopIsSecondary() {
+        rule.onNode(hasText(s(R.string.home_detection_stop_action)) and hasClickAction())
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp)
+    }
+
     // ---- one test per state ----
 
     @Test
-    fun readyAndActiveShowsTheStateWithItsActionAsTheOnlyPrimary() {
+    fun readyAndActiveHasNoFilledButtonAndAStopSecondaryAction() {
         show(inputs(DetectionStatus.ACTIVE))
         rule.onNodeWithText(s(R.string.home_detection_active)).assertIsDisplayed().assert(heading())
         rule.onNodeWithText(s(R.string.home_detection_active_body)).assertIsDisplayed()
-        assertOnePrimary(R.string.home_detection_stop_action)
+        assertNoPrimary()
+        assertStopIsSecondary()
     }
 
     @Test
@@ -167,9 +180,10 @@ class HomeStatesTest {
     }
 
     @Test
-    fun theOptionalBatteryHintIsNeverThePrimaryWhileDetectionHasAnAction() {
+    fun activeDetectionWithOnlyTheOptionalBatteryHintHasNoFilledButton() {
         show(inputs(DetectionStatus.ACTIVE, battery = false))
-        assertOnePrimary(R.string.home_detection_stop_action)
+        assertNoPrimary()
+        assertStopIsSecondary()
         rule.onNode(hasText(s(R.string.home_battery_action)) and hasClickAction()).assertHeightIsAtLeast(48.dp)
     }
 
@@ -181,7 +195,8 @@ class HomeStatesTest {
         val banner = rule.onNodeWithText(s(R.string.demo_banner)).getUnclippedBoundsInRoot()
         val title = rule.onNodeWithText(s(R.string.title_home)).getUnclippedBoundsInRoot()
         assertTrue("banner ${banner.bottom} must end before the heading ${title.top}", banner.bottom <= title.top)
-        assertOnePrimary(R.string.home_detection_stop_action)
+        assertNoPrimary()
+        assertStopIsSecondary()
     }
 
     @Test
@@ -219,9 +234,10 @@ class HomeStatesTest {
                 rule.waitForIdle()
                 rule.onNodeWithText(s(R.string.title_home)).assertExists()
                 rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(1)
+                // Only running detection has no filled action; every other state keeps exactly one.
                 notices.value = inputs(status)
                 rule.waitForIdle()
-                rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(1)
+                rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(if (status == DetectionStatus.ACTIVE) 0 else 1)
             }
         }
     }

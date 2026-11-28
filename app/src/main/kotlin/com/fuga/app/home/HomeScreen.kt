@@ -119,9 +119,13 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     )
 }
 
+private fun isActiveDetection(notice: HomeNotice): Boolean =
+    notice is HomeNotice.Detection && notice.status == DetectionStatus.ACTIVE
+
 /**
  * Which notice leads: its action is the one filled button of the screen (visual-direction "one primary action per state").
- * Lower is more urgent. Setup steps come before detection, which comes before optional hints. Nothing here changes what
+ * Lower is more urgent. Setup steps come before detection, which comes before Intention and app hints. Active detection
+ * and the battery hint are ranked only for completeness: [HomeContent] never lets them lead. Nothing here changes what
  * a button does, only which one is drawn as the primary action.
  */
 internal fun leadRank(notice: HomeNotice): Int = when (notice) {
@@ -162,10 +166,13 @@ fun HomeContent(
     canRequestNotificationPermission: Boolean = false,
     onAllowNotifications: () -> Unit = {},
 ) {
-    val lead = notices.minByOrNull(::leadRank)
+    // Running detection and the optional battery hint never lead: their actions are not filled, so a state that has only
+    // those has no filled button at all.
+    val lead = notices.filter { !isActiveDetection(it) && it != HomeNotice.BatteryHint }.minByOrNull(::leadRank)
     fun emphasis(notice: HomeNotice) = when {
-        notice == lead -> ActionEmphasis.Primary
+        isActiveDetection(notice) -> ActionEmphasis.Secondary
         notice == HomeNotice.BatteryHint -> ActionEmphasis.Quiet
+        notice == lead -> ActionEmphasis.Primary
         else -> ActionEmphasis.Secondary
     }
     ScrollableScreen {
