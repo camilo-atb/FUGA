@@ -3,6 +3,7 @@ package com.fuga.app
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fuga.app.core.FugaApplication
+import com.fuga.app.home.HOME_SCREEN_TAG
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -35,17 +37,18 @@ class NavigationTest {
 
     @Test
     fun startsAtHomeAndOpensEveryBottomBarDestination() {
-        rule.onNodeWithText(string(R.string.body_home)).assertExists()
+        rule.onNode(hasTestTag(HOME_SCREEN_TAG)).assertExists()
         listOf(
             R.string.nav_intentions to R.string.body_intentions,
             R.string.nav_observed_apps to R.string.body_observed_apps,
             R.string.nav_spaces to R.string.body_spaces,
             R.string.nav_history to R.string.body_history,
-            R.string.nav_home to R.string.body_home,
+            R.string.nav_home to null,
         ).forEach { (nav, body) ->
             rule.onNode(navItem(nav)).performClick()
             rule.onNode(navItem(nav)).assertIsSelected()
-            rule.onNodeWithText(string(body)).assertExists()
+            // Home has no placeholder sentence since task 19.4: it is recognized by its own tag.
+            if (body == null) rule.onNode(hasTestTag(HOME_SCREEN_TAG)).assertExists() else rule.onNodeWithText(string(body)).assertExists()
         }
     }
 

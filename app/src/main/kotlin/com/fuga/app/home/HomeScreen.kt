@@ -5,14 +5,17 @@ import android.annotation.SuppressLint
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,33 +25,61 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import app.fuga.domain.detection.DetectionStatus
 import app.fuga.domain.home.HomeInputs
 import app.fuga.domain.home.HomeNotice
 import app.fuga.domain.home.HomeStateReducer
+import app.fuga.domain.onboarding.OnboardingStep
 import com.fuga.app.R
 import com.fuga.app.core.AppContainer
 import com.fuga.app.core.navigation.Destination
-import com.fuga.app.core.theme.SurfaceRole
+import com.fuga.app.core.theme.fugaColors
+import com.fuga.app.core.theme.fugaText
 import com.fuga.app.core.ui.ActionEmphasis
-import com.fuga.app.core.ui.NoticeCard
-import com.fuga.app.core.ui.ScreenHeading
-import com.fuga.app.core.ui.ScrollableScreen
+import com.fuga.app.core.ui.BaseSurface
+import com.fuga.app.core.ui.Claro
+import com.fuga.app.core.ui.IntentionChip
+import com.fuga.app.core.ui.ListRow
+import com.fuga.app.core.ui.OutlinedAction
+import com.fuga.app.core.ui.PrimaryAction
+import com.fuga.app.core.ui.SecondaryAction
+import com.fuga.app.core.ui.StateChip
+import com.fuga.app.core.ui.TertiaryAction
+import com.fuga.app.core.ui.rememberReduceMotion
 import com.fuga.app.monitor.StartOutcome
 import com.fuga.app.platform.detection.ExitExplanation
 import com.fuga.app.platform.permissions.SettingsTarget
 import com.fuga.app.platform.permissions.SystemSettings
+import java.time.Instant
+import java.time.LocalTime
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 
 /** How often the detection state is re-read while Home is visible. PROVISIONAL: far below the 30 s staleness limit. */
 private const val DETECTION_REFRESH_MS = 2_000L
 
+/** Test tag of the scrollable Home column. */
+const val HOME_SCREEN_TAG = "home_screen"
+
+/** Widest the Home content gets on big screens (steering section 4: 560 dp). The Claro still bleeds to the edges. */
+private val ContentMaxWidth = 560.dp
+
 /**
  * Home (R3, 4.35). Everything shown comes from the real states through the pure [HomeStateReducer]: real permissions, the
  * real Intention and Observed_App counts, and the detection state derived from the heartbeat written by the Monitor_Service.
- * Detection is started and stopped from here (a visible FUGA screen, 4.28).
+ * Detection is started and stopped from here (a visible FUGA screen, 4.28). The protagonist Intention is the most recently
+ * created active one (see [homeIntentions]); the screen only reads the existing repositories.
  */
 // POST_NOTIFICATIONS is inlined; the runtime request below runs only on API 33+.
 @SuppressLint("InlinedApi")
@@ -63,6 +94,11 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     val intentions by container.intentions.activeCount.collectAsState()
     val apps by container.observedApps.count.collectAsState()
     val progress by container.onboarding.progress.collectAsState()
+    // Unknown (first read, or a read error) is null: Home then shows no Intention rather than claiming anything.
+    val shown by remember(container) {
+        combine(container.intentions.observeAll(), container.spaces.observeAll()) { all, spaces -> homeIntentions(all, spaces) }
+            .catch { emit(null) }
+    }.collectAsState(initial = null)
     var openFailed by remember { mutableStateOf(false) }
     // 7.12, 3.2: from a visible screen only (never the service). On API 33+ the runtime request comes first; after a
     // denial, or when the permission is already granted but notifications are still off, the system settings open.
@@ -116,6 +152,11 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
             container.detectionController.stop()
             container.detectionStatus.refresh()
         },
+        intentions = shown,
+        setupResolved = progress.results.size,
+        setupTotal = OnboardingStep.entries.size,
+        // The injected Clock and the zone it reports (AppContainer.clock), the same ones the rest of the app uses.
+        localTime = { LocalTime.ofInstant(Instant.ofEpochMilli(container.clock.nowWallMs()), container.clock.zone()) },
     )
 }
 
@@ -141,17 +182,23 @@ internal fun leadRank(notice: HomeNotice): Int = when (notice) {
     HomeNotice.BatteryHint -> 7
 }
 
-/** Reading order on screen: the state first, then the Intention, the observed apps, notifications and the optional hint. */
-private fun displayRank(notice: HomeNotice): Int = when (notice) {
+/** Reading order of the pending items below the state: setup, apps, notifications, then the optional battery hint. */
+private fun pendingRank(notice: HomeNotice): Int = when (notice) {
     HomeNotice.ContinueSetup -> 0
-    is HomeNotice.Detection -> 1
-    HomeNotice.NoIntention -> 2
-    HomeNotice.NoApps -> 3
-    HomeNotice.NotificationsMissing -> 4
-    HomeNotice.BatteryHint -> 5
+    HomeNotice.NoApps -> 1
+    HomeNotice.NotificationsMissing -> 2
+    HomeNotice.BatteryHint -> 3
+    else -> 4
 }
 
-/** Stateless Home content (JVM-testable). One detection card, then the other notices in reading order. */
+/**
+ * Stateless Home content (JVM-testable). Top to bottom (steering 8.1): the Claro; the protagonist Intention (or the empty
+ * state when there is none); the detection state as a chip with its one line and action; the pending items as quiet rows;
+ * the other active Intentions as read-only rows. No greeting and no label above the Intention.
+ *
+ * [intentions] is what the repositories hold (null: none known). [setupResolved] and [setupTotal] give the "N of M" of the
+ * setup row (hidden when [setupTotal] is 0). [localTime] is read from the injected Clock by the caller.
+ */
 @Composable
 fun HomeContent(
     notices: List<HomeNotice>,
@@ -165,6 +212,11 @@ fun HomeContent(
     onStopDetection: () -> Unit,
     canRequestNotificationPermission: Boolean = false,
     onAllowNotifications: () -> Unit = {},
+    intentions: HomeIntentions? = null,
+    setupResolved: Int = 0,
+    setupTotal: Int = 0,
+    localTime: () -> LocalTime = { LocalTime.NOON },
+    reduceMotion: Boolean = rememberReduceMotion(),
 ) {
     // Running detection and the optional battery hint never lead: their actions are not filled, so a state that has only
     // those has no filled button at all.
@@ -175,79 +227,172 @@ fun HomeContent(
         notice == lead -> ActionEmphasis.Primary
         else -> ActionEmphasis.Secondary
     }
-    ScrollableScreen {
-        ScreenHeading(stringResource(R.string.title_home))
-        Text(stringResource(R.string.body_home), style = MaterialTheme.typography.bodyLarge)
-        notices.sortedBy(::displayRank).forEach { notice ->
-            when (notice) {
-                HomeNotice.ContinueSetup -> NoticeCard(
-                    title = stringResource(R.string.home_continue_title),
-                    body = stringResource(R.string.home_continue_body),
-                    actionText = stringResource(R.string.home_continue_action),
-                    onAction = onContinueSetup,
-                    role = SurfaceRole.Setup,
-                    icon = Icons.Filled.Create,
-                    emphasis = emphasis(notice),
-                )
-                is HomeNotice.Detection -> DetectionCard(
-                    status = notice.status,
+    val detection = notices.filterIsInstance<HomeNotice.Detection>().firstOrNull()
+    val colors = MaterialTheme.fugaColors
+
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag(HOME_SCREEN_TAG),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Claro(
+            active = detection != null && isActiveDetection(detection),
+            localTime = localTime,
+            reduceMotion = reduceMotion,
+        )
+        Column(
+            modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            // (b) The protagonist Intention, or the empty state. Never both.
+            if (HomeNotice.NoIntention in notices) {
+                NoIntentionState(emphasis(HomeNotice.NoIntention)) { onNavigate(Destination.Intentions) }
+            } else if (intentions != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // The person's own words: Fraunces, never cut (no maxLines, no ellipsis). It is also the screen heading.
+                    Text(
+                        intentions.protagonist,
+                        style = MaterialTheme.fugaText.intencionDisplay,
+                        color = colors.texto,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    if (intentions.spaceName != null) {
+                        IntentionChip(
+                            text = intentions.spaceName,
+                            icon = Icons.Outlined.Place,
+                            description = stringResource(R.string.home_intention_space_cd, intentions.spaceName),
+                        )
+                    }
+                }
+            }
+
+            // (c) The detection state: a chip, one line and its action.
+            if (detection != null) {
+                DetectionArea(
+                    status = detection.status,
                     exitExplanation = exitExplanation,
                     startOutcome = startOutcome,
-                    emphasis = emphasis(notice),
+                    emphasis = emphasis(detection),
                     onOpenSettings = onOpenSettings,
                     onStart = onStartDetection,
                     onStop = onStopDetection,
                 )
-                HomeNotice.NoApps -> NoticeCard(
-                    title = stringResource(R.string.home_noapps_title),
-                    body = stringResource(R.string.home_noapps_body),
-                    actionText = stringResource(R.string.home_noapps_action),
-                    onAction = { onNavigate(Destination.ObservedApps) },
-                    role = SurfaceRole.Neutral,
-                    icon = Icons.Filled.Search,
-                    emphasis = emphasis(notice),
-                )
-                HomeNotice.NotificationsMissing -> NoticeCard(
-                    title = stringResource(R.string.home_notif_title),
-                    body = stringResource(R.string.home_notif_body),
-                    // API 33+: "Allow notifications" asks first; the system settings follow a denial.
-                    actionText = stringResource(if (canRequestNotificationPermission) R.string.onb_notif_allow else R.string.home_notif_action),
-                    onAction = {
-                        if (canRequestNotificationPermission) onAllowNotifications() else onOpenSettings(SettingsTarget.APP_NOTIFICATIONS)
-                    },
-                    role = SurfaceRole.Setup,
-                    icon = Icons.Filled.Notifications,
-                    emphasis = emphasis(notice),
-                )
-                HomeNotice.BatteryHint -> NoticeCard(
-                    title = stringResource(R.string.home_battery_title),
-                    body = stringResource(R.string.home_battery_body),
-                    actionText = stringResource(R.string.home_battery_action),
-                    onAction = { onOpenSettings(SettingsTarget.BATTERY_OPTIMIZATION_LIST) },
-                    role = SurfaceRole.Neutral,
-                    icon = Icons.Filled.Info,
-                    emphasis = emphasis(notice),
-                )
-                HomeNotice.NoIntention -> NoticeCard(
-                    title = stringResource(R.string.home_nointention_title),
-                    body = stringResource(R.string.home_nointention_body),
-                    actionText = stringResource(R.string.home_nointention_action),
-                    onAction = { onNavigate(Destination.Intentions) },
-                    role = SurfaceRole.Intention,
-                    icon = Icons.Filled.Favorite,
-                    emphasis = emphasis(notice),
-                )
             }
-        }
-        if (openFailed) {
-            Text(stringResource(R.string.settings_open_failed), style = MaterialTheme.typography.bodyMedium)
+
+            // (d) Pending items as quiet rows. Only the lead one is filled.
+            notices.filter { it !is HomeNotice.Detection && it != HomeNotice.NoIntention }.sortedBy(::pendingRank).forEach { notice ->
+                when (notice) {
+                    HomeNotice.ContinueSetup -> PendingItem(
+                        title = stringResource(R.string.home_continue_title),
+                        body = stringResource(R.string.home_continue_body),
+                        actionText = stringResource(R.string.home_continue_action),
+                        onAction = onContinueSetup,
+                        emphasis = emphasis(notice),
+                        count = if (setupTotal > 0) stringResource(R.string.home_continue_count, setupResolved, setupTotal) else null,
+                        countDescription = if (setupTotal > 0) pluralStringResource(R.plurals.home_continue_count_cd, setupTotal, setupResolved, setupTotal) else null,
+                    )
+                    HomeNotice.NoApps -> PendingItem(
+                        title = stringResource(R.string.home_noapps_title),
+                        body = stringResource(R.string.home_noapps_body),
+                        actionText = stringResource(R.string.home_noapps_action),
+                        onAction = { onNavigate(Destination.ObservedApps) },
+                        emphasis = emphasis(notice),
+                    )
+                    HomeNotice.NotificationsMissing -> PendingItem(
+                        title = stringResource(R.string.home_notif_title),
+                        body = stringResource(R.string.home_notif_body),
+                        // API 33+: "Allow notifications" asks first; the system settings follow a denial.
+                        actionText = stringResource(if (canRequestNotificationPermission) R.string.onb_notif_allow else R.string.home_notif_action),
+                        onAction = {
+                            if (canRequestNotificationPermission) onAllowNotifications() else onOpenSettings(SettingsTarget.APP_NOTIFICATIONS)
+                        },
+                        emphasis = emphasis(notice),
+                    )
+                    HomeNotice.BatteryHint -> PendingItem(
+                        title = stringResource(R.string.home_battery_title),
+                        body = stringResource(R.string.home_battery_body),
+                        actionText = stringResource(R.string.home_battery_action),
+                        onAction = { onOpenSettings(SettingsTarget.BATTERY_OPTIMIZATION_LIST) },
+                        emphasis = emphasis(notice),
+                    )
+                    else -> Unit
+                }
+            }
+
+            // (e) The other active Intentions: read-only rows in intencionMedia (at most four: five are active at most).
+            if (intentions != null && intentions.others.isNotEmpty() && HomeNotice.NoIntention !in notices) {
+                Column {
+                    intentions.others.forEach { text ->
+                        ListRow(verticalArrangement = Arrangement.Center) {
+                            Text(text, style = MaterialTheme.fugaText.intencionMedia, color = colors.texto)
+                        }
+                    }
+                }
+            }
+
+            if (openFailed) {
+                Text(stringResource(R.string.settings_open_failed), style = MaterialTheme.typography.bodyMedium, color = colors.texto)
+            }
         }
     }
 }
 
-/** The detection area: exactly one of four states, always as an icon plus text (14.7). */
+/** Empty state of Home (steering section 9): a title, one sentence and one action. The action is primary only when it leads. */
 @Composable
-private fun DetectionCard(
+private fun NoIntentionState(emphasis: ActionEmphasis, onWrite: () -> Unit) {
+    val colors = MaterialTheme.fugaColors
+    BaseSurface(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(R.string.home_empty_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.texto,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(stringResource(R.string.home_empty_body), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+        val text = stringResource(R.string.home_empty_action)
+        if (emphasis == ActionEmphasis.Primary) PrimaryAction(text, onWrite) else SecondaryAction(text, onWrite)
+    }
+}
+
+/**
+ * One pending item as a quiet row (no surface): a heading with an optional count, one explanation and the action. The
+ * action is filled only when [emphasis] is Primary; otherwise it is a text button (at least 48 dp).
+ */
+@Composable
+private fun PendingItem(
+    title: String,
+    body: String,
+    actionText: String,
+    onAction: () -> Unit,
+    emphasis: ActionEmphasis,
+    count: String? = null,
+    countDescription: String? = null,
+) {
+    val colors = MaterialTheme.fugaColors
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.texto,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            if (count != null) {
+                Text(
+                    count,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textoSuave,
+                    modifier = Modifier.padding(start = 12.dp).semantics { if (countDescription != null) contentDescription = countDescription },
+                )
+            }
+        }
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+        if (emphasis == ActionEmphasis.Primary) PrimaryAction(actionText, onAction) else TertiaryAction(actionText, onAction)
+    }
+}
+
+/** The detection area: exactly one of four states, always as a chip (dot plus text) with one explanation and the action (14.7). */
+@Composable
+private fun DetectionArea(
     status: DetectionStatus,
     exitExplanation: ExitExplanation?,
     startOutcome: StartOutcome?,
@@ -256,17 +401,18 @@ private fun DetectionCard(
     onStart: () -> Unit,
     onStop: () -> Unit,
 ) {
+    val colors = MaterialTheme.fugaColors
+    val chipText: String
+    val body: String
+    val actionText: String
+    val onAction: () -> Unit
     when (status) {
-        DetectionStatus.ACTIVE -> NoticeCard(
-            title = stringResource(R.string.home_detection_active),
-            body = stringResource(R.string.home_detection_active_body),
-            actionText = stringResource(R.string.home_detection_stop_action),
-            onAction = onStop,
-            role = SurfaceRole.State,
-            icon = Icons.Filled.CheckCircle,
-            prominent = true,
-            emphasis = emphasis,
-        )
+        DetectionStatus.ACTIVE -> {
+            chipText = stringResource(R.string.home_detection_active)
+            body = stringResource(R.string.home_detection_active_body)
+            actionText = stringResource(R.string.home_detection_stop_action)
+            onAction = onStop
+        }
         DetectionStatus.DETECTION_STOPPED -> {
             val exitText = exitExplanation?.let {
                 stringResource(
@@ -283,36 +429,32 @@ private fun DetectionCard(
                 StartOutcome.REFUSED -> stringResource(R.string.home_detection_start_refused)
                 StartOutcome.REQUESTED, null -> null
             }
-            NoticeCard(
-                title = stringResource(R.string.home_detection_stopped),
-                body = listOfNotNull(stringResource(R.string.home_detection_stopped_body), exitText, startText).joinToString("\n\n"),
-                actionText = stringResource(R.string.home_detection_start_action),
-                onAction = onStart,
-                role = SurfaceRole.Setup,
-                icon = Icons.Filled.Info,
-                prominent = true,
-                emphasis = emphasis,
-            )
+            chipText = stringResource(R.string.home_detection_stopped)
+            body = listOfNotNull(stringResource(R.string.home_detection_stopped_body), exitText, startText).joinToString("\n\n")
+            actionText = stringResource(R.string.home_detection_start_action)
+            onAction = onStart
         }
-        DetectionStatus.RESTRICTED -> NoticeCard(
-            title = stringResource(R.string.home_detection_restricted),
-            body = stringResource(R.string.home_detection_restricted_body),
-            actionText = stringResource(R.string.home_detection_restricted_action),
-            onAction = { onOpenSettings(SettingsTarget.APP_DETAILS) },
-            role = SurfaceRole.Setup,
-            icon = Icons.Filled.Settings,
-            prominent = true,
-            emphasis = emphasis,
-        )
-        DetectionStatus.PERMISSION_MISSING -> NoticeCard(
-            title = stringResource(R.string.home_detection_inactive),
-            body = stringResource(R.string.home_detection_inactive_body),
-            actionText = stringResource(R.string.home_usage_action),
-            onAction = { onOpenSettings(SettingsTarget.USAGE_ACCESS) },
-            role = SurfaceRole.Setup,
-            icon = Icons.Filled.Info,
-            prominent = true,
-            emphasis = emphasis,
-        )
+        DetectionStatus.RESTRICTED -> {
+            chipText = stringResource(R.string.home_detection_restricted)
+            body = stringResource(R.string.home_detection_restricted_body)
+            actionText = stringResource(R.string.home_detection_restricted_action)
+            onAction = { onOpenSettings(SettingsTarget.APP_DETAILS) }
+        }
+        DetectionStatus.PERMISSION_MISSING -> {
+            chipText = stringResource(R.string.home_detection_inactive)
+            body = stringResource(R.string.home_detection_inactive_body)
+            actionText = stringResource(R.string.home_usage_action)
+            onAction = { onOpenSettings(SettingsTarget.USAGE_ACCESS) }
+        }
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        StateChip(text = chipText, active = status == DetectionStatus.ACTIVE, announceChanges = true)
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+        when (emphasis) {
+            ActionEmphasis.Primary -> PrimaryAction(actionText, onAction)
+            ActionEmphasis.Outlined -> OutlinedAction(actionText, onAction)
+            ActionEmphasis.Tertiary -> TertiaryAction(actionText, onAction)
+            ActionEmphasis.Secondary -> SecondaryAction(actionText, onAction)
+        }
     }
 }

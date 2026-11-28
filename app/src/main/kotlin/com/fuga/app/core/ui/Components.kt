@@ -59,6 +59,7 @@ import com.fuga.app.core.theme.actionPalette
 import com.fuga.app.core.theme.chipPalette
 import com.fuga.app.core.theme.fieldPalette
 import com.fuga.app.core.theme.fugaColors
+import com.fuga.app.core.theme.fugaText
 import com.fuga.app.core.theme.kind
 
 /** Test tag of the one filled (primary) action of a state. Only [PrimaryAction] carries it. */
@@ -322,6 +323,36 @@ fun StateChip(
             StateDot(active, p.dot)
             if (icon != null) Icon(icon, contentDescription = null, tint = p.content, modifier = Modifier.size(18.dp))
             Text(text, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/**
+ * Chip of something that belongs to an Intention (steering 6, "Chips"): an icon in `intencion` and a person-written name in
+ * the Fraunces `intencionMedia` style, on `intencionContenedor` (12 dp). It is not the Intention surface, so it does not
+ * count against the one-per-screen limit. [description] replaces the spoken text of the merged node when the name alone is
+ * ambiguous.
+ */
+@Composable
+fun IntentionChip(text: String, icon: ImageVector, modifier: Modifier = Modifier, description: String? = null) {
+    val colors = MaterialTheme.fugaColors
+    Surface(
+        modifier = modifier.semantics(mergeDescendants = true) {
+            if (description != null) contentDescription = description
+        },
+        shape = MaterialTheme.shapes.extraSmall,
+        color = colors.intencionContenedor,
+        contentColor = colors.sobreIntencionContenedor,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, tint = colors.intencion, modifier = Modifier.size(20.dp))
+            Text(text, style = MaterialTheme.fugaText.intencionMedia)
         }
     }
 }

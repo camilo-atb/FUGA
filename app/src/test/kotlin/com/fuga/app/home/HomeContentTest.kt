@@ -185,7 +185,7 @@ class HomeContentTest {
                 assertEquals("$status vs $other", if (other == status) 1 else 0, count(s(id)))
             }
             // The existing cards stay next to the detection card.
-            for (id in listOf(R.string.home_continue_title, R.string.home_noapps_title, R.string.home_notif_title, R.string.home_battery_title, R.string.home_nointention_title)) {
+            for (id in listOf(R.string.home_continue_title, R.string.home_noapps_title, R.string.home_notif_title, R.string.home_battery_title, R.string.home_empty_title)) {
                 rule.onNode(hasScrollAction()).performScrollToNode(hasText(s(id)))
                 // Some titles equal their action text ("Continue setup"), so take the first match.
                 rule.onAllNodesWithText(s(id)).onFirst().assertIsDisplayed()

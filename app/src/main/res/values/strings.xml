@@ -141,9 +141,16 @@
     <string name="home_battery_title">Battery</string>
     <string name="home_battery_body">Android may limit background activity, and the system may stop detection. This is optional: FUGA keeps working without it.</string>
     <string name="home_battery_action">Open battery settings</string>
-    <string name="home_nointention_title">No active Intention</string>
-    <string name="home_nointention_body">Creating an Intention turns on the personal experience. Until then, no Invitations appear.</string>
-    <string name="home_nointention_action">Create an Intention</string>
+    <!-- Home, task 19.4: the empty state (steering section 9), the setup count and the linked Space chip -->
+    <string name="home_empty_title">Start with an intention</string>
+    <string name="home_empty_body">A few words about what you\'d like to come back to.</string>
+    <string name="home_empty_action">Write my intention</string>
+    <string name="home_continue_count">%1$d of %2$d</string>
+    <plurals name="home_continue_count_cd">
+        <item quantity="one">%1$d of %2$d step resolved</item>
+        <item quantity="other">%1$d of %2$d steps resolved</item>
+    </plurals>
+    <string name="home_intention_space_cd">Linked Space: %1$s</string>
 
     <!-- Intentions (R5, 6.4) -->
     <string name="intentions_loading">Loading your Intentions…</string>

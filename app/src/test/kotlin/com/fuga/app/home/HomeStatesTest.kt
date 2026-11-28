@@ -124,7 +124,7 @@ class HomeStatesTest {
     @Test
     fun readyAndActiveHasNoFilledButtonAndAStopSecondaryAction() {
         show(inputs(DetectionStatus.ACTIVE))
-        rule.onNodeWithText(s(R.string.home_detection_active)).assertIsDisplayed().assert(heading())
+        rule.onNodeWithText(s(R.string.home_detection_active)).assertIsDisplayed()
         rule.onNodeWithText(s(R.string.home_detection_active_body)).assertIsDisplayed()
         assertNoPrimary()
         assertStopIsSecondary()
@@ -156,7 +156,7 @@ class HomeStatesTest {
         show(inputs(DetectionStatus.DETECTION_STOPPED, apps = 0, intentions = 0, notifications = false, battery = false, onboardingPending = true))
         assertOnePrimary(R.string.home_continue_action)
         // The other actions are still there, as non-primary buttons.
-        for (id in listOf(R.string.home_detection_start_action, R.string.home_noapps_action, R.string.home_notif_action, R.string.home_nointention_action)) {
+        for (id in listOf(R.string.home_detection_start_action, R.string.home_noapps_action, R.string.home_notif_action, R.string.home_empty_action)) {
             rule.onNode(hasText(s(id)) and hasClickAction()).assertExists()
         }
     }
@@ -164,7 +164,7 @@ class HomeStatesTest {
     @Test
     fun noIntentionLeadsWithCreateAnIntentionWhenDetectionIsRunning() {
         show(inputs(DetectionStatus.ACTIVE, intentions = 0))
-        assertOnePrimary(R.string.home_nointention_action)
+        assertOnePrimary(R.string.home_empty_action)
     }
 
     @Test
@@ -194,7 +194,7 @@ class HomeStatesTest {
     fun theDemoMarkerIsAboveTheHomeContent() {
         show(inputs(DetectionStatus.ACTIVE), demo = true)
         val banner = rule.onNodeWithText(s(R.string.demo_banner)).getUnclippedBoundsInRoot()
-        val title = rule.onNodeWithText(s(R.string.title_home)).getUnclippedBoundsInRoot()
+        val title = rule.onNodeWithTag(HOME_SCREEN_TAG).getUnclippedBoundsInRoot()
         assertTrue("banner ${banner.bottom} must end before the heading ${title.top}", banner.bottom <= title.top)
         assertNoPrimary()
         assertStopIsSecondary()
@@ -207,17 +207,17 @@ class HomeStatesTest {
         val count = actions.fetchSemanticsNodes().size
         assertTrue(count >= 5)
         for (i in 0 until count) actions[i].assertHeightIsAtLeast(48.dp)
-        for (id in listOf(R.string.home_detection_stopped, R.string.home_noapps_title, R.string.home_notif_title, R.string.home_battery_title, R.string.home_nointention_title)) {
+        for (id in listOf(R.string.home_empty_title, R.string.home_noapps_title, R.string.home_notif_title, R.string.home_battery_title)) {
             rule.onNode(hasScrollAction()).performScrollToNode(hasText(s(id)))
             rule.onNodeWithText(s(id)).assert(heading())
         }
     }
 
     @Test
-    fun readingOrderIsStateThenIntentionThenAppsThenNotificationsThenHint() {
+    fun readingOrderIsIntentionThenStateThenAppsThenNotificationsThenHint() {
         show(inputs(DetectionStatus.ACTIVE, apps = 0, intentions = 0, notifications = false, battery = false))
         val tops = listOf(
-            R.string.home_detection_active, R.string.home_nointention_title, R.string.home_noapps_title,
+            R.string.home_empty_title, R.string.home_detection_active, R.string.home_noapps_title,
             R.string.home_notif_title, R.string.home_battery_title,
         ).map { rule.onNodeWithText(s(it)).getUnclippedBoundsInRoot().top.value }
         assertEquals(tops.sorted(), tops)
@@ -233,7 +233,7 @@ class HomeStatesTest {
             for (status in DetectionStatus.entries) {
                 notices.value = inputs(status, apps = 0, intentions = 0, notifications = false, battery = false, onboardingPending = true)
                 rule.waitForIdle()
-                rule.onNodeWithText(s(R.string.title_home)).assertExists()
+                rule.onNodeWithTag(HOME_SCREEN_TAG).assertExists()
                 rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(1)
                 // Only running detection has no filled action; every other state keeps exactly one.
                 notices.value = inputs(status)
@@ -258,7 +258,7 @@ class HomeStatesTest {
     @Config(qualifiers = "es-w360dp-h2400dp")
     fun spanishHomeKeepsExactlyOnePrimaryAction() {
         show(inputs(DetectionStatus.DETECTION_STOPPED, apps = 0, intentions = 0))
-        rule.onNodeWithText("Inicio").assertExists()
+        rule.onNodeWithText("Empieza con una intención").assertExists()
         rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(1)
     }
 
@@ -268,7 +268,7 @@ class HomeStatesTest {
         RuntimeEnvironment.setFontScale(2.0f)
         try {
             show(inputs(DetectionStatus.DETECTION_STOPPED, intentions = 0))
-            rule.onNode(hasScrollAction()).performScrollToNode(hasText(s(R.string.home_nointention_action)))
+            rule.onNode(hasScrollAction()).performScrollToNode(hasText(s(R.string.home_empty_action)))
             rule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsDisplayed()
         } finally {
             RuntimeEnvironment.setFontScale(1.0f)

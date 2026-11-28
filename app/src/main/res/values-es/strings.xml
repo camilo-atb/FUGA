@@ -136,9 +136,17 @@
     <string name="home_battery_title">Batería</string>
     <string name="home_battery_body">Android puede limitar la actividad en segundo plano y el sistema puede detener la detección. Es opcional: FUGA sigue funcionando sin ello.</string>
     <string name="home_battery_action">Abrir ajustes de batería</string>
-    <string name="home_nointention_title">Ninguna Intención activa</string>
-    <string name="home_nointention_body">Crear una Intención activa la experiencia personal. Hasta entonces, no aparecen Invitaciones.</string>
-    <string name="home_nointention_action">Crear una Intención</string>
+    <!-- Home, tarea 19.4: estado vacío (dirección visual, sección 9), conteo de la configuración y chip del Espacio vinculado -->
+    <string name="home_empty_title">Empieza con una intención</string>
+    <string name="home_empty_body">Unas pocas palabras sobre aquello a lo que quieres volver.</string>
+    <string name="home_empty_action">Escribir mi intención</string>
+    <string name="home_continue_count">%1$d de %2$d</string>
+    <plurals name="home_continue_count_cd">
+        <item quantity="one">%1$d de %2$d paso resuelto</item>
+        <item quantity="many">%1$d de %2$d pasos resueltos</item>
+        <item quantity="other">%1$d de %2$d pasos resueltos</item>
+    </plurals>
+    <string name="home_intention_space_cd">Espacio vinculado: %1$s</string>
 
     <!-- Intenciones (R5, 6.4) -->
     <string name="intentions_loading">Cargando tus Intenciones…</string>
