@@ -336,6 +336,8 @@
     <string name="history_space_removed">Espacio eliminado</string>
     <string name="history_after_invitation">Después de una Invitación</string>
     <string name="history_demo">Demo</string>
+    <string name="history_day_today">Hoy</string>
+    <string name="history_day_yesterday">Ayer</string>
     <string name="history_delete_action">Eliminar el Historial</string>
     <string name="history_delete_title">¿Eliminar el Historial?</string>
     <string name="history_delete_body">Se eliminan los registros de Invitaciones y las llegadas anotadas en este teléfono. No se eliminan tus Intenciones, tus Espacios, las apps observadas y sus ajustes, ni tus etiquetas. El límite diario y cualquier Pausa se mantienen como están. Esto no se puede deshacer.</string>

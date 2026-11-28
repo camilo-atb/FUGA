@@ -35,3 +35,18 @@ class FakeHistoryRepository(initial: List<HistoryEntry> = emptyList()) : History
 
     override suspend fun counts(): HistoryCounts = HistoryCounts.of(emptyList(), 0)
 }
+
+/**
+ * Fixed formats for screen tests: full text "T<ms>", time-only text "t<ms>", a fixed zone and a fixed "now". With the default
+ * [now] (2026-11-28 12:00 UTC) small epoch values fall in 1970, so they show under a full-date heading.
+ */
+class TestHistoryFormats(
+    private val zone: java.time.ZoneId = java.time.ZoneId.of("UTC"),
+    private val now: Long = java.time.Instant.parse("2026-11-28T12:00:00Z").toEpochMilli(),
+) : HistoryFormats {
+    override fun dateTime(epochMs: Long) = "T$epochMs"
+    override fun timeOnly(epochMs: Long) = "t$epochMs"
+    override fun fullDate(day: java.time.LocalDate) = "D$day"
+    override fun zone() = zone
+    override fun nowMs() = now
+}

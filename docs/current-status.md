@@ -2,6 +2,8 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## F11 History day headings, clearer rows, overflow in the header (28 Nov 2026, PC only)
+- **What:** owner-approved. Day headings (Today / Yesterday / full date, pure `groupByDay` in `:domain`), rows with a glyph, time in `textoSuave`, Fraunces names and violet Intention, dividers, the kebab on the title row. Order, retention, deletion and the one-sentence TalkBack row are unchanged. Not verified on the device.
 ## F9 Spaces rows (28 Nov 2026, PC only)
 - **What:** owner-approved. Rows separated by a divider, names in Fraunces, linked Intention in violet with the sprout, Rename / Change Intention / Delete in the row overflow menu (and as custom actions), quiet "NFC is on" line instead of the card. No logic or string change. Not verified on the device.
 ## F12 Visit/Visita becomes Arrival/Llegada (28 Nov 2026, PC only)

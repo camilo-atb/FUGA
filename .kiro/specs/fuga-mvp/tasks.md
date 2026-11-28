@@ -974,6 +974,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 19.16 History refinement (P1)
     - Visual refinement of rows (time in `textoSuave`, event in `cuerpo`, phone icon next to "only on this phone", no padlock); each Invitation and each Arrival stays its own entry (no "x N").
     - Tests: existing History tests stay green; semantics (one row is one sentence).
+    - Status (28 Nov 2026, F11, PC only, NOT VERIFIED ON DEVICE): time in `textoSuave`, glyph per kind, Fraunces Space name, violet Intention, dividers and the kebab on the title row are done; the phone icon next to "only on this phone" is not part of F11. Not ticked.
     - _Requirements: 10.1, 10.5, 10.16, 14.1_
   - [ ] 19.17 Remaining own icons (P1)
     - Remaining glyphs and refinements (for example the Invitation icon); the standard icon stays as fallback.
@@ -989,6 +990,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 19.20 Advanced History grouping (P2)
     - Day headings ("Today", "Yesterday", full date) with heading semantics and a decorative timeline line; the rows and their order stay the same.
     - Tests: grouping function by local day (midnight, zone change), heading semantics.
+    - Status (28 Nov 2026, F11, PC only, NOT VERIFIED ON DEVICE): day headings, `groupByDay` and its tests are done; the timeline line was NOT built (1 dp dividers and glyphs instead). Not ticked.
     - _Requirements: 10.1, 14.2_
   - [ ] 19.21 Four-destination navigation (P2; post-delivery only; D30)
     - Only after the hackathon delivery and only if a usability test shows it does not harm setup or the demo; add the entry in Settings first, keep the route and the Home action, validate, and only then remove the destination from the bar.

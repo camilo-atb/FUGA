@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -107,14 +108,47 @@ class HistoryController(
  * nothing stored is rewritten. Locale-aware, short style.
  */
 class HistoryTimeFormatter(
-    private val zone: () -> ZoneId,
+    private val zoneProvider: () -> ZoneId,
     private val locale: () -> Locale,
-) {
+    private val nowProvider: () -> Long = { System.currentTimeMillis() },
+) : HistoryFormats {
+    /** Full date and time: the self-contained text a screen reader speaks. */
     fun format(epochMs: Long): String =
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
             .withLocale(locale())
-            .withZone(zone())
+            .withZone(zoneProvider())
             .format(Instant.ofEpochMilli(epochMs))
+
+    override fun dateTime(epochMs: Long): String = format(epochMs)
+
+    override fun timeOnly(epochMs: Long): String =
+        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+            .withLocale(locale())
+            .withZone(zoneProvider())
+            .format(Instant.ofEpochMilli(epochMs))
+
+    override fun fullDate(day: LocalDate): String =
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale()).format(day)
+
+    override fun zone(): ZoneId = zoneProvider()
+
+    override fun nowMs(): Long = nowProvider()
+}
+
+/** What the History screen needs to show times and days. Zone, locale and "now" are read at each call (zone or language changes apply live). */
+interface HistoryFormats {
+    /** Full local date and time, spoken by a screen reader. */
+    fun dateTime(epochMs: Long): String
+
+    /** Local time only, shown in the row under its day heading. */
+    fun timeOnly(epochMs: Long): String
+
+    /** The full localized date of a day heading ("Today" and "Yesterday" are strings). */
+    fun fullDate(day: LocalDate): String
+
+    fun zone(): ZoneId
+
+    fun nowMs(): Long
 }
 
 /**

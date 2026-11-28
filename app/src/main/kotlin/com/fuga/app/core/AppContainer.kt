@@ -266,7 +266,7 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
     )
     private val historyRetention = HistoryRetention(history, clock, DailyGate())
     val historyController: HistoryController by lazy { HistoryController(history, scope) }
-    val historyTimeFormatter = HistoryTimeFormatter(zone = { clock.zone() }, locale = { Locale.getDefault() })
+    val historyTimeFormatter = HistoryTimeFormatter(zoneProvider = { clock.zone() }, locale = { Locale.getDefault() }, nowProvider = { clock.nowWallMs() })
 
     /** Observed_Apps persisted in Room (Increment E). */
     val observedApps: ObservedAppRepository = RoomObservedAppRepository(database, scope)

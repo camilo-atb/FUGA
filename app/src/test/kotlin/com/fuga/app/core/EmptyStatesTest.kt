@@ -26,6 +26,7 @@ import com.fuga.app.core.ui.PRIMARY_ACTION_TAG
 import com.fuga.app.history.FakeHistoryRepository
 import com.fuga.app.history.HistoryController
 import com.fuga.app.history.HistoryScreen
+import com.fuga.app.history.TestHistoryFormats
 import com.fuga.app.intentions.FakeIntentionRepository
 import com.fuga.app.intentions.IntentionsController
 import com.fuga.app.intentions.IntentionsScreen
@@ -82,7 +83,7 @@ class EmptyStatesTest {
 
     private fun showHistory() {
         val controller = HistoryController(FakeHistoryRepository(), scope)
-        rule.setContent { FugaTheme(darkTheme = dark.value) { HistoryScreen(controller) { "T$it" } } }
+        rule.setContent { FugaTheme(darkTheme = dark.value) { HistoryScreen(controller, TestHistoryFormats()) } }
         rule.waitForIdle()
     }
 

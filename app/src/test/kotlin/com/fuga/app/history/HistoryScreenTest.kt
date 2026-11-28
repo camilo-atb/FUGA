@@ -1,6 +1,15 @@
 package com.fuga.app.history
 
 import android.content.Context
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
+import com.fuga.app.core.theme.FrauncesFamily
+import com.fuga.app.core.theme.FugaColors
+import com.fuga.app.core.theme.fugaColors
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -67,9 +76,16 @@ class HistoryScreenTest {
     private fun arr(id: Long, at: Long, space: HistorySpace = HistorySpace.Named("Desk"), linked: Boolean = false, demo: Boolean = false) =
         HistoryEntry.Arrival(id, at, demo, space, linked)
 
-    private fun show(repo: FakeHistoryRepository): HistoryController {
+    private lateinit var colors: FugaColors
+
+    private fun show(repo: FakeHistoryRepository, formats: HistoryFormats = TestHistoryFormats()): HistoryController {
         val controller = HistoryController(repo, scope)
-        rule.setContent { FugaTheme(darkTheme = false) { HistoryScreen(controller) { "T$it" } } }
+        rule.setContent {
+            FugaTheme(darkTheme = false) {
+                colors = MaterialTheme.fugaColors
+                HistoryScreen(controller, formats)
+            }
+        }
         rule.waitForIdle()
         return controller
     }
@@ -155,6 +171,145 @@ class HistoryScreenTest {
         rule.onNodeWithText(s(R.string.history_empty_title)).assertIsDisplayed()
     }
 
+    // ---- F11: day headings, rows, header kebab
+
+    private fun at(iso: String) = java.time.Instant.parse(iso).toEpochMilli()
+
+    private fun layoutOf(text: String): TextLayoutResult {
+        val results = ArrayList<TextLayoutResult>()
+        rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        return results.first()
+    }
+
+    private val isHeading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+
+    @Test
+    fun dayHeadingsAreHeadingsInOrderAndTheRowsShowOnlyTheTime() {
+        val newest = arr(3, at("2026-11-28T10:00:00Z"))
+        show(
+            FakeHistoryRepository(
+                listOf(newest, inv(2, at("2026-11-27T10:00:00Z")), arr(1, at("2026-11-20T10:00:00Z"))),
+            ),
+        )
+        val titles = listOf("Today", "Yesterday", "D2026-11-20")
+        titles.forEach { rule.onNode(hasText(it) and isHeading).assertIsDisplayed() }
+        val tops = titles.map { rule.onNode(hasText(it) and isHeading).getUnclippedBoundsInRoot().top }
+        assertEquals(tops.sorted(), tops)
+        // The row shows the time only; the spoken sentence still carries the full date and time.
+        rule.onNodeWithText("t${newest.atMs}").assertIsDisplayed()
+        rule.onAllNodesWithText("T${newest.atMs}").assertCountEquals(0)
+        rule.onNode(hasContentDescription("T${newest.atMs}. ${s(R.string.history_kind_arrival)}", substring = true)).assertIsDisplayed()
+    }
+
+    @Test
+    fun theOrderOfTheEntriesIsKeptUnderTheirHeadings() {
+        show(
+            FakeHistoryRepository(
+                listOf(
+                    arr(3, at("2026-11-28T11:00:00Z")),
+                    inv(2, at("2026-11-28T09:00:00Z")),
+                    arr(1, at("2026-11-27T22:00:00Z")),
+                ),
+            ),
+        )
+        val tops = listOf(at("2026-11-28T11:00:00Z"), at("2026-11-28T09:00:00Z"), at("2026-11-27T22:00:00Z"))
+            .map { rule.onNode(hasContentDescription("T$it. ", substring = true)).getUnclippedBoundsInRoot().top }
+        assertEquals(tops.sorted(), tops)
+        // One "Today" heading for both entries of that day.
+        rule.onAllNodesWithText("Today").assertCountEquals(1)
+    }
+
+    @Test
+    fun arrivalsAndInvitationsHaveDistinctGlyphsAndDividersSeparateTheRows() {
+        show(FakeHistoryRepository(listOf(arr(2, 3_000), inv(2, 2_000), arr(1, 1_000))))
+        rule.onAllNodesWithTag(HISTORY_ARRIVAL_GLYPH_TAG, useUnmergedTree = true).assertCountEquals(2)
+        rule.onAllNodesWithTag(HISTORY_INVITATION_GLYPH_TAG, useUnmergedTree = true).assertCountEquals(1)
+        // Three rows under one heading: two dividers. The type is also written.
+        rule.onAllNodesWithTag(HISTORY_DIVIDER_TAG).assertCountEquals(2)
+        rule.onAllNodesWithText(s(R.string.history_kind_arrival)).assertCountEquals(2)
+        rule.onAllNodesWithText(s(R.string.history_kind_invitation)).assertCountEquals(1)
+        rule.onNode(hasContentDescription("T3000", substring = true)).assertHeightIsAtLeast(64.dp)
+    }
+
+    @Test
+    fun theChosenIntentionIsVioletInFrauncesAndTheFixedLabelsAreQuietNeverViolet() {
+        show(
+            FakeHistoryRepository(
+                listOf(
+                    inv(3, 3_000, intention = HistoryIntention.Present("Read")),
+                    inv(2, 2_000, intention = HistoryIntention.Deleted),
+                    arr(1, 1_000, HistorySpace.Removed),
+                ),
+            ),
+        )
+        val intention = layoutOf("Read").layoutInput.style
+        assertEquals(FrauncesFamily, intention.fontFamily)
+        assertEquals(colors.intencion, intention.color)
+        listOf(s(R.string.history_intention_deleted), s(R.string.history_space_removed)).forEach {
+            val style = layoutOf(it).layoutInput.style
+            assertEquals(colors.textoSuave, style.color)
+            assertTrue(style.color != colors.intencion)
+        }
+        // A named Space is in Fraunces but not violet.
+    }
+
+    @Test
+    fun aNamedSpaceIsInFrauncesAndTextoAndTheTimeIsInTextoSuave() {
+        show(FakeHistoryRepository(listOf(arr(1, 1_000, HistorySpace.Named("Desk")))))
+        val name = layoutOf("Desk").layoutInput.style
+        assertEquals(FrauncesFamily, name.fontFamily)
+        assertEquals(colors.texto, name.color)
+        assertEquals(colors.textoSuave, layoutOf("t1000").layoutInput.style.color)
+    }
+
+    @Test
+    fun theDemoLabelComesFirstInTheRowAndInTheSentence() {
+        show(FakeHistoryRepository(listOf(arr(1, 1_000, demo = true))))
+        val demo = s(R.string.history_demo)
+        val kind = s(R.string.history_kind_arrival)
+        val sentence = rule.onNode(hasContentDescription("T1000", substring = true)).fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription].first()
+        assertTrue(sentence, sentence.startsWith("$demo. T1000. $kind"))
+        val demoLeft = rule.onNodeWithText(demo, useUnmergedTree = true).getUnclippedBoundsInRoot().left
+        val kindLeft = rule.onNodeWithText(kind, useUnmergedTree = true).getUnclippedBoundsInRoot().left
+        assertTrue(demoLeft < kindLeft)
+    }
+
+    @Test
+    fun noRowCollapsesRepeatedEntriesIntoACount() {
+        show(FakeHistoryRepository(listOf(arr(3, 3_000), arr(2, 2_000), arr(1, 1_000))))
+        rule.onAllNodesWithText("Desk").assertCountEquals(3)
+        rule.onAllNodes(hasText("×", substring = true)).assertCountEquals(0)
+        rule.onAllNodes(hasText("x3", substring = true, ignoreCase = true)).assertCountEquals(0)
+    }
+
+    @Test
+    fun theKebabIsOnTheRowOfTheScreenTitleAndOpensTheConfirmation() {
+        show(FakeHistoryRepository(listOf(inv(1, 1_000))))
+        val title = rule.onNode(hasText(s(R.string.title_history)) and isHeading).getUnclippedBoundsInRoot()
+        val kebab = rule.onNodeWithContentDescription(s(R.string.more_actions_cd)).getUnclippedBoundsInRoot()
+        // Same row: the vertical ranges overlap and the kebab is at the end, not under the title.
+        assertTrue(kebab.top < title.bottom && kebab.bottom > title.top)
+        assertTrue(kebab.left >= title.right - 1.dp)
+        assertEquals(48f, (kebab.bottom - kebab.top).value, 0.5f)
+        requestDeleteViaOverflow()
+        rule.onNode(isDialog()).assertIsDisplayed()
+        rule.onNodeWithText(s(R.string.history_delete_confirm)).assertIsDisplayed()
+        rule.onNodeWithText(s(R.string.history_delete_cancel)).assertIsDisplayed()
+    }
+
+    @Test
+    fun withNothingToDeleteThereIsNoKebab() {
+        show(FakeHistoryRepository())
+        rule.onNodeWithContentDescription(s(R.string.more_actions_cd)).assertDoesNotExist()
+    }
+
+    @Test
+    fun theHeadingStillOffersTheDeleteAsACustomAction() {
+        show(FakeHistoryRepository(listOf(inv(1, 1_000))))
+        val actions = rule.onNode(hasText(s(R.string.title_history)) and isHeading).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf(s(R.string.history_delete_action)), actions.map { it.label })
+    }
     // ---- delete all
 
     @Test
@@ -220,8 +375,8 @@ class HistoryScreenTest {
     fun at200PercentFontEveryRowStillReadsInFull() {
         RuntimeEnvironment.setFontScale(2.0f)
         show(FakeHistoryRepository(listOf(inv(1, 1_000, app = HistoryApp.Known("Reader app"), intention = HistoryIntention.Present("Read a few pages of a book")))))
-        rule.onNodeWithTag(HISTORY_LIST_TAG).performScrollToNode(hasText(s(R.string.history_intention_line, "Read a few pages of a book")))
-        rule.onNodeWithText(s(R.string.history_intention_line, "Read a few pages of a book")).assertIsDisplayed()
+        rule.onNodeWithTag(HISTORY_LIST_TAG).performScrollToNode(hasText("Read a few pages of a book"))
+        rule.onNodeWithText("Read a few pages of a book").assertIsDisplayed()
     }
 
     @Test
@@ -232,5 +387,13 @@ class HistoryScreenTest {
         rule.onNodeWithText("Respuesta: Sin respuesta").assertIsDisplayed()
         rule.onNodeWithContentDescription("Más acciones").performClick()
         rule.onNodeWithText("Eliminar el Historial").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "es-w360dp-h2400dp")
+    fun spanishHeadingsAreHoyAndAyer() {
+        show(FakeHistoryRepository(listOf(arr(2, at("2026-11-28T10:00:00Z")), arr(1, at("2026-11-27T10:00:00Z")))))
+        rule.onNode(hasText("Hoy") and isHeading).assertIsDisplayed()
+        rule.onNode(hasText("Ayer") and isHeading).assertIsDisplayed()
     }
 }

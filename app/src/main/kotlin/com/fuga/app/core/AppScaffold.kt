@@ -101,7 +101,7 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                     SpacesScreen(container.spacesController, container.arrivalHaptics)
                 }
                 composable(Destination.History.route) {
-                    HistoryScreen(container.historyController, container.historyTimeFormatter::format)
+                    HistoryScreen(container.historyController, container.historyTimeFormatter)
                 }
                 composable(
                     OPTIONS_ROUTE_PATTERN,

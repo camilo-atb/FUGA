@@ -74,6 +74,11 @@ class HistoryStringsTest {
         assertEquals("Demo", es.getValue("history_demo"))
         assertEquals("Intention deleted", en.getValue("history_intention_deleted"))
         assertEquals("Space removed", en.getValue("history_space_removed"))
+        // F11 day headings (covered by the neutrality checks above, which take every history_ key).
+        assertEquals("Today", en.getValue("history_day_today"))
+        assertEquals("Yesterday", en.getValue("history_day_yesterday"))
+        assertEquals("Hoy", es.getValue("history_day_today"))
+        assertEquals("Ayer", es.getValue("history_day_yesterday"))
         // The same label the Spaces screen promises when a Space is deleted (spaces_delete_arrivals_kept).
         assertTrue(es.getValue("spaces_delete_arrivals_kept").contains(es.getValue("history_space_removed")))
         assertTrue(en.getValue("spaces_delete_arrivals_kept").contains(en.getValue("history_space_removed")))

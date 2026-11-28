@@ -3,15 +3,22 @@ package com.fuga.app.history
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,8 +37,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.fuga.domain.history.DayGroup
+import app.fuga.domain.history.DayRelation
 import app.fuga.domain.history.HistoryApp
 import app.fuga.domain.history.HistoryEntry
+import app.fuga.domain.history.groupByDay
 import app.fuga.domain.history.HistoryIntention
 import app.fuga.domain.history.HistorySpace
 import app.fuga.domain.model.UserResponse
@@ -41,11 +51,20 @@ import com.fuga.app.core.ui.DestructiveDialogButton
 import com.fuga.app.core.ui.ListRow
 import com.fuga.app.core.ui.OverflowItem
 import com.fuga.app.core.ui.OverflowMenu
+import com.fuga.app.core.ui.FugaIcons
 import com.fuga.app.core.ui.NoticeCard
 import com.fuga.app.core.ui.ScreenHeading
+import com.fuga.app.core.theme.fugaColors
+import com.fuga.app.core.theme.fugaText
+import java.time.Instant
 
 /** Test tag of the list (stable across languages). */
 const val HISTORY_LIST_TAG = "history_list"
+
+/** Test tags of the row glyphs and of the decorative divider between rows. */
+const val HISTORY_ARRIVAL_GLYPH_TAG = "history_arrival_glyph"
+const val HISTORY_INVITATION_GLYPH_TAG = "history_invitation_glyph"
+const val HISTORY_DIVIDER_TAG = "history_divider"
 
 /**
  * The local History (R10, task 10.2): ONE list, newest first, of Invitation records and Arrivals. Neutral words
@@ -54,7 +73,7 @@ const val HISTORY_LIST_TAG = "history_list"
  * History stays cheap; the list is capped by the repository.
  */
 @Composable
-fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
+fun HistoryScreen(controller: HistoryController, formats: HistoryFormats) {
     val state by controller.state.collectAsState()
     // A message belongs to the arrival that caused it.
     DisposableEffect(controller) { onDispose { controller.clearNotice() } }
@@ -68,12 +87,16 @@ fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val deleteLabel = stringResource(R.string.history_delete_action)
                 val hasEntries = (state.load as? HistoryLoad.Ready)?.entries?.isNotEmpty() == true
-                ScreenHeading(
-                    stringResource(R.string.title_history),
-                    Modifier.semantics {
-                        if (hasEntries) customActions = listOf(CustomAccessibilityAction(deleteLabel) { controller.requestDelete(); true })
-                    },
-                )
+                // The delete-all kebab shares the row of the screen title (F11); hidden when there is nothing to delete.
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    ScreenHeading(
+                        stringResource(R.string.title_history),
+                        Modifier.weight(1f).semantics {
+                            if (hasEntries) customActions = listOf(CustomAccessibilityAction(deleteLabel) { controller.requestDelete(); true })
+                        },
+                    )
+                    if (hasEntries) DeleteHistoryMenu(controller::requestDelete)
+                }
                 Text(stringResource(R.string.body_history), style = MaterialTheme.typography.bodyLarge)
             }
         }
@@ -113,8 +136,25 @@ fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
                         )
                     }
                 } else {
-                    item { DeleteHistoryMenu(controller::requestDelete) }
-                    items(load.entries, key = { rowKey(it) }) { entry -> HistoryRow(entry, formatTime) }
+                    val zone = formats.zone()
+                    val today = Instant.ofEpochMilli(formats.nowMs()).atZone(zone).toLocalDate()
+                    // Display only: the order of the entries is the one the repository gave.
+                    groupByDay(load.entries, zone, today).forEach { group ->
+                        item(key = "d" + group.day) { DayHeading(dayTitle(group, formats)) }
+                        itemsIndexed(group.entries, key = { _, e -> rowKey(e) }) { index, entry ->
+                            Column {
+                                if (index > 0) {
+                                    HorizontalDivider(
+                                        thickness = 1.dp,
+                                        color = MaterialTheme.fugaColors.contorno,
+                                        modifier = Modifier.testTag(HISTORY_DIVIDER_TAG),
+                                    )
+                                    Spacer(Modifier.height(12.dp))
+                                }
+                                HistoryRow(entry, formats)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -143,12 +183,27 @@ fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
 @Composable
 private fun DeleteHistoryMenu(onRequest: () -> Unit) {
     val label = stringResource(R.string.history_delete_action)
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        OverflowMenu(
-            contentDescription = stringResource(R.string.more_actions_cd),
-            items = listOf(OverflowItem(label = label, onClick = onRequest, destructive = true)),
-        )
-    }
+    OverflowMenu(
+        contentDescription = stringResource(R.string.more_actions_cd),
+        items = listOf(OverflowItem(label = label, onClick = onRequest, destructive = true)),
+    )
+}
+
+@Composable
+private fun dayTitle(group: DayGroup, formats: HistoryFormats): String = when (group.relation) {
+    DayRelation.TODAY -> stringResource(R.string.history_day_today)
+    DayRelation.YESTERDAY -> stringResource(R.string.history_day_yesterday)
+    DayRelation.OTHER -> formats.fullDate(group.day)
+}
+
+/** A day heading (a screen-reader heading). The entries below it show only their time. */
+@Composable
+private fun DayHeading(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = 12.dp).semantics { heading() },
+    )
 }
 
 /** A stable list key per kind: an Invitation and an Arrival can share an id. */
@@ -195,22 +250,96 @@ private fun rowLines(entry: HistoryEntry): List<String> = when (entry) {
     }
 }
 
+/**
+ * One entry. Visually: a glyph (arrival ring or notification bell, decorative), then the kind with the time at the end of
+ * the line (the day heading carries the date) and the content below. The spoken sentence stays self-contained: it keeps the
+ * full date and time, then the kind and the lines, with "Demo" first for a Demo record.
+ */
 @Composable
-private fun HistoryRow(entry: HistoryEntry, formatTime: (Long) -> String) {
-    val time = formatTime(entry.atMs)
+private fun HistoryRow(entry: HistoryEntry, formats: HistoryFormats) {
+    val colors = MaterialTheme.fugaColors
     val kind = stringResource(if (entry is HistoryEntry.Arrival) R.string.history_kind_arrival else R.string.history_kind_invitation)
     val lines = rowLines(entry)
     val demo = stringResource(R.string.history_demo)
-    // One sentence for a screen reader: time, kind, then the lines; "Demo" first when the record was made in Demo_Mode.
-    val sentence = (listOfNotNull(demo.takeIf { entry.demo }, time, kind) + lines).joinToString(". ")
+    val sentence = (listOfNotNull(demo.takeIf { entry.demo }, formats.dateTime(entry.atMs), kind) + lines).joinToString(". ")
     ListRow(
         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = sentence },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (entry.demo) Text(demo, style = MaterialTheme.typography.labelLarge)
-            Text(time, style = MaterialTheme.typography.titleSmall)
-            Text(kind, style = MaterialTheme.typography.labelMedium)
-            lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Decorative: the kind is also written. Arrival and Invitation have different glyphs.
+            if (entry is HistoryEntry.Arrival) {
+                Icon(
+                    FugaIcons.ArrivalRing,
+                    contentDescription = null,
+                    tint = colors.primario,
+                    modifier = Modifier.size(24.dp).testTag(HISTORY_ARRIVAL_GLYPH_TAG),
+                )
+            } else {
+                Icon(
+                    Icons.Outlined.Notifications,
+                    contentDescription = null,
+                    tint = colors.primario,
+                    modifier = Modifier.size(24.dp).testTag(HISTORY_INVITATION_GLYPH_TAG),
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (entry.demo) DemoLabel(demo)
+                    Text(kind, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    Text(formats.timeOnly(entry.atMs), style = MaterialTheme.typography.bodySmall, color = colors.textoSuave)
+                }
+                when (entry) {
+                    is HistoryEntry.Arrival -> {
+                        when (val s = entry.space) {
+                            HistorySpace.Removed ->
+                                Text(stringResource(R.string.history_space_removed), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+                            // A name the person wrote: Fraunces, like the Spaces screen.
+                            is HistorySpace.Named -> Text(s.name, style = MaterialTheme.fugaText.intencionMedia, color = colors.texto)
+                        }
+                        if (entry.afterInvitation) {
+                            Text(stringResource(R.string.history_after_invitation), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+                        }
+                    }
+                    is HistoryEntry.Invitation -> {
+                        Text(
+                            stringResource(R.string.history_invitation_line, responseText(entry.response)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        val app = when (val a = entry.app) {
+                            is HistoryApp.Known -> a.label
+                            HistoryApp.Unknown -> stringResource(R.string.history_app_unknown)
+                        }
+                        Text(stringResource(R.string.history_app_line, app), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+                        when (val i = entry.intention) {
+                            HistoryIntention.None -> Unit
+                            // Never violet: there is no Intention any more.
+                            HistoryIntention.Deleted ->
+                                Text(stringResource(R.string.history_intention_deleted), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+                            is HistoryIntention.Present -> Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                Icon(
+                                    FugaIcons.SproutOutlined,
+                                    contentDescription = null,
+                                    tint = colors.intencion,
+                                    modifier = Modifier.padding(top = 3.dp).size(20.dp),
+                                )
+                                Text(i.text, style = MaterialTheme.fugaText.intencionMedia, color = colors.intencion)
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+/** The small, calm "Demo" label of a record made in Demo_Mode. */
+@Composable
+private fun DemoLabel(text: String) {
+    val colors = MaterialTheme.fugaColors
+    Surface(shape = MaterialTheme.shapes.extraSmall, color = colors.primarioSuave, contentColor = colors.sobrePrimarioSuave) {
+        Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
     }
 }
