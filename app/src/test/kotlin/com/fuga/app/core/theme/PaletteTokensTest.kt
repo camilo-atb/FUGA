@@ -46,9 +46,35 @@ class PaletteTokensTest {
     }
 
     @Test
-    fun defaultLandscapeIsBosqueAndOnlyBosqueIsShipped() {
+    fun marValuesAreTheOnesOfTheDesignTables() {
+        val d = PaletteTokens.marDark
+        assertEquals(0xFF0C1B25, d.fondo); assertEquals(0xFF142A36, d.superficie); assertEquals(0xFF1B3746, d.superficieElevada)
+        assertEquals(0xFF2D4A5A, d.contorno); assertEquals(0xFF5A869A, d.contornoCampo)
+        assertEquals(0xFFE4EEF2, d.texto); assertEquals(0xFFA2B8C2, d.textoSuave)
+        assertEquals(0xFF84C9E0, d.primario); assertEquals(0xFF08171E, d.sobrePrimario)
+        assertEquals(0xFF1B4658, d.primarioSuave); assertEquals(0xFFCDEBF5, d.sobrePrimarioSuave)
+        val l = PaletteTokens.marLight
+        assertEquals(0xFFF1F6F8, l.fondo); assertEquals(0xFFE5EEF2, l.superficie); assertEquals(0xFFFFFFFF, l.superficieElevada)
+        assertEquals(0xFFB8CCD5, l.contorno); assertEquals(0xFF5F8799, l.contornoCampo)
+        assertEquals(0xFF0F2630, l.texto); assertEquals(0xFF475F6A, l.textoSuave)
+        assertEquals(0xFF2A6477, l.primario); assertEquals(0xFFFFFFFF, l.sobrePrimario)
+        assertEquals(0xFFCBE6EF, l.primarioSuave); assertEquals(0xFF0F3442, l.sobrePrimarioSuave)
+    }
+
+    @Test
+    fun violetAndErrorAreTheSameInEveryLandscapeOnPurpose() {
+        for (dark in listOf(true, false)) {
+            val b = PaletteTokens.of(Landscape.BOSQUE, dark)
+            val m = PaletteTokens.of(Landscape.MAR, dark)
+            assertEquals(b.intencion, m.intencion); assertEquals(b.intencionContenedor, m.intencionContenedor)
+            assertEquals(b.sobreIntencionContenedor, m.sobreIntencionContenedor); assertEquals(b.error, m.error)
+        }
+    }
+
+    @Test
+    fun defaultLandscapeIsBosqueAndBosqueAndMarAreShipped() {
         assertEquals(Landscape.BOSQUE, PaletteTokens.defaultLandscape)
-        assertEquals(listOf(Landscape.BOSQUE), Landscape.entries)
+        assertEquals(listOf(Landscape.BOSQUE, Landscape.MAR), Landscape.entries)
     }
 
     @Test

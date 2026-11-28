@@ -85,6 +85,31 @@ class FugaThemeTest {
     }
 
     @Test
+    fun changingTheLandscapeRecolorsLiveInBothModes() {
+        val landscape = mutableStateOf(Landscape.BOSQUE)
+        dark.value = true
+        rule.setContent {
+            FugaTheme(darkTheme = dark.value, landscape = landscape.value) {
+                scheme = MaterialTheme.colorScheme
+                colors = FugaTheme.colors
+                viaAccessor = MaterialTheme.fugaColors
+            }
+        }
+        rule.waitForIdle()
+        assertBosque(PaletteTokens.bosqueDark)
+        landscape.value = Landscape.MAR
+        rule.waitForIdle()
+        assertBosque(PaletteTokens.marDark)
+        assertEquals(Color(PaletteTokens.marDark.primario), scheme!!.primary)
+        dark.value = false
+        rule.waitForIdle()
+        assertBosque(PaletteTokens.marLight)
+        landscape.value = Landscape.BOSQUE
+        rule.waitForIdle()
+        assertBosque(PaletteTokens.bosqueLight)
+    }
+
+    @Test
     fun systemModeFollowsTheSystemFlag() {
         show(ThemeMode.SYSTEM, systemDark = true)
         assertBosque(PaletteTokens.bosqueDark)

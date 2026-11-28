@@ -7,7 +7,7 @@ import kotlin.math.pow
 
 /**
  * Authoritative WCAG 2.x contrast check (D26, requirement 14.3) of the closed pair list of design.md "Contrast matrix",
- * for Bosque in dark and light (the other Landscapes join in tasks 19.10 to 19.12). 26 pairs x 2 modes.
+ * for Bosque and Mar in dark and light (Páramo and Atardecer join in tasks 19.11 and 19.12). 26 pairs x 4 combinations.
  * Thresholds: 4.5:1 text, 3:1 graphics and borders. This test is authoritative over the documents.
  * The calculated ratios of the design.md table are pinned too (tolerance 0.011, they are rounded to 2 decimals).
  */
@@ -83,7 +83,71 @@ class ContrastTest {
         Decorative("navIndicator_primarioSuave_on_superficie", { it.primarioSuave }, { it.superficie }, 1.56, 1.10),
     )
 
-    private val modes = listOf("dark" to PaletteTokens.bosqueDark, "light" to PaletteTokens.bosqueLight)
+    /** Mar [dark, light] ratios of design.md "Contrast matrix", by pair name. */
+    private val marExpected = mapOf(
+        "text_on_fondo" to doubleArrayOf(14.85, 14.38),
+        "text_on_superficie" to doubleArrayOf(12.59, 13.31),
+        "text_on_superficieElevada" to doubleArrayOf(10.59, 15.67),
+        "textSoft_on_fondo" to doubleArrayOf(8.48, 6.19),
+        "textSoft_on_superficie" to doubleArrayOf(7.19, 5.73),
+        "textSoft_on_superficieElevada" to doubleArrayOf(6.05, 6.75),
+        "onPrimary_on_primario" to doubleArrayOf(9.91, 6.59),
+        "onPrimarySoft_on_primarioSuave" to doubleArrayOf(8.14, 10.13),
+        "primaryText_on_fondo" to doubleArrayOf(9.52, 6.05),
+        "primaryText_on_superficie" to doubleArrayOf(8.07, 5.60),
+        "primaryText_on_superficieElevada" to doubleArrayOf(6.79, 6.59),
+        "primaryGraphic_on_fondo" to doubleArrayOf(9.52, 6.05),
+        "primaryGraphic_on_superficie" to doubleArrayOf(8.07, 5.60),
+        "primaryIcon_on_primarioSuave" to doubleArrayOf(5.53, 5.05),
+        "intention_on_fondo" to doubleArrayOf(8.38, 6.62),
+        "intention_on_superficie" to doubleArrayOf(7.10, 6.13),
+        "intention_on_intencionContenedor" to doubleArrayOf(6.60, 5.56),
+        "onIntentionContainer_on_intencionContenedor" to doubleArrayOf(10.59, 10.88),
+        "error_on_fondo" to doubleArrayOf(8.68, 5.80),
+        "error_on_superficie" to doubleArrayOf(7.36, 5.37),
+        "error_on_superficieElevada" to doubleArrayOf(6.19, 6.32),
+        "fieldBorder_on_fondo" to doubleArrayOf(4.43, 3.56),
+        "fieldBorder_on_superficie" to doubleArrayOf(3.76, 3.30),
+        "fieldBorder_on_superficieElevada" to doubleArrayOf(3.16, 3.88),
+        "navLabel_on_navBar" to doubleArrayOf(12.59, 13.31),
+        "focusBorder_on_superficie" to doubleArrayOf(8.07, 5.60),
+    )
+
+    /** Mar [dark, light] decorative ratios of design.md. */
+    private val marDecorative = mapOf(
+        "divider_contorno_on_fondo" to doubleArrayOf(1.87, 1.53),
+        "divider_contorno_on_superficie" to doubleArrayOf(1.58, 1.41),
+        "navIndicator_primarioSuave_on_superficie" to doubleArrayOf(1.46, 1.11),
+    )
+
+    /** Names are "<landscape> dark" and "<landscape> light"; the expected ratio comes from the Landscape of the name. */
+    private val modes = listOf(
+        "bosque dark" to PaletteTokens.bosqueDark, "bosque light" to PaletteTokens.bosqueLight,
+        "mar dark" to PaletteTokens.marDark, "mar light" to PaletteTokens.marLight,
+    )
+
+    private fun expectedOf(modeName: String, p: Pair): Double = when {
+        modeName.startsWith("mar") -> marExpected.getValue(p.name)[if (modeName.endsWith("dark")) 0 else 1]
+        modeName.endsWith("dark") -> p.dark
+        else -> p.light
+    }
+
+    private fun expectedOf(modeName: String, d: Decorative): Double = when {
+        modeName.startsWith("mar") -> marDecorative.getValue(d.name)[if (modeName.endsWith("dark")) 0 else 1]
+        modeName.endsWith("dark") -> d.dark
+        else -> d.light
+    }
+
+    @Test
+    fun everyShippedLandscapeIsCoveredByThisTest() {
+        for (landscape in Landscape.entries) {
+            val name = landscape.name.lowercase()
+            assertTrue(modes.any { it.first == "$name dark" && it.second == PaletteTokens.of(landscape, true) }, "$name dark")
+            assertTrue(modes.any { it.first == "$name light" && it.second == PaletteTokens.of(landscape, false) }, "$name light")
+        }
+        assertEquals(26, marExpected.size)
+        assertEquals(pairs.map { it.name }.toSet(), marExpected.keys)
+    }
 
     @Test
     fun theListHasExactlyTheTwentySixNamesOfTheDesignMatrix() {
@@ -122,7 +186,7 @@ class ContrastTest {
     fun computedRatiosMatchTheDesignTable() {
         for ((modeName, tokens) in modes) {
             pairs.forEach { p ->
-                val expected = if (modeName == "dark") p.dark else p.light
+                val expected = expectedOf(modeName, p)
                 assertEquals(expected, ratio(p.fg(tokens), p.bg(tokens)), 0.011, "$modeName ${p.name}")
             }
         }
@@ -166,7 +230,7 @@ class ContrastTest {
     fun decorativeUsesAreListedAndHaveNoThreshold() {
         for ((modeName, tokens) in modes) {
             decorative.forEach { d ->
-                val expected = if (modeName == "dark") d.dark else d.light
+                val expected = expectedOf(modeName, d)
                 val r = ratio(d.fg(tokens), d.bg(tokens))
                 assertEquals(expected, r, 0.011, "$modeName ${d.name}")
                 assertTrue(r < graphic, "${d.name} must stay decorative (no meaning carried by it alone)")

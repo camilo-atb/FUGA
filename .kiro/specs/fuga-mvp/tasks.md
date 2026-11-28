@@ -956,9 +956,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Tests: persisted and invalid values, live change without relaunch, independence from `theme_mode`, no effect on detection state. 
     - Status 29 Nov 2026: code and tests done (`LandscapeSettingsTest`): key, fallback, `LandscapeHolder`, `FugaTheme(darkTheme, landscape)` applied from the start-up read in `MainActivity`. With only BOSQUE the live test proves the holder drives the theme; the Mar live test is in 19.10 and 19.13. Device look: NOT VERIFIED ON DEVICE.
     - _Requirements: 17.9, 17.13, 17.15_
-  - [ ] 19.10 Mar Landscape (P1)
+  - [x] 19.10 Mar Landscape (P1)
     - Add Mar light and dark to `PaletteTokens` and `ContrastTest` (values in `design.md`).
     - Tests: `ContrastTest` for Mar (26 pairs x 2 modes). Manual look on the device (not done).
+    - Status 29 Nov 2026: code and tests done. `Landscape.MAR` with the 15 roles in light and dark exactly as in `design.md` (it matches the steering); `ContrastTest` runs the 26 pairs and the 3 decorative pairs for Bosque and Mar (4 combinations), all pass and match the design ratios (tolerance 0.011); `PaletteTokensTest` and a live-recolor test in `FugaThemeTest`. Device look: NOT VERIFIED ON DEVICE.
     - _Requirements: 14.3, 17.8, 17.10_
   - [ ] 19.11 Páramo Landscape (P1)
     - Same as 19.10 for Páramo.
