@@ -3,14 +3,13 @@
 Documento de reglas obligatorias para cualquier agente o persona que toque la interfaz.
 Si algo no está aquí, no se inventa: se pregunta o se aplica el principio más cercano. No se añaden colores, fuentes, iconos ni animaciones fuera de lo definido.
 
-> **Estado:** dirección visual oficial de FUGA, aprobada por el propietario entre el 22 y el 28 de noviembre de 2026 como objetivo de implementación, sujeta a las decisiones del propietario que siguen abiertas y que están listadas en `docs/visual-direction-review.md` (sección 6) y en la sección 17 de este documento.
+> **Estado:** dirección visual oficial de FUGA. Aprobada por el propietario entre el 22 y el 28 de noviembre de 2026 como objetivo de implementación. **El 28 de noviembre de 2026 el propietario aprobó las decisiones D26 a D31** (ver `.kiro/specs/fuga-mvp/decisions.md`, sección 4.14): (1) la paleta Bosque REEMPLAZA formalmente a D25, que queda SUPERADA y sin valor de autoridad activa; (2) verde = acción y estado activo, violeta = solo contenido ligado a la Intención; (3) Figtree y Fraunces estática, empaquetadas en local bajo SIL OFL 1.1; (4) contraste recalculado, nuevo rol `contornoCampo` e indicador de navegación decorativo; (5) los paisajes son una opción SEPARADA del tema; (6) reflexión semanal clasificada STRETCH, P2, no se construye ahora; (7) la navegación sigue en cinco destinos; (8) fases P0, P1 y P2 en el orden final del propietario (sección 16).
 >
-> **Qué manda sobre qué.** Los requisitos y decisiones de `.kiro/specs/fuga-mvp/` siguen vigentes hasta que el propietario apruebe cada enmienda. Mientras tanto, este documento no cambia: el contrato de la Invitación (requisito 7), la lista cerrada de permisos (13.3), la paleta aprobada D25 (17.8 a 17.10) ni las decisiones abiertas D2, D10, D12 y D17. Donde este documento choca con ellos, está marcado con **[APROBACIÓN PENDIENTE]** o con la regla que gana.
+> **Qué manda sobre qué.** Los requisitos 17.8 a 17.10 y 17.15 a 17.18, la decisión D25 (superada por D26) y las tareas 19.x ya recogen estas decisiones. Este documento no cambia el contrato de la Invitación (requisito 7), la lista cerrada de permisos (13.3) ni las decisiones abiertas D2, D10, D12 y D17. Lo que sigue **[APROBACIÓN PENDIENTE]** (sección 17) no se aplica: se mantiene el comportamiento y el texto actuales.
 >
 > **Las ideas ya no son opcionales.** Lo que antes decía "si falta tiempo", "opcional" o "post-demo" es ahora un objetivo de implementación con una fase (P0, P1 o P2, sección 16). El orden de recorte si falta tiempo está en la sección 16.
 >
-> **Validación:** esta dirección se revisó en papel y por cálculo (contraste). No se verificó nada en el teléfono.
-
+> **Validación:** esta dirección se revisó en papel y por cálculo (contraste, script del 28 nov 2026). No se verificó nada en el teléfono.
 ---
 
 ## 1. Punto de partida
@@ -35,7 +34,7 @@ FUGA es una aplicación Android local de bienestar digital. Detecta sesiones pro
 - una aplicación gamificada;
 - una lista genérica de tareas.
 
-**Pincelada permitida de productividad:** una reflexión semanal en una frase (objetivo P2, sección 12; necesita aprobación y su propio identificador de decisión). Nunca rachas, puntos, metas con porcentaje ni comparaciones. "Planear una intención con un momento del día" se retiró: choca con la regla de producto "sin fechas" y exige un campo nuevo en la base de datos.
+**Pincelada permitida de productividad:** una reflexión semanal en una frase (STRETCH, P2, decisión D29; no se construye ahora, sección 12). Nunca rachas, puntos, metas con porcentaje ni comparaciones. "Planear una intención con un momento del día" se retiró: choca con la regla de producto "sin fechas" y exige un campo nuevo en la base de datos.
 
 **Tecnología:** Kotlin nativo, Jetpack Compose, Room, DataStore, dominio separado de Android, funcionamiento local y sin INTERNET.
 
@@ -72,30 +71,37 @@ Esto se traduce en tres decisiones:
 
 ## 3. Paleta oficial
 
-> **[APROBACIÓN PENDIENTE] Reemplazo de D25.** Esta paleta (Bosque) sustituye a la paleta aprobada D25 (azul `#1773CF`, morado `#9333EA`, verde `#10B981`, `#0F172A`, `#F8FAFC`, `#1E293B`, `#312E81`, con las variantes `#047857`, `#60A5FA` y `#C084FC`) que los requisitos 17.8 a 17.10 declaran cerrada. Hasta que el propietario apruebe el reemplazo, el código mantiene D25. Al aprobarlo hay que enmendar los requisitos 17.8 a 17.10, la decisión D25, las tareas 12.4 y 12.5, `ContrastTest` y las pruebas de tema. Pregunta abierta: el color de acción es el verde de Bosque (recomendado) o el azul D25.
+> **Aprobado por el propietario el 28 nov 2026 (D26 y D28).** La paleta Bosque REEMPLAZA formalmente a la paleta D25 (azul `#1773CF`, morado `#9333EA`, etc.). D25 queda SUPERADA: se conserva como historial en `decisions.md` (4.11) y sus valores ya no son autoridad activa. Justificación: identidad "El claro", calma, verde = acción y estado, violeta reservado a la Intención y contraste recalculado. Los valores y las razones de contraste de esta sección son un **cálculo** (WCAG 2.x, script del 28 nov 2026) que `ContrastTest` hará cumplir en el primer commit de código P0; si la prueba y este texto discrepan, manda la prueba. Los textos de `docs/visual-direction.md` y de las especificaciones anteriores que mencionen D25 son historial.
 
 ### 3.1 Roles de color
+
+Son 15 roles, con valor explícito en cada paisaje y modo (sección 3.2).
 
 | Rol | Uso |
 |---|---|
 | `fondo` | Fondo de pantalla |
 | `superficie` | Superficie base tonal |
 | `superficieElevada` | Diálogos, hojas inferiores, snackbar |
-| `contorno` | Divisores y la línea de recorrido del Historial (decorativos). **PROPUESTO:** el borde de 1 dp de los campos usa `contornoCampo` (ver 3.4) |
+| `contorno` | Divisores y la línea de recorrido del Historial (decorativos, sin umbral de contraste) |
+| `contornoCampo` | Borde de 1 dp de los campos de texto (3:1 como mínimo sobre `fondo`, `superficie` y `superficieElevada`) |
 | `texto` | Texto principal |
 | `textoSuave` | Texto secundario y notas |
 | `primario` | Acción principal, estado activo, elemento seleccionado |
 | `sobrePrimario` | Texto e iconos sobre `primario` |
-| `primarioSuave` | Botón secundario, indicador de navegación, chips activos |
+| `primarioSuave` | Botón secundario, indicador de navegación (decorativo), chips activos |
 | `sobrePrimarioSuave` | Texto sobre `primarioSuave` |
 | `intencion` | Violeta: SOLO para lo que pertenece a la intención de la persona (icono de intención, chip de intención, marca lateral) |
 | `intencionContenedor` | Fondo tenue de la superficie de intención |
 | `sobreIntencionContenedor` | Texto sobre `intencionContenedor` |
 | `error` | Solo diálogos de confirmación destructiva y errores reales |
 
-**Significado fijo:** verde/primario = acción y estado activo. Violeta = "lo que me importa a mí". Nunca se intercambian.
+**Significado fijo:** verde (`primario`) = acción y estado activo. Violeta (`intencion`) = "lo que me importa a mí". Nunca se intercambian.
 
-### 3.2 Tema base "Bosque"
+### 3.2 Tablas de tokens completas (4 paisajes x 2 modos = 120 valores)
+
+Los fondos oscuros son azul-verde tinta (o el matiz del paisaje), no negro puro. Los claros son blanco frío (Bosque y Mar); Páramo y Atardecer tienen un blanco algo más cálido, y esos valores vienen de la propuesta aprobada. Cada rol está dado de forma explícita; nada se deriva en silencio de Bosque.
+
+**Bosque** (predeterminado)
 
 | Rol | Oscuro | Claro |
 |---|---|---|
@@ -103,6 +109,7 @@ Esto se traduce en tres decisiones:
 | `superficie` | `#15262C` | `#E7EEE9` |
 | `superficieElevada` | `#1D323A` | `#FFFFFF` |
 | `contorno` | `#2F4851` | `#BCCBC4` |
+| `contornoCampo` | `#548393` | `#6C8C7D` |
 | `texto` | `#E6EEEA` | `#11242A` |
 | `textoSuave` | `#A3B5B1` | `#4B615C` |
 | `primario` | `#8ED1AA` | `#2B6A53` |
@@ -114,24 +121,92 @@ Esto se traduce en tres decisiones:
 | `sobreIntencionContenedor` | `#E4DEFA` | `#2B2160` |
 | `error` | `#F2A38F` | `#A63D2B` |
 
-Los fondos oscuros son azul-verde tinta, no negro puro. Los claros son blanco verdoso frío, no crema.
+**Mar**
 
-### 3.3 Paisajes (cambio de color)
-
-El usuario elige un "paisaje" en Ajustes. Cambian `fondo`, `superficie`, `primario` y `primarioSuave`; el violeta de intención no cambia. **[APROBACIÓN PENDIENTE]** Los paisajes son una tercera opción de apariencia y exigen enmendar el requisito 17.9 (hoy solo Tema e Idioma); no hay selector libre de color.
-
-**Roles sin especificar (a resolver antes de implementar Páramo y Atardecer).** La versión original decía que los demás roles "se derivan de Bosque ajustando solo el tono". Eso no se puede calcular. Regla: cada paisaje define sus 14 roles completos en una tabla, igual que Bosque. El cálculo de `docs/visual-direction-review.md` (sección 4) usó los valores de Bosque sin cambios para los roles no listados; todos los pares de texto pasan así. Si se cambia el tono de otro rol, se recalcula el contraste antes de usarlo.
-
-| Paisaje | Oscuro: fondo / superficie / primario / primarioSuave | Claro: fondo / superficie / primario / primarioSuave |
+| Rol | Oscuro | Claro |
 |---|---|---|
-| **Bosque** (predeterminado) | `#0E1B20` / `#15262C` / `#8ED1AA` / `#1F4A3B` | `#F2F6F3` / `#E7EEE9` / `#2B6A53` / `#CFE8DA` |
-| **Mar** | `#0C1B25` / `#142A36` / `#84C9E0` / `#1B4658` | `#F1F6F8` / `#E5EEF2` / `#2A6477` / `#CBE6EF` |
-| **Páramo** | `#141A17` / `#1D2621` / `#C2D28F` / `#3A4524` | `#F4F5EE` / `#E9ECDF` / `#55631F` / `#DDE6BE` |
-| **Atardecer** | `#1B1618` / `#261E22` / `#F0B98A` / `#4A3322` | `#F7F2EF` / `#EFE6E1` / `#8A4B1F` / `#F3DCC9` |
+| `fondo` | `#0C1B25` | `#F1F6F8` |
+| `superficie` | `#142A36` | `#E5EEF2` |
+| `superficieElevada` | `#1B3746` | `#FFFFFF` |
+| `contorno` | `#2D4A5A` | `#B8CCD5` |
+| `contornoCampo` | `#5A869A` | `#5F8799` |
+| `texto` | `#E4EEF2` | `#0F2630` |
+| `textoSuave` | `#A2B8C2` | `#475F6A` |
+| `primario` | `#84C9E0` | `#2A6477` |
+| `sobrePrimario` | `#08171E` | `#FFFFFF` |
+| `primarioSuave` | `#1B4658` | `#CBE6EF` |
+| `sobrePrimarioSuave` | `#CDEBF5` | `#0F3442` |
+| `intencion` | `#BBA9F0` | `#5A48A6` |
+| `intencionContenedor` | `#2E2750` | `#E4DFF7` |
+| `sobreIntencionContenedor` | `#E4DEFA` | `#2B2160` |
+| `error` | `#F2A38F` | `#A63D2B` |
 
-**Fases:** Bosque es el tema base (P0). Mar es el primer paisaje alternativo (P1). Páramo y Atardecer son objetivos de P2, con los 14 roles definidos; si falta tiempo se recortan primero (sección 16). Cambio en vivo, sin relanzar, como el tema; la elección se guarda en DataStore con una clave propia.
+**Páramo**
 
-**Colores dinámicos de Android 12+ (Material You): NO se construyen** salvo que el propietario lo pida. Contradicen "una sola paleta" (17.8 a 17.10), cambian la identidad y quitan la garantía de contraste calculada. Si el propietario los aprueba, serían un interruptor desactivado por defecto en Ajustes.
+| Rol | Oscuro | Claro |
+|---|---|---|
+| `fondo` | `#141A17` | `#F4F5EE` |
+| `superficie` | `#1D2621` | `#E9ECDF` |
+| `superficieElevada` | `#27322B` | `#FFFFFF` |
+| `contorno` | `#3B4A40` | `#C5CBB4` |
+| `contornoCampo` | `#6B8460` | `#7A8660` |
+| `texto` | `#E9EDE4` | `#1C2418` |
+| `textoSuave` | `#AAB5A2` | `#57604A` |
+| `primario` | `#C2D28F` | `#55631F` |
+| `sobrePrimario` | `#141A0A` | `#FFFFFF` |
+| `primarioSuave` | `#3A4524` | `#DDE6BE` |
+| `sobrePrimarioSuave` | `#E2EBC4` | `#2B3310` |
+| `intencion` | `#BBA9F0` | `#5A48A6` |
+| `intencionContenedor` | `#2E2750` | `#E4DFF7` |
+| `sobreIntencionContenedor` | `#E4DEFA` | `#2B2160` |
+| `error` | `#F2A38F` | `#A63D2B` |
+
+**Atardecer**
+
+| Rol | Oscuro | Claro |
+|---|---|---|
+| `fondo` | `#1B1618` | `#F7F2EF` |
+| `superficie` | `#261E22` | `#EFE6E1` |
+| `superficieElevada` | `#31272C` | `#FFFFFF` |
+| `contorno` | `#4A3A41` | `#D4C3BB` |
+| `contornoCampo` | `#8C6F78` | `#94766A` |
+| `texto` | `#F0E8E6` | `#2A1C18` |
+| `textoSuave` | `#BAA8A8` | `#6A524B` |
+| `primario` | `#F0B98A` | `#8A4B1F` |
+| `sobrePrimario` | `#24140A` | `#FFFFFF` |
+| `primarioSuave` | `#4A3322` | `#F3DCC9` |
+| `sobrePrimarioSuave` | `#F8DFC8` | `#4A2509` |
+| `intencion` | `#BBA9F0` | `#5A48A6` |
+| `intencionContenedor` | `#2E2750` | `#E4DFF7` |
+| `sobreIntencionContenedor` | `#E4DEFA` | `#2B2160` |
+| `error` | `#F2A38F` | `#A63D2B` |
+
+**Razón de los roles que la propuesta original no especificaba (Mar, Páramo, Atardecer).** `fondo`, `superficie`, `primario` y `primarioSuave` son los valores aprobados.
+
+| Rol | Regla aplicada | ¿Igual que Bosque? |
+|---|---|---|
+| `superficieElevada` | Oscuro: `superficie` un paso más claro, mismo matiz. Claro: `#FFFFFF` | Solo en claro, a propósito |
+| `contorno` | Divisor decorativo: matiz del paisaje entre `fondo` y `texto`, razón de 1,4 a 1,9 | No |
+| `contornoCampo` | Matiz del paisaje, con solo la luminosidad ajustada a 3:1 o más sobre `fondo`, `superficie` y `superficieElevada` | No |
+| `texto` | Casi blanco (oscuro) o casi negro (claro) con un leve matiz del paisaje; 10,59:1 como mínimo | No |
+| `textoSuave` | `texto` atenuado hacia la superficie, mismo matiz; 5,52:1 como mínimo | No |
+| `sobrePrimario` | Oscuro: tono muy oscuro del matiz del primario. Claro: `#FFFFFF` | Solo en claro, a propósito |
+| `sobrePrimarioSuave` | Tono claro del matiz del primario en oscuro; tono oscuro en claro | No |
+| `intencion`, `intencionContenedor`, `sobreIntencionContenedor` | Violeta, **constante a propósito** en todos los paisajes (el violeta de intención no cambia) | Sí, a propósito |
+| `error` | Rojo, **constante a propósito** (rojo solo para errores) | Sí, a propósito |
+
+**Valor cambiado respecto a la propuesta inicial:** el `contornoCampo` oscuro de Bosque pasa de `#4D7685` a `#548393` (y el de Mar es `#5A869A`). Con el valor anterior, un campo dentro de un diálogo (sobre `superficieElevada`) daba 2,70:1 y 2,75:1, por debajo de 3:1. El claro `#6C8C7D` de Bosque se mantiene.
+
+### 3.3 Paisajes (opción de apariencia separada del tema)
+
+**Aprobado (D28).** El tema (Sistema / Claro / Oscuro) y el paisaje (Bosque / Mar / Páramo / Atardecer) son dos opciones independientes; cualquier paisaje funciona en cualquier tema. Bosque es el predeterminado. La combinación se guarda en local (DataStore, clave `landscape`), se aplica en vivo sin relanzar, antes del primer fotograma, y no afecta la detección, el NFC, las Invitaciones, las Llegadas ni el Historial. No hay selector libre de color. **Los colores dinámicos de Android 12+ (Material You) NO se construyen.** El selector del paisaje es una fila de muestras de 48 dp con nombre (sección 8.8).
+
+| Paisaje | Fase |
+|---|---|
+| **Bosque** (predeterminado) | P0 |
+| **Mar** | P1 |
+| **Páramo** | P1 |
+| **Atardecer** | P1 |
 
 ### 3.4 Uso moderado del color
 
@@ -139,15 +214,56 @@ El usuario elige un "paisaje" en Ajustes. Cambian `fondo`, `superficie`, `primar
 - `primario` aparece en: la acción principal de la pantalla, el elemento seleccionado, el estado activo y el Claro. Nada más.
 - `intencion` aparece solo en contenido ligado a una intención.
 - Sin degradados decorativos. Única excepción: el cielo del Claro.
-- Sin rojo salvo `error` en una confirmación destructiva.
+- Sin rojo salvo `error` en una confirmación destructiva o un error real.
 - El color nunca es el único portador de significado: siempre acompaña a texto o icono.
-- Contraste objetivo: 4,5:1 en texto y 3:1 en componentes y bordes (requisito 14.3).
-- **Resultado del cálculo WCAG 2.x** (`docs/visual-direction-review.md`, sección 4; es un cálculo, no una medición en pantalla): en los cuatro paisajes, claro y oscuro, todos los pares de texto pasan (mínimo 4,93:1). Fallan dos usos de borde e indicador:
-  - **PROPUESTO (pendiente de aprobación):** el borde de 1 dp de los campos de texto (`contorno` da entre 1,37:1 y 1,84:1, necesita 3:1). Se añade el rol `contornoCampo`, que es `contorno` con solo la luminosidad cambiada: `#6C8C7D` en claro y `#4D7685` en oscuro, válidos para los cuatro paisajes. `contorno` queda para divisores y la línea del Historial.
-  - **PROPUESTO (pendiente de aprobación):** el indicador de la barra de navegación (`primarioSuave` sobre `superficie`, entre 1,07:1 y 1,56:1) es decorativo. El estado seleccionado lo lleva el icono relleno, el icono en `primario` (4,93:1 o más sobre `primarioSuave`) y la etiqueta. Hay que decidir si la prueba actual de 3:1 del indicador se sustituye por la de icono más etiqueta.
-- Validar con una herramienta de contraste y Accessibility Scanner antes de entregar. Las crestas y el disco de luz del Claro son decorativos y no llevan información.
+- Contraste: 4,5:1 en texto y 3:1 en componentes y bordes (requisito 14.3), en los 8 casos (4 paisajes x 2 modos).
+- **Borde de los campos (aprobado):** el borde de 1 dp usa `contornoCampo`, no `contorno` (que da entre 1,39:1 y 1,88:1).
+- **Indicador de navegación (aprobado):** la píldora de `primarioSuave` sobre `superficie` (1,07:1 a 1,56:1) es decorativa. El estado seleccionado lo llevan el icono relleno, el icono en `primario` (4,93:1 o más sobre `primarioSuave`) y la etiqueta en `texto` (12,59:1 o más). La prueba antigua de 3:1 del indicador se sustituye por la prueba de icono y etiqueta (`primaryIcon_on_primarioSuave`, `navLabel_on_navBar`).
+- Validar con una herramienta de contraste y Accessibility Scanner antes de entregar (manual). Las crestas y el disco de luz del Claro son decorativos y no llevan información.
 
----
+### 3.5 Matriz de contraste (cálculo del 28 nov 2026)
+
+**Resultado: los 26 pares pasan en los 8 casos.** Los nombres de la primera columna son los de `ContrastTest`. `primaryIcon_on_primarioSuave` exige 4,5:1 porque el icono acompaña a una etiqueta. `navLabel_on_navBar` es `texto` sobre `superficie` (la barra). `focusBorder_on_superficie` es el borde de foco de 2 dp. Es un cálculo, no una medición en pantalla. Mismos datos en `design.md` ("Contrast matrix"). D = oscuro, L = claro.
+
+| Par (nombre en la prueba) | Texto o gráfico / fondo | Exige | Bosque D | Bosque L | Mar D | Mar L | Páramo D | Páramo L | Atardecer D | Atardecer L | Mín. | Resultado |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `text_on_fondo` | texto / fondo | 4.5:1 | 14.86 | 14.70 | 14.85 | 14.38 | 14.87 | 14.56 | 14.81 | 14.79 | 14.38 | Pasa |
+| `text_on_superficie` | texto / superficie | 4.5:1 | 13.22 | 13.59 | 12.59 | 13.31 | 13.10 | 13.33 | 13.47 | 13.36 | 12.59 | Pasa |
+| `text_on_superficieElevada` | texto / superficieElevada | 4.5:1 | 11.33 | 16.04 | 10.59 | 15.67 | 11.22 | 15.97 | 11.93 | 16.44 | 10.59 | Pasa |
+| `textSoft_on_fondo` | textoSuave / fondo | 4.5:1 | 8.19 | 6.09 | 8.48 | 6.19 | 8.27 | 6.02 | 7.88 | 6.47 | 6.02 | Pasa |
+| `textSoft_on_superficie` | textoSuave / superficie | 4.5:1 | 7.28 | 5.63 | 7.19 | 5.73 | 7.28 | 5.52 | 7.17 | 5.85 | 5.52 | Pasa |
+| `textSoft_on_superficieElevada` | textoSuave / superficieElevada | 4.5:1 | 6.24 | 6.64 | 6.05 | 6.75 | 6.24 | 6.61 | 6.35 | 7.19 | 6.05 | Pasa |
+| `onPrimary_on_primario` | sobrePrimario / primario | 4.5:1 | 10.11 | 6.38 | 9.91 | 6.59 | 10.92 | 6.58 | 10.18 | 6.76 | 6.38 | Pasa |
+| `onPrimarySoft_on_primarioSuave` | sobrePrimarioSuave / primarioSuave | 4.5:1 | 8.08 | 10.09 | 8.14 | 10.13 | 8.22 | 10.19 | 9.16 | 10.19 | 8.08 | Pasa |
+| `primaryText_on_fondo` | primario / fondo | 4.5:1 | 9.91 | 5.85 | 9.52 | 6.05 | 10.85 | 6.00 | 10.23 | 6.08 | 5.85 | Pasa |
+| `primaryText_on_superficie` | primario / superficie | 4.5:1 | 8.81 | 5.41 | 8.07 | 5.60 | 9.55 | 5.49 | 9.30 | 5.50 | 5.41 | Pasa |
+| `primaryText_on_superficieElevada` | primario / superficieElevada | 4.5:1 | 7.55 | 6.38 | 6.79 | 6.59 | 8.18 | 6.58 | 8.24 | 6.76 | 6.38 | Pasa |
+| `primaryGraphic_on_fondo` | primario / fondo | 3.0:1 | 9.91 | 5.85 | 9.52 | 6.05 | 10.85 | 6.00 | 10.23 | 6.08 | 5.85 | Pasa |
+| `primaryGraphic_on_superficie` | primario / superficie | 3.0:1 | 8.81 | 5.41 | 8.07 | 5.60 | 9.55 | 5.49 | 9.30 | 5.50 | 5.41 | Pasa |
+| `primaryIcon_on_primarioSuave` | primario / primarioSuave | 4.5:1 | 5.64 | 4.93 | 5.53 | 5.05 | 6.28 | 5.06 | 6.72 | 5.11 | 4.93 | Pasa |
+| `intention_on_fondo` | intencion / fondo | 4.5:1 | 8.40 | 6.61 | 8.38 | 6.62 | 8.44 | 6.57 | 8.55 | 6.49 | 6.49 | Pasa |
+| `intention_on_superficie` | intencion / superficie | 4.5:1 | 7.47 | 6.11 | 7.10 | 6.13 | 7.43 | 6.02 | 7.78 | 5.86 | 5.86 | Pasa |
+| `intention_on_intencionContenedor` | intencion / intencionContenedor | 4.5:1 | 6.60 | 5.56 | 6.60 | 5.56 | 6.60 | 5.56 | 6.60 | 5.56 | 5.56 | Pasa |
+| `onIntentionContainer_on_intencionContenedor` | sobreIntencionContenedor / intencionContenedor | 4.5:1 | 10.59 | 10.88 | 10.59 | 10.88 | 10.59 | 10.88 | 10.59 | 10.88 | 10.59 | Pasa |
+| `error_on_fondo` | error / fondo | 4.5:1 | 8.70 | 5.79 | 8.68 | 5.80 | 8.75 | 5.76 | 8.86 | 5.69 | 5.69 | Pasa |
+| `error_on_superficie` | error / superficie | 4.5:1 | 7.74 | 5.36 | 7.36 | 5.37 | 7.70 | 5.27 | 8.06 | 5.14 | 5.14 | Pasa |
+| `error_on_superficieElevada` | error / superficieElevada | 4.5:1 | 6.63 | 6.32 | 6.19 | 6.32 | 6.60 | 6.32 | 7.14 | 6.32 | 6.19 | Pasa |
+| `fieldBorder_on_fondo` | contornoCampo / fondo | 3.0:1 | 4.22 | 3.39 | 4.43 | 3.56 | 4.28 | 3.54 | 3.97 | 3.74 | 3.39 | Pasa |
+| `fieldBorder_on_superficie` | contornoCampo / superficie | 3.0:1 | 3.75 | 3.13 | 3.76 | 3.30 | 3.77 | 3.24 | 3.61 | 3.38 | 3.13 | Pasa |
+| `fieldBorder_on_superficieElevada` | contornoCampo / superficieElevada | 3.0:1 | 3.21 | 3.69 | 3.16 | 3.88 | 3.23 | 3.88 | 3.20 | 4.15 | 3.16 | Pasa |
+| `navLabel_on_navBar` | texto / superficie | 4.5:1 | 13.22 | 13.59 | 12.59 | 13.31 | 13.10 | 13.33 | 13.47 | 13.36 | 12.59 | Pasa |
+| `focusBorder_on_superficie` | primario / superficie | 3.0:1 | 8.81 | 5.41 | 8.07 | 5.60 | 9.55 | 5.49 | 9.30 | 5.50 | 5.41 | Pasa |
+
+| Uso decorativo (sin umbral) | Bosque D | Bosque L | Mar D | Mar L | Páramo D | Páramo L | Atardecer D | Atardecer L |
+|---|---|---|---|---|---|---|---|---|
+| `divider_contorno_on_fondo` | 1.81 | 1.54 | 1.87 | 1.53 | 1.88 | 1.52 | 1.68 | 1.53 |
+| `divider_contorno_on_superficie` | 1.61 | 1.43 | 1.58 | 1.41 | 1.66 | 1.39 | 1.53 | 1.39 |
+| `navIndicator_primarioSuave_on_superficie` | 1.56 | 1.10 | 1.46 | 1.11 | 1.52 | 1.09 | 1.38 | 1.07 |
+| `clearing_ridgeFar_14pct_on_fondo` | 1.34 | 1.22 | 1.33 | 1.22 | 1.37 | 1.21 | 1.35 | 1.22 |
+| `clearing_ridgeMid_26pct_on_fondo` | 1.83 | 1.45 | 1.80 | 1.47 | 1.90 | 1.45 | 1.83 | 1.47 |
+| `clearing_ridgeNear_superficie_on_ridgeMid` | 1.62 | 1.34 | 1.53 | 1.36 | 1.67 | 1.33 | 1.66 | 1.33 |
+
+Resumen de mínimos por tipo de par: texto principal 10,59:1; texto suave 5,52:1; etiqueta sobre primario 6,38:1; etiqueta sobre primario suave 8,08:1; primario como texto 5,41:1; icono primario sobre primario suave 4,93:1; intención 5,56:1; texto sobre contenedor de intención 10,59:1; error 5,14:1; borde de campo 3,13:1; borde de foco 5,41:1.
 
 ## 4. Tipografía
 
@@ -162,7 +278,7 @@ La regla es la que da identidad: **lo que escribió la persona se ve en serif; l
 
 **Licencias verificadas (solo lectura, repositorio oficial de Google Fonts):** Figtree y Fraunces son SIL Open Font License 1.1 (`OFL.txt` en `ofl/figtree` y `ofl/fraunces`); ninguna declara un nombre reservado. Cada copia debe llevar el aviso de derechos y el texto de la licencia. Tamaños oficiales de los archivos variables: Figtree 62 712 bytes, Fraunces 360 440 bytes.
 
-**Recomendación (pendiente de aprobación):** Figtree variable (eje de peso, 400, 500 y 600) y Fraunces como **una instancia estática** (peso 400, SOFT 100, WONK 0, un solo `opsz`, recortada a Latín), generada una vez con una herramienta de fuentes fuera del proyecto. Con ello no se depende de que Compose aplique ejes personalizados en el teléfono. Si se usa Fraunces variable, los ejes `SOFT` y `WONK` se verifican en el Motorola antes de darlos por buenos. Cobertura del español (ñ, tildes, ü, ¿ y ¡): según los metadatos incluyen los subconjuntos latin y latin-ext, pero no se comprobó glifo por glifo; se comprueba al preparar las fuentes. Las fuentes van en `res/font`, nunca descargables, y no se añade ninguna dependencia.
+**Decisión aprobada por el propietario el 28 nov 2026 (D27):** Figtree (archivo variable con eje de peso, o estáticas 400, 500 y 600) y Fraunces como **una instancia estática** (peso 400, SOFT 100, WONK 0, un solo `opsz`, recortada a Latín con los glifos del español: ñ, tildes, ü, ¿ y ¡), generada una vez con una herramienta de fuentes fuera del proyecto. Las fuentes van empaquetadas en local en `res/font` con los avisos de la licencia SIL OFL 1.1; nunca descargables, sin dependencia nueva. La comprobación de glifos y el tamaño del APK se verifican al preparar las fuentes (manual).
 
 ### Escala
 
@@ -233,14 +349,14 @@ Regla anticlonación: **nunca más de dos superficies base consecutivas con el m
 
 ### Navegación
 
-- **Hoy:** barra inferior de 5 destinos (Inicio, Intenciones, Apps observadas, Espacios, Historial) y Ajustes en la barra superior (`Destination.kt`). **Esto se mantiene hasta nueva orden.**
-- **En evaluación (P1, no se aplica todavía):** pasar a 4 destinos (Inicio, Intenciones, Espacios, Historial) y mover "Apps observadas" a Ajustes → Detección. No se aplica hasta demostrar que no daña la configuración inicial, la demo ni la accesibilidad. Camino seguro: primero añadir la entrada en Ajustes y conservar la ruta `observed_apps` y la acción del aviso de Inicio; validar; solo después quitar el destino de la barra. Recomendación: no antes de la entrega del 4 de diciembre (`docs/visual-direction-review.md`, sección 7, punto 10).
+- **Decisión aprobada (D30):** la barra inferior mantiene 5 destinos (Inicio, Intenciones, Apps observadas, Espacios, Historial) y Ajustes va en la barra superior (`Destination.kt`). Apps observadas NO se mueve a Ajustes.
+- **Futuro (P2, solo después de la entrega del hackathon):** pasar a 4 destinos (Inicio, Intenciones, Espacios, Historial) solo si una prueba de usabilidad demuestra que no daña la configuración inicial ni la demo. Camino seguro: primero añadir la entrada en Ajustes y conservar la ruta `observed_apps` y la acción del aviso de Inicio; validar; solo después quitar el destino de la barra.
 - Fondo `superficie`, alto 72 dp. Indicador píldora 56 × 32 dp en `primarioSuave` (decorativo; ver 3.4). Icono seleccionado relleno. Etiqueta siempre visible, en color `texto` (no violeta).
 - Barra superior: wordmark a la izquierda, Ajustes a la derecha (48 dp). En Inicio es transparente sobre el Claro; en las demás, `fondo`.
 
 ### Campos de texto
 
-Relleno `superficie`, radio 16 dp, contorno 1 dp `contornoCampo` (PROPUESTO, ver 3.4; con `contorno` no llega a 3:1); en foco, 2 dp `primario`. Contador a la derecha en `nota`. Mensajes de error junto al campo, con icono y texto.
+Relleno `superficie`, radio 16 dp, contorno 1 dp `contornoCampo` (ver 3.4; con `contorno` no llega a 3:1); en foco, 2 dp `primario`. Contador a la derecha en `nota`. Mensajes de error junto al campo, con icono y texto.
 
 ### Chips
 
@@ -268,10 +384,10 @@ Relleno `superficie`, radio 16 dp, contorno 1 dp `contornoCampo` (PROPUESTO, ver
 |---|---|---|
 | Intención | Brote (dos hojas sobre un tallo corto) | P0 |
 | Crestas (motivo y estados vacíos) | Tres ondas suaves | P0 |
-| Espacio | Etiqueta NFC: punto con 2 arcos concéntricos | P1 |
-| Llegada | Anillo con un punto en el centro | P1 |
-| Detección activa / detenida | Disco de luz lleno (activa) / disco de luz tenue con contorno (detenida), igual que la luz del Claro. **No un ojo:** el ojo evoca vigilancia y contradice el producto y `docs/visual-direction.md` | P1 |
-| Invitación | Hoja sencilla se parece demasiado al brote de Intención: mientras no haya un glifo distinto, icono estándar de notificación | P2 |
+| Espacio | Etiqueta NFC: punto con 2 arcos concéntricos | P0 |
+| Llegada | Anillo con un punto en el centro | P0 |
+| Detección activa / detenida | Disco de luz lleno (activa) / disco de luz tenue con contorno (detenida), igual que la luz del Claro. **No un ojo:** el ojo evoca vigilancia y contradice el producto y `docs/visual-direction.md` (elección del agente, pendiente de revisión del propietario) | P0 |
+| Invitación | Hoja sencilla se parece demasiado al brote de Intención: mientras no haya un glifo distinto, icono estándar de notificación | P1 (iconos propios restantes) |
 
 - **Candado:** no se usa. Sugiere seguridad o cifrado que FUGA no promete (NFC no es un mecanismo de seguridad, R9.11; el cifrado es STRETCH). Para "solo en este teléfono" se usa un icono de teléfono y el texto.
 - **Corazón:** no se usa (ya se retiró de Intenciones).
@@ -429,9 +545,9 @@ Ayer
 ### 8.8 Ajustes
 
 - Tema: control segmentado **Sistema / Claro / Oscuro**.
-- Paisaje: fila de muestras circulares de 48 dp con nombre; la seleccionada lleva icono de verificación.
-- Colores del sistema (Android 12+): **no se construye** (ver 3.3).
-- Reflexión semanal: interruptor, apagado por defecto (objetivo P2, sección 12).
+- Paisaje (opción separada del Tema, D28; P1): fila de muestras circulares de 48 dp con nombre (Bosque, Mar, Páramo, Atardecer); la seleccionada lleva icono de verificación y el texto la identifica. Cambio en vivo.
+- Colores del sistema (Android 12+, Material You): **no se construye** (decisión D28).
+- Reflexión semanal: interruptor, apagado por defecto (STRETCH, P2, D29; no se construye ahora).
 - Detección: apps observadas (entrada adicional; el destino de la barra se conserva), batería, notificaciones.
 - Privacidad: borrar datos, explicación de que todo es local.
 - Idioma: el del sistema (idioma por app de Android).
@@ -503,8 +619,8 @@ Cada estado vacío tiene: glifo de crestas de 96 dp (`primario` al 40 %), un tí
 | Intention | Intención | Intention |
 | Space | Espacio | Space |
 | Invitation | Invitación | Invitation |
-| Arrival | Llegada (reemplaza "Visita") | Arrival (reemplaza "Visit"; hoy son 9 cadenas por idioma, ver la revisión, conflicto C8) |
-| Observed apps | Apps observadas | Watched apps (hoy la interfaz y los requisitos dicen "Observed apps"; el cambio de nombre en inglés espera aprobación) |
+| Arrival | Llegada (reemplaza "Visita"; **[APROBACIÓN PENDIENTE]**, hoy la interfaz dice "Visita") | Arrival (**[APROBACIÓN PENDIENTE]**, reemplaza "Visit"; hoy son 9 cadenas por idioma, ver la revisión, conflicto C8) |
+| Observed apps | Apps observadas | Watched apps (**[APROBACIÓN PENDIENTE]**; hoy la interfaz y los requisitos dicen "Observed apps"; el cambio de nombre en inglés espera aprobación) |
 | History | Historial | History |
 | Detection | Detección | Detection |
 
@@ -520,9 +636,9 @@ Cada estado vacío tiene: glifo de crestas de 96 dp (`primario` al 40 %), un tí
 - El español ocupa de 20 % a 30 % más que el inglés: los botones pueden pasar a dos líneas; ningún texto se corta con puntos suspensivos si es la intención de la persona.
 - Fechas y horas con el formato de la configuración regional del dispositivo.
 
-### Reflexión semanal (objetivo P2; necesita aprobación y un identificador de decisión propio)
+### Reflexión semanal (STRETCH, P2, decisión D29, aprobada el 28 nov 2026; NO se construye ahora)
 
-Una sola frase, descriptiva, en la que la persona ve una cuenta de lo que ocurrió sin que la app lo juzgue, por ejemplo "Esta semana anotaste 4 llegadas a (Espacio)." Es un conteo: los requisitos 10.11 y 10.13 permiten conteos locales pero sin pantalla, y la regla de producto prohíbe construir lo FUTURO, así que **no se construye hasta que el propietario la clasifique** (se propone STRETCH nuevo, no antes de la demo).
+Una sola frase, descriptiva, en la que la persona ve una cuenta de lo que ocurrió sin que la app lo juzgue, por ejemplo "Esta semana anotaste 4 llegadas a (Espacio)." Es un conteo: los requisitos 10.11 y 10.13 permiten conteos locales pero sin pantalla, y la regla de producto prohíbe construir lo FUTURO, así que **el propietario la clasificó como STRETCH el 28 nov 2026 (D29), fase P2, y no se construye ahora ni antes de la demo**.
 
 Reglas de redacción y de datos:
 
@@ -590,7 +706,7 @@ Usar un objeto de tema propio con `CompositionLocal` para los roles personalizad
 data class FugaColors(
     val fondo: Color, val superficie: Color, val superficieElevada: Color,
     val contorno: Color, val texto: Color, val textoSuave: Color,
-    // PROPUESTO (pendiente de aprobación, ver 3.4): val contornoCampo: Color,
+    val contornoCampo: Color,
     val primario: Color, val sobrePrimario: Color,
     val primarioSuave: Color, val sobrePrimarioSuave: Color,
     val intencion: Color, val intencionContenedor: Color,
@@ -599,7 +715,7 @@ data class FugaColors(
 
 val BosqueOscuro = FugaColors(
     fondo = Color(0xFF0E1B20), superficie = Color(0xFF15262C),
-    superficieElevada = Color(0xFF1D323A), contorno = Color(0xFF2F4851),
+    superficieElevada = Color(0xFF1D323A), contorno = Color(0xFF2F4851), contornoCampo = Color(0xFF548393),
     texto = Color(0xFFE6EEEA), textoSuave = Color(0xFFA3B5B1),
     primario = Color(0xFF8ED1AA), sobrePrimario = Color(0xFF0B1A14),
     primarioSuave = Color(0xFF1F4A3B), sobrePrimarioSuave = Color(0xFFCDEFDC),
@@ -671,11 +787,11 @@ Las fases son las que definió el propietario. Todo lo que aparece en este docum
 
 | Fase | Contenido |
 |---|---|
-| **P0: identidad esencial para la demo** | Tema Bosque claro y oscuro, fuentes locales (Figtree y Fraunces), Inicio con el Claro, la intención como protagonista, jerarquía visual, botones y superficies, estados vacíos, Llegada visual con vibración y anuncio accesible, iconografía básica (brote y crestas), vocabulario Llegada/Arrival y sentence case. Logo e ícono de Android solo si existe una versión aprobada. |
-| **P1: diferenciación y navegación** | Paisaje Mar y selector de paisaje, evaluación del cambio de navegación (sin aplicarlo hasta demostrar que no daña), búsqueda de apps, rediseño del onboarding, iconos propios principales (Espacio, Llegada, detección). |
-| **P2: profundidad** | Historial agrupado por día con línea de recorrido, reflexión semanal (con interruptor, apagada por defecto), paisajes Páramo y Atardecer, iconos propios restantes y refinamientos. |
+| **P0: identidad esencial para la demo** | Tema Bosque claro y oscuro (con `contornoCampo` y la prueba de contraste nueva); fuentes locales Figtree y Fraunces estática; Inicio con el Claro; la intención como protagonista; chips y superficies; jerarquía de acciones; estados vacíos; Llegada con anillo, vibración y anuncio accesible; iconos principales (brote, crestas, etiqueta NFC, anillo de llegada, disco de luz). Logo e ícono de Android solo si existe una versión aprobada. Tareas 19.1 a 19.8. |
+| **P1: variedad y refinamiento** | Paisajes Mar, Páramo y Atardecer; selector de paisaje (opción separada del tema); búsqueda de apps; mejoras del onboarding; refinamiento del Historial; iconos propios restantes. Tareas 19.9 a 19.18. |
+| **P2: profundidad** | Reflexión semanal opcional (STRETCH, D29); agrupación avanzada del Historial por día; cambio a 4 destinos (solo después de la entrega y con prueba de usabilidad, D30). Tareas 19.19 a 19.21. |
 
-**Línea de corte si falta tiempo** (se recorta en este orden, de lo primero a lo último): paisajes Páramo y Atardecer, reflexión semanal, iconos propios más allá de brote y crestas, Historial agrupado por día, rediseño completo del onboarding (se conserva solo la primera pantalla con el Claro), selector de paisajes. P0 no se recorta, y la cadena central nunca se sacrifica por el diseño.
+**Línea de corte si falta tiempo** (se recorta en este orden, de lo primero a lo último): P2 completo (reflexión semanal, agrupación avanzada del Historial, 4 destinos); iconos propios restantes; refinamiento del Historial; mejoras del onboarding; búsqueda de apps; paisajes Atardecer, Páramo y Mar; selector de paisaje. P0 no se recorta, y la cadena central nunca se sacrifica por el diseño.
 
 **Tiempo realista:** de los unos 6 días que quedan hasta el 4 de diciembre de 2026 (2:00 p. m. PT), caben P0 completo y una parte de P1. Los dos últimos días se reservan para congelar, instalar limpio y grabar el video.
 
@@ -693,25 +809,29 @@ Las fases son las que definió el propietario. Todo lo que aparece en este docum
 - [ ] La cadena central (detección, Invitación, Llegada, Historial) funciona igual que antes en una corrida de 5 minutos en el Motorola.
 - [ ] La lista de permisos del manifiesto no cambió y no hay INTERNET.
 
-## 17. Decisiones pendientes del propietario
+## 17. Decisiones del propietario
 
-Cada una tiene su recomendación en `docs/visual-direction-review.md`, sección 6. Hasta que se decidan, manda lo vigente en las especificaciones.
+### 17.1 Aprobadas el 28 nov 2026 (registradas en `decisions.md`, D26 a D31)
 
-1. Reemplazar la paleta D25 por Bosque y enmendar los requisitos 17.8 a 17.10, D25, las tareas 12.4 y 12.5 y las pruebas de contraste y de tema.
-2. Color de acción: verde de Bosque (recomendado) o el azul de D25.
-3. Paisajes como tercera opción de apariencia (enmienda del requisito 17.9).
-4. Colores dinámicos del sistema (recomendado: no).
-5. Fuentes: Fraunces variable con ejes, o instancia estática (recomendada), y dónde mostrar los avisos de licencia OFL.
-6. Contrato de la Invitación (se mantiene "Ver opciones / Más tarde / Ahora no").
-7. Tarjeta de Llegada de unos 2 s (se mantiene) o más tiempo con TalkBack.
-8. Historial: colapso con "×N" (recomendado: no) y su regla si se aprueba.
-9. Reflexión semanal: clasificación (STRETCH nuevo) y redacción.
-10. Momento del cambio de navegación (recomendado: no antes de la entrega).
-11. Alcance del onboarding y qué es obligatorio (recomendado: nada bloquea).
-12. Icono de detección (disco de luz, no ojo).
-13. Alcance del juego de iconos propios.
-14. Logo, splash e ícono adaptativo (bloqueados hasta que haya una versión aprobada).
-15. "Llegada" frente a "Visita" en español.
-16. Importancia del canal de notificación (D17 sigue ABIERTA; D2, D10 y D12 también).
-17. Excepción de palabras prohibidas ("no bloquea nada" y "límites diarios").
-18. Ajuste propuesto de contraste (`contornoCampo` e indicador de navegación decorativo).
+1. D26: la paleta Bosque reemplaza a D25 (SUPERADA, historial). Verde = acción y estado activo; violeta = solo Intención; `contornoCampo`; indicador de navegación decorativo; política de contraste.
+2. D27: Figtree y Fraunces estática, empaquetadas en local bajo SIL OFL 1.1, sin fuentes descargables ni dependencia nueva.
+3. D28: los paisajes son una opción separada del tema; se guardan, se aplican en vivo, no afectan la lógica; Bosque predeterminado; sin selector libre de color; sin colores dinámicos.
+4. D29: reflexión semanal STRETCH, P2, apagada por defecto, no se construye ahora.
+5. D30: la navegación mantiene 5 destinos; el cambio a 4 es P2, después de la entrega y con prueba de usabilidad.
+6. D31: fases P0, P1 y P2 (sección 16).
+
+### 17.2 Siguen PENDIENTES (NO aprobadas; no se aplican)
+
+1. Vocabulario "Llegada" (español) y "Arrival" (inglés) frente a "Visita" y "Visit" actuales.
+2. Cambios de cadenas a sentence case.
+3. "Watched apps" en inglés (hoy "Observed apps").
+4. Colapsar el Historial con "×N" (recomendado: no; cada Invitación y cada Llegada es una entrada).
+5. Icono de detección como disco de luz en lugar de ojo (el ojo ya está prohibido; el disco es la opción conservadora por defecto; elección del agente, pendiente de revisión).
+6. Mostrar la intención en la tarjeta de Llegada (NO se muestra: se conserva el comportamiento actual).
+7. Intención fijada en Inicio (no se construye; Inicio muestra la intención activa creada más recientemente).
+8. Logo, splash e ícono adaptativo (bloqueados hasta que haya un logo aprobado).
+9. Excepción de palabras prohibidas ("no bloquea nada" y "límites diarios").
+10. Etiqueta de alcance (MVP o STRETCH) de los elementos P1.
+11. Contrato de la Invitación y tarjeta de Llegada de unos 2 s con TalkBack: se mantienen como están.
+
+Las decisiones D2, D10, D12 y D17 siguen ABIERTAS.

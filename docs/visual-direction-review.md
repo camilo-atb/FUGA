@@ -9,6 +9,24 @@ Fuentes leídas para esta revisión: `.kiro/steering/visual-design.md` (versión
 
 ---
 
+## Decisiones aprobadas (28 nov 2026)
+
+El propietario aprobó el 28 nov 2026 lo siguiente; quedó registrado en `decisions.md` (D26 a D31, sección 4.14) y en `.kiro/steering/visual-design.md`. **Donde esta sección contradice las secciones 4 y 6 de esta revisión, manda esta sección.** Solo se cambiaron documentos: ni código, ni recursos, ni Gradle, ni pruebas, ni el teléfono.
+
+**Aprobado**
+
+1. La paleta Bosque REEMPLAZA a D25 (D25 queda SUPERADA y como historial). Verde = acción y estado activo; violeta = solo Intención (D26).
+2. Fraunces como instancia estática (400, SOFT 100, WONK 0, un `opsz`, Latín con glifos del español) y Figtree, empaquetadas en local bajo SIL OFL 1.1, sin fuentes descargables ni dependencia nueva (D27).
+3. Contraste recalculado con un script (26 pares x 8 casos, todos pasan); nuevo rol `contornoCampo` (el oscuro de Bosque pasa de `#4D7685` a `#548393` y el de Mar es `#5A869A`, porque un campo dentro de un diálogo daba menos de 3:1); indicador de navegación decorativo, con prueba de icono y etiqueta en lugar de la prueba de 3:1 del indicador (D26).
+4. Los paisajes (Bosque, Mar, Páramo, Atardecer) son una opción SEPARADA del tema (Sistema / Claro / Oscuro); se guardan, se aplican en vivo, no afectan la lógica; Bosque predeterminado; sin selector libre; sin colores dinámicos (D28). Las 120 combinaciones de valores están en `design.md`.
+5. Reflexión semanal: STRETCH, P2, apagada por defecto, no se construye ahora (D29).
+6. La navegación sigue en cinco destinos; Apps no pasa a Ajustes; el cambio a cuatro es P2, después de la entrega y con prueba de usabilidad (D30).
+7. Fases: P0 = Bosque, fuentes, el Claro, intención protagonista, chips y superficies, jerarquía de acciones, estados vacíos, Llegada con anillo, vibración y anuncio accesible, iconos principales. P1 = Mar, Páramo y Atardecer, selector, búsqueda de apps, onboarding, refinamiento del Historial, iconos restantes. P2 = reflexión semanal, agrupación avanzada del Historial, cambio a cuatro destinos (D31).
+
+**Siguen pendientes (no aprobados, no se aplican)**
+
+Vocabulario "Llegada" / "Arrival" frente a "Visita" / "Visit"; cambios a sentence case; "Watched apps"; colapsar el Historial con "×N" (recomendado: no); icono de detección como disco de luz en lugar de ojo (elección conservadora del agente, pendiente de revisión); mostrar la intención en la tarjeta de Llegada (no se muestra); intención fijada en Inicio (no se construye); logo, splash e ícono adaptativo (bloqueados); excepciones de palabras prohibidas; etiqueta de alcance (MVP o STRETCH) de los elementos P1. D2, D10, D12 y D17 siguen ABIERTAS.
+
 ## 1. Resumen y qué cambió en el archivo de dirección visual
 
 **Resumen en seis líneas**

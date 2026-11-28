@@ -85,6 +85,7 @@ MVP = mandatory for the deliverable product. STRETCH = valuable, implemented onl
 |---|---|
 | Selective encryption of Intention text and Space names with Android Keystore (priority STRETCH, D13) | 13.13 to 13.15 |
 | 7-day descriptive view (D20; not built before the core is complete and stable) | 10.18 to 10.20 |
+| Weekly reflection (D29; STRETCH, phase P2, off by default; not built now) | 10.21, 10.22 |
 | "Open associated app" button after accepting an Intention | 7.8, 7.16 |
 
 **Demo infrastructure** (not a product feature, not MVP and not STRETCH; not a requirement of FUGA)
@@ -155,7 +156,8 @@ The full classification (Verified / Hypothesis / Requires PoC) is in "Classifica
 - **Usage_Permission**: `PACKAGE_USAGE_STATS`. **Notification_Permission**: `POST_NOTIFICATIONS`. **Battery_Exemption**: voluntary exclusion from battery optimization.
 - **Language_Setting**: the Settings option that selects the app language: English, EspaÃ±ol or "Use system language".
 - **Theme_Mode**: the Settings option that selects light, dark or system appearance.
-- **Brand_Palette**: the fixed set of base colors taken from the owner's portfolio (17.8), used as the visual base in both modes. Approved derived accessible variants of those colors are used only where needed for contrast (note after Requirement 17).
+- **Brand_Palette**: the four fixed Landscape token sets (17.8), each with 15 explicit color roles in light and dark modes. The token tables and the `ContrastTest` of the design are authoritative (note after Requirement 17). The earlier portfolio palette (D25) is superseded by D26 and kept only as history in `decisions.md`.
+- **Landscape_Setting**: the Settings option that selects one of the four Landscapes (Bosque, the default, Mar, Páramo or Atardecer). It is independent of Theme_Mode and changes colors only (17.15, D28).
 - **PoC**: proof of concept that conditions requirements. PoC-1 and PoC-2 have provisional results; the others have not been executed.
 - **Provisional (`[PROVISIONAL: PoC-1/PoC-2]`)**: a value taken from the PoC-1 and PoC-2 results on the Motorola Edge 60 Fusion (API 36, single device). It is not an approved decision and does not close D2.
 - **Retired terms:** mission, fulfilment, success/failure, obligation, penalty, "neutral threshold notice". They are not FUGA concepts and do not appear in the interface or the History.
@@ -434,7 +436,7 @@ The Intention comes first, then a short invitation, then the time and context (B
 
 ### Requirement 10: Neutral History and observable measures (CU9)
 
-**Scope:** MVP (criteria 10.18 to 10.20 are STRETCH)
+**Scope:** MVP (criteria 10.18 to 10.22 are STRETCH)
 
 **User Story:** As a Person, I want to see my past Invitations in neutral language, so that I understand how I use FUGA without my data leaving the phone.
 
@@ -462,6 +464,8 @@ The Intention comes first, then a short invitation, then the time and context (B
 18. WHERE the 7-day view is built, THE FUGA SHALL show a descriptive view of the last 7 days limited to Observed_Apps and to aggregated data **[STRETCH]**.
 19. WHERE the 7-day view is built, THE FUGA SHALL use descriptive language only, make no psychological claim about the Person and make no claim that FUGA improved attention **[STRETCH]**.
 20. WHERE the 7-day view is built, THE FUGA SHALL compute it from system data without persisting raw events and without adding persisted aggregates (D20). The depth of system data is device-specific: `queryEvents` returned events up to about 9.6 days old on the reference device (PoC-1, single device and single moment, not a guarantee; other devices and Android versions not measured). FUGA SHALL promise no history depth beyond its own record and SHALL NOT show the 7-day view as complete when the system returns fewer than 7 days of events **[STRETCH]**.
+21. WHERE the weekly reflection is built **[STRETCH; phase P2; D29; NOT built now]**, THE FUGA SHALL show at most one descriptive sentence, computed on demand from the Arrivals of the last 7 days (for example a count of Arrivals to a Space), only while a Settings switch that is OFF by default is on; SHALL show nothing when there are no Arrivals in those 7 days; SHALL NOT count Demo records together with real ones; SHALL use no scores, streaks, percentages, goals, comparisons or judgments; SHALL NOT claim that FUGA improved attention or say anything psychological; and SHALL NOT persist aggregates (10.20). Note: 10.13 excludes aggregates from the MVP; this reflection is a count computed from local records and was classified STRETCH by the owner on 28 Nov 2026.
+22. WHERE the weekly reflection is built **[STRETCH; P2; D29]**, THE FUGA SHALL provide its text in each shipped language as a Text_Resource with placeholders and without concatenation, and the neutrality check of 17.6 SHALL apply to it.
 
 ### Requirement 11: Demo mode (CU10)
 
@@ -588,44 +592,19 @@ The Intention comes first, then a short invitation, then the time and context (B
 5. THE FUGA SHALL provide the Invitation Templates and the notification texts (Invitation, service notification and permission notices) in each shipped language as Text_Resources (the Templates in the `:domain` Template files, the other texts in the `:app` Android string resources), with no string falling back to another language in any shipped language.
 6. THE FUGA SHALL apply the neutrality rules (6.10, 7.4, 10.5) to the texts of every shipped language, including the Spanish equivalents of the forbidden terms (for example "Ã©xito", "fracaso", "cumplimiento", "racha", "penalizaciÃ³n"). Verification: an automated check of both sets of Text_Resources (the Android string resources and the Template files) of each shipped language finds 0 occurrences of the forbidden terms of that language.
 7. THE FUGA SHALL offer in Settings a Theme_Mode option with the values light, dark and system. WHEN the Person changes the Theme_Mode, THE FUGA SHALL persist the choice and apply it to the visible screen within 2 seconds, without restarting the Monitor_Service. WHILE the Theme_Mode is system, THE FUGA SHALL follow the device's light or dark setting, including when it changes while the app is open. Default Theme_Mode on first launch: system.
-8. THE FUGA SHALL use as the Brand_Palette the owner's approved base palette: primary blue #1773CF, secondary purple #9333EA, success green #10B981, dark background #0F172A, light background #F8FAFC, dark text/slate #1E293B and deep accent #312E81, in the light, dark and system Theme_Modes, with these usage rules: (a) green is used mainly as a status or accent color and not as normal text on the light background; (b) the deep accent is used as a fill behind white text; (c) slate #1E293B on the dark background is used for surface elevation only and not for text or borders.
-9. THE FUGA SHALL not offer a free color picker; the only appearance options in Settings are Theme_Mode and Language_Setting.
-10. THE FUGA SHALL use a Brand_Palette that meets the contrast ratios of 14.3 (at least 4.5:1 for normal text and at least 3:1 for large text and graphical components) in light and dark modes; IF a palette color fails 14.3 in a mode, THEN THE FUGA SHALL use the approved variant for that color in that mode (green text on light #047857, blue text on dark #60A5FA, purple text on dark #C084FC) and only where needed for contrast, so that 100 % of the text and graphical component color pairs on the MVP screens meet 14.3 in both modes.
+8. THE FUGA SHALL use as the Brand_Palette the four fixed Landscape token sets Bosque (default), Mar, Páramo and Atardecer, each with the 15 color roles of the design defined explicitly in the light and dark Theme_Modes (design, "Color tokens"), and no other palette; D26 supersedes D25. Usage rules: (a) `primario` (the green or landscape accent) is the color of actions and of the active state; (b) `intencion` (violet) is used only for content that belongs to the Person's Intention; (c) `error` is used only in destructive confirmations and real errors; (d) no color is the only carrier of a meaning (text or icon always accompanies it); (e) there are no decorative gradients, except the sky of the Claro.
+9. THE FUGA SHALL offer in Settings exactly these appearance and language options: Theme_Mode (system, light, dark), Landscape_Setting (Bosque, Mar, Páramo, Atardecer) and Language_Setting. THE FUGA SHALL not offer a free color picker and SHALL not use dynamic color (Material You).
+10. THE FUGA SHALL keep every color role explicit for each Landscape and Theme_Mode and SHALL meet 14.3 in all 8 combinations (4 Landscapes x 2 Theme_Modes) for the closed list of color pairs named in the design ("Contrast matrix"): text at least 4.5:1; graphics, field borders and focus borders at least 3:1. The `ContrastTest` over that list is authoritative over any value written in a document. The 1 dp border of text fields SHALL use `contornoCampo` (at least 3:1 against `fondo`, `superficie` and `superficieElevada`); `contorno` is only for dividers and the History line. The navigation indicator pill is decorative and is excluded from the 3:1 test; the selected destination SHALL be carried by the filled icon, the icon in `primario` (at least 4.5:1 on `primarioSuave`, because it accompanies a label) and the label (at least 4.5:1), and a test of icon and label replaces the former 3:1 test of the indicator. IF a token fails 14.3 in a Landscape and mode, THEN THE FUGA SHALL adjust that token and SHALL NOT relax the rule. Dividers, the History line, the ridges and the light disc of the Claro are decorative and carry no information.
 11. WHERE a language other than English and Spanish is requested, THE FUGA SHALL treat Portuguese and French as outside the MVP and SHALL not offer them in the Language_Setting [FUTURE].
 12. WHEN the Person changes the Language_Setting while an Invitation is pending, THE FUGA SHALL keep the already published notification text unchanged, show the options screen and later texts in the new language, and keep the Invitation record unaffected (same state, same Session, same timestamps).
 13. WHEN the app starts, THE FUGA SHALL apply the persisted Language_Setting and Theme_Mode before showing the first screen, so that no screen is shown in a different language or mode. IF a persisted value is missing or not one of the valid values, THEN THE FUGA SHALL use the default (Use system language, with English if the system language is not shipped; Theme_Mode system) without showing an error.
 14. THE FUGA SHALL pass an automated parity check between English and Spanish for each of the two sets of Text_Resources (the Android string resources of `:app` and the Template files of `:domain`), verifying that both languages have the same keys, the same placeholders (`<app>`, `<n>`, `<intention>`) for each key, and no empty values.
+15. WHEN the Person changes the Landscape_Setting, THE FUGA SHALL persist the choice (DataStore key `landscape`, default Bosque), apply it to the visible screen within 2 seconds without relaunching the activity and without restarting the Monitor_Service, and keep Theme_Mode independent of it (any Landscape with any Theme_Mode). The Landscape_Setting SHALL NOT change detection, NFC, Invitations, Arrivals, the History or any stored data. WHEN the app starts, THE FUGA SHALL apply the persisted Landscape_Setting before showing the first screen; IF the persisted value is missing or invalid, THEN THE FUGA SHALL use Bosque without showing an error; IF persisting fails, THEN THE FUGA SHALL keep the previous Landscape and show a neutral message. Phase P1 for Mar, Páramo, Atardecer and the selector (D28, D31).
+16. THE FUGA SHALL package its fonts locally in the app resources under the SIL Open Font License 1.1 with the license notices shipped, SHALL NOT use downloadable fonts and SHALL NOT add a dependency for them. Figtree SHALL be used for the text of the app and a static instance of Fraunces (weight 400, SOFT 100, WONK 0, one optical size, Latin subset including the Spanish glyphs) SHALL be used only for the text of Intentions and for the names of Spaces that the Person wrote (D27). Verification: a resource check that the font files and the license notices exist, and a manual glyph check of the Spanish characters.
+17. THE FUGA SHALL treat the Claro illustration on Home as decorative: it SHALL be hidden from accessibility services (`clearAndSetSemantics`), SHALL carry no information, and the detection state SHALL be communicated by text (the state chip) and by a polite live region when it changes. The position of its light SHALL be computed from the injected Clock when the screen is shown and at most once every 15 minutes while visible, with no continuous animation; the light level SHALL change over 400 ms between active and stopped.
+18. WHEN the system animation duration scale is 0, THE FUGA SHALL reduce all its animations to 0 ms and SHALL communicate the same state (the light of the Claro changes without a transition and the Arrival ring appears already settled). The only animations FUGA uses are those of the visual direction (light of the Claro 400 ms, Arrival ring 900 ms once, tab change 240 ms, dialogs 240 ms, standard fade of the Invitation and standard ripple); none uses bounce or springs.
 
-**Informative note: palette contrast (computed 7 Nov 2026; the contrast unit test is authoritative).** Ratios use WCAG relative luminance and are computed facts to be re-verified by the contrast unit test of 17.10. The text-on-background criterion is 4.5:1 for normal text and 3:1 for large text and graphics (14.3).
-
-| Mode | Pair | Ratio | Result |
-|---|---|---|---|
-| Light (bg #F8FAFC) | Text #1E293B | 13.98 | Pass |
-| Light | Primary #1773CF as text | 4.57 | Pass |
-| Light | White on primary #1773CF | 4.78 | Pass |
-| Light | Purple #9333EA as text | 5.14 | Pass |
-| Light | White on purple #9333EA | 5.38 | Pass |
-| Light | Deep accent #312E81 as text | 10.92 | Pass |
-| Light | White on deep accent #312E81 | 11.42 | Pass |
-| Light | Green #10B981 as text or graphic | 2.42 | Fail (4.5:1 and 3:1) |
-| Light | White on green #10B981 | 2.54 | Fail |
-| Light | Slate #1E293B on green #10B981 | 5.77 | Pass |
-| Dark (bg #0F172A) | Text #F8FAFC | 17.06 | Pass |
-| Dark | Green #10B981 | 7.04 | Pass |
-| Dark | Primary #1773CF as text | 3.73 | Fail for normal text; pass for large text and graphics |
-| Dark | Purple #9333EA as text | 3.32 | Fail for normal text; pass for large text and graphics |
-| Dark | Deep accent #312E81 as text or border | 1.56 | Fail (use only as a fill behind white text, 11.42) |
-| Dark | Slate #1E293B on the dark background | 1.22 | Surface elevation only, never text |
-
-Derived accessible variants (approved; use them only where needed for contrast; the contrast unit test is authoritative):
-
-| Mode | Use | Variant | Ratio |
-|---|---|---|---|
-| Light | Green as text or icon, where needed | #047857 | 5.24 |
-| Dark | Primary as text, links and icons | #60A5FA | 7.02 |
-| Dark | Purple as text, links and icons | #C084FC | 6.76 |
-
-In the light mode, green is otherwise used as a fill with slate text (5.77) or as a status icon next to text. Buttons keep the #1773CF fill with a white label (4.78). The deep accent #312E81 is a fill or surface behind white text in both modes.
+**Informative note: color tokens and contrast (calculation of 28 Nov 2026; the `ContrastTest` is authoritative).** The complete token tables (15 roles x 4 Landscapes x 2 modes) and the contrast matrix (26 pairs x 8 combinations; every pair passes; minimum 3.13:1 for field borders, 4.93:1 for the primary icon on the soft primary and 5.14:1 for the error color) are in `design.md`, sections "Color tokens" and "Contrast matrix". The thresholds are 4.5:1 for normal text and 3:1 for graphics and borders (14.3). The earlier D25 portfolio palette and its derived variants are SUPERSEDED (D26, 28 Nov 2026) and are not used by any criterion; they remain only as history in `decisions.md`, section 4.11.
 
 ## Business rules
 
@@ -783,7 +762,7 @@ The detail of each decision (rationale, evidence, impact) is in `decisions.md`; 
 | D6 | Distribution by APK (GitHub Release) | Closed | MVP | Introduction |
 | D7 | Target minSdk 29 (API 29+); physically validated only on API 36 (Motorola Edge 60 Fusion); no claim of API 29 compatibility without a specific test; raising to API 33 is evaluated on real incompatibilities | Target (validated only on API 36) | MVP | 15.1, 15.2 |
 | D8 | Motorola Edge 60 Fusion, Android 16, NFC available | Closed | MVP | 15.6, PoC |
-| D9 | Language and appearance: English main, Spanish second (Portuguese and French FUTURE), all strings externalized, fallback to English for other system languages, Settings language option (Use system language [default], English, EspaÃ±ol), Theme_Mode default System, approved base Brand_Palette, light/dark/system | Closed | MVP | 17, 14.3, all |
+| D9 | Language and appearance: English main, Spanish second (Portuguese and French FUTURE), all strings externalized, fallback to English for other system languages, Settings language option (Use system language [default], English, EspaÃ±ol), Theme_Mode default System, Brand_Palette as four Landscapes (D26, D28), light/dark/system | Closed | MVP | 17, 14.3, all |
 | D10 | Foreground service of type `specialUse`, a provisional option closed only after PoC-4; no promise of automatic survival; "detection stopped" is the fallback | Provisional (until PoC-4) | MVP | 4.1, 4.12, 15.3 |
 | D11 | `<queries>` instead of `QUERY_ALL_PACKAGES` | Proposed | MVP | 1.1, 13.3 |
 | D12 | Voluntary battery exemption: explained before it is requested; the Person may decline; FUGA keeps working | Open (to be confirmed with PoC-4 data) | MVP | 2.1, 2.11, 3.3 |
@@ -799,7 +778,13 @@ The detail of each decision (rationale, evidence, impact) is in `decisions.md`; 
 | D22 | Optional Observed_App â†’ preferred Intention; optional Space â†’ Intention; rotation without preference; no associations to archived Intentions | Closed | MVP | 1.8, 1.10, 5.6, 6.4, 6.5, 7.8, 9.3 |
 | D23 | Open-source license: Apache-2.0 | Closed | MVP | Introduction |
 | D24 | Observed app shown in the demo video: own, minimal, neutral demo app (`:demo-feed`) | Closed | Demo infrastructure | Introduction |
-| D25 | Base Brand_Palette (#1773CF, #9333EA, #10B981, #0F172A, #F8FAFC, #1E293B, #312E81) and approved accessible variants (#047857, #60A5FA, #C084FC), used only where needed for contrast; the contrast unit test is authoritative | Closed | MVP | 14.3, 17.8, 17.10 |
+| D25 | SUPERSEDED by D26 on 28 Nov 2026 (kept as history): former base Brand_Palette from the owner's portfolio and its approved accessible variants; no longer an active authority | Superseded | MVP | history only (was 14.3, 17.8, 17.10) |
+| D26 | Bosque palette and color roles (supersedes D25): 15 roles, green = action and active state, violet = Intention only, `contornoCampo`, decorative navigation indicator, contrast policy; `ContrastTest` authoritative | Approved by the owner, 28 Nov 2026 | MVP | 14.3, 17.8, 17.10 |
+| D27 | Typography: Figtree for the app, static Fraunces for text the Person wrote, packaged locally under SIL OFL 1.1, no downloadable fonts, no new dependency | Approved by the owner, 28 Nov 2026 | MVP | 17.16 |
+| D28 | Landscapes (Bosque default, Mar, Páramo, Atardecer) as an appearance option separate from Theme_Mode; persisted, live, no logic impact; no dynamic color; no free picker | Approved by the owner, 28 Nov 2026 | MVP (Bosque, P0); P1 (others) | 17.8, 17.9, 17.15 |
+| D29 | Weekly reflection: STRETCH, phase P2, off by default, local, on demand, descriptive only; not built now | Approved by the owner, 28 Nov 2026 (classification) | STRETCH | 10.21, 10.22 |
+| D30 | Navigation keeps five destinations; a four-destination change only after delivery and a usability test | Approved by the owner, 28 Nov 2026 | MVP | 14.1 |
+| D31 | Visual implementation phases P0, P1, P2 (owner's final order; tasks 19.x) | Approved by the owner, 28 Nov 2026 | MVP / P1 / P2 | 14.1 to 14.6, 17.8 to 17.18 |
 
 Design decisions DD1 to DD7 are detailed in `decisions.md`, section 4.10; decisions that depend on devices stay conditioned on PoC evidence, and DD1 to DD7 are reconfirmed after the critical PoCs. This document refers to DD3 only (9.17, 10.16). The link rule of DD3 is closed: 60 minutes after the acceptance response, the most recent accepted Invitation, a later Arrival independent, the label "Space removed" for deleted Spaces, and never proof of activity.
 

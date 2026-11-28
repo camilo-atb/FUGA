@@ -1,6 +1,6 @@
 # Design Document
 
-> Status: draft for review (8 November 2026). Design of `fuga-mvp`. Sources: `requirements.md`, `decisions.md`, `product-brief.md`, `poc-plan.md`, `poc/results/poc-4-service-survival.md`, `poc/results/poc-7-notifications.md`. **PoC-1, PoC-2, PoC-4 and PoC-7 have provisional results** (Motorola Edge 60 Fusion, API 36, single device; see "Limitations of the PoC evidence"), PoC-8 has provisional results from 14 November 2026 (disposable probe, not FUGA's own flow, phone case on, single device; `poc/results/poc-8-nfc.md`), and PoC-3 and PoC-5 have not been executed: every other value that depends on a PoC is either an initial target to be validated, a PROVISIONAL value (D2, D10, D12 and D17 stay open) or marked `[PENDING: ID]` when it has no value yet (for example PoC-8 wait time, the heartbeat staleness value, the Invitation expiry value). Initial targets are injected parameters, never measured facts. Closed decisions (including D5, D9, D18, D23, D24, D25 and the DD3 link rule) are applied as decided; the official rules, eligibility and prior work are verified facts (`docs/verified-rules.md`). The design decisions DD1 to DD7 are provisionally approved and are reconfirmed after the critical PoCs. This document closes no open decision and contains no implementation code, only signatures, tables and diagrams.
+> Status: draft for review (8 November 2026). Design of `fuga-mvp`. Sources: `requirements.md`, `decisions.md`, `product-brief.md`, `poc-plan.md`, `poc/results/poc-4-service-survival.md`, `poc/results/poc-7-notifications.md`. **PoC-1, PoC-2, PoC-4 and PoC-7 have provisional results** (Motorola Edge 60 Fusion, API 36, single device; see "Limitations of the PoC evidence"), PoC-8 has provisional results from 14 November 2026 (disposable probe, not FUGA's own flow, phone case on, single device; `poc/results/poc-8-nfc.md`), and PoC-3 and PoC-5 have not been executed: every other value that depends on a PoC is either an initial target to be validated, a PROVISIONAL value (D2, D10, D12 and D17 stay open) or marked `[PENDING: ID]` when it has no value yet (for example PoC-8 wait time, the heartbeat staleness value, the Invitation expiry value). Initial targets are injected parameters, never measured facts. Closed decisions (including D5, D9, D18, D23, D24, D26 [which supersedes D25] and the DD3 link rule) are applied as decided; the official rules, eligibility and prior work are verified facts (`docs/verified-rules.md`). The design decisions DD1 to DD7 are provisionally approved and are reconfirmed after the critical PoCs. This document closes no open decision and contains no implementation code, only signatures, tables and diagrams.
 >
 > Conventions: "R n" is Requirement n; "n.m" an acceptance criterion; "DDn" a design decision, provisionally approved (device-dependent parts conditioned on PoC evidence); "Dn" a decision of `decisions.md`; "PoC-n" a proof of concept; "RNn", "CLn" business rules and edge cases of `requirements.md`. Labels **Verified**, **Hypothesis**, **Requires PoC** follow `requirements.md`. Scope labels: **MVP** (mandatory), **STRETCH** (only if the core is stable), **FUTURE** (documented, outside this delivery); unlabeled means MVP.
 >
@@ -680,6 +680,7 @@ Limit counters change in the same Room transaction as the `InvitationRecord` (DD
 | `demo_limits_profile` | Values | Same defaults as the Person's profile unless the demo guide sets others inside the ranges | Separate, always visible, validated, never disabled |
 | `language_setting` | SYSTEM / EN / ES | SYSTEM (D9) | Invalid or missing → SYSTEM; a system language other than English or Spanish shows English; no error (17.13) |
 | `theme_mode` | SYSTEM / LIGHT / DARK | SYSTEM (D9) | Invalid or missing → SYSTEM, no error |
+| `landscape` | BOSQUE / MAR / PARAMO / ATARDECER | BOSQUE (D28) | Invalid or missing → BOSQUE, no error (17.15); independent of `theme_mode`; no domain use |
 | `onboarding_step`, `onboarding_done` | String / Boolean | first step / false | 2.8 |
 | `permission_asked_*` | Boolean | false | "Not asked" versus "denied" |
 | `ai_consent_*` | Boolean | n/a | **FUTURE:** name reserved, not created or read in the MVP (D21) |
@@ -1097,37 +1098,199 @@ English is shown when the Language_Setting is unset and the system language is n
 - **Notification texts** are built with a `Context` localized to the Language_Setting **at publish time** (`LocaleProvider.localizedContext`), independent of the activity configuration; the engine receives the same `Language`.
 - **Language change with a pending Invitation (17.12, CL12).** The published notification keeps its text (not republished); the options screen reads strings live and shows the new language; the Invitation record is untouched because it stores no text; `OptionsScreen` state is keyed by `invitationId` so activity recreation loses nothing.
 
-**Theme_Mode and Brand_Palette.** `theme_mode`: SYSTEM (default), LIGHT or DARK (D9). A change applies within 2 s without restarting the service; SYSTEM follows the device, including changes while the app is open (17.7).
-- **Base palette (D25, closed).** Primary blue `#1773CF`; secondary purple `#9333EA`; success green `#10B981`; dark background `#0F172A`; light background `#F8FAFC`; dark text/slate `#1E293B`; deep accent `#312E81`. `PaletteTokens` holds named ARGB values for a light and a dark set; `FugaTheme` maps them to Material 3 color schemes. No dynamic color and **no free color picker**; the only appearance settings are Theme_Mode and Language_Setting (17.9).
-- **Token rules (17.8).** (a) Green is mainly a status or accent color: a fill with slate text, or a status icon next to text; never normal text on the light background. (b) The deep accent is only a fill or surface behind white text, in both modes; never text or border on dark. (c) Slate `#1E293B` on the dark background is surface elevation only, never text or border. (d) Buttons keep the `#1773CF` fill with a white label in both modes.
-- **Token table.** Ratios are computed facts (WCAG relative luminance, 7 Nov 2026); the contrast unit test is authoritative and replaces any value here that disagrees. The derived variants `#047857`, `#60A5FA` and `#C084FC` are approved (D25) and are used only where the base color fails contrast in that mode.
+**Theme_Mode, Landscape and Brand_Palette (D26 to D28; D26 supersedes D25).** `theme_mode`: SYSTEM (default), LIGHT or DARK (D9). `landscape`: BOSQUE (default), MAR, PARAMO or ATARDECER (D28). The two are independent: any Landscape works in any Theme_Mode. A change of either applies within 2 s without restarting the service; SYSTEM follows the device, including changes while the app is open (17.7, 17.15). No dynamic color (Material You) and no free color picker (17.9). The visual direction is `.kiro/steering/visual-design.md`.
 
-| Mode | Role (token) | Foreground | Background | Ratio | Threshold | Status |
-|---|---|---|---|---|---|---|
-| Light | Body text (`onBackground`) | `#1E293B` | `#F8FAFC` | 13.98 | 4.5:1 | Approved |
-| Light | Primary as text or link (`primary`) | `#1773CF` | `#F8FAFC` | 4.57 | 4.5:1 | Approved |
-| Light | Primary button label (`onPrimary`) | `#FFFFFF` | `#1773CF` | 4.78 | 4.5:1 | Approved |
-| Light | Secondary as text (`secondary`) | `#9333EA` | `#F8FAFC` | 5.14 | 4.5:1 | Approved |
-| Light | Secondary fill label (`onSecondary`) | `#FFFFFF` | `#9333EA` | 5.38 | 4.5:1 | Approved |
-| Light | Deep accent as text (`tertiary`) | `#312E81` | `#F8FAFC` | 10.92 | 4.5:1 | Approved |
-| Light | Deep accent fill label (`onTertiary`) | `#FFFFFF` | `#312E81` | 11.42 | 4.5:1 | Approved |
-| Light | Status fill label (`onSuccessContainer`) | `#1E293B` | `#10B981` | 5.77 | 4.5:1 | Approved |
-| Light | Status text or icon (`success`) | `#047857` | `#F8FAFC` | 5.24 | 4.5:1 (text), 3:1 (icon) | Approved variant |
-| Light | Base green as text or graphic | `#10B981` | `#F8FAFC` | 2.42 | none | Not allowed: fails 4.5:1 and 3:1 |
-| Light | White on base green | `#FFFFFF` | `#10B981` | 2.54 | none | Not allowed: fails |
-| Dark | Body text (`onBackground`) | `#F8FAFC` | `#0F172A` | 17.06 | 4.5:1 | Approved |
-| Dark | Status text or icon (`success`) | `#10B981` | `#0F172A` | 7.04 | 4.5:1 | Approved |
-| Dark | Primary button label (`onPrimary`) | `#FFFFFF` | `#1773CF` | 4.78 | 4.5:1 | Approved |
-| Dark | Primary as large text or graphic | `#1773CF` | `#0F172A` | 3.73 | 3:1 (large text, graphics) | Approved for large text and graphics only |
-| Dark | Secondary as large text or graphic | `#9333EA` | `#0F172A` | 3.32 | 3:1 (large text, graphics) | Approved for large text and graphics only |
-| Dark | Primary as text, link or icon (`primary`) | `#60A5FA` | `#0F172A` | 7.02 | 4.5:1 | Approved variant |
-| Dark | Secondary as text, link or icon (`secondary`) | `#C084FC` | `#0F172A` | 6.76 | 4.5:1 | Approved variant |
-| Dark | Deep accent fill label (`onTertiary`) | `#FFFFFF` | `#312E81` | 11.42 | 4.5:1 | Approved |
-| Dark | Deep accent as text or border | `#312E81` | `#0F172A` | 1.56 | none | Not allowed: fails |
-| Dark | Slate surface elevation (`surfaceVariant`) | `#1E293B` | `#0F172A` | 1.22 | none | Surface only; never text, never a required boundary |
+### Color tokens
 
-  Pairs marked "Not allowed" or "Surface only" are not used for text or required graphics, so they are excluded from the pass list but listed in the test as negative cases (the test confirms they stay below the threshold, so nobody uses them by mistake). Surface and error tokens of the Material 3 scheme that are not in the table are derived from this table by the theme task and added to the test list before use.
-- **Contrast unit test (JVM, example-based, authoritative).** It covers **every text or graphic pair of the token table above**, in both modes: it computes the WCAG relative-luminance ratio and asserts at least 4.5:1 for normal text and at least 3:1 for large text and graphics (R14.3, 17.10), using the threshold column of each row. Its list is the token table: adding a token without a row fails a completeness check. If a ratio of the table disagrees with the test, the test wins and the table is corrected. A failing color gets an adjusted value for that mode (17.10), never a change to the base palette. It is not property-based because the list is closed.
+`PaletteTokens` holds the named ARGB values of the 15 roles for each Landscape and mode (120 values, in `:app`, never in `:domain`). `FugaColors` is the role object that `FugaTheme` provides through a `CompositionLocal`, and `FugaTheme` also maps what it can to the Material 3 color scheme so standard components inherit it. The enum `Landscape` lives in `:app`; `:domain` does not know it. Role names are the Spanish names used by the steering and the code.
+
+Meaning of the roles (fixed): `primario` is the action and the active state; `intencion` is only for content that belongs to the Person's Intention; `error` only for destructive confirmations and real errors; `contorno` is for decorative dividers and the History line; `contornoCampo` is the 1 dp border of text fields.
+
+Values are a calculation (WCAG 2.x, script of 28 Nov 2026), to be enforced by `ContrastTest` in the first P0 code commit. `ContrastTest` is authoritative: if a ratio here disagrees with the test, the test wins and this table is corrected. Bosque is the owner-approved base of the steering. The values of Mar, Páramo and Atardecer for `fondo`, `superficie`, `primario` and `primarioSuave` come from the steering; every other role was chosen explicitly (below) and checked.
+
+**Bosque**
+
+| Role | Dark | Light |
+|---|---|---|
+| `fondo` | `#0E1B20` | `#F2F6F3` |
+| `superficie` | `#15262C` | `#E7EEE9` |
+| `superficieElevada` | `#1D323A` | `#FFFFFF` |
+| `contorno` | `#2F4851` | `#BCCBC4` |
+| `contornoCampo` | `#548393` | `#6C8C7D` |
+| `texto` | `#E6EEEA` | `#11242A` |
+| `textoSuave` | `#A3B5B1` | `#4B615C` |
+| `primario` | `#8ED1AA` | `#2B6A53` |
+| `sobrePrimario` | `#0B1A14` | `#FFFFFF` |
+| `primarioSuave` | `#1F4A3B` | `#CFE8DA` |
+| `sobrePrimarioSuave` | `#CDEFDC` | `#12372A` |
+| `intencion` | `#BBA9F0` | `#5A48A6` |
+| `intencionContenedor` | `#2E2750` | `#E4DFF7` |
+| `sobreIntencionContenedor` | `#E4DEFA` | `#2B2160` |
+| `error` | `#F2A38F` | `#A63D2B` |
+
+**Mar**
+
+| Role | Dark | Light |
+|---|---|---|
+| `fondo` | `#0C1B25` | `#F1F6F8` |
+| `superficie` | `#142A36` | `#E5EEF2` |
+| `superficieElevada` | `#1B3746` | `#FFFFFF` |
+| `contorno` | `#2D4A5A` | `#B8CCD5` |
+| `contornoCampo` | `#5A869A` | `#5F8799` |
+| `texto` | `#E4EEF2` | `#0F2630` |
+| `textoSuave` | `#A2B8C2` | `#475F6A` |
+| `primario` | `#84C9E0` | `#2A6477` |
+| `sobrePrimario` | `#08171E` | `#FFFFFF` |
+| `primarioSuave` | `#1B4658` | `#CBE6EF` |
+| `sobrePrimarioSuave` | `#CDEBF5` | `#0F3442` |
+| `intencion` | `#BBA9F0` | `#5A48A6` |
+| `intencionContenedor` | `#2E2750` | `#E4DFF7` |
+| `sobreIntencionContenedor` | `#E4DEFA` | `#2B2160` |
+| `error` | `#F2A38F` | `#A63D2B` |
+
+**Páramo**
+
+| Role | Dark | Light |
+|---|---|---|
+| `fondo` | `#141A17` | `#F4F5EE` |
+| `superficie` | `#1D2621` | `#E9ECDF` |
+| `superficieElevada` | `#27322B` | `#FFFFFF` |
+| `contorno` | `#3B4A40` | `#C5CBB4` |
+| `contornoCampo` | `#6B8460` | `#7A8660` |
+| `texto` | `#E9EDE4` | `#1C2418` |
+| `textoSuave` | `#AAB5A2` | `#57604A` |
+| `primario` | `#C2D28F` | `#55631F` |
+| `sobrePrimario` | `#141A0A` | `#FFFFFF` |
+| `primarioSuave` | `#3A4524` | `#DDE6BE` |
+| `sobrePrimarioSuave` | `#E2EBC4` | `#2B3310` |
+| `intencion` | `#BBA9F0` | `#5A48A6` |
+| `intencionContenedor` | `#2E2750` | `#E4DFF7` |
+| `sobreIntencionContenedor` | `#E4DEFA` | `#2B2160` |
+| `error` | `#F2A38F` | `#A63D2B` |
+
+**Atardecer**
+
+| Role | Dark | Light |
+|---|---|---|
+| `fondo` | `#1B1618` | `#F7F2EF` |
+| `superficie` | `#261E22` | `#EFE6E1` |
+| `superficieElevada` | `#31272C` | `#FFFFFF` |
+| `contorno` | `#4A3A41` | `#D4C3BB` |
+| `contornoCampo` | `#8C6F78` | `#94766A` |
+| `texto` | `#F0E8E6` | `#2A1C18` |
+| `textoSuave` | `#BAA8A8` | `#6A524B` |
+| `primario` | `#F0B98A` | `#8A4B1F` |
+| `sobrePrimario` | `#24140A` | `#FFFFFF` |
+| `primarioSuave` | `#4A3322` | `#F3DCC9` |
+| `sobrePrimarioSuave` | `#F8DFC8` | `#4A2509` |
+| `intencion` | `#BBA9F0` | `#5A48A6` |
+| `intencionContenedor` | `#2E2750` | `#E4DFF7` |
+| `sobreIntencionContenedor` | `#E4DEFA` | `#2B2160` |
+| `error` | `#F2A38F` | `#A63D2B` |
+
+**Rationale for the roles the steering left unspecified (Mar, Páramo, Atardecer).** Bosque values equal the steering.
+
+| Role | Rule applied | Same as Bosque? |
+|---|---|---|
+| `superficieElevada` | Dark: `superficie` one step lighter, same hue (dialogs, sheets and the snackbar read above the page). Light: `#FFFFFF`, as in Bosque | Light only, deliberate |
+| `contorno` | Decorative divider: the landscape hue between `fondo` and `texto`, ratio about 1.4 to 1.9, no threshold | No |
+| `contornoCampo` | Landscape hue with only the lightness adjusted so it is at least 3:1 on `fondo`, `superficie` and `superficieElevada` | No |
+| `texto` | Near-white (dark) or near-black (light) tinted slightly with the landscape hue; at least 10.59:1 | No |
+| `textoSuave` | `texto` lowered toward the surface, same hue; at least 5.52:1 on every surface | No |
+| `sobrePrimario` | Dark: very dark tint of the primary hue on a light accent. Light: `#FFFFFF` on a dark accent | Light only, deliberate |
+| `sobrePrimarioSuave` | Light tint of the primary hue on dark `primarioSuave`; dark tint of it on light `primarioSuave` | No |
+| `intencion`, `intencionContenedor`, `sobreIntencionContenedor` | Violet, deliberately constant in every landscape (the steering says the violet of Intention does not change); contrast was checked on every `fondo` and `superficie` | Yes, deliberate |
+| `error` | Red, deliberately constant (red only for errors); checked on every `fondo`, `superficie` and `superficieElevada` | Yes, deliberate |
+
+Notes: the light `fondo` of Páramo (`#F4F5EE`) and Atardecer (`#F7F2EF`) is warmer than the cool off-white of Bosque and Mar; both values come from the steering and are kept. Value changed against the first steering proposal: the dark `contornoCampo` of Bosque (`#4D7685` to `#548393`) and Mar (to `#5A869A`), because a field inside a dialog (on `superficieElevada`) gave 2.70:1 and 2.75:1.
+
+### Contrast matrix
+
+Calculation of 28 Nov 2026 (not a measurement on a screen). Every row is a pair name of `ContrastTest`; the test computes the same ratio for each of the 8 combinations (D = dark, L = light). Thresholds: 4.5:1 text, 3:1 graphics and borders (R14.3). `primaryIcon_on_primarioSuave` uses 4.5:1 because the icon accompanies a label in the navigation bar. `navLabel_on_navBar` uses `texto` on `superficie` (the bar). `focusBorder_on_superficie` is the 2 dp focus border. **All 26 pairs pass in all 8 combinations; the smallest ratio of each pair is in the Min column.**
+
+| Pair (test name) | Fg / bg | Needs | Bosque D | Bosque L | Mar D | Mar L | Páramo D | Páramo L | Atardecer D | Atardecer L | Min | Result |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `text_on_fondo` | texto / fondo | 4.5:1 | 14.86 | 14.70 | 14.85 | 14.38 | 14.87 | 14.56 | 14.81 | 14.79 | 14.38 | Pass |
+| `text_on_superficie` | texto / superficie | 4.5:1 | 13.22 | 13.59 | 12.59 | 13.31 | 13.10 | 13.33 | 13.47 | 13.36 | 12.59 | Pass |
+| `text_on_superficieElevada` | texto / superficieElevada | 4.5:1 | 11.33 | 16.04 | 10.59 | 15.67 | 11.22 | 15.97 | 11.93 | 16.44 | 10.59 | Pass |
+| `textSoft_on_fondo` | textoSuave / fondo | 4.5:1 | 8.19 | 6.09 | 8.48 | 6.19 | 8.27 | 6.02 | 7.88 | 6.47 | 6.02 | Pass |
+| `textSoft_on_superficie` | textoSuave / superficie | 4.5:1 | 7.28 | 5.63 | 7.19 | 5.73 | 7.28 | 5.52 | 7.17 | 5.85 | 5.52 | Pass |
+| `textSoft_on_superficieElevada` | textoSuave / superficieElevada | 4.5:1 | 6.24 | 6.64 | 6.05 | 6.75 | 6.24 | 6.61 | 6.35 | 7.19 | 6.05 | Pass |
+| `onPrimary_on_primario` | sobrePrimario / primario | 4.5:1 | 10.11 | 6.38 | 9.91 | 6.59 | 10.92 | 6.58 | 10.18 | 6.76 | 6.38 | Pass |
+| `onPrimarySoft_on_primarioSuave` | sobrePrimarioSuave / primarioSuave | 4.5:1 | 8.08 | 10.09 | 8.14 | 10.13 | 8.22 | 10.19 | 9.16 | 10.19 | 8.08 | Pass |
+| `primaryText_on_fondo` | primario / fondo | 4.5:1 | 9.91 | 5.85 | 9.52 | 6.05 | 10.85 | 6.00 | 10.23 | 6.08 | 5.85 | Pass |
+| `primaryText_on_superficie` | primario / superficie | 4.5:1 | 8.81 | 5.41 | 8.07 | 5.60 | 9.55 | 5.49 | 9.30 | 5.50 | 5.41 | Pass |
+| `primaryText_on_superficieElevada` | primario / superficieElevada | 4.5:1 | 7.55 | 6.38 | 6.79 | 6.59 | 8.18 | 6.58 | 8.24 | 6.76 | 6.38 | Pass |
+| `primaryGraphic_on_fondo` | primario / fondo | 3.0:1 | 9.91 | 5.85 | 9.52 | 6.05 | 10.85 | 6.00 | 10.23 | 6.08 | 5.85 | Pass |
+| `primaryGraphic_on_superficie` | primario / superficie | 3.0:1 | 8.81 | 5.41 | 8.07 | 5.60 | 9.55 | 5.49 | 9.30 | 5.50 | 5.41 | Pass |
+| `primaryIcon_on_primarioSuave` | primario / primarioSuave | 4.5:1 | 5.64 | 4.93 | 5.53 | 5.05 | 6.28 | 5.06 | 6.72 | 5.11 | 4.93 | Pass |
+| `intention_on_fondo` | intencion / fondo | 4.5:1 | 8.40 | 6.61 | 8.38 | 6.62 | 8.44 | 6.57 | 8.55 | 6.49 | 6.49 | Pass |
+| `intention_on_superficie` | intencion / superficie | 4.5:1 | 7.47 | 6.11 | 7.10 | 6.13 | 7.43 | 6.02 | 7.78 | 5.86 | 5.86 | Pass |
+| `intention_on_intencionContenedor` | intencion / intencionContenedor | 4.5:1 | 6.60 | 5.56 | 6.60 | 5.56 | 6.60 | 5.56 | 6.60 | 5.56 | 5.56 | Pass |
+| `onIntentionContainer_on_intencionContenedor` | sobreIntencionContenedor / intencionContenedor | 4.5:1 | 10.59 | 10.88 | 10.59 | 10.88 | 10.59 | 10.88 | 10.59 | 10.88 | 10.59 | Pass |
+| `error_on_fondo` | error / fondo | 4.5:1 | 8.70 | 5.79 | 8.68 | 5.80 | 8.75 | 5.76 | 8.86 | 5.69 | 5.69 | Pass |
+| `error_on_superficie` | error / superficie | 4.5:1 | 7.74 | 5.36 | 7.36 | 5.37 | 7.70 | 5.27 | 8.06 | 5.14 | 5.14 | Pass |
+| `error_on_superficieElevada` | error / superficieElevada | 4.5:1 | 6.63 | 6.32 | 6.19 | 6.32 | 6.60 | 6.32 | 7.14 | 6.32 | 6.19 | Pass |
+| `fieldBorder_on_fondo` | contornoCampo / fondo | 3.0:1 | 4.22 | 3.39 | 4.43 | 3.56 | 4.28 | 3.54 | 3.97 | 3.74 | 3.39 | Pass |
+| `fieldBorder_on_superficie` | contornoCampo / superficie | 3.0:1 | 3.75 | 3.13 | 3.76 | 3.30 | 3.77 | 3.24 | 3.61 | 3.38 | 3.13 | Pass |
+| `fieldBorder_on_superficieElevada` | contornoCampo / superficieElevada | 3.0:1 | 3.21 | 3.69 | 3.16 | 3.88 | 3.23 | 3.88 | 3.20 | 4.15 | 3.16 | Pass |
+| `navLabel_on_navBar` | texto / superficie | 4.5:1 | 13.22 | 13.59 | 12.59 | 13.31 | 13.10 | 13.33 | 13.47 | 13.36 | 12.59 | Pass |
+| `focusBorder_on_superficie` | primario / superficie | 3.0:1 | 8.81 | 5.41 | 8.07 | 5.60 | 9.55 | 5.49 | 9.30 | 5.50 | 5.41 | Pass |
+
+| Decorative use (no threshold) | Bosque D | Bosque L | Mar D | Mar L | Páramo D | Páramo L | Atardecer D | Atardecer L |
+|---|---|---|---|---|---|---|---|---|
+| `divider_contorno_on_fondo` | 1.81 | 1.54 | 1.87 | 1.53 | 1.88 | 1.52 | 1.68 | 1.53 |
+| `divider_contorno_on_superficie` | 1.61 | 1.43 | 1.58 | 1.41 | 1.66 | 1.39 | 1.53 | 1.39 |
+| `navIndicator_primarioSuave_on_superficie` | 1.56 | 1.10 | 1.46 | 1.11 | 1.52 | 1.09 | 1.38 | 1.07 |
+| `clearing_ridgeFar_14pct_on_fondo` | 1.34 | 1.22 | 1.33 | 1.22 | 1.37 | 1.21 | 1.35 | 1.22 |
+| `clearing_ridgeMid_26pct_on_fondo` | 1.83 | 1.45 | 1.80 | 1.47 | 1.90 | 1.45 | 1.83 | 1.47 |
+| `clearing_ridgeNear_superficie_on_ridgeMid` | 1.62 | 1.34 | 1.53 | 1.36 | 1.67 | 1.33 | 1.66 | 1.33 |
+
+The decorative rows are listed for information only and have no threshold: dividers and the History line (`contorno`), the navigation indicator pill (`primarioSuave` on `superficie`, 1.07 to 1.56), and the ridges and light disc of the Claro. The contrast test also keeps negative cases for the decorative uses (the test confirms they are not used as the only carrier of meaning).
+
+- **`ContrastTest` (JVM, example-based, authoritative).** It covers every pair name of the matrix in all 8 combinations, using the threshold of each row, and a completeness check that fails when a role has no value in any Landscape and mode, or a pair is missing. It replaces the former test of the navigation indicator (3:1) with the icon-and-label pairs (`primaryIcon_on_primarioSuave`, `navLabel_on_navBar`). In the first P0 commit only Bosque is encoded; each P1 task adds its Landscape to the same parameterized test. It is not property-based because the list is closed.
+- **Landscape persistence.** `SettingsRepository` exposes `landscape: Flow<Landscape>` and `setLandscape(Landscape)`; the start-up reads it in the same small blocking read as `theme_mode` and `language_setting` (17.13), so there is no flash of another palette. An invalid or missing value gives BOSQUE. `FugaTheme(themeMode, landscape)` selects the token set `PaletteTokens[landscape][isDark]`; the choice never reaches `:domain`, the Monitor_Service, NFC or the History (17.15).
+
+### Typography (D27)
+
+Figtree is the voice of the app; static Fraunces is the voice of the Person (only Intention text and Space names the Person wrote). Both are in `res/font`, with the OFL 1.1 notices; no downloadable fonts, no new dependency, no network.
+
+| Style | Family | Size / line height | Use |
+|---|---|---|---|
+| `intencionDisplay` | Fraunces 400 | 30 / 40 sp | The Intention as protagonist on Home, the Invitation options and the Arrival |
+| `intencionMedia` | Fraunces 400 | 22 / 30 sp | Intentions in lists |
+| `tituloPantalla` | Figtree 600 | 28 / 34 sp | Screen title |
+| `tituloSeccion` | Figtree 600 | 18 / 24 sp | Section headings |
+| `cuerpo` | Figtree 400 | 16 / 24 sp | General text |
+| `cuerpoSuave` | Figtree 400 | 15 / 22 sp | Descriptions, in `textoSuave` |
+| `etiqueta` | Figtree 600 | 15 / 20 sp | Buttons, chips, navigation |
+| `nota` | Figtree 400 | 13 / 18 sp | Counters and metadata (absolute minimum 12 sp) |
+
+All sizes are in `sp`; no fixed heights on containers with text; no `maxLines` on Intentions. Fraunces is a static instance generated once outside the project (weight 400, SOFT 100, WONK 0, one opsz, Latin subset with the Spanish glyphs ñ, tildes, ü, ¿ and ¡). Figtree may be the variable file (`wght`) or static 400, 500 and 600. The glyph check on the device is manual.
+
+### Surfaces and action hierarchy
+
+Three surfaces: the Intention surface (`intencionContenedor`, radius 28 dp, Fraunces text, at most one per screen); the base surface (`superficie`, radius 20 dp, no border); the row (no surface, no border, minimum height 64 dp). Never more than two consecutive base surfaces of the same weight. Other radii: dialogs and sheets 28 dp, text fields 16 dp, chips 12 dp, buttons a pill. Migration of the existing `SurfaceRole`: Neutral to base surface, Intention to the Intention surface, State to a chip, Setup to a base surface without a colored border. No shadows; depth is tonal (`superficie`, `superficieElevada`).
+
+Actions: primary (filled `primario`, label `sobrePrimario`, 56 dp, one per screen or state), secondary (tonal `primarioSuave`, label `sobrePrimarioSuave`, 56 dp), tertiary (text in `primario`, at least 48 dp) and destructive (text in `error`, only inside the overflow menu and the confirmation dialog). Exception approved by the owner: while detection is active, "Stop detection" is an outlined secondary action and Home has no filled button. Archiving or deleting one item runs and offers "Undo" in a snackbar; deleting the whole History uses a confirmation dialog. The state of the detection is a chip (dot plus text), never only color.
+
+### The Claro (Home) and motion
+
+A `Canvas` composable (no images), 220 dp high, bleeding to the edges, decorative (`clearAndSetSemantics`). A vertical sky gradient from `fondo` to `primarioSuave` (50 %); three ridges (`primario` 14 %, `primario` 26 %, `superficie`); a radial light disc in `primario`. The disc position follows the local hour from the injected Clock (6 h to 18 h; at the horizon outside that range); it is recomputed when the screen is shown and at most once every 15 minutes while visible, never continuously. Light level: 35 % when detection is active and 10 % when stopped, with a 400 ms fade; with `ANIMATOR_DURATION_SCALE` equal to 0 the duration is 0 ms. That fade is the only animation on Home. The state is also communicated by the chip text and a polite live region. The Intention is the protagonist under the Claro in `intencionDisplay`, with a chip (sprout icon plus the Space name when linked); Home shows the most recently created active Intention (no pinned Intention).
+
+Motion table (the only allowed animations): light of the Claro 400 ms; Arrival ring 900 ms once; tab change 240 ms (P1); dialogs and sheets 240 ms (P1); the standard fade of the Invitation and the standard ripple. Easing is a smooth deceleration; no bounce, springs, parallax, particles or continuous animation. Reduced motion (scale 0) sets every duration to 0 ms and keeps the same state.
+
+### Arrival ring
+
+The brief Arrival card (about 2 s, approved earlier) keeps its text, the polite live region and the single haptic confirmation. A ring expands once from the center and settles in 900 ms inside that time; with reduced motion it appears already settled. The card does not show the Intention (an Arrival records proximity to a Space and proves no activity, R9.17); no confetti, badges or counters.
+
+### Icons (own glyphs)
+
+Own icons are `ImageVector` (or vector drawables), outlined with rounded caps, 24 dp, filled when selected, with `contentDescription = null` when a text label is next to them; the standard icon of `material-icons-core` is the fallback when a glyph is not ready. The set: sprout (Intention), ridges (motif and empty states), NFC tag (Space, a dot with two concentric arcs), arrival ring (a ring with a center point) and light disc (detection: full when active, dim with an outline when stopped; not an eye). No padlock and no heart. The detection icon as a light disc is an agent choice pending the owner's review. Dependency stays `material-icons-core`; `material-icons-extended` is not added.
+
+### Navigation
+
+The bottom bar keeps five destinations (Home, Intentions, Observed apps, Spaces, History) with Settings in the top bar (D30). `Destination.kt` and the route `observed_apps` do not change. A four-destination change is P2, only after delivery and only after a usability test shows it does not harm setup or the demo. Bar: `superficie`, 72 dp, decorative pill indicator 56 x 32 dp in `primarioSuave`, filled icon in `primario` and the label in `texto` always visible.
 
 ## Privacy and security
 
@@ -1660,7 +1823,7 @@ This section replaces the former list of suggested adjustments to `requirements.
 | Closing an Invitation with no alternative (A7) | Closed: `closed_no_intention`, not a Rejection |
 | 17.1 (0 hard-coded literals) versus Template text in the pure JVM `:domain` | Resolved: 17.1, 17.5, 17.6 and 17.14 count the Template files of `:domain` as Text_Resources, loaded from the module classpath through the domain-owned `TemplateSource`; the parity check covers both resource sets |
 | Arrivals of a deleted Space (A6) | Closed: kept, with time and the label "Space removed"; the rest of the History is not modified |
-| Intervention limit values and ranges (D18), license (D23), observed demo app (D24), palette and approved variants (D25), language and Theme_Mode default (D9), DD3 link rule | Closed; see their sections |
+| Intervention limit values and ranges (D18), license (D23), observed demo app (D24), Bosque palette, Landscapes and typography (D26 to D28; they supersede D25), language and Theme_Mode default (D9), DD3 link rule | Closed; see their sections |
 
 ### Platform target (D7)
 

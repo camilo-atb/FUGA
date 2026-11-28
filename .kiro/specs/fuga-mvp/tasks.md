@@ -50,7 +50,7 @@ Fifteen days (12 to 26 November) for increments 2 to 12 is tight for one person.
 | STRETCH go/no-go | Core chain stable (tests green, demo chain works) | About 24 November | 11.7 |
 | Feature freeze | No new features | 26 November | end of task 14 |
 
-Closed and not gates: D9 (English main, Español second, "Use system language" default, no conditions), the derived palette variants (`#047857`, `#60A5FA`, `#C084FC`, used only where contrast needs them; the WCAG test is the final authority), the default theme "System", the limit ranges (daily cap 1 to 6, default 3; quiet hours duration 1 to 12 hours, default 22:00 to 08:00; Person-chosen Pause 15 to 240 minutes plus "until the end of the day"; "Later" fixed at 60 minutes), the DD3 link window (60 minutes from the acceptance response), D18 (values injected as parameters within documented ranges; limits cannot be turned off), D23 (Apache-2.0), D24 (`:demo-feed`, Demo infrastructure), A6 (Arrivals of a deleted Space are kept with their time and the label "Space removed").
+Closed and not gates: D9 (English main, Español second, "Use system language" default, no conditions), the Bosque palette and Landscapes (D26 to D28, which supersede the D25 palette and its derived variants; the WCAG `ContrastTest` is the final authority), the default theme "System", the limit ranges (daily cap 1 to 6, default 3; quiet hours duration 1 to 12 hours, default 22:00 to 08:00; Person-chosen Pause 15 to 240 minutes plus "until the end of the day"; "Later" fixed at 60 minutes), the DD3 link window (60 minutes from the acceptance response), D18 (values injected as parameters within documented ranges; limits cannot be turned off), D23 (Apache-2.0), D24 (`:demo-feed`, Demo infrastructure), A6 (Arrivals of a deleted Space are kept with their time and the label "Space removed").
 
 ## Submission and bonus opportunities
 
@@ -755,8 +755,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 12.4 Theme mode (MVP; default System, closed)
     - Partial (8 Nov 2026, increment B): System/Light/Dark with an in-memory `ThemeModeHolder` and a minimal selector in Settings; persistence is pending.
     - System (default), Light, Dark; no free color picker; follows the system live; persists; no service restart.
+    - Note (28 Nov 2026, D28): the Landscape (Bosque, Mar, Páramo, Atardecer) is a separate option, persisted with its own key; see tasks 19.9 and 19.13. Theme_Mode stays as described here.
     - _Requirements: 17.7, 17.9, 17.13_
-  - [x] 12.5 Approved palette, `PaletteTokens` and contrast test (MVP)
+  - [x] 12.5 Approved palette, `PaletteTokens` and contrast test (MVP) **[SUPERSEDED on 28 Nov 2026 by D26 and tasks 19.2 and 19.9 to 19.12; the checkbox keeps the history of the D25 work and is not changed]**
+    - Superseded (28 Nov 2026, owner): the D25 palette below is no longer an active authority. The Bosque palette, the four Landscapes, `contornoCampo` and the new `ContrastTest` pair list are in `design.md` ("Color tokens", "Contrast matrix") and are built by tasks 19.2 and 19.9 to 19.12. The text below is history.
     - Use the approved base palette (D25): primary `#1773CF`, secondary `#9333EA`, success green `#10B981`, dark background `#0F172A`, light background `#F8FAFC`, slate `#1E293B`, deep accent `#312E81`. Build the `PaletteTokens` table per mode with the usage rules of 17.8: green mainly as status or accent, never as normal text on the light background; deep accent only as a fill behind white text; slate on dark only for surface elevation. The derived variants are approved and used only where contrast needs them: green text or icon on light `#047857`, blue text on dark `#60A5FA`, purple text on dark `#C084FC`. A unit test computes the WCAG ratio over the closed list of text and graphic color pairs in both modes (4.5:1 normal text, 3:1 large text and graphics); it is authoritative over the ratios written in the documents. No color picker; Theme_Mode and Language_Setting are the only appearance options.
     - _Requirements: 14.3, 17.8, 17.9, 17.10_
     - Status (visual pass 1, PC only): the pairs table was extended with the tonal surface roles (neutral, state, Intention, setup border) and the Demo banner against the page, in both modes; ratios in docs/visual-direction.md. Still PC evidence only; contrast by eye on the device is not verified.
@@ -853,7 +855,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - `InsightProvider`, what AI could and could never decide, minimal data, opt-in, separate online build; nothing implemented.
     - _Requirements: 16.7, 16.8, 16.9, 16.10_
   - [ ] 16.6 Build, run and decisions summary (MVP)
-    - Build and test commands; D1 to D25 and DD1 to DD7 with final status.
+    - Build and test commands; D1 to D31 (D25 superseded by D26) and DD1 to DD7 with final status.
     - _Requirements: documentation compliance_
   - [ ] 16.7 English versions or summaries of Spanish auxiliary documents (MVP)
     - `fuga-evaluacion-estrategica.md` and any other Spanish document that stays in the repository: provide an English version or summary, or remove it from the public repository.
@@ -898,6 +900,92 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 18.5 Submit with margin (MVP)
     - Submit on 2 or 3 December and keep the confirmation. Do not change features after submission.
     - _Requirements: hackathon compliance (deadline)_
+
+- [ ] 19. Visual direction implementation (phases P0, P1, P2; D26 to D31)
+  - Increment: the official visual direction (`.kiro/steering/visual-design.md`), approved by the owner on 28 Nov 2026, built in small commits. Each task is one commit and starts with its tests (test-first). Nothing here was done or verified on the device when this task list was written. The core chain (detection, Invitation, Arrival, History) is never sacrificed for design; each phase ends with a manual 5-minute run of the demo on the reference device. Cut line: steering section 16. No new permission, no INTERNET, no new dependency (fonts are resources). D2, D10, D12 and D17 stay open. Pending owner items (vocabulary Llegada/Arrival, sentence case, "Watched apps", History "x N", logo and splash) are NOT part of these tasks.
+  - Not to build: dynamic color (Material You), a free color picker, a four-destination bar before delivery (D30), the weekly reflection before P2 (D29), a pinned Intention, a logo, splash or adaptive icon, "x N" History collapsing.
+  - **Phase P0 (identity for the demo)**
+  - [ ] 19.1 Fonts packaged locally (P0, MVP)
+    - Figtree (variable `wght` or static 400, 500, 600) and a static Fraunces instance (400, SOFT 100, WONK 0, one opsz, Latin subset with Spanish glyphs) in `res/font`; SIL OFL 1.1 notices shipped (a license file per family); `FugaTypography` with the scale of `design.md`; Fraunces only for Intention text and Space names the Person wrote. No downloadable fonts, no dependency.
+    - Tests: resource check (font files and license notices exist; no `fontProvider` or downloadable font declaration); typography style test (families and sizes of the scale). Device checks (manual, not done): glyphs ñ, tildes, ü, ¿, ¡; APK size recorded.
+    - _Requirements: 17.16, 14.4_
+  - [ ] 19.2 Bosque tokens, `FugaTheme` and `ContrastTest` (P0, MVP)
+    - `PaletteTokens` and `FugaColors` with the 15 roles of Bosque in light and dark; `FugaTheme` provides them and maps the Material 3 scheme; replace the D25 values and the navigation indicator test; new `ContrastTest` with the pair names of `design.md` ("Contrast matrix") plus a completeness check; theme tests.
+    - Tests (written first): `ContrastTest` (26 pairs for Bosque in both modes; the other Landscapes join in 19.10 to 19.12), `PaletteTokensTest` (every role present), theme test (system, light, dark). Manual: contrast by eye and Accessibility Scanner on the device (not done).
+    - _Requirements: 14.3, 17.8, 17.10, 17.7_
+  - [ ] 19.3 Surfaces, chips and action hierarchy (P0, MVP)
+    - Map `SurfaceRole` to the three surface types; state as a chip (dot plus text); action hierarchy (primary, secondary tonal, tertiary, destructive only in overflow and dialogs); `contornoCampo` on text fields; decorative navigation indicator with filled icon, icon in `primario` and label in `texto`; "Stop detection" stays outlined while detection is active.
+    - Tests: semantics tests (one primary action per screen and state, 48 dp targets, state not only by color), existing Home state tests updated. Manual: TalkBack and 200 % font on the device (not done).
+    - _Requirements: 14.1, 14.2, 14.3, 17.8, 17.10_
+  - [ ] 19.4 The Claro and Intention-protagonist Home (P0, MVP)
+    - `Claro` composable (Canvas, sky, three ridges, light disc; injected Clock; recompute when shown and at most every 15 minutes; 400 ms light fade; reduced motion through `ANIMATOR_DURATION_SCALE`; `clearAndSetSemantics`); Home order: Claro, active Intention (most recently created active one), state chip, pending items; no Intention gives the empty state and no Invitation (D16); the screen scrolls and fits 360 x 800 dp at font scale 1.0.
+    - Tests: disc position function (hour to offset, including 6 h and 18 h edges, with a fake Clock), light level by state, reduced-motion duration, Claro semantics (hidden), Home at font scale 2.0 scrolls. Manual: look, light and dark, ES and EN, on the device (not done).
+    - _Requirements: 17.17, 17.18, 14.1, 14.4_
+  - [ ] 19.5 Empty states, sprout and ridges icons (P0, MVP)
+    - Empty states of the steering (section 9) with the ridges glyph; own `ImageVector` for the sprout (Intention) and the ridges; the standard icon stays as fallback; no heart, no padlock.
+    - Tests: semantics (decorative icons have null description when text is next to them); string parity test for the new strings (EN and ES). Manual: both languages on the device (not done).
+    - _Requirements: 14.1, 17.1, 17.14_
+  - [ ] 19.6 Arrival ring and arrival glyph (P0, MVP)
+    - The ring expands once and settles in 900 ms inside the brief card (about 2 s); existing haptic confirmation and polite live region unchanged; reduced motion shows the ring already settled; the card does not show the Intention; arrival ring glyph as `ImageVector`.
+    - Tests: ring duration and reduced-motion state, card content (no Intention), live region present. Manual: NFC read, vibration and TalkBack announcement on the device (not done).
+    - _Requirements: 9.4, 9.17, 17.18, 14.1_
+  - [ ] 19.7 Space and detection icons (P0, MVP)
+    - NFC tag glyph (Space) and light disc glyph (detection: full when active, dim with outline when stopped; not an eye; agent choice pending the owner's review) as `ImageVector` with the standard icon as fallback.
+    - Tests: semantics (text accompanies the icon), state test (icon variant follows the detection state).
+    - _Requirements: 14.1, 14.3_
+  - [ ] 19.8 P0 checkpoint (P0, MVP)
+    - Run `:domain:test`, the `:app` unit tests and lint; confirm the manifest permission list is unchanged and there is no INTERNET; manual 5-minute demo run on the reference device and TalkBack, 200 % font, light and dark, ES and EN (manual, owner; not done).
+    - _Requirements: 13.3, 14.1 to 14.4, 17.7_
+  - **Phase P1 (variety and refinement)**
+  - [ ] 19.9 Landscape setting and persistence (P1)
+    - Enum `Landscape` in `:app`, DataStore key `landscape` (default BOSQUE, invalid gives BOSQUE), `SettingsRepository` flow and setter, `FugaTheme(themeMode, landscape)`, applied before the first screen; no change in `:domain`.
+    - Tests: persisted and invalid values, live change without relaunch, independence from `theme_mode`, no effect on detection state. 
+    - _Requirements: 17.9, 17.13, 17.15_
+  - [ ] 19.10 Mar Landscape (P1)
+    - Add Mar light and dark to `PaletteTokens` and `ContrastTest` (values in `design.md`).
+    - Tests: `ContrastTest` for Mar (26 pairs x 2 modes). Manual look on the device (not done).
+    - _Requirements: 14.3, 17.8, 17.10_
+  - [ ] 19.11 Páramo Landscape (P1)
+    - Same as 19.10 for Páramo.
+    - _Requirements: 14.3, 17.8, 17.10_
+  - [ ] 19.12 Atardecer Landscape (P1)
+    - Same as 19.10 for Atardecer.
+    - _Requirements: 14.3, 17.8, 17.10_
+  - [ ] 19.13 Landscape selector in Settings (P1)
+    - Row of 48 dp round swatches with the name; the selected one has a check icon; Theme_Mode control stays separate (System / Light / Dark); live change.
+    - Tests: semantics (selected state by text and icon, 48 dp), selector changes the stored value. Manual (not done).
+    - _Requirements: 17.9, 17.15, 14.1_
+  - [ ] 19.14 Local app search (P1)
+    - Text field with a label that filters the loaded list by name (contains, ignoring case and accents), in memory; no new permission, no logging of names, no package names shown; works with large font and the keyboard.
+    - Tests: filter function (case, accents, empty query), semantics. Manual (not done).
+    - _Requirements: 1.1, 14.1, 14.4, 13.3_
+  - [ ] 19.15 Onboarding improvements (P1)
+    - The first screen with the Claro; keep the current steps; NFC and battery are never mandatory; resume at the first unresolved step; extra steps only if `OnboardingStep` and its tests are extended.
+    - Tests: `OnboardingStep` resume tests extended; semantics. Manual: clean install on the device (not done).
+    - _Requirements: 2.1, 2.8, 14.1_
+  - [ ] 19.16 History refinement (P1)
+    - Visual refinement of rows (time in `textoSuave`, event in `cuerpo`, phone icon next to "only on this phone", no padlock); each Invitation and each Arrival stays its own entry (no "x N").
+    - Tests: existing History tests stay green; semantics (one row is one sentence).
+    - _Requirements: 10.1, 10.5, 10.16, 14.1_
+  - [ ] 19.17 Remaining own icons (P1)
+    - Remaining glyphs and refinements (for example the Invitation icon); the standard icon stays as fallback.
+    - _Requirements: 14.1_
+  - [ ] 19.18 P1 checkpoint (P1)
+    - Tests, lint, permission list and no INTERNET check; manual 5-minute demo run on the device (manual, owner; not done).
+    - _Requirements: 13.3, 14.1 to 14.4_
+  - **Phase P2 (depth; optional)**
+  - [ ] 19.19 Weekly reflection (STRETCH; P2; D29; not built now)
+    - Optional, off by default, local, computed on demand from the Arrivals of the last 7 days, one descriptive sentence, no scores, streaks, percentages, comparisons or judgments, never claims improved attention; Settings switch; texts in both languages without concatenation; Demo records not counted with real ones; nothing shown with zero Arrivals.
+    - Tests: counting function (7-day window, Demo excluded, zero gives nothing), switch default off, neutrality check of the new strings.
+    - _Requirements: 10.21, 10.22, 17.6_
+  - [ ] 19.20 Advanced History grouping (P2)
+    - Day headings ("Today", "Yesterday", full date) with heading semantics and a decorative timeline line; the rows and their order stay the same.
+    - Tests: grouping function by local day (midnight, zone change), heading semantics.
+    - _Requirements: 10.1, 14.2_
+  - [ ] 19.21 Four-destination navigation (P2; post-delivery only; D30)
+    - Only after the hackathon delivery and only if a usability test shows it does not harm setup or the demo; add the entry in Settings first, keep the route and the Home action, validate, and only then remove the destination from the bar.
+    - Tests: navigation tests for both bars; usability test result recorded.
+    - _Requirements: 14.1_
 
 ## Visible increments (owner order, 8 Nov 2026; execution order updated 15 Nov 2026)
 
@@ -982,10 +1070,10 @@ Never cut: tasks 4 (required tests), 8.2 to 8.5, 8.9, 9.3, 10.1 to 10.3, 12.4, 1
 | R11 Demo mode | 1.3, 1.7, 11.1 to 11.6, 13.9 |
 | R12 Offline operation | 2.6, 13.4, 13.5, 13.6, 18.1 |
 | R13 Privacy and security | 2.4 to 2.7, 5.5, 7.1, 7.9, 13.5 to 13.7, 14.1, 14.2, 16.3, 0.15 |
-| R14 Accessibility | 2.3, 5.7, 6.8, 8.4, 8.5, 8.10, 9.7, 12.5, 12.8, 13.2, 13.3 |
+| R14 Accessibility | 2.3, 5.7, 6.8, 8.4, 8.5, 8.10, 9.7, 12.5, 12.8, 13.2, 13.3, 19.2 to 19.8, 19.13 to 19.16 |
 | R15 Platform compatibility | 1.4, 2.1, 2.5, 5.1, 5.3, 7.2, 7.7, 15.5, 0.18 |
 | R16 InsightProvider, AI outside MVP | 2.6, 4.6, 8.3, 8.9, 16.5 |
-| R17 Localization and appearance | 2.3, 3.5, 4.5, 4.27, 12.1 to 12.9, 15.1 |
+| R17 Localization and appearance | 2.3, 3.5, 4.5, 4.27, 12.1 to 12.9, 15.1, 19.1 to 19.13 |
 
 Tasks justified without a requirement: 0.1 to 0.19 (repository and hackathon compliance), 16.1, 16.6, 16.7, 16.8 (documentation), 17.x (video), 18.2 to 18.5 (submission and bonuses), 1.1 (PoC enabling and `:demo-feed`, video compliance).
 
@@ -1081,7 +1169,17 @@ FUTURE (documented, not built): LocalAiInsightProvider (if the device is compati
     { "id": 65, "tasks": ["0.18"] },
     { "id": 66, "tasks": ["18.2", "18.3"] },
     { "id": 67, "tasks": ["18.4"] },
-    { "id": 68, "tasks": ["18.5"] }
+    { "id": 68, "tasks": ["18.5"] },
+    { "id": 69, "tasks": ["19.1", "19.2"] },
+    { "id": 70, "tasks": ["19.3"] },
+    { "id": 71, "tasks": ["19.4", "19.5"] },
+    { "id": 72, "tasks": ["19.6", "19.7"] },
+    { "id": 73, "tasks": ["19.8"] },
+    { "id": 74, "tasks": ["19.9"] },
+    { "id": 75, "tasks": ["19.10", "19.11", "19.12"] },
+    { "id": 76, "tasks": ["19.13", "19.14", "19.15", "19.16", "19.17"] },
+    { "id": 77, "tasks": ["19.18"] },
+    { "id": 78, "tasks": ["19.19", "19.20", "19.21"] }
   ]
 }
 ```
