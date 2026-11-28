@@ -967,9 +967,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 19.12 Atardecer Landscape (P1)
     - Same as 19.10 for Atardecer.
     - _Requirements: 14.3, 17.8, 17.10_
-  - [ ] 19.13 Landscape selector in Settings (P1)
+  - [x] 19.13 Landscape selector in Settings (P1)
     - Row of 48 dp round swatches with the name; the selected one has a check icon; Theme_Mode control stays separate (System / Light / Dark); live change.
     - Tests: semantics (selected state by text and icon, 48 dp), selector changes the stored value. Manual (not done).
+    - Status 29 Nov 2026: code and tests done (`LandscapeSelectorTest`). Settings has a "Landscape" / "Paisaje" section between Theme and Language with Bosque and Mar only (Páramo and Atardecer are not shipped yet); round 48 dp swatches drawn from each Landscape's own tokens, radio semantics in a selectable group, check icon on the selected one; choosing Mar stores `MAR` and recolors the app live. Names stay "Bosque" and "Mar" in both languages (no English names exist in the steering or design.md). Device look, TalkBack and 200 % font on the phone: NOT VERIFIED ON DEVICE.
     - _Requirements: 17.9, 17.15, 14.1_
   - [ ] 19.14 Local app search (P1)
     - Text field with a label that filters the loaded list by name (contains, ignoring case and accents), in memory; no new permission, no logging of names, no package names shown; works with large font and the keyboard.

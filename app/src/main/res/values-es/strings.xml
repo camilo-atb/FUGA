@@ -29,6 +29,10 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
+    <string name="settings_landscape_heading">Paisaje</string>
+    <!-- Los nombres de los paisajes son nombres propios del producto y son iguales en inglés y en español (D28). -->
+    <string name="landscape_bosque">Bosque</string>
+    <string name="landscape_mar">Mar</string>
     <string name="settings_language_heading">Idioma</string>
     <string name="language_system">Usar el idioma del sistema</string>
 

@@ -1,5 +1,6 @@
 package com.fuga.app.core
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.fuga.app.core.navigation.Destination
+import com.fuga.app.core.theme.resolveDarkTheme
 import com.fuga.app.history.HistoryScreen
 import com.fuga.app.home.HomeScreen
 import com.fuga.app.intentions.IntentionsScreen
@@ -118,10 +120,15 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                 }
                 composable(Destination.Settings.route) {
                     val themeMode by container.themeModeHolder.mode.collectAsState()
+                    val landscape by container.landscapeHolder.landscape.collectAsState()
+                    val darkNow = resolveDarkTheme(themeMode, isSystemInDarkTheme())
                     PlaceholderScreen(Destination.Settings.title, Destination.Settings.body) {
                         AppearanceSettings(
                             themeMode = themeMode,
                             onThemeMode = container.themeModeHolder::set,
+                            landscape = landscape,
+                            dark = darkNow,
+                            onLandscape = container.landscapeHolder::set,
                             languageSetting = container.localeProvider.current(),
                             onLanguageSetting = container.localeProvider::apply,
                         )

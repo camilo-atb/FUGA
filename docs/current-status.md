@@ -2,6 +2,8 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Task 19.13 Landscape selector in Settings done on the PC (device check not done)
+- Settings has a "Landscape" / "Paisaje" section (separate from Theme) with round 48 dp swatches for Bosque and Mar, each drawn from its own tokens in the current mode, with the name below, a check on the selected one and radio semantics in a selectable group. Choosing one stores the `landscape` key and recolors the app live. The names are proper names and stay "Bosque" and "Mar" in English and Spanish. Páramo and Atardecer are not shipped. Not done: look, TalkBack and 200 % font on the device.
 ## Task 19.10 Mar Landscape done on the PC (device check not done)
 - `Landscape.MAR` with the 15 roles in dark and light, the values of `design.md` (equal to the steering). `ContrastTest` now covers Bosque and Mar: 26 pairs in 4 combinations all pass, ratios equal to the design table within 0.011; smallest Mar ratios by type: text 10.59, soft text 5.73, label on primary 6.59, label on soft primary 8.14, primary as text 5.60, primary icon on soft primary 5.05, Intention 5.56, error 5.37, field border 3.16, focus border 5.60 (calculation, not a measurement on a screen). The selector comes in 19.13, so Mar cannot be chosen in the app yet. Not done: look on the device.
 ## Task 19.9 Landscape setting and persistence done on the PC (device check not done)

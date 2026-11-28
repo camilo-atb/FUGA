@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import app.fuga.domain.model.LanguageSetting
 import app.fuga.domain.model.ThemeMode
 import com.fuga.app.R
+import com.fuga.app.core.theme.Landscape
+import com.fuga.app.core.theme.PaletteTokens
 
 /**
  * Theme_Mode and Language_Setting selectors (17.2, 17.7). This is only what is needed to see both
@@ -40,6 +42,9 @@ fun AppearanceSettings(
     onThemeMode: (ThemeMode) -> Unit,
     languageSetting: LanguageSetting,
     onLanguageSetting: (LanguageSetting) -> Unit,
+    landscape: Landscape = PaletteTokens.defaultLandscape,
+    dark: Boolean = false,
+    onLandscape: ((Landscape) -> Unit)? = null,
 ) {
     var language by remember(languageSetting) { mutableStateOf(languageSetting) }
 
@@ -55,6 +60,13 @@ fun AppearanceSettings(
             onSelect = onThemeMode,
         )
         Spacer(Modifier.height(24.dp))
+        if (onLandscape != null) {
+            // Separate from the Theme_Mode control above (D28): any Landscape works in any mode.
+            SectionHeading(R.string.settings_landscape_heading)
+            Spacer(Modifier.height(8.dp))
+            LandscapeSelector(selected = landscape, dark = dark, onSelect = onLandscape)
+            Spacer(Modifier.height(24.dp))
+        }
         SectionHeading(R.string.settings_language_heading)
         OptionGroup(
             options = listOf(

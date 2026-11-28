@@ -276,6 +276,7 @@ Each Space row is delimited by a 1 dp `contorno` divider (decorative) with 12 dp
 - F12: Arrival / Llegada wording in the screens.
 - 19.9: the stored Landscape survives a kill and relaunch with no flash of another palette (no selector yet in this commit; see 19.13).
 - 19.10: Mar in light and dark on Home, Intentions, Spaces, History, Settings and a dialog: text legible, the Claro reads as a blue-green sky, field borders visible (look only; contrast is calculated).
+- 19.13: Settings, Landscape row: choosing Mar and Bosque recolors the whole app live (no relaunch, no flicker) in light and dark and survives a kill and relaunch; swatches look right; the selected one shows the check; TalkBack reads each swatch as a radio button with its name and "selected"; at 200 % font both swatches and their names stay reachable. Theme and Language rows behave as before.
 - 200 % font on Home, Spaces, History in portrait and landscape.
 - TalkBack on Home, Spaces, History, the Arrival announcement and the rail.## 12. Not verified
 
