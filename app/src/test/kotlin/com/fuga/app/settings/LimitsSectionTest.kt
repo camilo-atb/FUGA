@@ -107,7 +107,7 @@ class LimitsSectionTest {
         show()
         rule.onNode(hasText(str(R.string.settings_limits_heading)) and isHeading).assertExists()
         rule.onNode(hasText(str(R.string.settings_pause_heading)) and isHeading).assertExists()
-        rule.onNodeWithText(str(R.string.settings_limits_later_info, 60)).assertExists()
+        rule.onNodeWithText(context.resources.getQuantityString(R.plurals.settings_limits_later_info, 60, 60)).assertExists()
         rule.onNodeWithText(str(R.string.settings_limits_rejections_info, 3)).assertExists()
         rule.onNodeWithText(str(R.string.settings_limits_thresholds)).assertExists()
         rule.onNodeWithText("22:00", substring = true).assertExists()

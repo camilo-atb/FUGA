@@ -152,13 +152,21 @@
     <string name="settings_limits_error_same">Elige una hora de inicio distinta de la de fin. Se mantienen las horas de silencio anteriores.</string>
     <string name="settings_limits_error_length">Las horas de silencio duran de 1 a 12 horas. Se mantienen las horas de silencio anteriores.</string>
     <string name="settings_limits_failed">El cambio no se completó. Se mantienen los valores anteriores.</string>
-    <string name="settings_limits_later_info">\"Más tarde\" pausa las invitaciones durante %1$d minutos. Es un valor fijo.</string>
+    <plurals name="settings_limits_later_info">
+        <item quantity="one">\"Más tarde\" pausa las invitaciones durante %1$d minuto. Es un valor fijo.</item>
+        <item quantity="many">\"Más tarde\" pausa las invitaciones durante %1$d minutos. Es un valor fijo.</item>
+        <item quantity="other">\"Más tarde\" pausa las invitaciones durante %1$d minutos. Es un valor fijo.</item>
+    </plurals>
     <string name="settings_limits_rejections_info">Tras %1$d respuestas \"Ahora no\" o invitaciones ignoradas seguidas, las invitaciones se pausan hasta el día siguiente. Es un valor fijo.</string>
     <string name="settings_limits_thresholds">Umbrales por app</string>
     <string name="settings_limits_thresholds_hint">Cada app tiene su propio umbral. Lo eliges en Apps.</string>
     <string name="settings_limits_restore">Restaurar los valores predeterminados</string>
     <string name="settings_limits_restore_title">¿Restaurar los valores predeterminados?</string>
-    <string name="settings_limits_restore_body">Esto fija %1$d invitaciones al día y horas de silencio de %2$s a %3$s. La cuenta de hoy, una pausa activa, tu Historial y el modo demostración se quedan como están.</string>
+    <plurals name="settings_limits_restore_body">
+        <item quantity="one">Esto fija %1$d invitación al día y horas de silencio de %2$s a %3$s. La cuenta de hoy, una pausa activa, tu Historial y el modo demostración se quedan como están.</item>
+        <item quantity="many">Esto fija %1$d invitaciones al día y horas de silencio de %2$s a %3$s. La cuenta de hoy, una pausa activa, tu Historial y el modo demostración se quedan como están.</item>
+        <item quantity="other">Esto fija %1$d invitaciones al día y horas de silencio de %2$s a %3$s. La cuenta de hoy, una pausa activa, tu Historial y el modo demostración se quedan como están.</item>
+    </plurals>
     <string name="settings_limits_restore_confirm">Restaurar</string>
     <string name="settings_limits_restore_cancel">Cancelar</string>
     <string name="settings_limits_restore_done">Se restauraron los valores predeterminados.</string>

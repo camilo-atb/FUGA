@@ -156,13 +156,19 @@
     <string name="settings_limits_error_same">Choose different start and end times. The previous quiet hours are kept.</string>
     <string name="settings_limits_error_length">Quiet hours last from 1 to 12 hours. The previous quiet hours are kept.</string>
     <string name="settings_limits_failed">The change was not completed. The previous values are kept.</string>
-    <string name="settings_limits_later_info">\"Later\" pauses invitations for %1$d minutes. This is fixed.</string>
+    <plurals name="settings_limits_later_info">
+        <item quantity="one">\"Later\" pauses invitations for %1$d minute. This is fixed.</item>
+        <item quantity="other">\"Later\" pauses invitations for %1$d minutes. This is fixed.</item>
+    </plurals>
     <string name="settings_limits_rejections_info">After %1$d \"Not now\" answers or ignored invitations in a row, invitations pause until the next day. This is fixed.</string>
     <string name="settings_limits_thresholds">Thresholds per app</string>
     <string name="settings_limits_thresholds_hint">Each app has its own threshold. You set it in Apps.</string>
     <string name="settings_limits_restore">Restore defaults</string>
     <string name="settings_limits_restore_title">Restore defaults?</string>
-    <string name="settings_limits_restore_body">This sets %1$d invitations a day and quiet hours from %2$s to %3$s. Today\'s count, an active pause, your History and demo mode stay as they are.</string>
+    <plurals name="settings_limits_restore_body">
+        <item quantity="one">This sets %1$d invitation a day and quiet hours from %2$s to %3$s. Today\'s count, an active pause, your History and demo mode stay as they are.</item>
+        <item quantity="other">This sets %1$d invitations a day and quiet hours from %2$s to %3$s. Today\'s count, an active pause, your History and demo mode stay as they are.</item>
+    </plurals>
     <string name="settings_limits_restore_confirm">Restore</string>
     <string name="settings_limits_restore_cancel">Cancel</string>
     <string name="settings_limits_restore_done">The defaults were restored.</string>

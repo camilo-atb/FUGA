@@ -146,7 +146,7 @@ fun LimitsSection(
 
         // --- Fixed information (not editable) ---
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.settings_limits_later_info, DomainDefaults.LATER_PAUSE_MINUTES), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+        Text(pluralStringResource(R.plurals.settings_limits_later_info, DomainDefaults.LATER_PAUSE_MINUTES, DomainDefaults.LATER_PAUSE_MINUTES), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
         Text(stringResource(R.string.settings_limits_rejections_info, DomainDefaults.REJECTIONS_BEFORE_SPACING), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
 
         // --- Thresholds per app ---
@@ -210,8 +210,8 @@ fun LimitsSection(
             title = { Text(stringResource(R.string.settings_limits_restore_title)) },
             text = {
                 Text(
-                    stringResource(
-                        R.string.settings_limits_restore_body, d.dailyCap,
+                    pluralStringResource(
+                        R.plurals.settings_limits_restore_body, d.dailyCap, d.dailyCap,
                         quietEdge(d.quietStart.hour, d.quietStart.minute), quietEdge(d.quietEnd.hour, d.quietEnd.minute),
                     ),
                 )
