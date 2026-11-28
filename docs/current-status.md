@@ -2,6 +2,9 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Task 19.1 fonts and typography done (PC only)
+- **What:** Figtree (static 400, 500, 600) and a static Fraunces (400, SOFT 100, WONK 0, opsz 28) in `res/font`; OFL notices in `assets/licenses`; `FugaTypography` (scale of the visual direction, Figtree mapped into `MaterialTheme.typography`, Fraunces through `MaterialTheme.fugaText`, not used by any screen yet); `docs/fonts.md` has sources, commands, glyph coverage and sizes.
+- **Not done:** the device glyph check (ñ, tildes, ü, ¿, ¡) is manual. Colors (19.2) and screens (19.4 on) are unchanged.
 ## Visual direction approved (28 Nov 2026), docs updated, P0 next
 - **What:** the owner approved the visual direction decisions D26 to D31 on 28 Nov 2026. This step changed documents only: `decisions.md` (D25 marked SUPERSEDED, new D26 to D31, section 4.14 and 9.8), `requirements.md` (17.8 to 17.10 amended, 17.15 to 17.18 and 10.21 to 10.22 added, new decision rows), `design.md` (complete token tables for 4 landscapes x 2 modes, contrast matrix, typography, landscape persistence, the Claro, surfaces and actions, Arrival ring, icons, navigation), `tasks.md` (12.5 marked superseded, new task 19 with 19.1 to 19.21), `.kiro/steering/visual-design.md` and `docs/visual-direction-review.md`.
 - **Decisions:** Bosque replaces D25 (green = action and state, violet = Intention only); Figtree and static Fraunces packaged locally (SIL OFL 1.1); landscapes Bosque, Mar, Páramo and Atardecer are separate from Theme mode (persisted, live, no logic impact, no dynamic color); weekly reflection is STRETCH, P2, not built; navigation stays at five destinations; phases P0, P1, P2.

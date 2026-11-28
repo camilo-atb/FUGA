@@ -55,7 +55,7 @@ private fun PaletteTokens.ModeTokens.toColorScheme(dark: Boolean): ColorScheme {
 fun FugaTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     val tokens = if (darkTheme) PaletteTokens.dark else PaletteTokens.light
     val surfaces = remember(darkTheme) { surfacesFor(tokens) }
-    CompositionLocalProvider(LocalSurfaces provides surfaces) {
-        MaterialTheme(colorScheme = tokens.toColorScheme(darkTheme), content = content)
+    CompositionLocalProvider(LocalSurfaces provides surfaces, LocalFugaTextStyles provides FugaTextStylesDefault) {
+        MaterialTheme(colorScheme = tokens.toColorScheme(darkTheme), typography = fugaMaterialTypography(), content = content)
     }
 }
