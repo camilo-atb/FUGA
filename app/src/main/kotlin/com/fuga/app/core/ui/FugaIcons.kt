@@ -1,5 +1,6 @@
 package com.fuga.app.core.ui
 
+import app.fuga.domain.detection.DetectionStatus
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -7,6 +8,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+
+/** Light disc glyph that follows the detection state: full when active, dim with outline otherwise (task 19.7). */
+fun detectionGlyph(status: DetectionStatus): ImageVector =
+    if (status == DetectionStatus.ACTIVE) FugaIcons.LightDiscFull else FugaIcons.LightDiscDim
 
 /**
  * FUGA's own icons (steering section 7): 24 dp viewport, rounded outline, 1.75 stroke, round caps and joins, drawn in code
@@ -56,6 +61,68 @@ object FugaIcons {
             }
         }.build()
     }
+
+    /** Space: an NFC tag, a dot with two concentric arcs. Selected state is the filled variant (solid dot, heavier arcs). */
+    val NfcTagOutlined: ImageVector by lazy { nfcTag("FugaNfcTagOutlined", filled = false) }
+    val NfcTagFilled: ImageVector by lazy { nfcTag("FugaNfcTagFilled", filled = true) }
+
+    /**
+     * Detection, active: a full light disc, like the light of the Claro when detection is on.
+     * NOT an eye: the eye suggests surveillance and is forbidden (steering section 7). The disc is the agent's conservative
+     * choice, pending the owner's review.
+     */
+    val LightDiscFull: ImageVector by lazy { lightDisc("FugaLightDiscFull", full = true) }
+
+    /** Detection, stopped: a dim disc with an outline (low-alpha fill), like the dim light of the Claro. Not an eye. */
+    val LightDiscDim: ImageVector by lazy { lightDisc("FugaLightDiscDim", full = false) }
+
+    private fun nfcTag(name: String, filled: Boolean): ImageVector =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+            // Dot at the center of the arcs: a ring (outlined) or a solid disc (filled).
+            path(
+                fill = if (filled) ink else null,
+                stroke = ink,
+                strokeLineWidth = STROKE,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(9.25f, 12f)
+                arcTo(2.25f, 2.25f, 0f, isMoreThanHalf = true, isPositiveArc = true, 4.75f, 12f)
+                arcTo(2.25f, 2.25f, 0f, isMoreThanHalf = true, isPositiveArc = true, 9.25f, 12f)
+                close()
+            }
+            // Two concentric arcs on the right of the dot (center 7,12; radius 5 and 10; +-45 degrees).
+            for ((r, dx) in listOf(5f to 3.54f, 10f to 7.07f)) {
+                path(
+                    stroke = ink,
+                    strokeLineWidth = if (filled) 2f else STROKE,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = StrokeJoin.Round,
+                ) {
+                    moveTo(7f + dx, 12f - dx)
+                    arcTo(r, r, 0f, isMoreThanHalf = false, isPositiveArc = true, 7f + dx, 12f + dx)
+                }
+            }
+        }.build()
+
+    private fun lightDisc(name: String, full: Boolean): ImageVector =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+            path(
+                fill = ink,
+                fillAlpha = if (full) 1f else DIM_FILL_ALPHA,
+                stroke = ink,
+                strokeLineWidth = STROKE,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(19f, 12f)
+                arcTo(7f, 7f, 0f, isMoreThanHalf = true, isPositiveArc = true, 5f, 12f)
+                arcTo(7f, 7f, 0f, isMoreThanHalf = true, isPositiveArc = true, 19f, 12f)
+                close()
+            }
+        }.build()
+
+    private const val DIM_FILL_ALPHA = 0.25f
 
     private fun sprout(name: String, filled: Boolean): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {

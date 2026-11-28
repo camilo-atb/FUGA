@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPath
+import app.fuga.domain.detection.DetectionStatus
 import com.fuga.app.core.navigation.Destination
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -51,6 +52,64 @@ class FugaIconsTest {
         assertSame(FugaIcons.SproutFilled, Destination.Intentions.icon)
         assertSame(FugaIcons.SproutOutlined, Destination.Intentions.outlinedIcon)
         assertNotSame(Destination.Intentions.icon, Destination.Intentions.outlinedIcon)
+    }
+
+    // ---- Task 19.7: NFC tag (Space) and light disc (detection) ----
+
+    @Test
+    fun nfcTagIsARoundedOutlineWithADotAndTwoConcentricArcs() {
+        for (icon in listOf(FugaIcons.NfcTagOutlined, FugaIcons.NfcTagFilled)) {
+            assertRoundedOutline(icon)
+            val ps = paths(icon)
+            assertEquals(3, ps.size)
+            // The first path is the dot (closed, so it ends with a close); the other two are open arcs.
+            assertTrue(ps[0].pathData.last() is androidx.compose.ui.graphics.vector.PathNode.Close)
+            assertTrue(ps.drop(1).all { p -> p.pathData.none { it is androidx.compose.ui.graphics.vector.PathNode.Close } })
+            assertTrue(ps.drop(1).all { it.fill == null })
+        }
+        assertTrue(paths(FugaIcons.NfcTagOutlined)[0].fill == null)
+        assertTrue(paths(FugaIcons.NfcTagFilled)[0].fill != null)
+    }
+
+    @Test
+    fun lightDiscIsFullWhenActiveAndDimWithAnOutlineWhenStopped() {
+        assertRoundedOutline(FugaIcons.LightDiscFull)
+        assertRoundedOutline(FugaIcons.LightDiscDim)
+        val full = paths(FugaIcons.LightDiscFull).single()
+        val dim = paths(FugaIcons.LightDiscDim).single()
+        assertTrue(full.fill != null && full.fillAlpha == 1f)
+        assertTrue(dim.stroke != null && dim.fill != null)
+        assertTrue(dim.fillAlpha < full.fillAlpha)
+    }
+
+    @Test
+    fun spacesNavigationUsesTheNfcTagSelectedFilledAndUnselectedOutlined() {
+        assertSame(FugaIcons.NfcTagFilled, Destination.Spaces.icon)
+        assertSame(FugaIcons.NfcTagOutlined, Destination.Spaces.outlinedIcon)
+        assertEquals(5, Destination.entries.count { it.inBottomBar })
+    }
+
+    @Test
+    fun detectionGlyphIsTheFullDiscOnlyWhenActive() {
+        assertSame(FugaIcons.LightDiscFull, detectionGlyph(DetectionStatus.ACTIVE))
+        for (s in DetectionStatus.entries.filter { it != DetectionStatus.ACTIVE }) {
+            assertSame(s.name, FugaIcons.LightDiscDim, detectionGlyph(s))
+        }
+    }
+
+    @Test
+    fun homeUsesTheOwnGlyphsAndNoStandardPlaceIconRemainsInHome() {
+        val home = File(File(checkNotNull(System.getProperty("app.res.dir"))).parentFile, "kotlin/com/fuga/app/home")
+        val text = home.walkTopDown().filter { it.isFile && it.extension == "kt" }.joinToString("\n") { it.readText(Charsets.UTF_8) }
+        assertTrue("FugaIcons.NfcTagOutlined" in text)
+        assertTrue("detectionGlyph(status)" in text)
+        assertTrue(!Regex("""Icons\.\w+\.Place""").containsMatchIn(text))
+    }
+
+    @Test
+    fun theStateChipIconIsDecorativeAndTheTextCarriesTheMeaning() {
+        val chip = File(File(checkNotNull(System.getProperty("app.res.dir"))).parentFile, "kotlin/com/fuga/app/core/ui/Components.kt").readText(Charsets.UTF_8)
+        assertTrue("Icon(icon, contentDescription = null" in chip)
     }
 
     @Test

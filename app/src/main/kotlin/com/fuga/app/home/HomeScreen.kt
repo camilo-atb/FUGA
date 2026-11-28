@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,12 +46,14 @@ import com.fuga.app.core.theme.fugaText
 import com.fuga.app.core.ui.ActionEmphasis
 import com.fuga.app.core.ui.BaseSurface
 import com.fuga.app.core.ui.Claro
+import com.fuga.app.core.ui.FugaIcons
 import com.fuga.app.core.ui.IntentionChip
 import com.fuga.app.core.ui.ListRow
 import com.fuga.app.core.ui.OutlinedAction
 import com.fuga.app.core.ui.PrimaryAction
 import com.fuga.app.core.ui.SecondaryAction
 import com.fuga.app.core.ui.StateChip
+import com.fuga.app.core.ui.detectionGlyph
 import com.fuga.app.core.ui.TertiaryAction
 import com.fuga.app.core.ui.rememberReduceMotion
 import com.fuga.app.monitor.StartOutcome
@@ -258,7 +258,7 @@ fun HomeContent(
                     if (intentions.spaceName != null) {
                         IntentionChip(
                             text = intentions.spaceName,
-                            icon = Icons.Outlined.Place,
+                            icon = FugaIcons.NfcTagOutlined,
                             description = stringResource(R.string.home_intention_space_cd, intentions.spaceName),
                         )
                     }
@@ -448,7 +448,7 @@ private fun DetectionArea(
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        StateChip(text = chipText, active = status == DetectionStatus.ACTIVE, announceChanges = true)
+        StateChip(text = chipText, active = status == DetectionStatus.ACTIVE, icon = detectionGlyph(status), announceChanges = true)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
         when (emphasis) {
             ActionEmphasis.Primary -> PrimaryAction(actionText, onAction)

@@ -935,9 +935,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Tests: ring duration and reduced-motion state, card content (no Intention), live region present. Manual: NFC read, vibration and TalkBack announcement on the device (not done).
     - Status 29 Nov 2026 (ticked for the PC part; NFC read, vibration and TalkBack announcement on the device are not done): spaces/ArrivalRing.kt (ring in primario, 900 ms FastOutSlowInEasing, once per notice via key plus rememberSaveable, 0 ms and already settled with reduced motion, decorative), FugaIcons.ArrivalRing glyph, ring added to the existing card. Card duration, text, polite live region, haptic and debounce unchanged; no Intention in the card. Tests: ArrivalRingTest (new, 6); existing Arrival tests unchanged and green.
     - _Requirements: 9.4, 9.17, 17.18, 14.1_
-  - [ ] 19.7 Space and detection icons (P0, MVP)
+  - [x] 19.7 Space and detection icons (P0, MVP)
     - NFC tag glyph (Space) and light disc glyph (detection: full when active, dim with outline when stopped; not an eye; agent choice pending the owner's review) as `ImageVector` with the standard icon as fallback.
     - Tests: semantics (text accompanies the icon), state test (icon variant follows the detection state).
+    - Status 29 Nov 2026 (ticked for the PC part; look on the device not done): FugaIcons.NfcTagOutlined/Filled and LightDiscFull/LightDiscDim, `detectionGlyph(status)`; used in the Spaces destination (filled/outlined), the Home linked-Space chip (no `Icons.*.Place` left in Home) and the Home detection chip. The Spaces screen shows no place icon, so nothing to replace there. No logic or string changes. Tests: 6 new in FugaIconsTest; no existing expectation replaced.
     - _Requirements: 14.1, 14.3_
   - [ ] 19.8 P0 checkpoint (P0, MVP)
     - Run `:domain:test`, the `:app` unit tests and lint; confirm the manifest permission list is unchanged and there is no INTERNET; manual 5-minute demo run on the reference device and TalkBack, 200 % font, light and dark, ES and EN (manual, owner; not done).

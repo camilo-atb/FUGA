@@ -4,12 +4,10 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -33,7 +31,7 @@ enum class Destination(
     Home("home", R.string.nav_home, R.string.title_home, R.string.body_home, Icons.Filled.Home, Icons.Outlined.Home),
     Intentions("intentions", R.string.nav_intentions, R.string.title_intentions, R.string.body_intentions, FugaIcons.SproutFilled, FugaIcons.SproutOutlined),
     ObservedApps("observed_apps", R.string.nav_observed_apps, R.string.title_observed_apps, R.string.body_observed_apps, Icons.Filled.Search, Icons.Outlined.Search),
-    Spaces("spaces", R.string.nav_spaces, R.string.title_spaces, R.string.body_spaces, Icons.Filled.Place, Icons.Outlined.Place),
+    Spaces("spaces", R.string.nav_spaces, R.string.title_spaces, R.string.body_spaces, FugaIcons.NfcTagFilled, FugaIcons.NfcTagOutlined),
     History("history", R.string.nav_history, R.string.title_history, R.string.body_history, Icons.Filled.DateRange, Icons.Outlined.DateRange),
     Settings("settings", R.string.nav_settings, R.string.title_settings, R.string.body_settings, Icons.Filled.Settings, Icons.Outlined.Settings, inBottomBar = false),
 }
