@@ -3,13 +3,13 @@ package com.fuga.app.core.theme
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import kotlin.math.abs
 import kotlin.math.pow
 
 /**
- * Authoritative WCAG contrast check (D25, 14.3, 17.10) over the closed list of color pairs
- * the theme uses in both modes. Normal text >= 4.5:1; large text and graphics >= 3:1.
- * Run with `-i` or read the test report to see the ratio table printed below.
+ * Authoritative WCAG 2.x contrast check (D26, requirement 14.3) of the closed pair list of design.md "Contrast matrix",
+ * for Bosque in dark and light (the other Landscapes join in tasks 19.10 to 19.12). 26 pairs x 2 modes.
+ * Thresholds: 4.5:1 text, 3:1 graphics and borders. This test is authoritative over the documents.
+ * The calculated ratios of the design.md table are pinned too (tolerance 0.011, they are rounded to 2 decimals).
  */
 class ContrastTest {
 
@@ -31,70 +31,162 @@ class ContrastTest {
         return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
     }
 
-    private fun check(modeName: String, tokens: PaletteTokens.ModeTokens) {
+    private class Pair(
+        val name: String,
+        val fg: (RoleTokens) -> Long,
+        val bg: (RoleTokens) -> Long,
+        val needs: Double,
+        /** Ratio in design.md for Bosque dark and light. */
+        val dark: Double,
+        val light: Double,
+    )
+
+    private val text = 4.5
+    private val graphic = 3.0
+
+    /** The 26 pair names of design.md "Contrast matrix", in the same order, with Bosque D and L ratios. */
+    private val pairs = listOf(
+        Pair("text_on_fondo", { it.texto }, { it.fondo }, text, 14.86, 14.70),
+        Pair("text_on_superficie", { it.texto }, { it.superficie }, text, 13.22, 13.59),
+        Pair("text_on_superficieElevada", { it.texto }, { it.superficieElevada }, text, 11.33, 16.04),
+        Pair("textSoft_on_fondo", { it.textoSuave }, { it.fondo }, text, 8.19, 6.09),
+        Pair("textSoft_on_superficie", { it.textoSuave }, { it.superficie }, text, 7.28, 5.63),
+        Pair("textSoft_on_superficieElevada", { it.textoSuave }, { it.superficieElevada }, text, 6.24, 6.64),
+        Pair("onPrimary_on_primario", { it.sobrePrimario }, { it.primario }, text, 10.11, 6.38),
+        Pair("onPrimarySoft_on_primarioSuave", { it.sobrePrimarioSuave }, { it.primarioSuave }, text, 8.08, 10.09),
+        Pair("primaryText_on_fondo", { it.primario }, { it.fondo }, text, 9.91, 5.85),
+        Pair("primaryText_on_superficie", { it.primario }, { it.superficie }, text, 8.81, 5.41),
+        Pair("primaryText_on_superficieElevada", { it.primario }, { it.superficieElevada }, text, 7.55, 6.38),
+        Pair("primaryGraphic_on_fondo", { it.primario }, { it.fondo }, graphic, 9.91, 5.85),
+        Pair("primaryGraphic_on_superficie", { it.primario }, { it.superficie }, graphic, 8.81, 5.41),
+        Pair("primaryIcon_on_primarioSuave", { it.primario }, { it.primarioSuave }, text, 5.64, 4.93),
+        Pair("intention_on_fondo", { it.intencion }, { it.fondo }, text, 8.40, 6.61),
+        Pair("intention_on_superficie", { it.intencion }, { it.superficie }, text, 7.47, 6.11),
+        Pair("intention_on_intencionContenedor", { it.intencion }, { it.intencionContenedor }, text, 6.60, 5.56),
+        Pair("onIntentionContainer_on_intencionContenedor", { it.sobreIntencionContenedor }, { it.intencionContenedor }, text, 10.59, 10.88),
+        Pair("error_on_fondo", { it.error }, { it.fondo }, text, 8.70, 5.79),
+        Pair("error_on_superficie", { it.error }, { it.superficie }, text, 7.74, 5.36),
+        Pair("error_on_superficieElevada", { it.error }, { it.superficieElevada }, text, 6.63, 6.32),
+        Pair("fieldBorder_on_fondo", { it.contornoCampo }, { it.fondo }, graphic, 4.22, 3.39),
+        Pair("fieldBorder_on_superficie", { it.contornoCampo }, { it.superficie }, graphic, 3.75, 3.13),
+        Pair("fieldBorder_on_superficieElevada", { it.contornoCampo }, { it.superficieElevada }, graphic, 3.21, 3.69),
+        Pair("navLabel_on_navBar", { it.texto }, { it.superficie }, text, 13.22, 13.59),
+        Pair("focusBorder_on_superficie", { it.primario }, { it.superficie }, graphic, 8.81, 5.41),
+    )
+
+    /** Decorative uses of design.md: listed, with no threshold. Bosque D and L. */
+    private class Decorative(val name: String, val fg: (RoleTokens) -> Long, val bg: (RoleTokens) -> Long, val dark: Double, val light: Double)
+
+    private val decorative = listOf(
+        Decorative("divider_contorno_on_fondo", { it.contorno }, { it.fondo }, 1.81, 1.54),
+        Decorative("divider_contorno_on_superficie", { it.contorno }, { it.superficie }, 1.61, 1.43),
+        Decorative("navIndicator_primarioSuave_on_superficie", { it.primarioSuave }, { it.superficie }, 1.56, 1.10),
+    )
+
+    private val modes = listOf("dark" to PaletteTokens.bosqueDark, "light" to PaletteTokens.bosqueLight)
+
+    @Test
+    fun theListHasExactlyTheTwentySixNamesOfTheDesignMatrix() {
+        val expected = listOf(
+            "text_on_fondo", "text_on_superficie", "text_on_superficieElevada",
+            "textSoft_on_fondo", "textSoft_on_superficie", "textSoft_on_superficieElevada",
+            "onPrimary_on_primario", "onPrimarySoft_on_primarioSuave",
+            "primaryText_on_fondo", "primaryText_on_superficie", "primaryText_on_superficieElevada",
+            "primaryGraphic_on_fondo", "primaryGraphic_on_superficie", "primaryIcon_on_primarioSuave",
+            "intention_on_fondo", "intention_on_superficie", "intention_on_intencionContenedor",
+            "onIntentionContainer_on_intencionContenedor",
+            "error_on_fondo", "error_on_superficie", "error_on_superficieElevada",
+            "fieldBorder_on_fondo", "fieldBorder_on_superficie", "fieldBorder_on_superficieElevada",
+            "navLabel_on_navBar", "focusBorder_on_superficie",
+        )
+        assertEquals(26, expected.size)
+        assertEquals(expected, pairs.map { it.name })
+        assertEquals(expected.size, pairs.map { it.name }.toSet().size, "duplicate pair name")
+    }
+
+    @Test
+    fun everyPairMeetsItsThresholdInBothModes() {
         val failures = mutableListOf<String>()
-        PaletteTokens.pairs(tokens).forEach { p ->
-            val r = ratio(p.foreground, p.background)
-            val ok = r >= p.level.minRatio
-            println("CONTRAST | %-5s | %-66s | %6.2f | min %.1f | %s".format(modeName, p.name, r, p.level.minRatio, if (ok) "PASS" else "FAIL"))
-            if (!ok) failures += "$modeName: ${p.name} = %.2f (< %.1f)".format(r, p.level.minRatio)
+        for ((modeName, tokens) in modes) {
+            pairs.forEach { p ->
+                val r = ratio(p.fg(tokens), p.bg(tokens))
+                val ok = r >= p.needs
+                println("CONTRAST | %-5s | %-46s | %6.2f | min %.1f | %s".format(modeName, p.name, r, p.needs, if (ok) "PASS" else "FAIL"))
+                if (!ok) failures += "$modeName: ${p.name} = %.2f (< %.1f)".format(r, p.needs)
+            }
         }
         assertTrue(failures.isEmpty(), failures.joinToString("; "))
     }
 
     @Test
-    fun lightPairsMeetWcag() = check("light", PaletteTokens.light)
+    fun computedRatiosMatchTheDesignTable() {
+        for ((modeName, tokens) in modes) {
+            pairs.forEach { p ->
+                val expected = if (modeName == "dark") p.dark else p.light
+                assertEquals(expected, ratio(p.fg(tokens), p.bg(tokens)), 0.011, "$modeName ${p.name}")
+            }
+        }
+    }
 
     @Test
-    fun darkPairsMeetWcag() = check("dark", PaletteTokens.dark)
+    fun minimumRatioPerPairTypeIsReported() {
+        val groups = linkedMapOf(
+            "text" to listOf("text_on_fondo", "text_on_superficie", "text_on_superficieElevada"),
+            "textSoft" to listOf("textSoft_on_fondo", "textSoft_on_superficie", "textSoft_on_superficieElevada"),
+            "onPrimary" to listOf("onPrimary_on_primario"),
+            "onPrimarySoft" to listOf("onPrimarySoft_on_primarioSuave"),
+            "primaryText" to listOf("primaryText_on_fondo", "primaryText_on_superficie", "primaryText_on_superficieElevada"),
+            "primaryIcon" to listOf("primaryIcon_on_primarioSuave"),
+            "intention" to listOf("intention_on_fondo", "intention_on_superficie", "intention_on_intencionContenedor"),
+            "onIntentionContainer" to listOf("onIntentionContainer_on_intencionContenedor"),
+            "error" to listOf("error_on_fondo", "error_on_superficie", "error_on_superficieElevada"),
+            "fieldBorder" to listOf("fieldBorder_on_fondo", "fieldBorder_on_superficie", "fieldBorder_on_superficieElevada"),
+            "focusBorder" to listOf("focusBorder_on_superficie"),
+        )
+        for ((group, names) in groups) {
+            val min = pairs.filter { it.name in names }.minOf { p -> modes.minOf { (_, t) -> ratio(p.fg(t), p.bg(t)) } }
+            println("CONTRAST-MIN | %-20s | %.2f".format(group, min))
+        }
+    }
 
     @Test
-    fun basePaletteIsUnchanged() {
-        assertEquals(0xFF1773CF, PaletteTokens.BLUE)
-        assertEquals(0xFF9333EA, PaletteTokens.PURPLE)
-        assertEquals(0xFF10B981, PaletteTokens.GREEN)
-        assertEquals(0xFF0F172A, PaletteTokens.DARK_BACKGROUND)
-        assertEquals(0xFFF8FAFC, PaletteTokens.LIGHT_BACKGROUND)
-        assertEquals(0xFF1E293B, PaletteTokens.SLATE)
-        assertEquals(0xFF312E81, PaletteTokens.DEEP_ACCENT)
+    fun navigationIsCarriedByIconAndLabelNotByTheIndicatorPill() {
+        // D26: the pill (primarioSuave on superficie) is decorative. The icon (primario on primarioSuave) and the label
+        // (texto on the bar) carry the selected state and pass their own thresholds in the pair list above.
+        for ((modeName, tokens) in modes) {
+            val pill = ratio(tokens.primarioSuave, tokens.superficie)
+            assertTrue(pill < graphic, "$modeName: the pill is not meant to pass 3:1 (is ${"%.2f".format(pill)}), so no test may rely on it")
+            assertTrue(pairs.any { it.name == "primaryIcon_on_primarioSuave" && it.needs == text })
+            assertTrue(pairs.any { it.name == "navLabel_on_navBar" && it.needs == text })
+        }
+        assertTrue(pairs.none { it.name.contains("indicator", ignoreCase = true) || it.name.contains("Indicator") })
+    }
+
+    @Test
+    fun decorativeUsesAreListedAndHaveNoThreshold() {
+        for ((modeName, tokens) in modes) {
+            decorative.forEach { d ->
+                val expected = if (modeName == "dark") d.dark else d.light
+                val r = ratio(d.fg(tokens), d.bg(tokens))
+                assertEquals(expected, r, 0.011, "$modeName ${d.name}")
+                assertTrue(r < graphic, "${d.name} must stay decorative (no meaning carried by it alone)")
+                assertTrue(pairs.none { it.name == d.name }, "${d.name} is decorative and must not be in the threshold list")
+            }
+        }
+    }
+
+    @Test
+    fun textOnTheIntentionContainerIsLegibleToo() {
+        // Not a pair of the matrix: texto is the content color of the pass-1 Intention surface (maps to intencionContenedor).
+        for ((modeName, tokens) in modes) {
+            val r = ratio(tokens.texto, tokens.intencionContenedor)
+            assertTrue(r >= text, "$modeName texto on intencionContenedor = $r")
+        }
     }
 
     @Test
     fun ratioFunctionMatchesKnownValues() {
         assertEquals(21.0, ratio(0xFF000000, 0xFFFFFFFF), 0.01)
-        // Documented in requirements 17.10: slate on light background 13.98.
-        assertTrue(abs(ratio(PaletteTokens.SLATE, PaletteTokens.LIGHT_BACKGROUND) - 13.98) < 0.05)
-    }
-
-    @Test
-    fun baseGreenFailsAsLightTextSoTheApprovedVariantIsRequired() {
-        assertTrue(ratio(PaletteTokens.GREEN, PaletteTokens.LIGHT_BACKGROUND) < 3.0)
-        assertTrue(ratio(PaletteTokens.GREEN_ON_LIGHT, PaletteTokens.LIGHT_BACKGROUND) >= 4.5)
-    }
-
-    @Test
-    fun surfaceBlendsAreComputedFromPaletteTokensOnly() {
-        // Documented in docs/visual-direction.md (first visual pass): a low-alpha blend of a base color over its page.
-        assertEquals(0xFFE2EDF8, PaletteTokens.light.stateSurface)
-        assertEquals(0xFFF0EAFB, PaletteTokens.light.intentionSurface)
-        assertEquals(PaletteTokens.blend(PaletteTokens.BLUE, PaletteTokens.LIGHT_BACKGROUND, 0.10), PaletteTokens.light.stateSurface)
-        assertEquals(PaletteTokens.blend(PaletteTokens.PURPLE, PaletteTokens.LIGHT_BACKGROUND, 0.08), PaletteTokens.light.intentionSurface)
-        assertEquals(PaletteTokens.blend(PaletteTokens.BLUE_ON_DARK, PaletteTokens.SLATE, 0.14), PaletteTokens.dark.stateSurface)
-        assertEquals(PaletteTokens.blend(PaletteTokens.PURPLE_ON_DARK, PaletteTokens.SLATE, 0.14), PaletteTokens.dark.intentionSurface)
-        assertEquals(PaletteTokens.WHITE, PaletteTokens.light.neutralSurface)
-        assertEquals(PaletteTokens.SLATE, PaletteTokens.dark.neutralSurface)
-    }
-
-    @Test
-    fun everyNewSurfaceHasItsTextAndGraphicPairsInBothModes() {
-        for (mode in listOf(PaletteTokens.light, PaletteTokens.dark)) {
-            val names = PaletteTokens.pairs(mode).map { it.name }
-            for (surface in listOf("neutralSurface", "stateSurface", "intentionSurface")) {
-                assertTrue(names.any { it.startsWith("onSurface on $surface") }, "no text pair for $surface")
-            }
-            assertTrue(names.any { it.contains("icon") && it.contains("stateSurface") })
-            assertTrue(names.any { it.contains("secondary icon vs intentionSurface") })
-            assertTrue(names.any { it.contains("Demo banner") })
-        }
+        assertEquals(1.0, ratio(0xFF336699, 0xFF336699), 0.0001)
     }
 }

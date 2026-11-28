@@ -2,6 +2,9 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Task 19.2 Bosque tokens, FugaTheme and ContrastTest done (PC only)
+- `PaletteTokens` (15 roles, Bosque dark and light, `Landscape` enum with only BOSQUE), `FugaColors` through `FugaTheme.colors` and `MaterialTheme.fugaColors`, Material 3 scheme mapped (the mapping is a 19.2 decision documented in `FugaTheme.kt`, since design.md does not define it). D25 values are gone from main sources. `ContrastTest` covers the 26 pairs of design.md in both modes. Pass-1 surfaces map onto Bosque (Neutral, State, Setup = superficie; Intention = intencionContenedor); the redesign is 19.3. Device checks (Accessibility Scanner, eye) remain manual.
+
 ## Task 19.1 fonts and typography done (PC only)
 - **What:** Figtree (static 400, 500, 600) and a static Fraunces (400, SOFT 100, WONK 0, opsz 28) in `res/font`; OFL notices in `assets/licenses`; `FugaTypography` (scale of the visual direction, Figtree mapped into `MaterialTheme.typography`, Fraunces through `MaterialTheme.fugaText`, not used by any screen yet); `docs/fonts.md` has sources, commands, glyph coverage and sizes.
 - **Not done:** the device glyph check (ñ, tildes, ü, ¿, ¡) is manual. Colors (19.2) and screens (19.4 on) are unchanged.

@@ -910,9 +910,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Tests: resource check (font files and license notices exist; no `fontProvider` or downloadable font declaration); typography style test (families and sizes of the scale). Device checks (manual, not done): glyphs ñ, tildes, ü, ¿, ¡; APK size recorded.
     - Status 29 Nov 2026: code, fonts (Figtree static 400/500/600, Fraunces static opsz 28), OFL notices in `assets/licenses`, `FugaTypography`, tests and `docs/fonts.md` done; device glyph check remains manual.
     - _Requirements: 17.16, 14.4_
-  - [ ] 19.2 Bosque tokens, `FugaTheme` and `ContrastTest` (P0, MVP)
+  - [x] 19.2 Bosque tokens, `FugaTheme` and `ContrastTest` (P0, MVP)
     - `PaletteTokens` and `FugaColors` with the 15 roles of Bosque in light and dark; `FugaTheme` provides them and maps the Material 3 scheme; replace the D25 values and the navigation indicator test; new `ContrastTest` with the pair names of `design.md` ("Contrast matrix") plus a completeness check; theme tests.
     - Tests (written first): `ContrastTest` (26 pairs for Bosque in both modes; the other Landscapes join in 19.10 to 19.12), `PaletteTokensTest` (every role present), theme test (system, light, dark). Manual: contrast by eye and Accessibility Scanner on the device (not done).
+    - Status 29 Nov 2026: code and tests done (`PaletteTokensTest`, `ContrastTest`, `FugaThemeTest`); the Material mapping is documented in `FugaTheme.kt`; device checks remain manual.
     - _Requirements: 14.3, 17.8, 17.10, 17.7_
   - [ ] 19.3 Surfaces, chips and action hierarchy (P0, MVP)
     - Map `SurfaceRole` to the three surface types; state as a chip (dot plus text); action hierarchy (primary, secondary tonal, tertiary, destructive only in overflow and dialogs); `contornoCampo` on text fields; decorative navigation indicator with filled icon, icon in `primario` and label in `texto`; "Stop detection" stays outlined while detection is active.

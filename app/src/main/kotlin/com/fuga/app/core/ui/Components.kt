@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fuga.app.core.theme.LocalSurfaces
 import com.fuga.app.core.theme.SurfaceRole
+import com.fuga.app.core.theme.fugaColors
 
 /** Test tag of the one filled (primary) action of a state. Only [PrimaryAction] carries it. */
 const val PRIMARY_ACTION_TAG = "primary_action"
@@ -133,7 +134,7 @@ fun NoticeCard(
     FugaCard(modifier = modifier.fillMaxWidth(), role = role) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (icon != null) {
-                val tint = if (role == SurfaceRole.Intention) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
+                val tint = if (role == SurfaceRole.Intention) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -177,7 +178,7 @@ fun EmptyState(
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .background(LocalSurfaces.current.getValue(SurfaceRole.State).container, CircleShape)
+                    .background(MaterialTheme.fugaColors.primarioSuave, CircleShape)
                     .testTag(EMPTY_STATE_ICON_TAG),
                 contentAlignment = Alignment.Center,
             ) {
