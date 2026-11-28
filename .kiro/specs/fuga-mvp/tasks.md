@@ -842,9 +842,11 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 16.1 README (MVP)
     - What FUGA is, central chain, Frankenstein thesis, features, status, limitations, video link (added after 17.5), license.
     - _Requirements: documentation compliance (README)_
+    - Status 28 Nov 2026: README rewritten (docs only). Not ticked: the Release and video links are not available yet.
   - [ ] 16.2 Install and test instructions (MVP)
     - APK from the GitHub Release, allowing installs from the browser or file manager, Android 16 reference device, permission steps, how to use the Demo mode, how to register and read a tag, how to test without a tag. These also go in the submission form.
     - _Requirements: documentation compliance (install and test instructions); 2.1, 9.1_
+    - Status 28 Nov 2026: install and first-launch steps are in README.md. Not ticked: Demo mode and no-tag test steps, and the Release link, are still to add.
   - [ ] 16.3 Privacy documentation (MVP)
     - Local data, applied protection per D13 (Room does not encrypt; state whether 14.1 shipped), sensitive Intentions, loss on uninstall, no `INTERNET`.
     - _Requirements: 13.9, 13.10, 13.11, 13.12_
@@ -863,6 +865,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 16.8 `docs/kiro-usage.md`, written honestly at the end (MVP)
     - Only tools actually used: specs (requirements-first), steering (three files), hooks (`domain-tests`, `privacy-check`), property-based testing. No MCP, custom agents, powers or Crew unless they were used. Add the final video and blog links to the README.
     - _Requirements: hackathon compliance (Kiro usage write-up)_
+    - Status 28 Nov 2026: `docs/kiro-usage.md` written from repository evidence only. Not ticked: re-read it at the end and add the final video and blog links.
 
 - [ ] 17. Demo video (MVP)
   - Increment: public YouTube video under 3 minutes, recorded on the Motorola.
@@ -870,9 +873,11 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 17.1 Script under 3 minutes (MVP)
     - Aim for about 2.5 minutes. Chain: the observed app, the Invitation, choose an Intention, tag Arrival, neutral History, offline and no `INTERNET` statement, NFC limits. English narration or captions.
     - _Requirements: video compliance (under 3 minutes, shows the working device); hackathon Presentation_
+    - Status 28 Nov 2026: script written in `docs/demo-video-script.md` (target 2:30). Not ticked: not yet rehearsed with a stopwatch on the device (owner).
   - [ ] 17.2 Prepare device and scenario (MVP)
     - Observed app: the neutral `:demo-feed` built in 1.1 and installed on the demo device (D24, closed; no third-party apps or marks in the video). Check on screen the app list, Invitation text and icons for third-party branding. Demo_Mode on, battery exemption, charged device, tag in place, setup guide from 7.7.
     - _Requirements: 11.2, 15.6; video compliance (no third-party trademarks)_
+    - Status 28 Nov 2026: checklist in `docs/demo-video-script.md` and `docs/demo-data-cleanup.md`. Not ticked: device preparation and data cleanup are owner actions and none was done.
   - [ ] 17.3 Record on the Motorola (MVP)
     - With the release build.
     - _Requirements: 15.6; video compliance_
@@ -897,6 +902,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - [ ] 18.4 Final submission form checklist (MVP)
     - Repository URL (public, license in About, `.kiro` visible); release/APK URL; test instructions (16.2); YouTube URL (public, under 3 minutes); category Frankenstein; bonus categories (Blog URL, Social link, Best Demo); feature description; Kiro usage write-up (16.8); all materials in English. Convert the deadline to the local time zone of the submitter.
     - _Requirements: hackathon compliance (submission requirements)_
+    - Status 28 Nov 2026: checklist in `docs/delivery-checklist.md`. Not ticked: the form is an owner action; `.kiro` tracked check done (15 files, not ignored).
   - [ ] 18.5 Submit with margin (MVP)
     - Submit on 2 or 3 December and keep the confirmation. Do not change features after submission.
     - _Requirements: hackathon compliance (deadline)_

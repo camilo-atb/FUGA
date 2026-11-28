@@ -2,6 +2,10 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Delivery docs prepared (28 Nov 2026)
+- **What:** documents only. `README.md` rewritten, and new `docs/kiro-usage.md`, `docs/demo-video-script.md` (target 2:30), `docs/demo-data-cleanup.md` and `docs/delivery-checklist.md`. No code, Gradle, keystore, password, phone or data was touched, and no cleanup action was executed (each needs the owner's approval).
+- **Checked (read-only):** `git check-ignore -v .kiro` prints nothing; `git ls-files .kiro` lists 15 files; the repository URL returns HTTP 404 when logged out (private); `LICENSE` is tracked. Build results on disk: `:domain` 286 and `:app` 801 tests, 0 failures (they may predate HEAD).
+- **Not done / owner:** make the repository public and confirm the Apache-2.0 detection, GitHub About text, signed release APK and GitHub Release, recording and YouTube upload, Devpost form, TalkBack and other device checks. The README has no Release or video link yet.
 ## F8 Landscape Claro and edge-to-edge backgrounds (28 Nov 2026, PC only)
 - **What:** owner-approved. In compact height the Claro is 30 % of the window height (96 to 140 dp; portrait 220 dp), the side rail background and Home's Claro reach the window edges (cutout, status bar, gesture bar) while items and text stay inside the insets, and Home's column starts at the left with a 20 dp margin. Insets are tested by simulation. Not verified on the device; physical checks for F1 to F12 are listed in `docs/validation/p0-visual-device.md`.
 ## F11 History day headings, clearer rows, overflow in the header (28 Nov 2026, PC only)
