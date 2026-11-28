@@ -1,12 +1,15 @@
 package com.fuga.app.core
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
@@ -50,7 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import com.fuga.app.R
 import com.fuga.app.core.theme.FugaColors
+import com.fuga.app.core.ui.ClaroHeightHome
 import com.fuga.app.core.ui.TouchTarget
+import com.fuga.app.core.ui.claroHeight
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.core.theme.fugaColors
 import com.fuga.app.core.theme.navigationPalette
@@ -70,15 +75,11 @@ fun AppNavigationLayout(
     currentRoute: String?,
     onNavigate: (Destination) -> Unit,
     contentBehindTopBar: Boolean = currentRoute == Destination.Home.route,
+    insets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
     content: @Composable (PaddingValues) -> Unit,
 ) {
     if (compactHeight) {
-        Scaffold(contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)) { inner ->
-            Row(Modifier.padding(inner)) {
-                SideRail(currentRoute, onNavigate)
-                Box(Modifier.weight(1f).fillMaxHeight()) { content(PaddingValues()) }
-            }
-        }
+        CompactFrame(currentRoute, onNavigate, contentBehindTopBar, insets, content)
         return
     }
     // Home draws the Claro behind the status bar and the top bar; Home reports once it is scrolled (see TopBarOverlay).
@@ -139,17 +140,66 @@ fun AppNavigationLayout(
     }
 }
 
+/**
+ * The short-window frame (F8). Backgrounds reach the window edges; what the person touches or reads stays in the safe area:
+ * the rail Surface covers the whole height and the cutout side, and its items sit inside it with the insets as padding; the
+ * content gets the top, end and bottom insets as padding, except Home, whose Claro bleeds behind the status bar and to the
+ * right edge (it receives the top and end insets through [TopBarOverlay] and pads its own elements).
+ */
+@Composable
+private fun CompactFrame(
+    currentRoute: String?,
+    onNavigate: (Destination) -> Unit,
+    contentBehindTopBar: Boolean,
+    insets: WindowInsets,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val direction = LocalLayoutDirection.current
+    val safe = insets.asPaddingValues()
+    val start = safe.calculateStartPadding(direction)
+    val end = safe.calculateEndPadding(direction)
+    val top = safe.calculateTopPadding()
+    val bottom = safe.calculateBottomPadding()
+    Scaffold(contentWindowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp)) { none ->
+        BoxWithConstraints(Modifier.fillMaxSize().padding(none)) {
+        val windowHeight = maxHeight
+        Row(Modifier.fillMaxSize()) {
+            SideRail(currentRoute, onNavigate, PaddingValues(start = start, top = top, bottom = bottom))
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                if (contentBehindTopBar) {
+                    CompositionLocalProvider(LocalTopBarOverlay provides TopBarOverlay(top, end, compact = true, claroHeight = claroHeight(windowHeight, compactHeight = true)) { }) {
+                        content(PaddingValues(bottom = bottom))
+                    }
+                } else {
+                    content(PaddingValues(end = end, top = top, bottom = bottom))
+                }
+            }
+        }
+        }
+    }
+}
+
 /** Test tag of the top bar. */
 const val TOP_BAR_TAG = "top_bar"
 
 /**
  * What a screen drawn behind the top bar needs to know: [inset] is the height of the status bar plus the bar (the part of the
  * screen the content must make room for), and [reportScrolled] tells the layout the content has moved up, so the bar stops
- * being transparent and never sits over text. The default is "nothing behind the bar".
+ * being transparent and never sits over text. The default is "nothing behind the bar". In a short window (F8) [endInset] is the
+ * right safe inset, [compact] says the content is beside a side rail, and [claroHeight] is the shorter Claro.
  */
-class TopBarOverlay(val inset: Dp, val reportScrolled: (Boolean) -> Unit)
+class TopBarOverlay(
+    val inset: Dp,
+    val endInset: Dp = 0.dp,
+    val compact: Boolean = false,
+    val claroHeight: Dp = ClaroHeightHome,
+    val reportScrolled: (Boolean) -> Unit,
+)
 
 val LocalTopBarOverlay = compositionLocalOf { TopBarOverlay(0.dp) { } }
+
+/** Test tag of the side rail Surface. */
+const val SIDE_RAIL_TAG = "side_rail"
 
 /**
  * Container of the top bar. On Home, over the Claro and before any scrolling, it is transparent: the sky starts at `fondo`, so
@@ -163,10 +213,15 @@ fun topBarContainerColor(colors: FugaColors, home: Boolean, scrolled: Boolean = 
  * the six items are taller than the window.
  */
 @Composable
-private fun SideRail(currentRoute: String?, onNavigate: (Destination) -> Unit) {
-    Surface(color = navigationPalette(MaterialTheme.fugaColors).container) {
+private fun SideRail(currentRoute: String?, onNavigate: (Destination) -> Unit, safe: PaddingValues) {
+    val direction = LocalLayoutDirection.current
+    // The Surface is as wide as the rail plus the cutout side and as tall as the window; the items sit inside it.
+    Surface(
+        color = navigationPalette(MaterialTheme.fugaColors).container,
+        modifier = Modifier.width(88.dp + safe.calculateStartPadding(direction)).fillMaxHeight().testTag(SIDE_RAIL_TAG),
+    ) {
         Column(
-            modifier = Modifier.width(88.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(safe),
         ) {
             NavigationRailItem(
                 selected = currentRoute == Destination.Settings.route,

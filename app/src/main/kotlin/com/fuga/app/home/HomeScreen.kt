@@ -241,18 +241,22 @@ fun HomeContent(
     // The top bar is transparent over the Claro; once the screen scrolls it becomes opaque so it never sits over text.
     LaunchedEffect(scroll) { snapshotFlow { scroll.value > 0 }.collect { overlay.reportScrolled(it) } }
 
+    val compact = overlay.compact
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(scroll).testTag(HOME_SCREEN_TAG),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        // Landscape: the column starts at the left of the content area (20 dp margin); portrait keeps it centred.
+        horizontalAlignment = if (compact) Alignment.Start else Alignment.CenterHorizontally,
     ) {
         Claro(
+            height = overlay.claroHeight,
             topExtra = overlay.inset,
             active = detection != null && isActiveDetection(detection),
             localTime = localTime,
             reduceMotion = reduceMotion,
         )
         Column(
-            modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp + overlay.endInset, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             // (b) The protagonist Intention, or the empty state. Never both.

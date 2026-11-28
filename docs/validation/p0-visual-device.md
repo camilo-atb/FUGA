@@ -259,7 +259,23 @@ Each Space row is delimited by a 1 dp `contorno` divider (decorative) with 12 dp
 - The "Delete the History" kebab is now on the same row as the title (hidden when the list is empty); the heading keeps its custom action and the two-option confirmation and its texts are unchanged.
 - Strings: `history_day_today`, `history_day_yesterday` (EN, ES), covered by the neutrality tests.
 - Tests: `DayGroupingTest` (domain), `HistoryScreenTest` (headings and order, time only, glyph tags, dividers, violet and Fraunces, quiet labels, Demo first, no "x N", kebab on the title row, Spanish headings, 200 % font), `HistoryStringsTest`.
-## 12. Not verified
+### F8 Landscape: shorter Claro and edge-to-edge backgrounds (28 Nov 2026, owner-approved; PC only, NOT VERIFIED ON DEVICE)
+- Claro height: pure `claroHeight(windowHeight, compactHeight)`. Portrait (height 480 dp or more) keeps 220 dp. Compact height: 30 % of the window height, clamped to 96..140 dp (108 dp at 360 dp). The disc and ridge math are fractions of the height, unchanged.
+- Insets: `AppNavigationLayout` takes `insets` (default `systemBars` union `displayCutout`; tests pass fixed ones). In compact height the Scaffold applies no insets; the side rail Surface covers the full window height and is `88 dp + start inset` wide, its items sit inside it with the start, top and bottom insets as padding (inside the scrolling column). Home's content box has no padding except the bottom inset; the Claro goes behind the status bar (`TopBarOverlay.inset` = top inset) and to the right edge, and Home pads its own elements by the new `TopBarOverlay.endInset`. Other screens receive the top, end and bottom insets as padding. Nothing is drawn under the cutout or the gesture bar except backgrounds.
+- Content column: in compact height Home aligns it at the start (20 dp margin after the rail), max width 560 dp; portrait stays centred. Portrait frame, bottom bar and the transparent top bar of F7 are unchanged. The rail keeps six destinations, scroll, labels and 48 dp targets.
+- Tests: `CompactEdgeToEdgeTest` (height rule; rail spans the full height and the cutout side while its first item is inside the insets; Home starts right after the rail with the Claro at y 0 and to the right edge, text clear of the right inset; other screens padded by the insets; Intention, chip and action reachable; 200 % font reaches the action and every destination). Insets are simulated by passing `WindowInsets(...)`, because Robolectric reports none. Real cutout and gesture-bar behavior is not verified.### Physical checks pending (NOT VERIFIED ON DEVICE), F1 to F12
+- F1: "Configure later" goes to Home on the next launch; "Continue setup" (Home and Settings) resumes at the first unresolved step; closing mid-way resumes.
+- F2: the detection chip shows one icon (light disc) and no extra dot.
+- F3 and F4: the Claro light in dark and in light theme, stopped and active (disc visible, active clearly brighter).
+- F5 and F6: the quiet setup row, and the battery notice (one line; full block only when restricted or stopped by the system).
+- F7: transparent top bar over the Claro, status bar icons readable in light and dark, bar turns opaque after scrolling.
+- F8: landscape Claro height, rail and Claro behind the cutout, status bar and gesture bar, no text under them, rotation back to portrait.
+- F9: Spaces rows, dividers, overflow menu, Fraunces names.
+- F10: the Arrival card stays about 3 s as an overlay, the list does not jump, and touches outside the card still reach the list.
+- F11: History day headings, rows, kebab on the title row.
+- F12: Arrival / Llegada wording in the screens.
+- 200 % font on Home, Spaces, History in portrait and landscape.
+- TalkBack on Home, Spaces, History, the Arrival announcement and the rail.## 12. Not verified
 
 - TalkBack (including A21 and the Home and empty-state order).
 - Rotation during an Arrival.

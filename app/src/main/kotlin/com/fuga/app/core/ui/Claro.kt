@@ -53,6 +53,14 @@ const val CLARO_RECOMPUTE_MS = 15L * 60L * 1_000L
 /** Height of the Claro on Home. */
 val ClaroHeightHome: Dp = 220.dp
 
+/** Bounds of the Claro in a short window (F8): about 30 % of the window height, never under 96 dp or over 140 dp. */
+val ClaroHeightCompactMin: Dp = 96.dp
+val ClaroHeightCompactMax: Dp = 140.dp
+
+/** Height of the Claro on Home: 220 dp, or in a short window (landscape) about 30 % of the height within 96 to 140 dp. Pure. */
+fun claroHeight(windowHeight: Dp, compactHeight: Boolean): Dp =
+    if (!compactHeight) ClaroHeightHome else (windowHeight * 0.30f).coerceIn(ClaroHeightCompactMin, ClaroHeightCompactMax)
+
 private const val SUNRISE_HOUR = 6f
 private const val SUNSET_HOUR = 18f
 

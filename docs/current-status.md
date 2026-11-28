@@ -2,6 +2,8 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## F8 Landscape Claro and edge-to-edge backgrounds (28 Nov 2026, PC only)
+- **What:** owner-approved. In compact height the Claro is 30 % of the window height (96 to 140 dp; portrait 220 dp), the side rail background and Home's Claro reach the window edges (cutout, status bar, gesture bar) while items and text stay inside the insets, and Home's column starts at the left with a 20 dp margin. Insets are tested by simulation. Not verified on the device; physical checks for F1 to F12 are listed in `docs/validation/p0-visual-device.md`.
 ## F11 History day headings, clearer rows, overflow in the header (28 Nov 2026, PC only)
 - **What:** owner-approved. Day headings (Today / Yesterday / full date, pure `groupByDay` in `:domain`), rows with a glyph, time in `textoSuave`, Fraunces names and violet Intention, dividers, the kebab on the title row. Order, retention, deletion and the one-sentence TalkBack row are unchanged. Not verified on the device.
 ## F9 Spaces rows (28 Nov 2026, PC only)
