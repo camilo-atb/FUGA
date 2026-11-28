@@ -113,32 +113,41 @@ class SpacesEditingScreenTest {
     /** Delete is destructive: only reachable through the overflow menu of the row (task 19.3). */
     private fun overflow(name: String = "Desk") = rule.onNode(hasContentDescription(s(R.string.more_actions_for_cd, name)) and hasClickAction())
 
-    private fun deleteViaOverflow() {
+    /** F9: Rename, Change Intention and Delete are entries of the row overflow menu. */
+    private fun openAction(id: Int) {
         click(overflow())
-        tap(action(R.string.spaces_action_delete_desc))
+        tap(action(id))
     }
 
+    private fun deleteViaOverflow() = openAction(R.string.spaces_action_delete_desc)
+
     @Test
-    fun eachRowActionNamesTheSpaceOnceAndTheNameIsOneNode() {
+    fun theThreeActionsAreOnlyInTheOverflowMenuAndTheNameIsOneNode() {
         show()
-        listOf(R.string.spaces_action_rename_desc to "Rename Desk", R.string.spaces_action_relink_desc to "Change the Intention of Desk")
-            .forEach { (id, expected) ->
-                assertEquals(expected, s(id, "Desk"))
-                action(id).assertExists()
-            }
-        // The name is spoken by one node (the text block); the actions carry it in their description, not as text.
+        listOf(
+            R.string.spaces_action_rename_desc to "Rename Desk",
+            R.string.spaces_action_relink_desc to "Change the Intention of Desk",
+            R.string.spaces_action_delete_desc to "Delete Desk",
+        ).forEach { (id, expected) ->
+            assertEquals(expected, s(id, "Desk"))
+            // Closed menu: no loose button for the action.
+            action(id).assertDoesNotExist()
+        }
+        // The name is spoken by one node (the text block); only the overflow button carries the name as a description.
         assertEquals(1, rule.onAllNodes(hasText("Desk")).fetchSemanticsNodes().size)
-        // Rename, relink and the overflow button name the Space; Delete is inside the overflow menu (closed here).
-        action(R.string.spaces_action_delete_desc).assertDoesNotExist()
         overflow().assertExists()
-        assertEquals(3, rule.onAllNodes(hasContentDescription("Desk", substring = true)).fetchSemanticsNodes().size)
+        assertEquals(1, rule.onAllNodes(hasContentDescription("Desk", substring = true)).fetchSemanticsNodes().size)
         rule.onNodeWithText(s(R.string.spaces_linked, "Read"), useUnmergedTree = false).assertExists()
+        // Opened, the menu offers all three, each naming the Space once.
+        click(overflow())
+        listOf(R.string.spaces_action_rename_desc, R.string.spaces_action_relink_desc, R.string.spaces_action_delete_desc)
+            .forEach { action(it).assertExists() }
     }
 
     @Test
     fun renameShowsTheFieldWithItsCounterAsAPlainNodeAndSavesTheNewName() {
         show()
-        click(action(R.string.spaces_action_rename_desc))
+        openAction(R.string.spaces_action_rename_desc)
         rule.onNodeWithTag(SPACE_RENAME_FIELD_TAG).assertExists()
         rule.onNodeWithText(s(R.string.spaces_name_counter, 4, 50))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
@@ -154,7 +163,7 @@ class SpacesEditingScreenTest {
     @Test
     fun aBlankOrTooLongNameSetsTheFieldErrorAndAPoliteMessage() {
         show()
-        click(action(R.string.spaces_action_rename_desc))
+        openAction(R.string.spaces_action_rename_desc)
         rule.onNodeWithTag(SPACE_RENAME_FIELD_TAG).performTextReplacement("   ")
         click(rule.onNode(hasText(s(R.string.spaces_rename_save)) and hasClickAction()))
         rule.onNodeWithTag(SPACE_RENAME_FIELD_TAG)
@@ -170,7 +179,7 @@ class SpacesEditingScreenTest {
     @Test
     fun theIntentionPickerOffersNoIntentionTheLinkedOneAndFreeOnesAndRemovesTheLink() {
         show()
-        click(action(R.string.spaces_action_relink_desc))
+        openAction(R.string.spaces_action_relink_desc)
         rule.onNode(hasText(s(R.string.spaces_intention_none)) and hasClickAction()).assertExists()
         // "Read" is linked to this Space (selected); "Walk" is free. Each text exists once in the picker.
         rule.onNode(hasText("Read") and hasClickAction()).assertExists()
@@ -233,10 +242,13 @@ class SpacesEditingScreenTest {
     @Config(qualifiers = "es")
     fun spanishTextsOfEditingAndReading() {
         show()
+        rule.onNodeWithContentDescription("Más acciones para Desk").assertExists()
+        click(overflow())
         rule.onNodeWithContentDescription("Renombrar Desk").assertExists()
         rule.onNodeWithContentDescription("Cambiar la Intención de Desk").assertExists()
-        rule.onNodeWithContentDescription("Más acciones para Desk").assertExists()
-        deleteViaOverflow()
+        rule.onNodeWithContentDescription("Eliminar Desk").assertExists()
+        rule.onNodeWithText("Cambiar Intención").assertExists()
+        tap(action(R.string.spaces_action_delete_desc))
         rule.onNodeWithContentDescription("Eliminar Desk").assertDoesNotExist()
         rule.onNodeWithText("¿Eliminar este Espacio?").assertExists()
         rule.onNodeWithText("La etiqueta en sí no se modifica. Después se leerá como una etiqueta sin registrar.").assertExists()
@@ -259,13 +271,9 @@ class SpacesEditingScreenTest {
         val scroller = hasScrollAction() and hasAnyDescendant(hasText(s(R.string.spaces_list_heading)))
         rule.onNode(scroller).performScrollToNode(hasText(s(R.string.spaces_read_unregistered)))
         rule.onNodeWithText(s(R.string.spaces_read_unregistered)).assertIsDisplayed()
-        listOf(R.string.spaces_action_rename_desc, R.string.spaces_action_relink_desc).forEach {
-            rule.onNode(scroller).performScrollToNode(hasContentDescription(s(it, "Desk")))
-            action(it).assertIsDisplayed()
-        }
         rule.onNode(scroller).performScrollToNode(hasContentDescription(s(R.string.more_actions_for_cd, "Desk")))
         overflow().assertIsDisplayed()
-        click(action(R.string.spaces_action_rename_desc))
+        openAction(R.string.spaces_action_rename_desc)
         rule.onNode(scroller).performScrollToNode(hasText(s(R.string.spaces_rename_save)))
         rule.onNode(hasText(s(R.string.spaces_rename_save)) and hasClickAction()).assertIsDisplayed()
         click(rule.onNode(hasText(s(R.string.spaces_cancel)) and hasClickAction()))

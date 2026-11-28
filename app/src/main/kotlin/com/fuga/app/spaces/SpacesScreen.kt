@@ -17,8 +17,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.annotation.StringRes
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import com.fuga.app.core.theme.fugaText
+import com.fuga.app.core.ui.FugaIcons
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +49,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
@@ -63,7 +65,6 @@ import com.fuga.app.core.ui.FieldErrorMessage
 import com.fuga.app.core.ui.ListRow
 import com.fuga.app.core.ui.OverflowItem
 import com.fuga.app.core.ui.OverflowMenu
-import com.fuga.app.core.ui.TertiaryAction
 import com.fuga.app.core.ui.fugaFieldShape
 import com.fuga.app.core.ui.fugaTextFieldColors
 import com.fuga.app.core.ui.NoticeCard
@@ -141,7 +142,13 @@ private fun NfcStateCard(availability: NfcAvailability, onOpenSettings: () -> Un
             actionText = stringResource(R.string.spaces_nfc_open_settings),
             onAction = onOpenSettings,
         )
-        NfcAvailability.Available -> NoticeCard(title, stringResource(R.string.spaces_nfc_on))
+        // F9: nothing to act on, so no card: one quiet line keeps the information without taking space.
+        NfcAvailability.Available -> Text(
+            stringResource(R.string.spaces_nfc_on),
+            style = MaterialTheme.fugaText.nota,
+            color = MaterialTheme.fugaColors.textoSuave,
+            modifier = Modifier.testTag(NFC_ON_LINE_TAG),
+        )
     }
 }
 
@@ -168,7 +175,10 @@ private fun SpacesList(state: SpacesUiState, controller: SpacesController) {
             if (load.spaces.isEmpty()) {
                 EmptyState(stringResource(R.string.spaces_empty_title), stringResource(R.string.spaces_empty_body))
             } else {
-                load.spaces.forEach { SpaceItem(it, state, controller) }
+                load.spaces.forEachIndexed { index, row ->
+                    if (index > 0) SpaceDivider()
+                    SpaceItem(row, state, controller)
+                }
             }
     }
     if (state.edit is SpaceEdit.ConfirmDelete) DeleteDialog(controller)
@@ -197,6 +207,18 @@ const val SPACE_NAME_FIELD_TAG = "space_name_field"
 
 /** Test tag of a Space card: this prefix followed by the Space id. */
 const val SPACE_CARD_TAG_PREFIX = "space_card_"
+
+/** Test tag of the quiet "NFC is on" line (F9). */
+const val NFC_ON_LINE_TAG = "nfc_on_line"
+
+/** Test tag of the divider between two Space rows (decorative, F9). */
+const val SPACE_DIVIDER_TAG = "space_divider"
+
+/** Test tag of the sprout glyph shown only when a Space has a linked Intention (F9). */
+const val SPACE_INTENTION_ICON_TAG = "space_intention_icon"
+
+/** Test tag of the Intention line of a Space row. */
+const val SPACE_INTENTION_LINE_TAG = "space_intention_line"
 
 /** Test tag of the rename field of a Space row. */
 const val SPACE_RENAME_FIELD_TAG = "space_rename_field"
@@ -361,27 +383,67 @@ private fun SpaceItem(row: SpaceRow, state: SpacesUiState, controller: SpacesCon
             keyboard?.hide()
         }
     }
+    val colors = MaterialTheme.fugaColors
+    val renameCd = stringResource(R.string.spaces_action_rename_desc, row.name)
+    val relinkCd = stringResource(R.string.spaces_action_relink_desc, row.name)
     val deleteCd = stringResource(R.string.spaces_action_delete_desc, row.name)
     val moreCd = stringResource(R.string.more_actions_for_cd, row.name)
-    ListRow(modifier = Modifier.testTag(SPACE_CARD_TAG_PREFIX + row.id)) {
+    ListRow(modifier = Modifier.testTag(SPACE_CARD_TAG_PREFIX + row.id).padding(vertical = 12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Delete is destructive: it lives in the overflow menu and is also a custom action of the name block.
+                // The three actions live in the overflow menu and are also custom actions of the name block (TalkBack).
                 Column(
                     Modifier.weight(1f).semantics(mergeDescendants = true) {
-                        customActions = listOf(CustomAccessibilityAction(deleteCd) { controller.askDelete(row.id); true })
+                        customActions = listOf(
+                            CustomAccessibilityAction(renameCd) { controller.startRename(row.id); true },
+                            CustomAccessibilityAction(relinkCd) { controller.startRelink(row.id); true },
+                            CustomAccessibilityAction(deleteCd) { controller.askDelete(row.id); true },
+                        )
                     },
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(row.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        row.intentionText?.let { stringResource(R.string.spaces_linked, it) } ?: stringResource(R.string.spaces_not_linked),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    // Written by the person: Fraunces, in full (no maxLines, no ellipsis).
+                    Text(row.name, style = MaterialTheme.fugaText.intencionMedia, color = colors.texto)
+                    if (row.intentionText != null) {
+                        // Violet only for the Intention: sprout glyph and text in `intencion`.
+                        Row(
+                            Modifier.testTag(SPACE_INTENTION_LINE_TAG),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                FugaIcons.SproutOutlined,
+                                contentDescription = null,
+                                tint = colors.intencion,
+                                modifier = Modifier.size(18.dp).testTag(SPACE_INTENTION_ICON_TAG),
+                            )
+                            Text(
+                                stringResource(R.string.spaces_linked, row.intentionText),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.intencion,
+                            )
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.spaces_not_linked),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textoSuave,
+                        )
+                    }
                 }
                 OverflowMenu(
                     contentDescription = moreCd,
                     items = listOf(
+                        OverflowItem(
+                            label = stringResource(R.string.spaces_action_rename),
+                            onClick = { controller.startRename(row.id) },
+                            description = renameCd,
+                        ),
+                        OverflowItem(
+                            label = stringResource(R.string.spaces_action_relink),
+                            onClick = { controller.startRelink(row.id) },
+                            description = relinkCd,
+                        ),
                         OverflowItem(
                             label = stringResource(R.string.spaces_action_delete),
                             onClick = { controller.askDelete(row.id) },
@@ -391,8 +453,6 @@ private fun SpaceItem(row: SpaceRow, state: SpacesUiState, controller: SpacesCon
                     ),
                 )
             }
-            RowAction(R.string.spaces_action_rename, R.string.spaces_action_rename_desc, row.name) { controller.startRename(row.id) }
-            RowAction(R.string.spaces_action_relink, R.string.spaces_action_relink_desc, row.name) { controller.startRelink(row.id) }
             when (edit) {
                 is SpaceEdit.Rename -> RenamePanel(edit, controller)
                 is SpaceEdit.Relink -> RelinkPanel(edit, row, state.options, controller)
@@ -403,11 +463,10 @@ private fun SpaceItem(row: SpaceRow, state: SpacesUiState, controller: SpacesCon
     }
 }
 
-/** The visible text is the action; the description adds the Space name once (the text is not read as well). */
+/** A 1 dp `contorno` line between two rows. Decorative: no semantics beyond the test tag. */
 @Composable
-private fun RowAction(@StringRes label: Int, @StringRes description: Int, name: String, onClick: () -> Unit) {
-    val spoken = stringResource(description, name)
-    TertiaryAction(stringResource(label), onClick, Modifier.semantics { contentDescription = spoken })
+private fun SpaceDivider() {
+    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.fugaColors.contorno, modifier = Modifier.testTag(SPACE_DIVIDER_TAG))
 }
 
 @Composable
