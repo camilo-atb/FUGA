@@ -561,7 +561,7 @@ An `IGNORED` Rejection is stamped with the local date when the record is finaliz
 
 The Demo profile uses the same ranges and the same `validate`.
 
-**Limits settings screen (8.7) as designed** (owner approval 28 Nov 2026; D18 values and ranges unchanged; NOT built yet).
+**Limits settings screen (8.7) as designed** (owner approval 28 Nov 2026; D18 values and ranges unchanged; built on the PC 28 Nov 2026, NOT verified on the device).
 
 - **Scope.** Settings "Limits" edits the NORMAL profile only: daily cap and quiet hours start and end. It shows as fixed text "Later" = 60 minutes and the 3-Rejection spacing until the next local day. It has a row "Thresholds per app" that navigates to Apps (the normal Threshold stays per app, 5 to 120 min, default 15, D2 open; no global default Threshold, so `default_threshold_minutes` is not used by this screen).
 - **DataStore keys (normal profile only).** `limits_daily_cap` (Int, default 3), `limits_quiet_start_min` (Int, minutes since local midnight, default 1320 = 22:00), `limits_quiet_end_min` (Int, minutes since local midnight, default 480 = 08:00). They take the place of `quiet_start_min`, `quiet_end_min` and `daily_cap` in the DataStore table for the normal profile. The Demo profile stays in `DomainDefaults` and never reads these keys. A missing, non-integer or out-of-range stored value (cap outside 1 to 6, minutes outside 0 to 1439, start equal to end, duration outside 60 to 720 minutes) falls back to the defaults as a whole set with no error, never clamped. Person-chosen Pause lengths are not stored: the selector (15 to 240 min) is a one-shot action.

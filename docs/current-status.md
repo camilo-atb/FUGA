@@ -2,6 +2,11 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Task 8.7 Limits and Pause settings done on the PC (device check not done)
+- Settings has an "Invitation pace" / "Ritmo de las invitaciones" section for the normal profile: daily cap 1 to 6, quiet hours in a dialog (crossing midnight allowed, 1 to 12 hours, start different from end), refusals explained next to the field with the old value kept, fixed text for "Later" (60 min) and the 3-answer spacing, a row "Thresholds per app" to Apps, and "Restore defaults" with a two-option dialog. Person-chosen Pause (15 to 240 minutes or until the end of the day) with cancel; Home shows a quiet line "Invitations paused until HH:mm" / "until tomorrow" with a text cancel action.
+- Storage: DataStore keys `limits_daily_cap`, `limits_quiet_start_min`, `limits_quiet_end_min` (invalid stored set gives the defaults, never clamped); the Pause uses the existing `limit_state.paused_until_ms` of the normal row only. The planner reads the stored settings; the Demo profile, its counters and the History are never touched by these settings. No Room migration, no new dependency, no new permission.
+- Tests: domain 295, app 856, 0 failures; lint 0 errors. NOT verified on the device: the checks are listed in `docs/validation/p0-visual-device.md`. Changed expectation: the Settings body text (`body_settings`) no longer says limits "will appear here".
+
 ## Task 19.13 Landscape selector in Settings done on the PC (device check not done)
 - Settings has a "Landscape" / "Paisaje" section (separate from Theme) with round 48 dp swatches for Bosque and Mar, each drawn from its own tokens in the current mode, with the name below, a check on the selected one and radio semantics in a selectable group. Choosing one stores the `landscape` key and recolors the app live. The names are proper names and stay "Bosque" and "Mar" in English and Spanish. Páramo and Atardecer are not shipped. Not done: look, TalkBack and 200 % font on the device.
 ## Task 19.10 Mar Landscape done on the PC (device check not done)
