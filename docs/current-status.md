@@ -2,6 +2,10 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Task 19.5 sprout, ridges and empty states done on the PC (device check not done)
+
+- core/ui/FugaIcons.kt: own ImageVector sprout (outlined and filled) and ridges, 24 dp viewport, 1.75 stroke, round caps and joins. The Intentions destination uses the sprout (filled selected, outlined unselected); the heart is gone from main sources. EmptyState shows the ridges at 96 dp in primario at 40 %, decorative; existing strings kept. No padlock was in use. Not done: both languages on the device.
+
 ## Task 19.4 the Claro and the Intention-protagonist Home done on the PC (device check not done)
 - **Done:** `core/ui/Claro.kt` draws the sky, three fixed ridges and a light disc on a Canvas. The disc follows the local time from `AppContainer.clock` and its zone, and is recomputed when Home is shown and every 15 minutes. The light fades over 400 ms (0 ms when the system animation scale is 0), and the Claro is hidden from TalkBack. Home order: Claro, protagonist Intention in Fraunces (the active Intention with the highest id) with a Space chip when one is linked, detection state chip (polite live region) with one line and its action, pending rows, then the other active Intentions as read-only rows. With no Intention, Home shows the "Start with an intention" empty state. The `home_nointention_*` strings were removed (unused).
 - **Not done:** the top bar is not transparent over the Claro yet; the battery hint stays on Home (moving it to Settings is an owner item); no look check on the phone (light, dark, ES, EN, 200 % font, TalkBack).

@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -95,7 +93,6 @@ fun IntentionsScreen(controller: IntentionsController, rules: TextRules = TextRu
                 StatusLine(state.notice, rules)
                 if (load.active.isEmpty()) {
                     EmptyState(
-                        icon = Icons.Filled.Favorite,
                         title = stringResource(R.string.intentions_empty_title),
                         body = stringResource(R.string.intentions_empty_body),
                         actionText = stringResource(R.string.intentions_empty_action),

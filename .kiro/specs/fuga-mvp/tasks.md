@@ -925,9 +925,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Tests: disc position function (hour to offset, including 6 h and 18 h edges, with a fake Clock), light level by state, reduced-motion duration, Claro semantics (hidden), Home at font scale 2.0 scrolls. Manual: look, light and dark, ES and EN, on the device (not done).
     - Status 29 Nov 2026 (ticked for the PC part; the manual device check is not done): `core/ui/Claro.kt` and the new Home in `home/HomeScreen.kt`, with JVM and Robolectric tests (`ClaroTest`, `HomeLayoutTest`, `HomeIntentionsTest`, `HomeStatesTest` updated). The protagonist is the active Intention with the highest id, because Intentions have no creation time and ids only grow. The top bar is still not transparent over the Claro (pending). The battery hint stays on Home as a tertiary row; moving it to Settings is still an owner item.
     - _Requirements: 17.17, 17.18, 14.1, 14.4_
-  - [ ] 19.5 Empty states, sprout and ridges icons (P0, MVP)
+  - [x] 19.5 Empty states, sprout and ridges icons (P0, MVP)
     - Empty states of the steering (section 9) with the ridges glyph; own `ImageVector` for the sprout (Intention) and the ridges; the standard icon stays as fallback; no heart, no padlock.
     - Tests: semantics (decorative icons have null description when text is next to them); string parity test for the new strings (EN and ES). Manual: both languages on the device (not done).
+    - Status 29 Nov 2026 (ticked for the PC part; the manual device check is not done): core/ui/FugaIcons.kt (sprout outlined and filled, ridges), Intentions navigation uses the sprout, EmptyState shows the ridges at 96 dp (primario at 40 %), no heart or padlock in main sources. No new strings were needed. Tests: FugaIconsTest (new), EmptyStatesTest updated (badge 96 dp). Other P0 icons (NFC tag, arrival ring, detection disc) belong to 19.6 and 19.7.
     - _Requirements: 14.1, 17.1, 17.14_
   - [ ] 19.6 Arrival ring and arrival glyph (P0, MVP)
     - The ring expands once and settles in 900 ms inside the brief card (about 2 s); existing haptic confirmation and polite live region unchanged; reduced motion shows the ring already settled; the card does not show the Intention; arrival ring glyph as `ImageVector`.

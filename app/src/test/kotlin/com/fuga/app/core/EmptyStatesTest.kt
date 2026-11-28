@@ -7,6 +7,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -90,8 +92,8 @@ class EmptyStatesTest {
     private fun assertQuietArea(title: Int, body: Int) {
         rule.onNodeWithText(s(title)).assertIsDisplayed().assert(isHeading)
         rule.onNodeWithText(s(body)).assertIsDisplayed()
-        // The badge is decorative: it has no description of its own, the heading says the same thing.
-        rule.onNodeWithTag(EMPTY_STATE_ICON_TAG, useUnmergedTree = true).assertExists().assert(noDescription)
+        // The badge is the 96 dp ridges glyph (19.5), decorative: it has no description of its own, the heading says the same thing.
+        rule.onNodeWithTag(EMPTY_STATE_ICON_TAG, useUnmergedTree = true).assertExists().assert(noDescription).assertWidthIsEqualTo(96.dp).assertHeightIsEqualTo(96.dp)
     }
 
     private fun toggleTheme() {

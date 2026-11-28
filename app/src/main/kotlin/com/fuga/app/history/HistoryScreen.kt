@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -110,7 +108,6 @@ fun HistoryScreen(controller: HistoryController, formatTime: (Long) -> String) {
                 if (load.entries.isEmpty()) {
                     item {
                         EmptyState(
-                            icon = Icons.Filled.DateRange,
                             title = stringResource(R.string.history_empty_title),
                             body = stringResource(R.string.history_empty_body),
                         )

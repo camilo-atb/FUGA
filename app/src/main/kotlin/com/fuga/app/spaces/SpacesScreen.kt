@@ -12,8 +12,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
@@ -156,7 +154,7 @@ private fun SpacesList(state: SpacesUiState, controller: SpacesController) {
         )
         is SpacesLoad.Ready ->
             if (load.spaces.isEmpty()) {
-                EmptyState(Icons.Filled.Place, stringResource(R.string.spaces_empty_title), stringResource(R.string.spaces_empty_body))
+                EmptyState(stringResource(R.string.spaces_empty_title), stringResource(R.string.spaces_empty_body))
             } else {
                 load.spaces.forEach { SpaceItem(it, state, controller) }
             }

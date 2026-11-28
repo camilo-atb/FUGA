@@ -68,6 +68,9 @@ const val PRIMARY_ACTION_TAG = "primary_action"
 /** Test tag of the icon badge of an [EmptyState]. The icon itself is decorative (the title says the same). */
 const val EMPTY_STATE_ICON_TAG = "empty_state_icon"
 
+/** Size of the ridges glyph of an empty state (steering section 9). */
+val EmptyStateGlyphSize = 96.dp
+
 /** Height of the primary, secondary and outlined actions (steering section 6). Tertiary and menu items are 48 dp. */
 val ActionHeight = 56.dp
 
@@ -456,12 +459,11 @@ fun NoticeCard(
 }
 
 /**
- * Quiet area for a list with nothing in it yet: an icon badge, a plain heading, one useful sentence and, only when the
+ * Quiet area for a list with nothing in it yet: the ridges glyph, a plain heading, one useful sentence and, only when the
  * person can act, one filled action. The icon is decorative (the heading carries the meaning).
  */
 @Composable
 fun EmptyState(
-    icon: ImageVector,
     title: String,
     body: String,
     modifier: Modifier = Modifier,
@@ -474,15 +476,13 @@ fun EmptyState(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .background(MaterialTheme.fugaColors.primarioSuave, CircleShape)
-                    .testTag(EMPTY_STATE_ICON_TAG),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
-            }
+            // Decorative badge: the ridges glyph, 96 dp, primario at 40 % (steering section 9). The title says the meaning.
+            Icon(
+                FugaIcons.Ridges,
+                contentDescription = null,
+                tint = MaterialTheme.fugaColors.primario.copy(alpha = 0.4f),
+                modifier = Modifier.size(EmptyStateGlyphSize).testTag(EMPTY_STATE_ICON_TAG),
+            )
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
