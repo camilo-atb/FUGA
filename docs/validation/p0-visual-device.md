@@ -274,6 +274,7 @@ Each Space row is delimited by a 1 dp `contorno` divider (decorative) with 12 dp
 - F10: the Arrival card stays about 3 s as an overlay, the list does not jump, and touches outside the card still reach the list.
 - F11: History day headings, rows, kebab on the title row.
 - F12: Arrival / Llegada wording in the screens.
+- 19.9: the stored Landscape survives a kill and relaunch with no flash of another palette (no selector yet in this commit; see 19.13).
 - 200 % font on Home, Spaces, History in portrait and landscape.
 - TalkBack on Home, Spaces, History, the Arrival announcement and the rail.## 12. Not verified
 

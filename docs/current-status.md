@@ -2,6 +2,8 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Task 19.9 Landscape setting and persistence done on the PC (device check not done)
+- DataStore key `landscape` (enum name; missing or invalid gives BOSQUE), `SettingsStore.landscape` flow and `setLandscape`, `Initial.landscape` read in the start-up read, `LandscapeHolder` (same pattern as `ThemeModeHolder`) and `FugaTheme(darkTheme, landscape)` in `MainActivity`, so the first frame already has the stored Landscape. Independent from `theme_mode`; nothing in `:domain`, detection, NFC, Invitations, Arrivals or History changed. Only BOSQUE exists until 19.10, so the live-change test only proves the holder drives the theme; the Mar live test comes with 19.10 and 19.13. Not done: no selector yet, no look on the device.
 ## Release build type prepared (28 Nov 2026, PC only)
 - **What:** release signing is read from outside the repository (env FUGA_KEYSTORE_* or a properties file path); with no data the release builds unsigned. versionName is now 1.0.0 (versionCode stays 1). No keystore exists yet; the owner creates it later. A release signed with a new key cannot be installed over the debug build, and uninstalling deletes the data (see `docs/release-signing.md`).
 ## Delivery docs prepared (28 Nov 2026)

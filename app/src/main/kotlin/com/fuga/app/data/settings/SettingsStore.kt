@@ -11,11 +11,13 @@ import app.fuga.domain.model.ThemeMode
 import app.fuga.domain.onboarding.OnboardingProgress
 import app.fuga.domain.onboarding.OnboardingStep
 import app.fuga.domain.onboarding.StepResult
+import com.fuga.app.core.theme.Landscape
+import com.fuga.app.core.theme.PaletteTokens
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.fugaDataStore: DataStore<Preferences> by preferencesDataStore(name = "fuga_settings")
+internal val Context.fugaDataStore: DataStore<Preferences> by preferencesDataStore(name = "fuga_settings")
 
 /**
  * Preferences DataStore (task 2.4, partial): onboarding progress and Theme_Mode. Keys follow the design table:
@@ -30,6 +32,7 @@ class SettingsStore(context: Context) {
     private val doneKey = booleanPreferencesKey("onboarding_done")
     private val themeKey = stringPreferencesKey("theme_mode")
     private val deferredKey = booleanPreferencesKey("onboarding_deferred")
+    private val landscapeKey = stringPreferencesKey("landscape")
 
     // Design "DataStore keys": `demo_enabled`, Boolean, default false, persists across restarts (11.2).
     private val demoKey = booleanPreferencesKey("demo_enabled")
@@ -50,6 +53,9 @@ class SettingsStore(context: Context) {
         ThemeMode.entries.firstOrNull { it.name == prefs[themeKey] } ?: ThemeMode.SYSTEM
     }
 
+    /** Landscape (D28), independent of `theme_mode`. Missing or invalid means BOSQUE, with no error (17.15). */
+    val landscape: Flow<Landscape> = store.data.map { landscapeOf(it) }
+
     suspend fun recordStep(step: OnboardingStep, result: StepResult) {
         store.edit { it[stepKey(step)] = result.name }
     }
@@ -67,6 +73,10 @@ class SettingsStore(context: Context) {
         store.edit { it[themeKey] = mode.name }
     }
 
+    suspend fun setLandscape(landscape: Landscape) {
+        store.edit { it[landscapeKey] = landscape.name }
+    }
+
     /** Test/support only: forget all stored settings. */
     suspend fun clearAll() {
         store.edit { it.clear() }
@@ -81,8 +91,12 @@ class SettingsStore(context: Context) {
             progress = progressOf(prefs),
             demoMode = prefs[demoKey] ?: false,
             onboardingDeferred = prefs[deferredKey] ?: false,
+            landscape = landscapeOf(prefs),
         )
     }
+
+    private fun landscapeOf(prefs: Preferences): Landscape =
+        Landscape.entries.firstOrNull { it.name == prefs[landscapeKey] } ?: PaletteTokens.defaultLandscape
 
     private fun progressOf(prefs: Preferences) = OnboardingProgress(
         OnboardingStep.entries.mapNotNull { step ->
@@ -96,5 +110,6 @@ class SettingsStore(context: Context) {
         val progress: OnboardingProgress,
         val demoMode: Boolean = false,
         val onboardingDeferred: Boolean = false,
+        val landscape: Landscape = PaletteTokens.defaultLandscape,
     )
 }

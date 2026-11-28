@@ -37,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         }
         setContent {
             val mode by container.themeModeHolder.mode.collectAsState()
+            val landscape by container.landscapeHolder.landscape.collectAsState()
             val onboardingVisible by container.onboarding.visible.collectAsState()
             val dark = resolveDarkTheme(mode, isSystemInDarkTheme())
             // Keep system bar icons readable in the chosen mode, not only in the system mode.
@@ -47,7 +48,7 @@ class MainActivity : AppCompatActivity() {
                 )
                 onDispose { }
             }
-            FugaTheme(darkTheme = dark) {
+            FugaTheme(darkTheme = dark, landscape = landscape) {
                 if (onboardingVisible) OnboardingHost(container) else AppScaffold(container)
             }
         }

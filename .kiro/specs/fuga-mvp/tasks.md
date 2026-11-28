@@ -951,9 +951,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Status 28 Nov 2026 (NOT ticked: TalkBack pending): owner-guided device review on the Motorola, record in `docs/validation/p0-visual-device.md`. Verified: data kept after install, Home dark and light, detection light stopped versus active, English, 200 % font (visual), landscape (visual), no duplicate Arrival within the 5 s debounce, full Demo_Mode flow. NOT verified: TalkBack, rotation during an Arrival, 900 ms ring timing measurement. Findings F1 to F12 await owner approval; no code changed.
     - _Requirements: 13.3, 14.1 to 14.4, 17.7_
   - **Phase P1 (variety and refinement)**
-  - [ ] 19.9 Landscape setting and persistence (P1)
+  - [x] 19.9 Landscape setting and persistence (P1)
     - Enum `Landscape` in `:app`, DataStore key `landscape` (default BOSQUE, invalid gives BOSQUE), `SettingsRepository` flow and setter, `FugaTheme(themeMode, landscape)`, applied before the first screen; no change in `:domain`.
     - Tests: persisted and invalid values, live change without relaunch, independence from `theme_mode`, no effect on detection state. 
+    - Status 29 Nov 2026: code and tests done (`LandscapeSettingsTest`): key, fallback, `LandscapeHolder`, `FugaTheme(darkTheme, landscape)` applied from the start-up read in `MainActivity`. With only BOSQUE the live test proves the holder drives the theme; the Mar live test is in 19.10 and 19.13. Device look: NOT VERIFIED ON DEVICE.
     - _Requirements: 17.9, 17.13, 17.15_
   - [ ] 19.10 Mar Landscape (P1)
     - Add Mar light and dark to `PaletteTokens` and `ContrastTest` (values in `design.md`).

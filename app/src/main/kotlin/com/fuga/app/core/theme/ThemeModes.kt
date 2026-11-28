@@ -24,3 +24,14 @@ class ThemeModeHolder(initial: ThemeMode = ThemeMode.SYSTEM, private val onChang
         onChange(mode)
     }
 }
+
+/** Holds the Landscape (D28, default BOSQUE), same pattern as [ThemeModeHolder]; the two are independent. */
+class LandscapeHolder(initial: Landscape = PaletteTokens.defaultLandscape, private val onChange: (Landscape) -> Unit = {}) {
+    private val state = MutableStateFlow(initial)
+    val landscape: StateFlow<Landscape> = state
+
+    fun set(landscape: Landscape) {
+        state.value = landscape
+        onChange(landscape)
+    }
+}

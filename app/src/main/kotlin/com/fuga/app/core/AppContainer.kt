@@ -22,6 +22,7 @@ import com.fuga.app.spaces.ArrivalRecorder
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.platform.nfc.AndroidTagIo
 import java.time.Duration
+import com.fuga.app.core.theme.LandscapeHolder
 import com.fuga.app.core.theme.ThemeModeHolder
 import app.fuga.domain.onboarding.OnboardingStep
 import app.fuga.domain.spaces.SpaceRules
@@ -115,6 +116,9 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
 
     val themeModeHolder: ThemeModeHolder = ThemeModeHolder(initial.themeMode) { mode ->
         scope.launch { settings.setThemeMode(mode) }
+    }
+    val landscapeHolder: LandscapeHolder = LandscapeHolder(initial.landscape) { landscape ->
+        scope.launch { settings.setLandscape(landscape) }
     }
     val localeProvider: LocaleProvider = LocaleProvider()
 
