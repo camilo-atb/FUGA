@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,34 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// Signing data, in order: (1) env FUGA_KEYSTORE_FILE / FUGA_KEYSTORE_PASSWORD / FUGA_KEY_ALIAS / FUGA_KEY_PASSWORD;
+// (2) a properties file (keys storeFile, storePassword, keyAlias, keyPassword) whose PATH comes from env FUGA_SIGNING_FILE,
+// -PfugaSigning=<path> or the Gradle property fuga.signing.file. Returns null when nothing is present.
+fun fugaSigningData(): Map<String, String>? {
+    fun env(name: String) = System.getenv(name)?.takeIf { it.isNotBlank() }
+    val fromEnv = mapOf(
+        "storeFile" to env("FUGA_KEYSTORE_FILE"),
+        "storePassword" to env("FUGA_KEYSTORE_PASSWORD"),
+        "keyAlias" to env("FUGA_KEY_ALIAS"),
+        "keyPassword" to env("FUGA_KEY_PASSWORD"),
+    )
+    if (fromEnv.values.any { it != null }) {
+        val missing = fromEnv.filterValues { it == null }.keys
+        if (missing.isNotEmpty()) throw GradleException("FUGA signing: incomplete environment variables, missing $missing")
+        return fromEnv.mapValues { it.value!! }
+    }
+    val path = env("FUGA_SIGNING_FILE")
+        ?: (findProperty("fugaSigning") as String?)?.takeIf { it.isNotBlank() }
+        ?: (findProperty("fuga.signing.file") as String?)?.takeIf { it.isNotBlank() }
+        ?: return null
+    val file = File(path)
+    if (!file.isFile) throw GradleException("FUGA signing: the properties file was not found: $path")
+    val props = Properties().apply { file.inputStream().use { load(it) } }
+    val keys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missing = keys.filter { props.getProperty(it).isNullOrBlank() }
+    if (missing.isNotEmpty()) throw GradleException("FUGA signing: the properties file lacks $missing")
+    return keys.associateWith { props.getProperty(it) }
+}
 android {
     namespace = "com.fuga.app"
     compileSdk = 36
@@ -14,7 +44,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -30,9 +60,26 @@ android {
         }
     }
 
+    // Release signing data is read from OUTSIDE the repository (docs/release-signing.md). With no data the release
+    // build stays unsigned and debug builds, tests and lint are unaffected. Values are never logged.
+    val signing = fugaSigningData()
+    if (signing != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(signing.getValue("storeFile"))
+                storePassword = signing.getValue("storePassword")
+                keyAlias = signing.getValue("keyAlias")
+                keyPassword = signing.getValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            isShrinkResources = false
+            isDebuggable = false
+            if (signing != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 

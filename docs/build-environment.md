@@ -149,3 +149,5 @@ Observed timings:
 - Baseline before Increment D, `:domain:test :app:testDebugUnitTest :app:assembleDebug` (second run, cache warm): 58 s, green.
 - `:domain:test :app:assembleDebug` right after adding Room and KSP (their download included): 5 min 48 s.
 - `:domain:test :app:testDebugUnitTest :app:assembleDebugAndroidTest` with the cache warm: 2 min 52 s. The first Robolectric run also downloads the SDK 35 android-all jar.
+
+Release signing: see `docs/release-signing.md`. `assembleRelease` builds unsigned unless signing data is supplied from outside the repository.
