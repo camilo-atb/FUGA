@@ -930,9 +930,10 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Tests: semantics (decorative icons have null description when text is next to them); string parity test for the new strings (EN and ES). Manual: both languages on the device (not done).
     - Status 29 Nov 2026 (ticked for the PC part; the manual device check is not done): core/ui/FugaIcons.kt (sprout outlined and filled, ridges), Intentions navigation uses the sprout, EmptyState shows the ridges at 96 dp (primario at 40 %), no heart or padlock in main sources. No new strings were needed. Tests: FugaIconsTest (new), EmptyStatesTest updated (badge 96 dp). Other P0 icons (NFC tag, arrival ring, detection disc) belong to 19.6 and 19.7.
     - _Requirements: 14.1, 17.1, 17.14_
-  - [ ] 19.6 Arrival ring and arrival glyph (P0, MVP)
+  - [x] 19.6 Arrival ring and arrival glyph (P0, MVP)
     - The ring expands once and settles in 900 ms inside the brief card (about 2 s); existing haptic confirmation and polite live region unchanged; reduced motion shows the ring already settled; the card does not show the Intention; arrival ring glyph as `ImageVector`.
     - Tests: ring duration and reduced-motion state, card content (no Intention), live region present. Manual: NFC read, vibration and TalkBack announcement on the device (not done).
+    - Status 29 Nov 2026 (ticked for the PC part; NFC read, vibration and TalkBack announcement on the device are not done): spaces/ArrivalRing.kt (ring in primario, 900 ms FastOutSlowInEasing, once per notice via key plus rememberSaveable, 0 ms and already settled with reduced motion, decorative), FugaIcons.ArrivalRing glyph, ring added to the existing card. Card duration, text, polite live region, haptic and debounce unchanged; no Intention in the card. Tests: ArrivalRingTest (new, 6); existing Arrival tests unchanged and green.
     - _Requirements: 9.4, 9.17, 17.18, 14.1_
   - [ ] 19.7 Space and detection icons (P0, MVP)
     - NFC tag glyph (Space) and light disc glyph (detection: full when active, dim with outline when stopped; not an eye; agent choice pending the owner's review) as `ImageVector` with the standard icon as fallback.

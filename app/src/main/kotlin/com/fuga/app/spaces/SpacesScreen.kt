@@ -24,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -290,11 +291,15 @@ private fun NameField(
 @Composable
 private fun ArrivalNotice(message: SpaceMessage) {
     BaseSurface(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            message.text(),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Keyed to the notice: the ring plays once per shown notice (never on a plain recomposition).
+            key(message) { ArrivalRing() }
+            Text(
+                message.text(),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
     }
 }
 

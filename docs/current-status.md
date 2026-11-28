@@ -2,6 +2,10 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Task 19.6 arrival ring done on the PC (device check not done)
+
+- spaces/ArrivalRing.kt: decorative ring in primario inside the existing Arrival card, expands once and settles in 900 ms (FastOutSlowInEasing, no bounce), once per notice, already settled with reduced motion; FugaIcons.ArrivalRing glyph. Card time (2 s), text, live region, haptic and debounce unchanged; the card does not show the Intention. Not done: NFC read, vibration and TalkBack on the device.
+
 ## Task 19.5 sprout, ridges and empty states done on the PC (device check not done)
 
 - core/ui/FugaIcons.kt: own ImageVector sprout (outlined and filled) and ridges, 24 dp viewport, 1.75 stroke, round caps and joins. The Intentions destination uses the sprout (filled selected, outlined unselected); the heart is gone from main sources. EmptyState shows the ridges at 96 dp in primario at 40 %, decorative; existing strings kept. No padlock was in use. Not done: both languages on the device.

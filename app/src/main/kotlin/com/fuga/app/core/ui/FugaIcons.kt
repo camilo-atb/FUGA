@@ -39,6 +39,24 @@ object FugaIcons {
         }.build()
     }
 
+    /** Arrival: a ring with a dot in the center. */
+    val ArrivalRing: ImageVector by lazy {
+        ImageVector.Builder("FugaArrivalRing", 24.dp, 24.dp, 24f, 24f).apply {
+            // Ring.
+            path(stroke = ink, strokeLineWidth = STROKE, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(20f, 12f)
+                arcTo(8f, 8f, 0f, isMoreThanHalf = true, isPositiveArc = true, 4f, 12f)
+                arcTo(8f, 8f, 0f, isMoreThanHalf = true, isPositiveArc = true, 20f, 12f)
+                close()
+            }
+            // Center dot: a very short stroke with round caps draws a dot.
+            path(stroke = ink, strokeLineWidth = STROKE * 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(12f, 12f)
+                lineTo(12.01f, 12f)
+            }
+        }.build()
+    }
+
     private fun sprout(name: String, filled: Boolean): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
             // Short stem.
