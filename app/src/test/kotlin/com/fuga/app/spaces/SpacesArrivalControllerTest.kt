@@ -226,7 +226,7 @@ class SpacesArrivalControllerTest {
 
     @Test
     fun theConfirmationDisappearsByItselfAndCanBeClosed() {
-        // Its own fakes and a short time, so the wait is real but small. The default is 2 s (DomainDefaults.ARRIVAL_MESSAGE_MS).
+        // Its own fakes and a short time, so the wait is real but small. The default is 3 s (DomainDefaults.ARRIVAL_MESSAGE_MS).
         val shortIntentions = FakeIntentionRepository(listOf("Read"))
         val shortSpaces = FakeSpaceRepository(shortIntentions)
         val shortNfc = FakeNfcSpaceManager(NfcAvailability.Available)
@@ -246,8 +246,8 @@ class SpacesArrivalControllerTest {
         assertNull(short.state.value.arrivalNotice)
     }
     @Test
-    fun theDefaultMessageTimeIsTwoSeconds() {
-        assertEquals(2_000L, app.fuga.domain.model.DomainDefaults.ARRIVAL_MESSAGE_MS)
+    fun theDefaultMessageTimeIsThreeSeconds() {
+        assertEquals(3_000L, app.fuga.domain.model.DomainDefaults.ARRIVAL_MESSAGE_MS)
     }
 
     @Test

@@ -1,4 +1,4 @@
-﻿package com.fuga.app.platform.haptics
+package com.fuga.app.platform.haptics
 
 import android.os.Build
 import android.view.HapticFeedbackConstants
@@ -19,7 +19,7 @@ class HapticArrivalFeedbackTest {
     private val second = View(context)
 
     private fun feedback(sdk: Int = 36) =
-        HapticArrivalFeedback(nowMs = { now }, validMs = 2_000, sdkInt = sdk, perform = { _, c -> performed += c })
+        HapticArrivalFeedback(nowMs = { now }, validMs = 3_000, sdkInt = sdk, perform = { _, c -> performed += c })
 
     @Test
     fun aRecordedArrivalWithAScreenAttachedPerformsTheConfirmationOnce() {
@@ -45,7 +45,7 @@ class HapticArrivalFeedbackTest {
         val f = feedback()
         f.arrivalRecorded() // no screen yet
         assertEquals(0, performed.size)
-        now += 1_500
+        now += 2_500
         f.attach(first)
         f.attach(second)
         assertEquals(1, performed.size)
@@ -55,7 +55,7 @@ class HapticArrivalFeedbackTest {
     fun aPendingSignalIsDroppedOnceTheCardTimeHasPassed() {
         val f = feedback()
         f.arrivalRecorded()
-        now += 2_001
+        now += 3_001
         f.attach(first)
         assertEquals(0, performed.size)
     }
@@ -97,7 +97,7 @@ class HapticArrivalFeedbackTest {
             override fun performHapticFeedback(feedbackConstant: Int, flags: Int): Boolean =
                 error("flags must not be passed")
         }
-        val f = HapticArrivalFeedback(nowMs = { now }, validMs = 2_000)
+        val f = HapticArrivalFeedback(nowMs = { now }, validMs = 3_000)
         f.attach(view)
         f.arrivalRecorded()
         assertEquals(1, calls)

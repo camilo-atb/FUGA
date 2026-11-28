@@ -2,6 +2,8 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## F10 Arrival card about 3 s, as a bottom overlay (28 Nov 2026, PC only)
+- **What:** owner-approved. The Arrival card lasts 3 000 ms (was 2 000) and is drawn over the Spaces screen at the bottom, so the list no longer jumps. Not verified on the device.
 ## F1 "Configure later" no longer reopens the onboarding (28 Nov 2026, PC only)
 
 - **What:** owner-approved fix F1. "Configure later" stores `onboarding_deferred` (DataStore, default false), so later launches go to Home; a kill mid-way still resumes at the first unresolved step. Home's "Continue setup" row and a new Settings entry (shown only while steps are pending) reopen the onboarding at the first unresolved step. No new strings, steps, screens or Room change. Details: `docs/validation/p0-visual-device.md` ("Fixes after the review"); note under requirement 2.8.

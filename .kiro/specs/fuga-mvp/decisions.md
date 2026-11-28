@@ -1,4 +1,4 @@
-# FUGA Decision Log
+﻿# FUGA Decision Log
 
 ## 1. Header
 
@@ -851,6 +851,8 @@ Minor decisions approved by the owner on 21 Nov 2026 (they move from "for review
 | 9 | The History list cap of 1 000 is kept as PROVISIONAL. | 9.6, point 12 |
 
 Owner decision of 22 Nov 2026 (Arrival haptic confirmation). The owner approved a brief haptic confirmation when an Arrival is recorded successfully. This reverses his earlier "no vibration" answer for the Arrival; that earlier answer is recorded here as SUPERSEDED. Conditions: it fires only after the Arrival was saved and the card state is set; one short vibration through the standard system haptics (`View.performHapticFeedback`, `CONFIRM` on API 30 and later, `CONTEXT_CLICK` on API 29, no flags, so the Person's touch-feedback setting is respected); no custom `VibrationEffect`, no `Vibrator`, no sound, no extra notification; the card stays about 2 s; the polite live region is the only announcement; no haptic for any other outcome; once per recorded Arrival; NO `VIBRATE` permission (the closed list of 13.3 is unchanged; if it were needed the work stops and is reported). Suppression by silent mode, Do Not Disturb or touch vibration off is left to the system. It applies to the Arrival confirmation only: the Invitation channel keeps no sound and no vibration. Built and tested on the PC, NOT verified on the device (`docs/validation/increment-b3-arrival-device.md`, A19 to A22). D2, D10, D12 and D17 stay OPEN.
+
+Owner decision of 28 Nov 2026 (F10, after the P0 device review): the Arrival card time changed from about 2 s to about 3 s (`DomainDefaults.ARRIVAL_MESSAGE_MS` = 3 000 ms, so the haptic delivery window follows) because 2 s was too short to read while holding the phone to the tag. The card is now an overlay at the bottom of the Spaces screen and no longer pushes the content. It is still transient, has no close action, no sound and does not show the Intention. Not verified on the device. D2, D10, D12 and D17 are untouched.
 
 ### 9.8 Visual direction: approved on 28 Nov 2026 and still pending. Status: documents only; nothing was verified on the device
 

@@ -1,7 +1,13 @@
 package com.fuga.app.spaces
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import com.fuga.app.core.theme.fugaColors
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -95,6 +101,8 @@ fun SpacesScreen(controller: SpacesController, haptics: HapticArrivalFeedback? =
         }
     }
 
+    // F10: the Arrival card is an overlay at the bottom of the content area, so showing it never moves the list.
+    Box(Modifier.fillMaxSize()) {
     ScrollableScreen {
         ScreenHeading(stringResource(R.string.title_spaces))
         Text(stringResource(R.string.body_spaces), style = MaterialTheme.typography.bodyLarge)
@@ -103,7 +111,6 @@ fun SpacesScreen(controller: SpacesController, haptics: HapticArrivalFeedback? =
             Text(stringResource(R.string.spaces_settings_not_opened), style = MaterialTheme.typography.bodyMedium)
         }
         state.readResult?.let { ReadResultCard(it, controller::dismissReadResult) }
-        state.arrivalNotice?.let { ArrivalNotice(it) }
         RegistrationSection(state, controller)
         SpacesList(state, controller)
         SectionHeading(stringResource(R.string.spaces_help_heading))
@@ -115,6 +122,10 @@ fun SpacesScreen(controller: SpacesController, haptics: HapticArrivalFeedback? =
             R.string.spaces_note_content,
             R.string.spaces_note_screen_off,
         ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+    }
+    state.arrivalNotice?.let {
+        ArrivalNotice(it, Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp, vertical = 20.dp))
+    }
     }
 }
 
@@ -177,6 +188,9 @@ private fun Notice(message: SpaceMessage) {
 private fun SectionHeading(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
 }
+
+/** Test tag of the Arrival confirmation card (overlay). */
+const val ARRIVAL_NOTICE_TAG = "arrival_notice"
 
 /** Test tag of the Space name field. */
 const val SPACE_NAME_FIELD_TAG = "space_name_field"
@@ -286,12 +300,26 @@ private fun NameField(
 
 /**
  * The confirmation of a Recognized read (9.4): a short message in a polite live region. Not a notification, no action,
- * nothing to dismiss: the controller removes it after about 2 s. It says the visit was noted, never that anything was done.
+ * nothing to dismiss: the controller removes it after about 3 s (F10, owner-approved 28 Nov 2026). It is drawn over the
+ * content at the bottom (tonal `superficieElevada`, no shadow, not clickable) and says the visit was noted, never that
+ * anything was done.
  */
 @Composable
-private fun ArrivalNotice(message: SpaceMessage) {
-    BaseSurface(modifier = Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun ArrivalNotice(message: SpaceMessage, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.fugaColors
+    Surface(
+        modifier = modifier.widthIn(max = 560.dp).fillMaxWidth().testTag(ARRIVAL_NOTICE_TAG),
+        shape = RoundedCornerShape(20.dp),
+        color = colors.superficieElevada,
+        contentColor = colors.texto,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+    ) {
+        Row(
+            Modifier.padding(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             // Keyed to the notice: the ring plays once per shown notice (never on a plain recomposition).
             key(message) { ArrivalRing() }
             Text(

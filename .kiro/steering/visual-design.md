@@ -476,19 +476,20 @@ La invitación es un aviso, no una barrera.
 
 ### 8.3 Llegadas
 
-Se activa al acercar el teléfono a una etiqueta NFC registrada. **Decisión aprobada por el propietario:** la llegada se confirma con una **tarjeta breve de unos 2 segundos** (no una pantalla completa que nunca se cierra), con anillo, vibración breve y una región en vivo cortés para el lector de pantalla. La tarjeta no es una notificación, no pide ninguna acción y el registro duradero es la fila del Historial. La duración de 2 s no se cambia sin aprobación del propietario.
+Se activa al acercar el teléfono a una etiqueta NFC registrada. **Decisión aprobada por el propietario:** la llegada se confirma con una **tarjeta breve de unos 3 segundos** (no una pantalla completa que nunca se cierra), con anillo, vibración breve y una región en vivo cortés para el lector de pantalla. La tarjeta no es una notificación, no pide ninguna acción y el registro duradero es la fila del Historial. La duración de 2 s no se cambia sin aprobación del propietario.
 
 ```
 ┌────────────────────────────────┐
-│  ◯  (anillo, 900 ms, una vez)  │  tarjeta breve, unos 2 s
+│  ◯  (anillo, 900 ms, una vez)  │  tarjeta breve, unos 3 s
 │  Llegada anotada: (Espacio).   │  texto vigente, cuerpo
 │  Solo se anota que estuviste   │  nota
 │  cerca.                        │
 └────────────────────────────────┘
 ```
 
-- Un anillo se expande una vez desde el centro y se asienta (900 ms, dentro de los 2 s de la tarjeta). Vibración breve de confirmación (ya implementada: `performHapticFeedback`, sin permiso `VIBRATE`).
-- La tarjeta se cierra sola (unos 2 s) y se anuncia con una región en vivo cortés, una sola vez. Si la escala de animación del sistema es 0, el anillo aparece ya asentado.
+- **Nota del 28 nov 2026 (F10, aprobada por el propietario tras la revisión en el teléfono):** la tarjeta pasa de unos 2 s a unos 3 s porque 2 s no bastaba para leerla, y se dibuja como superficie superpuesta abajo (`superficieElevada`, 20 dp, sin sombra, no pulsable) para no empujar el contenido. Sigue sin acción de cierre ni sonido y sin mostrar la intención.
+- Un anillo se expande una vez desde el centro y se asienta (900 ms, dentro de los 3 s de la tarjeta). Vibración breve de confirmación (ya implementada: `performHapticFeedback`, sin permiso `VIBRATE`).
+- La tarjeta se cierra sola (unos 3 s) y se anuncia con una región en vivo cortés, una sola vez. Si la escala de animación del sistema es 0, el anillo aparece ya asentado.
 - **Accesibilidad:** la tarjeta es un mensaje de estado, no un límite de tiempo para completar una tarea (la persona no tiene nada que hacer en ella), y el registro queda en el Historial. Si el propietario quisiera más tiempo con TalkBack encendido, es una decisión aparte.
 - **No se muestra la intención en la tarjeta.** Una llegada registra cercanía a un Espacio; no prueba ninguna actividad (R9.17). Mostrar la intención debajo de la llegada sugeriría que la persona la cumplió.
 - Se conserva el texto vigente ("Solo se anota que estuviste cerca"). No se usa candado.
@@ -585,7 +586,7 @@ Cada estado vacío tiene: glifo de crestas de 96 dp (`primario` al 40 %), un tí
 
 | Momento | Movimiento | Duración |
 |---|---|---|
-| Llegada registrada | Anillo que se expande una vez y se asienta + vibración breve (dentro de la tarjeta de unos 2 s) | 900 ms |
+| Llegada registrada | Anillo que se expande una vez y se asienta + vibración breve (dentro de la tarjeta de unos 3 s) | 900 ms |
 | Detección activa ↔ detenida | Fundido de la luz del Claro | 400 ms |
 | Entrada de la Invitación | Fundido de opacidad | 300 ms |
 | Cambio de pestaña | Fundido cruzado | 240 ms |
@@ -664,7 +665,7 @@ Reglas de redacción y de datos:
 - **Contraste:** 4,5:1 para texto, 3:1 para componentes y bordes, en todos los paisajes y en ambos modos.
 - **No depender del color:** estado = texto + icono + color.
 - **Movimiento reducido** respetado (sección 10).
-- **Sin límite de tiempo:** ningún paso ni decisión de la persona está limitado por tiempo; la persona controla cuándo avanzar. La única excepción aprobada es la tarjeta de confirmación de la Llegada (unos 2 s, 8.3): es un mensaje de estado sin acción pendiente, se anuncia con una región en vivo cortés y la fila del Historial guarda el registro.
+- **Sin límite de tiempo:** ningún paso ni decisión de la persona está limitado por tiempo; la persona controla cuándo avanzar. La única excepción aprobada es la tarjeta de confirmación de la Llegada (unos 3 s, 8.3): es un mensaje de estado sin acción pendiente, se anuncia con una región en vivo cortés y la fila del Historial guarda el registro.
 - Probar con Accessibility Scanner y recorrer todo con TalkBack al menos una vez antes de la entrega.
 
 ---
@@ -832,6 +833,6 @@ Las fases son las que definió el propietario. Todo lo que aparece en este docum
 8. Logo, splash e ícono adaptativo (bloqueados hasta que haya un logo aprobado).
 9. Excepción de palabras prohibidas ("no bloquea nada" y "límites diarios").
 10. Etiqueta de alcance (MVP o STRETCH) de los elementos P1.
-11. Contrato de la Invitación y tarjeta de Llegada de unos 2 s con TalkBack: se mantienen como están.
+11. Contrato de la Invitación y tarjeta de Llegada de unos 3 s con TalkBack: se mantienen como están.
 
 Las decisiones D2, D10, D12 y D17 siguen ABIERTAS.

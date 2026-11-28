@@ -58,8 +58,11 @@ object DomainDefaults {
     const val APP_NAME_MAX_CODE_POINTS: Int = 40
     const val ARRIVAL_LINK_WINDOW_MINUTES: Int = 60
 
-    /** How long the neutral "visit noted" message stays (9.4 "2 s", PoC-8 probe median 75 ms). Injected from AppContainer. */
-    const val ARRIVAL_MESSAGE_MS: Long = 2_000
+    /**
+     * How long the neutral "visit noted" message stays (9.4; PoC-8 probe median 75 ms). Changed from 2 s to 3 s on
+     * 28 Nov 2026 by the owner after the P0 device review (F10): 2 s was too short to read. Injected from AppContainer.
+     */
+    const val ARRIVAL_MESSAGE_MS: Long = 3_000
 
     /**
      * Two reads of the same Space closer than this are one touch (a repeated delivery of the same intent, onCreate plus
