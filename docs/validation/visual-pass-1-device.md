@@ -16,6 +16,16 @@ Reference device: Motorola Edge 60 Fusion, Android 16. Build: the commit that co
 9. Side rail in landscape (height below 480 dp): the six destinations are reachable. Result: NOT verified on the device.
 10. Theme System/Light/Dark and Language System/English/Español still switch live. Result: NOT verified on the device.
 
+## Adjustment checks after visual pass 1 (PC only, all NOT verified on the device)
+The device was not touched in the adjustment step either. Stop detection is now an outlined action while detection is active.
+11. Home, detection active, light and dark: the state card has no filled button; Stop detection is outlined and easy to press. Result: NOT verified on the device.
+12. Home, detection stopped: Start detection is still the one filled button. Result: NOT verified on the device.
+13. Empty states in English and Spanish, with the new layout. Result: NOT verified on the device.
+14. 200 % font on Home: the active state's Stop action wraps and stays reachable. Result: NOT verified on the device.
+15. Side rail in landscape (height below 480 dp): the six destinations are reachable. Result: NOT verified on the device.
+16. TalkBack on Home: the state heading, its body and the Stop action are announced in that order. Result: NOT verified on the device.
+17. Arrival card, vibration, silent mode, Do Not Disturb, system vibration off, app closed and rotation during an Arrival: the owner runs them in the PENDING list below (A19 to A22 and the rest). Result: NOT verified on the device.
+
 ## PENDING: checks the owner could not run (from `increment-b3-arrival-device.md` and the haptic work)
 - A19: haptic once when an Arrival is recorded. PENDING.
 - A20: no haptic on an unregistered, weak or duplicate read. PENDING.

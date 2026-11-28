@@ -2,6 +2,12 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## Visual pass 1 adjustments (PC only)
+- **What:** on Home, "Stop detection" is now an outlined (secondary) action while detection is active, so an active state has no filled button. The other Home states keep exactly one filled action (start, configure, allow, continue setup, or the Intention and app actions). Button behavior, detection, NFC, Arrival, Invitations and History logic are unchanged. `DestinationsReachableTest` no longer triggers the new lint warning: the compact mode is passed in per test instead of read from `LocalConfiguration`.
+- **Tests on the PC:** `:domain` 280, `:app` 653, 0 failures, 0 errors; `lintDebug` 0 errors, 11 warnings (same as before the visual pass; the 12th warning is gone); privacy-check OK. `HomeStatesTest` asserts that the active state has no primary action and that Stop is present, clickable and at least 48 dp.
+- **Not done:** the logo, no new dependency, animation, permission or string.
+- **NOT verified on the device. The device was not touched in this step** (no adb, no install, no settings). Checks are in `docs/validation/visual-pass-1-device.md`; A19 to A22 remain PENDING.
+
 ## Visual pass 1 (PC only)
 - **What:** tonal surface roles and icon-led states on Home, plus empty states for Intentions, Spaces and History. Details, tokens and ratios: `docs/visual-direction.md` ("Implemented in the first visual pass"). Home keeps what it showed and what its buttons do; each state now has exactly one filled action.
 - **Tests on the PC:** `:domain` 280, `:app` 653, 0 failures; `lintDebug` 0 errors, 12 warnings (was 11: one new `ConfigurationScreenWidthHeight` in a test that copies an existing pattern); privacy-check OK. New tests: `HomeStatesTest`, `EmptyStatesTest`, `VisualPassStringsTest`, `DestinationsReachableTest`, and surface pairs in `ContrastTest`.
