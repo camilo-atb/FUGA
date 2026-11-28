@@ -124,5 +124,15 @@ class LimitsPolicy(private val rules: LimitRules = LimitRules()) {
         return state.copy(pausedUntilMs = maxOf(existing ?: Long.MIN_VALUE, end))
     }
 
+    /**
+     * Settings-screen Pause (8.13): the later of the existing effective Pause and [LimitEdits.pauseUntil]. An out-of-range
+     * choice changes nothing. A longer Pause is never shortened (8.5).
+     */
+    fun startPause(state: LimitsState, choice: PauseChoice, nowMs: Long, zone: ZoneId, ranges: app.fuga.domain.model.LimitRanges = app.fuga.domain.model.LimitRanges()): LimitsState {
+        val end = LimitEdits.pauseUntil(nowMs, zone, choice, ranges) ?: return state
+        val existing = effective(state, nowMs, zone).pausedUntilMs
+        return state.copy(pausedUntilMs = maxOf(existing ?: Long.MIN_VALUE, end))
+    }
+
     fun cancelPause(state: LimitsState): LimitsState = state.copy(pausedUntilMs = null)
 }
