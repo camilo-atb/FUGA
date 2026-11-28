@@ -2,6 +2,12 @@
 
 The newest dated section below (the first one) wins. Older sections are historical and may say that Increment E was not started or not committed. The 16 Nov section below describes the state before the B2 device check; where it says "NOT VERIFIED", the 20 Nov section and `docs/validation/step-b-detection-device.md` supersede it.
 
+## P0 device review (28 Nov 2026)
+- **What:** owner-guided look at build 6d3dc7d on the Motorola Edge 60 Fusion (Android 16), 07:46 to 08:28, installed with `adb install -r` (data kept). Full record: `docs/validation/p0-visual-device.md`. No code, resource, test or Gradle change was made.
+- **Verified:** database identical before and after (user_version 8, integrity ok); no crash; Home in dark and light theme; detection light stopped versus active; English; 200 % font (visual); landscape (visual); one tag touch read twice gave exactly one Arrival (5 s debounce); full Demo_Mode flow (Invitation, linked Arrival, History). The owner's reaction to Home was very positive.
+- **NOT VERIFIED:** TalkBack (declined for time; A21 and Home/empty-state order pending); rotation during an Arrival; the 900 ms ring duration (not measured). Task 19.8 is NOT ticked.
+- **Provisional owner decisions:** bottom bar 80 dp; no Undo; battery notice stays on Home; "Llegada" approved in principle, not implemented (the app still says "Visita"/"Visit").
+- **Findings for approval:** F1 onboarding reappears; F2 duplicated circles in the detection chip; F3 stopped light too faint; F4 light-theme disc reads as a smudge; F5 "Continue setup" dominates Home; F6 battery notice too dominant; F7 top bar not transparent; F8 landscape (tall Claro, offset content, backgrounds not edge-to-edge); F9 Spaces rows and styling; F10 Arrival card too short and layout jump; F11 History rows, length, grouping, styling; F12 vocabulary pending.
 ## Task 19.7 Space and detection icons done on the PC (device check not done)
 - FugaIcons.NfcTagOutlined/Filled (Space: dot plus two arcs; navigation, Home space chip) and LightDiscFull/LightDiscDim (detection chip via `detectionGlyph(status)`: full when active, dim with outline otherwise). Not an eye; the disc is the agent's choice pending the owner's review. No logic or string changes. Not done: look on the device.
 

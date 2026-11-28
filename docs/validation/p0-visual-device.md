@@ -1,0 +1,215 @@
+# P0 visual device review (owner-guided)
+
+- Date: 28 Nov 2026, phone time 07:46 to 08:28.
+- Device: Motorola Edge 60 Fusion, Android 16.
+- Build: commit 6d3dc7d, installed with `adb install -r` (data kept).
+- Method: the owner looked at the phone while the agent captured screenshots and recorded the observations. Only observed facts are listed. Nothing here is a code change.
+- Naming: "the approved Intention", "Space 1" and "the demo feed" stand for the real values, which are not recorded.
+
+## 1. Install and data
+
+| Check | Result |
+|---|---|
+| `adb install -r` | Success |
+| Database before and after install | Identical: user_version 8, integrity ok, foreign keys ok |
+| Rows before and after | intention 1, observed_app 2, space 5, invitation_record 4, arrival 7, limit_state 1, demo_limit_state 1, monitor_checkpoint 1 |
+| FUGA crash at launch or at the end | None |
+| End of session | integrity ok; invitation_record 5; arrival 9 (one Arrival from the standalone read, one linked Arrival from the full flow); nothing deleted |
+
+Initial device state: dark mode on, font scale 1.0, auto-rotate off, TalkBack off, NFC off, detection stopped, Demo_Mode off, app language = system.
+
+Final state, verified: the same (Demo_Mode off, app language system, dark mode, font 1.0, auto-rotate off, TalkBack off, NFC off, detection service not running).
+
+## 2. Visual review
+
+### 2.1 Home, dark theme, detection stopped
+
+- Onboarding appeared first ("Step 1 of 5"), because only the Intention onboarding step is stored. "Configure later" only hides it (finding F1).
+- Home shows the Claro (sky and three green ridges).
+- The approved Intention is large, in Fraunces, and not cut.
+- The linked Space is in a violet chip with the NFC glyph and the Space name in Fraunces.
+- Detection chip: "Detection stopped". "Start detection" is the secondary tonal button.
+- Row "Continue setup 1 of 5" carries the single filled primary button.
+- Battery notice (title and three lines) is visible, partly under the bottom bar.
+- Bottom bar shows the sprout and NFC glyphs.
+- Owner's reaction: very positive ("es hermoso").
+
+### 2.2 Detection active
+
+- Owner started detection. The light disc is clearly visible as a soft sun at the upper left (device time 07:48, the morning position).
+- Chip is green: "Detection is active".
+- "Stop detection" is outlined. The detection state has no filled button.
+- The filled button stayed on "Continue setup" because a setup step is pending (leadRank rule).
+- Light change between stopped and active: VERIFIED. The stopped light (10 %) is almost invisible (F3).
+
+### 2.3 Light theme
+
+- Cool off-white background, all text legible.
+- Space chip lilac with dark violet text. State chip light green. Primary is dark green with white text. Stop is outlined.
+- The light disc reads as a grey-green smudge, not as light, because primario is dark green in light mode (F4).
+
+### 2.4 English
+
+- All app text is in English: Home, Intentions, Apps, Spaces, History, chips, buttons and "1 of 5".
+- Only the person-written Intention and Space name stay in Spanish (correct by design). The app locale was en.
+- The owner switched to Spanish afterwards. It was restored to system at the end.
+
+### 2.5 Rotation (landscape)
+
+Auto-rotate was enabled temporarily, then disabled.
+
+- The side rail shows the six destinations with legible labels.
+- The Intention and the Space chip are complete.
+- "Stop detection" and "Continue setup" are reachable by scrolling (owner confirmed).
+- The Claro takes more than half of the height.
+- The content column is centred far from the left while the Claro spans the width.
+- There is no FUGA wordmark in landscape (no top bar, by earlier design).
+- Backgrounds do not reach the edges: a blank strip on the camera-cutout side, and the rail background ends above the gesture bar (insets are applied to backgrounds too). The owner noticed the edge problem (F8).
+
+### 2.6 Spaces screen (owner comment)
+
+- Rows have no separation (no divider, no surface).
+- "Rename" and "Change Intention" are full-width centred text buttons, so the Spaces look stuck together.
+- Space names are not in Fraunces. The Intention is not in violet.
+- The "NFC is on" card takes space even with NFC on (F9).
+
+### 2.7 Arrival (NFC on, Spaces open; recording and screenshot burst)
+
+- One tag touch was read twice by the phone. Exactly ONE new Arrival was recorded (7 to 8, independent, normal). The second read fell inside the 5 s debounce: no duplicate, VERIFIED.
+- The card shows the ring with the centre dot and the sentence "Visit noted: <Space>. Only that you were near is recorded."
+- The owner saw the ring and felt one vibration. The sound is the standard Android NFC beep, not FUGA.
+- The card is visible in the burst from about +0.5 s to +2.3 s after the write and gone at about +4.4 s. This is consistent with the ~2 s card.
+- The owner could not read the text in time: 2 s is too short while holding the phone to the tag (F10).
+- The card insertion pushes the content down and back up (layout jump) (F10).
+- Ring duration of 900 ms: not measured from the frames (visual only).
+- Rotation during an Arrival: NOT run.
+
+### 2.8 Full flow (Demo_Mode on, detection active)
+
+- Invitation from the demo feed at 08:22:54, accepted with the approved Intention. It was published 593 ms after the 15 s Demo threshold.
+- Space 1 was read at 08:24:11 and created an Arrival linked to that Invitation, with the Demo flag set.
+- History showed both: the Demo visit ("After an Invitation") and the Demo accepted Invitation with the demo feed label and the approved Intention.
+- Demo daily count 1 on 2026-11-28. Normal limit_state unchanged (3 of 2026-11-20).
+- Result: VERIFIED.
+
+### 2.9 History (owner comment and screenshot)
+
+- Rows are not separated.
+- Each entry takes 3 to 5 lines (Demo label, date, kind, Space, relation).
+- No grouping by day. The full date is repeated on each row.
+- The overflow kebab sits alone on its own line with empty space above.
+- Intention and Space are not in Fraunces, there is no violet and there are no nodes.
+- Vocabulary is still "Visita" / "Visit".
+- The Demo banner (light green) is visible on History (F11).
+
+## 3. TalkBack
+
+NOT VERIFIED. The owner declined for time. Task A21 and the TalkBack order of Home and the empty states stay pending.
+
+## 4. 200 % font
+
+Font scale 2.0.
+
+- All FUGA text grows with no clipping.
+- The Intention wraps to two full lines. Chips and "Stop detection" grow.
+- The owner scrolled to the end and confirmed that "Continue setup" and the battery notice are reachable and complete.
+- Bottom bar labels do not scale (earlier decision).
+- The Claro (220 dp) and the top bar do not scale and take about a third of the screen.
+- Result: VERIFIED (visual only).
+
+## 5. Top bar
+
+Observed: the wordmark sits on a dark (or light) band above the Claro. The bar is not transparent over the Claro (F7). Landscape has no top bar.
+
+## 6. Light disc
+
+Observed: see 2.2 and 2.3. The detection chip shows two circles (the state dot and the light-disc glyph) which look duplicated (F2).
+
+## 7. Battery notice
+
+Observed: the notice (title and three lines) appears on Home in every state, partly under the bottom bar, although Android did not stop detection (F6). At 200 % font it is reachable and complete.
+
+## 8. Owner's requested notes
+
+### (a) What happened visually
+
+The direction reads well: the Claro, the Fraunces Intention and the violet Space chip look as intended in dark theme, and the owner's reaction was very positive. English text is complete. The problems are in layout and polish: Home carries the setup row and the battery notice (F5, F6), the top bar is not transparent (F7), landscape does not use edge-to-edge backgrounds (F8), Spaces and History rows are not separated and are not styled with Fraunces or violet (F9, F11), and the Arrival card is too short to read (F10). The full chain (Invitation, linked Arrival, History) works in Demo_Mode.
+
+### (b) TalkBack
+
+Nothing verified.
+
+### (c) 200 % font
+
+See section 4: text grows with no clipping and everything is reachable. The Claro and the top bar do not scale and take about a third of the screen. Visual check only.
+
+### (d) Should the top bar be transparent?
+
+Recommendation: yes. The wordmark sits on a dark or light band above the Claro. A transparent bar, with the Claro drawn behind the status bar, would integrate it. It has the same root cause as the landscape edge problem (F8). Owner decision: pending.
+
+### (e) Does the light disc communicate detection?
+
+- Dark theme, active: yes.
+- Stopped: weak. The 10 % light is almost invisible. Suggestion: about 15 to 18 %.
+- Light theme: fails. It looks like a smudge. Suggestion: a lighter disc colour in light mode.
+- The chip shows two circles (state dot plus light-disc glyph) that look duplicated. Suggestion: keep one.
+- Owner decision: pending.
+
+### (f) Is the battery notice too dominant?
+
+Yes. It shows a title and three lines on every Home state, though Android did not stop detection. The visual steering says it should appear only when Android stopped detection. The owner kept it on Home provisionally.
+
+## 9. Results per area
+
+| Area | Result |
+|---|---|
+| Install and data | VERIFIED (database identical, no crash) |
+| Home, dark theme | VERIFIED (visual) |
+| Detection light, stopped and active | VERIFIED, with findings F2, F3 |
+| Light theme | VERIFIED, with finding F4 |
+| English | VERIFIED |
+| 200 % font | VERIFIED (visual only) |
+| Rotation (landscape) | VERIFIED visually, with finding F8 |
+| Spaces screen | Reviewed, with finding F9 |
+| Arrival, no duplicate within 5 s | VERIFIED |
+| Arrival card ring, vibration | Seen and felt by the owner; ring duration 900 ms NOT VERIFIED (not measured) |
+| Arrival card readability | Fails (2 s too short for the owner), finding F10 |
+| Rotation during an Arrival | NOT VERIFIED (not run) |
+| Full flow in Demo_Mode | VERIFIED |
+| History | Reviewed, with finding F11 |
+| TalkBack | NOT VERIFIED |
+| Top bar | Reviewed, with finding F7 |
+| Battery notice | Reviewed, with finding F6 |
+
+## 10. Provisional decisions kept by the owner
+
+- Bottom bar stays at 80 dp.
+- No "Undo" snackbar.
+- The battery notice stays on Home.
+- The vocabulary change to "Llegada" is approved in principle but NOT implemented. The app still says "Visita" / "Visit".
+
+## 11. Findings for the owner's approval
+
+No code was changed in this review.
+
+| ID | Finding |
+|---|---|
+| F1 | Onboarding reappears; "Configure later" only hides it ("1 of 5") |
+| F2 | Duplicated circles in the detection chip |
+| F3 | Stopped light too faint |
+| F4 | Light-theme disc reads as a smudge |
+| F5 | "Continue setup" dominates every Home state while setup is pending |
+| F6 | Battery notice too dominant |
+| F7 | Top bar not transparent over the Claro |
+| F8 | Landscape: Claro too tall, content offset, backgrounds not edge-to-edge (cutout and gesture bar) |
+| F9 | Spaces: rows not separated, actions stacked, Space names and Intention not styled, "NFC is on" card redundant |
+| F10 | Arrival card too short to read and causes a layout jump |
+| F11 | History: rows not separated, entries too long, no day grouping, lone kebab, no Fraunces, violet or nodes, "Visita" |
+| F12 | Vocabulary "Visita" to "Llegada" pending implementation |
+
+## 12. Not verified
+
+- TalkBack (including A21 and the Home and empty-state order).
+- Rotation during an Arrival.
+- Ring duration of 900 ms (not measured).
+- Accessibility Scanner and Spanish look of every screen were not part of this review.

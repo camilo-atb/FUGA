@@ -942,6 +942,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 14.1, 14.3_
   - [ ] 19.8 P0 checkpoint (P0, MVP)
     - Run `:domain:test`, the `:app` unit tests and lint; confirm the manifest permission list is unchanged and there is no INTERNET; manual 5-minute demo run on the reference device and TalkBack, 200 % font, light and dark, ES and EN (manual, owner; not done).
+    - Status 28 Nov 2026 (NOT ticked: TalkBack pending): owner-guided device review on the Motorola, record in `docs/validation/p0-visual-device.md`. Verified: data kept after install, Home dark and light, detection light stopped versus active, English, 200 % font (visual), landscape (visual), no duplicate Arrival within the 5 s debounce, full Demo_Mode flow. NOT verified: TalkBack, rotation during an Arrival, 900 ms ring timing measurement. Findings F1 to F12 await owner approval; no code changed.
     - _Requirements: 13.3, 14.1 to 14.4, 17.7_
   - **Phase P1 (variety and refinement)**
   - [ ] 19.9 Landscape setting and persistence (P1)
