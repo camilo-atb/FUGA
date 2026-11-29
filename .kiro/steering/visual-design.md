@@ -346,6 +346,7 @@ Regla anticlonación: **nunca más de dos superficies base consecutivas con el m
 | **Terciaria** | Solo texto `primario`, alto mínimo 48 dp | Para acciones de bajo peso |
 | **Destructiva** | Texto `error`, solo dentro del menú de overflow y del diálogo de confirmación | Nunca como botón suelto en la tarjeta |
 
+- **N8 (confirmación provisional, 28 nov 2026):** "Empezar un rato" es una acción secundaria tonal; con un rato activo, "Terminar el rato" es la única primaria; la validación visual en el Motorola queda pendiente.
 - Archivar o eliminar un elemento individual: ejecutar y ofrecer "Deshacer" en un snackbar. Eliminar el historial completo: diálogo de confirmación que explique la consecuencia.
 - Deshabilitado: 38 % de opacidad y una línea que explique por qué.
 
@@ -446,6 +447,7 @@ Orden de prioridad (de arriba abajo):
 - **Rato (D32, MVP; los 17 puntos APROBADOS el 28 nov 2026):**
   - **[APROBADO: D32-N8, CAMBIO frente a la recomendación]** Sin rato activo y con una intención activa: "Empezar un rato" es una acción **SECUNDARIA tonal visible** (`primarioSuave`, texto `sobrePrimarioSuave`, 56 dp), no terciaria ni de solo texto. No es la acción primaria, así que no rompe la regla de que con la detección activa no hay acción primaria rellena en Inicio; "Detener la detección" sigue con contorno. Con varias intenciones, una hoja inferior para elegir (filas en `intencionMedia`).
   - **[APROBADO: D32-N8]** Con un rato activo: la intención sigue siendo la protagonista; una línea bajo ella ("En Mesa de lectura desde las 6:24 p. m. · 42 min", sin concatenar cadenas); **"Terminar el rato" es la única acción primaria (relleno `primario`)** y "Empezar un rato" no se muestra (una acción principal por estado); "Detener la detección" conserva su contorno; el estado de la detección es un chip. Si la detección está detenida, "Iniciar la detección" pasa a ser terciaria durante el rato. `leadRank` pone el rato activo primero.
+  - **[N8, CONFIRMACIÓN PROVISIONAL, 28 nov 2026]** "Empezar un rato" es tonal secundaria (`primarioSuave`), nunca primaria, y no compite con "Iniciar la detección" ni con "Terminar el rato". Con la detección detenida y sin rato, "Iniciar la detección" es la primaria y "Empezar un rato" va debajo, tonal y con menos énfasis. El propietario lo validará visualmente en el Motorola (NOT VERIFIED ON DEVICE).
   - El tiempo se muestra en minutos, sin segundos, sin animación y sin región en vivo (8.10).
   - Sin intención activa no hay oferta de rato (D16).
 

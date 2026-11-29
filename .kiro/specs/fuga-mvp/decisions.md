@@ -1,4 +1,4 @@
-# FUGA Decision Log
+﻿# FUGA Decision Log
 
 ## 1. Header
 
@@ -638,6 +638,8 @@ Dark mode (background `#0F172A`):
 | D32-N17 | Active-Rato screen | A route from Home, not a destination of the bar. D30 unchanged (five destinations). |
 
 **Conflict note on D32-N8 (to report).** The approved rule in `visual-design.md` 6 and 8.1 says that with detection active Home has no filled button, and that Home keeps one filled action per state. A tonal `primarioSuave` button IS a filled surface, so the old wording contradicts N8. Reconciliation applied: the rule counts only the PRIMARY action (`primario`); the tonal secondary action is allowed because it is not the primary one; "Stop detection" keeps the outline. With a Rato active the only primary is "End the Rato", and "Start a Rato" is not shown. Home can show "Start a Rato" (tonal) and "Stop detection" (outline) together with no primary action, which stays consistent. The owner should confirm this reading when reviewing the screen on the device.
+
+**D32-N8, PROVISIONAL confirmation (28 Nov 2026, before R2).** "Start a Rato" is a visible SECONDARY tonal action (`primarioSuave`). It is NOT the primary action and must not compete visually with "Start detection" or with "End the Rato". Hierarchy per state: Rato active = "End the Rato" is the only primary; detection active and no Rato = no primary, "Stop detection" keeps its outline, "Start a Rato" tonal; detection stopped and no Rato = "Start detection" is the primary and "Start a Rato" is tonal, placed below it with less emphasis. The owner will validate this visually on the Motorola; until then it stays provisional (NOT VERIFIED ON DEVICE).
 
 D2, D10, D12 and D17 stay OPEN. D18 is untouched: the Rato suspension is not a limit.
 

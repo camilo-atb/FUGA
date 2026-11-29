@@ -113,6 +113,8 @@ Cada conflicto lleva su identificador `D32-Nx`. Todos están **APROBADOS** (secc
 - **Recomendación.** Sin Rato y con intención activa: acción **terciaria** de solo texto "Empezar un rato" (no rellena, respeta la regla). Con Rato activo: "Terminar el rato" es la única acción rellena; "Detener la detección" sigue con contorno y el estado de la detección es un chip. Si la detección está detenida, "Iniciar la detección" sigue disponible como acción terciaria durante el Rato. `leadRank` pone el Rato activo primero. Se mantiene "una acción principal por pantalla y estado".
 - **Decisión necesaria del propietario.** Confirmar y actualizar la excepción aprobada ("mientras la detección está activa no hay ningún botón relleno") para el caso del Rato activo.
 
+- **Confirmación PROVISIONAL (28 nov 2026, antes de R2).** "Empezar un rato" es una acción tonal SECUNDARIA visible (`primarioSuave`); no es la primaria y no compite con "Iniciar la detección" ni con "Terminar el rato". Con un Rato activo, "Terminar el rato" es la única primaria y "Detener la detección" conserva el contorno. Con la detección detenida y sin Rato, "Iniciar la detección" es la primaria y "Empezar un rato" va debajo, tonal y con menos énfasis. El propietario lo validará visualmente en el Motorola (NOT VERIFIED ON DEVICE).
+
 ### D32-N9. Etiqueta de alcance y riesgo de tiempo (decisión D32)
 
 - **Estado.** El propietario aprobó el alcance B y excluyó el alcance C el 28 de noviembre de 2026. Está registrado como **D32**. Lo que queda es el riesgo.
