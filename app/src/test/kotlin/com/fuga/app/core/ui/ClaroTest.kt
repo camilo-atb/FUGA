@@ -83,16 +83,16 @@ class ClaroTest {
     fun lightAlphaPerStateAndTheme() {
         assertEquals(0.45f, lightAlpha(active = true, dark = true), 0f)
         assertEquals(0.18f, lightAlpha(active = false, dark = true), 0f)
-        assertEquals(0.85f, lightAlpha(active = true, dark = false), 0f)
-        assertEquals(0.40f, lightAlpha(active = false, dark = false), 0f)
+        assertEquals(0.40f, lightAlpha(active = true, dark = false), 0f)
+        assertEquals(0.18f, lightAlpha(active = false, dark = false), 0f)
     }
 
     @Test
-    fun discColorIsPrimarioInDarkAndSuperficieElevadaInLight() {
+    fun discColorIsPrimarioInBothThemes() {
         val dark = FugaColors.from(PaletteTokens.bosqueDark)
         val light = FugaColors.from(PaletteTokens.bosqueLight)
-        assertEquals(dark.primario, discColor(dark, dark = true))
-        assertEquals(light.superficieElevada, discColor(light, dark = false))
+        assertEquals(dark.primario, discColor(dark))
+        assertEquals(light.primario, discColor(light))
         assertTrue(isDarkPalette(dark))
         assertTrue(!isDarkPalette(light))
     }
@@ -119,9 +119,37 @@ class ClaroTest {
     fun theDiscCenterIsLighterThanTheSkyInBosqueDarkForBothStates() =
         assertDiscIsLighterThanTheSky(FugaColors.from(PaletteTokens.bosqueDark), dark = true, minStateGap = 0.05, minOverSky = 0.02)
 
+    // Correction F4 (29 Nov 2026). Decorative, so NO WCAG threshold: a non-normative check that the disc is visible against
+    // the sky it sits on. Ratio = (lighter + 0.05) / (darker + 0.05) between the disc center and the sky at the same height.
+    private fun discVsSkyRatio(colors: FugaColors, dark: Boolean, active: Boolean, y: Float): Double {
+        val sky = lum(skyColorAt(colors, y))
+        val disc = lum(discCenterColor(colors, dark, active, y))
+        return (maxOf(sky, disc) + 0.05) / (minOf(sky, disc) + 0.05)
+    }
+
+    private fun assertLightDiscIsVisible(colors: FugaColors) {
+        assertTrue(!isDarkPalette(colors))
+        for (y in listOf(0.25f, 0.40f, 0.55f)) {
+            val active = discVsSkyRatio(colors, dark = false, active = true, y = y)
+            val stopped = discVsSkyRatio(colors, dark = false, active = false, y = y)
+            println("CLARO light y=$y active=$active stopped=$stopped")
+            assertTrue("active disc visible on the light sky (y=$y): $active", active >= 1.3)
+            assertTrue("stopped disc dimmer than the active one (y=$y): $stopped vs $active", stopped < active)
+            assertTrue("two clearly different levels (y=$y)", active - stopped >= 0.3)
+        }
+    }
+
     @Test
-    fun theDiscCenterIsLighterThanTheSkyInBosqueLightForBothStates() =
-        assertDiscIsLighterThanTheSky(FugaColors.from(PaletteTokens.bosqueLight), dark = false, minStateGap = 0.03, minOverSky = 0.02)
+    fun theActiveDiscIsVisibleOnTheLightSkyInBosque() = assertLightDiscIsVisible(FugaColors.from(PaletteTokens.bosqueLight))
+
+    @Test
+    fun theActiveDiscIsVisibleOnTheLightSkyInMar() = assertLightDiscIsVisible(FugaColors.from(PaletteTokens.marLight))
+
+    @Test
+    fun theDarkDiscIsUnchanged() {
+        assertEquals(0.45f, CLARO_LIGHT_ACTIVE_DARK, 0f)
+        assertEquals(0.18f, CLARO_LIGHT_STOPPED_DARK, 0f)
+    }
 
     @Test
     fun theFadeLastsFourHundredMsAndZeroWithReducedMotion() {
