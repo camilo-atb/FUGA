@@ -1761,6 +1761,14 @@ Related: PoC-1 race repetitions
 
 Related: PoC-4 heartbeat, D10 and D12 (open)
 
+### Property 29: No Invitation while a Rato is active (D32-N4)
+
+*For any* `EvaluationRequest` with `ratoActive = true`, in the normal profile and in Demo_Mode, `InvitationPlanner.plan` returns a `Plan.Skip` and never an `Invite`: `NOT_PROLONGED` when the duration is below the Threshold, otherwise `NO_ACTIVE_INTENTION` when no Intention is active, otherwise `RATO_ACTIVE`, whatever the Pause, quiet hours, daily cap, Rejection spacing or `alreadyInvited` state. A Skip carries no `limitsAfter` and no draft, so no counter, Pause or record changes, and nothing is persisted (10.17).
+
+**Validates: Requirements 18.12, 6.7, 10.17**
+
+Related: `RatoPlannerTest.property29_noInvitationWhileARatoIsActive`; the tests of the one-active-Rato rule and of the tap policy are labelled 29a to 29d in `RatoDomainTest`.
+
 ## Error Handling
 
 Principle: on failure keep the previous state, inform in neutral text from the resources of the selected language, use no destination off the device (13.8), and prefer inviting too little over duplicating. All rows are MVP unless marked.

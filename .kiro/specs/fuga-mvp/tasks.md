@@ -1014,25 +1014,30 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
   - Not to build (Rato v2 / FUTURE): 3-hour reminder (the 12-hour automatic close IS in the MVP, D32-N9), notes, hide the time, chronometer notification, weekly phrase, statistics, pause, Space change during a Rato, advanced recovery after a restart, categories, goals, streaks, gamification.
   - Time: about 14 to 18 hours in total (R1 5 to 6 h, R2 4 to 5 h, R3 5 to 7 h). Cut line: R3 polish, then the combined History row, then the intention sheet; never the end button, the manual start, the one-Rato rule or the Invitation suspension. If the checkpoint 20.10 is not through on 2 Dec, the Rato is left out of the delivery and the video.
   - **Phase R1 (domain, Room, one-Rato rule)**
-  - [ ] 20.1 Rato domain model and duration (R1, MVP)
+  - [x] 20.1 Rato domain model and duration (R1, MVP)
     - `app.fuga.domain.rato`: `Rato`, `RatoStartedBy` and `RatoEndedBy` (NFC, MANUAL, AUTO_CAP), `ActiveRato`, `RatoDuration.seconds` (negative gives 0) and `RatoDuration.display` (value type: less than 1 min, minutes, hours and minutes; no UI strings), `RatoAutoClose` (12 h cap: `unclosed`, end = start + 12 h), `RatoIntentionChoice` (D32-N12), use cases `StartRato`, `EndRato`, `ObserveActiveRato` over a `RatoStore` interface and the injected Clock. Pure Kotlin, injected instants.
     - Tests (first): unit tests (0, 59 s saved, 60 s, 3 600 s, 3 900 s, negative span, exactly 12 h closes, 12 h minus 1 ms stays active, Intention choice) and Kotest properties (duration never negative, display never has seconds, one active Rato), at least 100 iterations.
+    - Status (28 Nov 2026, commit 6b2c7ed): DONE on the PC (`:domain:test`: 323 tests, 0 failures; `RatoDomainTest` covers 59 s and 60 s, negative span, exactly 12 h and 12 h minus 1 ms, one active Rato under concurrency, Intention choice and properties 29a to 29d at 200 iterations). Not verified on the device. `ObserveActiveRato` is a suspend `current()` plus the app-side `Flow` in `RatoRepository.observeActive()` (the domain has no coroutines dependency).
     - _Requirements: 18.3, 18.8, 18.9, 18.13, 18.16, 18.24_
-  - [ ] 20.2 Tap policy (R1, MVP)
+  - [x] 20.2 Tap policy (R1, MVP)
     - `RatoTapPolicy.decide` with the table of `design.md`: no active Rato gives `RecordArrival(offerRato)`; active Rato of the tapped Space gives `EndRato`; another Space or a manual Rato gives `RecordArrival(offerRato = false)`. `Ignored` stays in `ArrivalDebounce`.
     - Tests (first): table tests for every row, including a manual Rato with a tag, and a property that exactly one decision exists for every input. Decisions D32-N6, D32-N13 and D32-N12 are APPROVED.
+    - Status (28 Nov 2026, commit 6b2c7ed): DONE on the PC. Table tests for every row, including a manual Rato with a tag, the offer rule, the debounce hand-off (`ArrivalDebounce` 5 s decides `Ignored` before the policy) and property 29c.
     - _Requirements: 18.1, 18.4, 18.10, 18.11, 18.17_
-  - [ ] 20.3 `rato` table, DAO and migration 8 to 9 (R1, MVP)
+  - [x] 20.3 `rato` table, DAO and migration 8 to 9 (R1, MVP)
     - `RatoEntity` (columns of `design.md`, including `unclosed`), `RatoDao` with the transactional start (one active Rato), `end`, `observeActive`, `MIGRATION_8_9`, `FugaDatabase` version 9 and exported schema `9.json`. No destructive migration.
     - Tests (first): in-memory DAO (start, second start refused, two concurrent starts leave one row, end, double end, a space and an arrival deleted give NULL, the intention has no FK); `MigrationTestHelper` 8 to 9 keeps every existing row.
+    - Status (28 Nov 2026, commit 8773311): DONE on the PC. Room 9, `MIGRATION_8_9`, `9.json` exported, `RatoDao.startIfNoneActive` transactional. `MigrationTest` 8 to 9 with prior data (13 tests) and `RoomRatoRepositoryTest` (16 tests, real in-memory Room). Not verified on the device.
     - _Requirements: 18.3, 18.7, 18.13_
-  - [ ] 20.4 `RatoRepository` and History cleanup (R1, MVP)
+  - [x] 20.4 `RatoRepository` and History cleanup (R1, MVP)
     - Repository over the DAO with the injected Clock, including `closeExpired` (12 h `AUTO_CAP`); `HistoryRepository.deleteAll` and `purgeExpired` include closed Ratos and never touch the active one; `limit_state` untouched.
     - Tests (first): delete-all and 90-day retention with one active and several closed Ratos (a failure rolls back everything); snapshots stay after the Intention is edited or deleted and after the Space is renamed or deleted. Decisions D32-N14 and D32-N11 are APPROVED.
+    - Status (28 Nov 2026, commit 8773311): DONE on the PC. `HistoryRepository.deleteAll` and `purgeExpired` include closed Ratos in the same transaction (a failed run rolls back, the active Rato stays, `limit_state` is untouched, retention is by `started_at_ms`, strictly older than 90 days). `closeExpired` (12 h `AUTO_CAP`) is in `RatoRepository`.
     - _Requirements: 18.13, 18.19, 10.7, 10.8_
-  - [ ] 20.5 Invitations suspended while a Rato is active (R1, MVP)
+  - [x] 20.5 Invitations suspended while a Rato is active (R1, MVP)
     - `SkipReason.RATO_ACTIVE`, `EvaluationRequest.ratoActive` (default false), order after `NO_ACTIVE_INTENTION` and `NOT_PROLONGED`, before the limits; `limitsAfter` unchanged; nothing persisted; the app passes the flag from `observeActive`. Review every `when` over `SkipReason`.
     - Tests (first): planner unit tests in both profiles; Kotest property (Property 29): with `ratoActive = true` the result is a Skip and limits are unchanged, also with the Demo profile; existing planner tests stay green. D32-N4 is APPROVED.
+    - Status (28 Nov 2026, commits ffd3e6e and 1f23a66): DONE on the PC. `SkipReason.RATO_ACTIVE`, `EvaluationRequest.ratoActive`; order NOT_PROLONGED, NO_ACTIVE_INTENTION, RATO_ACTIVE, then the limits; Property 29 in `RatoPlannerTest`; `InvitationCoordinator` takes `ratoActive` (AppContainer reads the Rato store after the 12 h close) and a Skip for a Rato does not mark the Session evaluated; `RatoCoordinatorTest` (5 tests). No exhaustive `when` over `SkipReason` exists in the app.
     - _Requirements: 18.12, 6.7, 10.17_
   - **Phase R2 (NFC, manual start, end, History)**
   - [ ] 20.6 NFC tap connected to the tap policy (R2, MVP)
