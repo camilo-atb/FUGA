@@ -2,6 +2,17 @@
 
 Fecha límite: 4 dic 2026, 2:00 p. m. PT. Build de referencia: `cde8c1b`. Detalle del dispositivo en `docs/validation/final-device-round.md`.
 
+## Correcciones del 29 nov 2026 (PC y teléfono; todo lo visual NOT VERIFIED ON DEVICE)
+
+Código descongelado solo para tres correcciones aprobadas por el propietario. Detalle en `docs/validation/final-device-round.md` ("Correcciones del 29 nov 2026").
+
+| Corrección | Estado |
+|---|---|
+| D17, opción B (canal `invitations_v2`, importancia alta, sin sonido ni vibración, migración del canal antiguo) | Implementada y probada en JVM. En el teléfono, VERIFIED por `dumpsys`: el canal nuevo existe con importancia 4, sin sonido ni vibración; el antiguo sigue existiendo (importancia 3), no se borró; permiso denegado sin cierres. PENDIENTE de ver a ojo: que la Invitación asome unos segundos, que no se repita en la misma sesión y el comportamiento con No molestar. D17 sigue ABIERTA. |
+| F4, disco de luz en modo claro (`primario` al 40 % activa y 18 % detenida) | Implementada y probada en JVM (razón de luminancia disco/cielo de unos 1,8:1 activa y 1,3:1 detenida, decorativa). PENDIENTE de verificar a ojo en el teléfono. |
+| Parpadeo al cambiar el idioma | Causa NO establecida. Sin cambios de código. Evidencia en el teléfono: la actividad no se recrea al cambiar el idioma (ni con `cmd locale` ni desde Ajustes de FUGA justo tras abrir la app). Pasos para el propietario en `final-device-round.md`. |
+
+Pruebas en el PC tras las correcciones: `:domain:test` 334 (0 fallos), `:app:testDebugUnitTest` 1036 (0 fallos), `:app:assembleDebug` y `:app:assembleRelease` (sin firmar) correctos, lint 0 errores y 11 advertencias, privacy-check OK. Sin keystore ni APK firmado.
 ## VERIFICADO
 
 ### En el PC (sobre `cde8c1b`)
@@ -54,9 +65,9 @@ Filas creadas en la ronda: `arrival` 10, 11, 12 y 13 (space 1, demo 0); `rato` 3
 
 ### Hallazgos de la ronda manual
 
-1. **Disco de luz en modo claro (FAILED, F4).** En modo claro el disco de luz del Claro no se distingue; en oscuro sí. Criterio incumplido: "disco legible en claro" con la luz clara al 85 % y 40 % sobre `superficieElevada` (blanco) en un cielo claro. Sin cambio de código en esta ronda.
-2. **Parpadeo al cambiar el idioma (FAILED, visual menor).** Al cambiar el idioma de FUGA justo después de reiniciar la app hay un parpadeo oscuro fuerte una vez; los cambios siguientes no lo producen. Contradice `visual-design.md` 11 ("Sin parpadeo al cambiar de tema"). Causa no confirmada (hipótesis: fondo de ventana oscuro antes del primer fotograma al recrear la actividad). Sin cambio de código.
-3. **Evidencia para D17 (sigue ABIERTA).** Con el canal de Invitaciones de importancia por defecto, sin sonido ni vibración, en este Motorola la Invitación no se asoma (no hay heads-up) y queda en la barra de notificaciones; el propietario observó que la persona no se entera si no baja la barra. Opciones para el propietario, sin decidir: A mantener; B importancia alta sin sonido ni vibración (heads-up silencioso; exige un canal nuevo porque Android no cambia la importancia de un canal existente), recomendada por el agente; C importancia alta con una vibración corta. Registrado en `decisions.md` (D17).
+1. **Disco de luz en modo claro (FAILED, F4; corregido el 29 nov 2026 en código, pendiente de verificar a ojo).** En modo claro el disco de luz del Claro no se distingue; en oscuro sí. Criterio incumplido: "disco legible en claro" con la luz clara al 85 % y 40 % sobre `superficieElevada` (blanco) en un cielo claro. Sin cambio de código en esta ronda.
+2. **Parpadeo al cambiar el idioma (FAILED, visual menor; causa no establecida el 29 nov 2026, sin cambios de código).** Al cambiar el idioma de FUGA justo después de reiniciar la app hay un parpadeo oscuro fuerte una vez; los cambios siguientes no lo producen. Contradice `visual-design.md` 11 ("Sin parpadeo al cambiar de tema"). Causa no confirmada (hipótesis: fondo de ventana oscuro antes del primer fotograma al recrear la actividad). Sin cambio de código.
+3. **Evidencia para D17 (sigue ABIERTA; opción B aprobada e implementada el 29 nov 2026, pendiente de verificar a ojo).** Con el canal de Invitaciones de importancia por defecto, sin sonido ni vibración, en este Motorola la Invitación no se asoma (no hay heads-up) y queda en la barra de notificaciones; el propietario observó que la persona no se entera si no baja la barra. Opciones para el propietario, sin decidir: A mantener; B importancia alta sin sonido ni vibración (heads-up silencioso; exige un canal nuevo porque Android no cambia la importancia de un canal existente), recomendada por el agente; C importancia alta con una vibración corta. Registrado en `decisions.md` (D17).
 4. Sin fallo: tres toques de la etiqueta con más de 5 s entre sí crean tres Llegadas (10, 11 y 12); es el comportamiento esperado.
 
 ## PENDIENTE
@@ -79,7 +90,7 @@ Filas creadas en la ronda: `arrival` 10, 11, 12 y 13 (space 1, demo 0); `rato` 3
 ## LIMITACIONES a mencionar (solo las ciertas)
 
 - TalkBack no se verificó en el dispositivo (solo pruebas de semántica en JVM).
-- Las Invitaciones son silenciosas y, en el dispositivo de prueba, no se asoman en pantalla: hay que bajar la barra de notificaciones para verlas (D17 sigue abierta).
+- Las Invitaciones son silenciosas (sin sonido ni vibración). Desde el 29 nov 2026 el canal usa importancia alta para que puedan asomarse unos segundos sin ruido; está implementado y NO verificado a ojo en el teléfono (D17 sigue abierta). Con No molestar o con la pantalla apagada no se asoman y quedan en la barra de notificaciones.
 - NFC no es un mecanismo de seguridad: la Llegada registra cercanía a una etiqueta, no prueba ninguna actividad.
 - Probado en un solo dispositivo.
 - Los paisajes Páramo y Atardecer, la búsqueda de apps y la reflexión semanal no están construidos.
@@ -99,7 +110,7 @@ Cada línea se puede quitar cuando el propietario la compruebe en el teléfono. 
 - FUGA se probó en un solo dispositivo (Motorola Edge 60 Fusion, Android 16). El comportamiento en otros teléfonos, sobre todo el ahorro de batería de cada fabricante, no se conoce.
 - La Llegada registra que el teléfono estuvo cerca de una etiqueta NFC. No prueba ninguna actividad, y una etiqueta se puede clonar. NFC no es un mecanismo de seguridad.
 - Se comprobó en el teléfono (29 nov 2026) el flujo del Rato con una etiqueta NFC (oferta al llegar, empezar, cierre con la misma etiqueta y antirrebote de 5 s), el inicio manual, el cierre con el botón, la persistencia tras cerrar la app, el Historial con la duración, las Invitaciones suspendidas durante un Rato y las respuestas "Más tarde" y "Ahora no". Quedó sin comprobar en el teléfono tocar la etiqueta de otro Espacio con un Rato activo.
-- Las Invitaciones son silenciosas (sin sonido ni vibración). En el dispositivo de prueba no se asoman en la pantalla: hay que bajar la barra de notificaciones para verlas.
+- Las Invitaciones son silenciosas (sin sonido ni vibración). Desde el 29 nov 2026 el canal usa importancia alta para que puedan asomarse unos segundos sin ruido; está implementado y NO verificado a ojo en el teléfono (D17 sigue abierta). Con No molestar o con la pantalla apagada no se asoman y quedan en la barra de notificaciones.
 - TalkBack se revisó con pruebas automáticas de semántica, pero no se ha recorrido en el teléfono con TalkBack encendido.
 - El cierre automático de un Rato a las 12 h se evalúa al abrir la app y al leer o escribir el Rato. No hay servicio, alarma ni notificación para el Rato. Este cierre solo se probó con pruebas automáticas.
 - Hay dos paisajes de color (Bosque y Mar). La búsqueda de apps y la reflexión semanal no están construidas.
@@ -113,7 +124,7 @@ Cada línea se puede quitar cuando el propietario la compruebe en el teléfono. 
 - FUGA was tested on a single device (Motorola Edge 60 Fusion, Android 16). Behavior on other phones, especially each manufacturer's battery management, is unknown.
 - An Arrival records that the phone was near an NFC tag. It does not prove any activity, and a tag can be cloned. NFC is not a security mechanism.
 - The following were checked on the phone (29 Nov 2026): the Stay ("Rato") flow with an NFC tag (the offer on arrival, starting, ending with the same tag, 5-second debounce), the manual start, ending with the button, persistence after closing the app, the History duration, Invitations being suspended during a Stay, and the "Later" and "Not now" answers. Touching the tag of a different Space during an active Stay was not checked on the phone.
-- Invitations are silent (no sound or vibration). On the test device they do not pop up on screen: the notification shade has to be pulled down to see them.
+- Invitations are silent (no sound or vibration). Since 29 Nov 2026 the channel uses high importance so they can peek in for a few seconds without noise; this is implemented but has NOT been seen on the phone yet (D17 stays open). With Do Not Disturb on or the screen off they do not peek in and stay in the notification shade.
 - TalkBack was reviewed through automated semantics tests, but the app has not been walked through on the phone with TalkBack turned on.
 - A Stay is closed automatically after 12 hours; this is evaluated when the app opens and when the Stay is read or written. There is no service, alarm or notification for a Stay. This automatic close was tested only with automated tests.
 - There are two color landscapes ("Bosque" and "Mar", the same names in both languages). App search and the weekly reflection are not built.

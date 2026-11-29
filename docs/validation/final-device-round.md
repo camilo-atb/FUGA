@@ -166,3 +166,50 @@ Build `cde8c1b`, Motorola Edge 60 Fusion, Android 16. El propietario hizo los to
 2. **FAILED, visual menor.** Al cambiar el idioma de FUGA justo después de reiniciar la app hay un parpadeo oscuro fuerte una vez; los cambios siguientes no lo producen. Contradice `visual-design.md` 11 ("Sin parpadeo al cambiar de tema"). Causa no confirmada (hipótesis: fondo de ventana oscuro antes del primer fotograma al recrear la actividad). No se cambió código.
 3. **Evidencia para D17 (sigue ABIERTA).** Con el canal de Invitaciones de importancia por defecto sin sonido ni vibración, en este Motorola la Invitación no se asoma (no hay heads-up) y queda en la barra; el propietario observó que la persona no se entera si no baja la barra. Opciones para el propietario, sin decidir: A mantener; B importancia alta sin sonido ni vibración (heads-up silencioso; requiere un canal nuevo porque Android no cambia la importancia de un canal existente), recomendada por el agente; C importancia alta con una vibración corta. Registrado en `decisions.md`.
 4. **Pendiente en el teléfono.** Etiqueta de otro Espacio con un Rato activo (R-7); pantalla del Historial con una Llegada con Rato tras el flujo NFC (la duración se vio en la base, la pantalla no se revisó); TalkBack; cierre a 12 h; animación 0 en lo visual.
+
+## Correcciones del 29 nov 2026
+
+Código descongelado solo para tres correcciones aprobadas. Teléfono: Motorola Edge 60 Fusion, Android 16. Se instaló el debug con `adb install -r` (sin desinstalar). Antes de tocar nada se guardó copia de solo lectura de la base y del DataStore en `scratch\pre-fix-*`. Estado previo anotado: tema SYSTEM, paisaje BOSQUE, sin idioma propio de la app (sigue el del sistema, es-US), sistema en modo noche, fuente 1,0, rotación automática activada, No molestar apagado (`zen_mode` 0), escala de animación 1,0, TalkBack apagado, NFC apagado, POST_NOTIFICATIONS concedido, detección sin ejecutarse. No se activó Demo ni No molestar.
+
+### Corrección 1: D17, opción B (canal `invitations_v2`)
+
+| Comprobación | Resultado |
+|---|---|
+| Pruebas JVM (Robolectric) del canal, la migración y la notificación | VERIFIED en PC: nuevo canal HIGH sin sonido, vibración ni luces; canal antiguo bloqueado da canal nuevo bloqueado; importancia, sonido o vibración cambiados a mano se copian; idempotente; el canal antiguo no se borra; la notificación usa el canal nuevo, `setOnlyAlertOnce`, sin `fullScreenIntent`, sin sonido ni vibración |
+| Canal nuevo en el teléfono (`dumpsys notification`) | VERIFIED: `invitations_v2` con importancia 4, sin sonido, sin vibración, sin luces, `mBypassDnd=false` |
+| Canal antiguo | VERIFIED: `invitations` sigue existiendo con importancia 3 y sin sonido ni vibración; no se borró. El nombre sale censurado en `dumpsys`, así que no se comprobó la etiqueta "(antiguo)" |
+| Invitaciones duplicadas | VERIFIED: 0 notificaciones de FUGA en la barra tras instalar (la detección no estaba en marcha) |
+| Permiso denegado (`pm revoke` y `pm grant`) | VERIFIED: antes `granted=true`; tras revocar `granted=false` con los mismos indicadores; la app se reabrió sin FATAL ni líneas en el buffer de fallos; Inicio mostró el aviso "Las notificaciones están desactivadas". Restaurado a `granted=true` con los mismos indicadores. Ajustes no se recorrió |
+| Una Invitación con permiso, Demo y una sola por Session; No molestar | BLOCKED: exige usar Demo Feed y ver la pantalla; no se activó Demo ni No molestar |
+
+**Pasos para el propietario (BLOCKED, ver a ojo).**
+1. Abrir FUGA, Ajustes, activar Demo. Iniciar la detección.
+2. Abrir Demo Feed y usarla unos 40 s con la pantalla encendida y desbloqueada.
+3. Comprobar que la Invitación asoma arriba unos segundos, sin sonido ni vibración, y que luego queda en la barra.
+4. Seguir en Demo Feed en la misma sesión: la Invitación no debe repetirse ni volver a asomar.
+5. Activar No molestar desde ajustes rápidos y repetir con una sesión nueva: la Invitación no debe asomar y debe quedar en la barra según Android.
+6. Al terminar: desactivar No molestar, desactivar Demo y detener la detección.
+7. Opcional: en Ajustes de Android, Notificaciones de FUGA, confirmar que aparecen "Invitaciones" (importancia alta) e "Invitaciones (antiguo)".
+
+### Corrección 2: F4, disco de luz en modo claro
+
+Regla nueva: en claro el disco usa `primario` del paisaje con alfa 40 % (activa) y 18 % (detenida); oscuro sin cambios (45 % y 18 %). Es la opción más simple con tokens aprobados (sin capa de halo ni colores nuevos). Cálculo de la razón de luminancia disco/cielo en el centro del disco: unos 1,8:1 activa y 1,3:1 detenida en Bosque y Mar (decorativo, sin umbral WCAG). Las pruebas `ClaroTest` exigen al menos 1,3:1 activa, detenida menor y una diferencia de 0,3 entre ambas. Verificación visual en el teléfono: BLOCKED.
+
+**Pasos para el propietario.** Con la build instalada, abrir Inicio en Claro y Oscuro, en Bosque y Mar, con la detección activa y detenida (cuatro combinaciones por tema). En claro el disco debe verse, más fuerte activo que detenido, sin parecer alarma ni mancha.
+
+### Corrección 3: parpadeo al cambiar el idioma
+
+Causa NO establecida; no se cambió código. Lo observado:
+- El idioma se cambia con `AppCompatDelegate.setApplicationLocales`, que en Android 13 o superior llama a `LocaleManager`. La actividad declara `android:configChanges="locale|layoutDirection"`, así que el sistema no debería recrearla.
+- En el teléfono (force-stop, abrir, esperar 4 s, cambiar el idioma), tanto con `cmd locale set-app-locales` como pulsando "English" en Ajustes de FUGA, el buffer de eventos no registró ningún destroy, restart ni relaunch de `MainActivity`. No hubo recreación de la actividad.
+- El tema de la actividad es `Theme.AppCompat.DayNight.NoActionBar` sin `windowBackground` propio ni `values-night`; el fondo de ventana sale de AppCompat (por la documentación de la biblioteca, gris oscuro `#303030` con el sistema en noche y `#FAFAFA` de día, no medido), mientras que el fondo de FUGA es `fondo` (`#0E1B20` en Bosque oscuro, `#F2F6F3` en claro). Esa diferencia solo se vería al arrancar en frío o al recrearse la actividad, y la recreación no ocurrió en las pruebas. Es una hipótesis, no una causa confirmada.
+- No se pudo ver ni grabar la pantalla (sin herramientas de vídeo; `screencap` tarda unos 2 s por imagen, demasiado lento para un parpadeo). Con esto no hay evidencia suficiente para un cambio sin especular.
+
+**Pasos para el propietario.**
+1. Cerrar FUGA desde recientes. Abrirla y, sin esperar, ir a Ajustes y cambiar el idioma a English; repetir con Español. Anotar si el parpadeo ocurre y en qué tema (Sistema, Claro, Oscuro) y con el sistema en día o en noche.
+2. Repetir con la app ya abierta desde hace un minuto.
+3. Si el parpadeo solo ocurre justo después de abrir, probablemente es la ventana de arranque (fondo de ventana distinto de `fondo`); el arreglo propuesto sería fijar `windowBackground` del tema al color de `fondo` en claro y oscuro. No se aplicó sin evidencia.
+
+### Estado restaurado
+
+Idioma de la app: [] (sistema, como al inicio; verificado con `cmd locale get-app-locales`). DataStore: idéntico byte a byte a la copia previa. Permiso de notificaciones: concedido con los mismos indicadores. No molestar 0, fuente 1,0, rotación automática, escala de animación 1,0, modo noche del sistema sin cambios, NFC sin tocar (apagado). Demo y detección no se tocaron. La app quedó detenida con `force-stop`.
