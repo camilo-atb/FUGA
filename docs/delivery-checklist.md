@@ -62,3 +62,50 @@ Read-only checks run on 28 Nov 2026 at HEAD `a083bed`:
 | Convert the deadline to the owner's local time (2:00 PM PT) | owner |
 | Submit on 2 or 3 Dec and keep the confirmation | owner |
 | No feature changes after submitting | owner |
+
+## Day-by-day plan to the deadline (updated 29 Nov 2026)
+
+Deadline: **Fri 4 Dec 2026, 2:00 PM PT**. Plan to submit on **Wed 2 or Thu 3 Dec**; 4 Dec is only for an emergency. Who: **owner** = the owner does it or approves it; **agent** = the agent prepares it (documents, commands), and never runs a destructive step. Nothing below has been executed yet. Order matters: tests on the phone first, then freeze, then the signed APK (which needs an uninstall and loses data).
+
+### Sun 29 Nov and Mon 30 Nov: pending manual tests (owner)
+
+Run on the phone that has the debug build `cde8c1b`. Write each result in `docs/validation/final-device-round.md` with the date and OK, FAIL or doubt, without copying the text of your Intentions. Instructions: "Instrucciones para el propietario" in that file and `docs/validation/rato-r3-device.md`.
+
+- [ ] NFC flow with the tag: arrival card with "Start a stay" and "Just log the arrival", ending with the same tag, debounce under 5 s (owner; `final-device-round.md` blocks 5, 8, 9; `rato-r3-device.md` R-2 to R-7).
+- [ ] TalkBack through Home with and without a stay, the active-stay route and the History (owner; block 4, R-16, R-17).
+- [ ] Invitations suspended during a stay, with the neutral `:demo-feed` and Demo mode (owner; block 12, R-13). Turn Demo off afterwards.
+- [ ] "Later" and "Not now" on a real Invitation, including the pause (owner; block 16).
+- [ ] Visual and motion judgment: Bosque and Mar, light and dark, 200 % font, animation scale 0, action hierarchy N8, criteria F2 to F11 (owner; blocks 1 to 3, 14, 17; R-18 to R-21).
+- [ ] Automatic close at 12 h (owner, optional: leave a stay active over 12 h; covered by JVM tests; block 13, R-14).
+- [ ] Anything that fails: tell the agent. A failure means a limit line in `docs/delivery-state.md` or a fix before the freeze (agent, with the owner's approval).
+
+### Tue 1 Dec: freeze, keystore, signed APK, cleanup
+
+- [ ] Request Kiro credits before **12:00 PM PT** if still wanted (owner; bonus table below).
+- [ ] Decide what the failed or doubtful tests mean and approve the freeze (owner).
+- [ ] Freeze the code: no more feature changes; only documents after this point (agent proposes the commit, owner approves). Run `:domain:test`, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleRelease`, `check-privacy.ps1` on the final commit (agent; `docs/build-environment.md`).
+- [ ] Create the keystore outside the repository and make two backups (owner; `docs/release-signing.md`, "Create the key").
+- [ ] Build the signed APK, verify the signature, confirm it is not debuggable, confirm no INTERNET, compute the SHA-256 (agent prepares the commands, owner types the passwords; `docs/release-signing.md`, "Build signed" and "Check the APK").
+- [ ] Back up the phone data read-only, then clean the demo data or do a clean install of the signed APK (owner approves each step; `docs/demo-data-cleanup.md`). Installing the release over the debug build needs an uninstall: ALL data is lost.
+- [ ] Walk the signed release once on the phone: first launch, Intention, detection, Demo mode (owner).
+
+### Wed 2 Dec: video, Release, repository, Devpost
+
+- [ ] Record the video with the signed build, under 3:00, with the shot list of `docs/demo-video-script.md`; upload as Public on YouTube and watch it logged out (owner).
+- [ ] Make the repository public; open the URL logged out; confirm GitHub shows "Apache-2.0" in About (owner; items 1 and 2 above).
+- [ ] Create the GitHub Release `v1.0.0` with the signed APK and its SHA-256 (owner; steps in `docs/release-devpost-checklist.md`; agent writes the notes).
+- [ ] README: add the Release and video links, and replace the "not published yet" line in "Install the APK" (agent, after the owner gives the links).
+- [ ] Fill the Devpost form from `docs/release-devpost-checklist.md` and `docs/delivery-state.md` (limitations); keep the draft saved (owner; agent writes the text).
+- [ ] Optional bonuses: blog post and `#KiroweenHackathon26` post (owner; bonus table above).
+
+### Thu 3 Dec: submit with margin
+
+- [ ] Final check of both public links logged out: repository, Release APK download, video (owner).
+- [ ] Submit the Devpost form and keep the confirmation (owner).
+- [ ] Do not change code or the Release after submitting (owner and agent).
+
+### Fri 4 Dec: only if something broke
+
+- [ ] Emergency fixes only, before 2:00 PM PT. Convert the deadline to your local time first (owner).
+
+Related documents: `docs/delivery-state.md` (verified and pending, limitations for Devpost), `docs/release-signing.md`, `docs/demo-data-cleanup.md`, `docs/demo-video-script.md`, `docs/release-devpost-checklist.md`, `docs/verified-rules.md`, `.kiro/steering/submission.md`.

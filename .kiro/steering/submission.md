@@ -27,3 +27,5 @@ Potential Impact, Technological Implementation (use of Kiro), Design (complete a
 
 ## Honesty rules
 Never claim a result that was not measured. State NFC limits (proximity only, clonable). Do not claim FUGA improves attention.
+## Checklists (29 Nov 2026)
+Day-by-day plan: `docs/delivery-checklist.md`. Release notes, Devpost fields and judge instructions: `docs/release-devpost-checklist.md`. Signing and APK checks: `docs/release-signing.md`. Demo data: `docs/demo-data-cleanup.md`. Video: `docs/demo-video-script.md`. Limitations to copy: `docs/delivery-state.md`. Where the official rules say "in English", `docs/verified-rules.md` says "or with an English translation"; anything not written in the repository (Devpost field limits, separate fields) is "confirm on the hackathon page".

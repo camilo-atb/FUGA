@@ -34,6 +34,7 @@ Files in `.kiro/steering/`:
 | `product.md` | Product definition, vocabulary (Intention, Invitation, Space, Arrival), hard rules (never blocks apps, no AI deciding, no INTERNET, "Not now" always valid, no streaks or points), scope labels |
 | `technical-conventions.md` | Stack, `:domain` kept pure Kotlin, strings in resources, no logging of personal text, SHA-256 of NFC tokens, closed permission list, `.kiro` never ignored, testing approach |
 | `visual-design.md` | The visual direction "El claro": palette, typography, surfaces, actions, motion, accessibility, phases P0 to P2 |
+| `rato-spec.md` | Spec of the Stay ("Rato"): MVP scope (D32), what is FUTURE, History row format (three lines, D32-N7), tests and phases R1 to R3 |
 | `submission.md` | Manual-inclusion notes for the Kiroween submission: deadline, deliverables, honesty rules |
 
 ## Hooks

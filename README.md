@@ -16,7 +16,7 @@ digital usage signal -> local rules -> voluntary Invitation -> personal Intentio
 - **Invitation**: a notification offered after a long session in an observed app. It has three actions: View options, Later and Not now. "Not now" is always a valid answer.
 - **Space**: a physical place with an NFC tag, optionally linked to an Intention.
 - **Arrival**: an NFC read that records that the phone was near a Space. It does not prove any activity.
-- **History**: a neutral list of Invitations and Arrivals, grouped by day. No totals, streaks or scores.
+- **History**: a neutral list of Invitations, Arrivals and stays, grouped by day. No totals, streaks or scores.
 
 ## What FUGA is not
 
@@ -34,6 +34,7 @@ digital usage signal -> local rules -> voluntary Invitation -> personal Intentio
 - **Observed apps**: choose apps, set a Threshold per app, and set an optional preferred Intention per app.
 - **NFC Spaces**: register a tag as a Space and link an Intention. FUGA stores the SHA-256 of the tag token, not the token.
 - **Arrivals**: touching a registered tag shows a brief card (about 3 seconds) with a ring and a haptic confirmation. Repeated reads within 5 seconds count once.
+- **Stay ("Rato")**: optional time at a Space or with an Intention, started from an Arrival or by hand from Home, ended with the button or by touching the same tag. Time in whole minutes, no notification, no timer, no weekly sentence. Invitations are paused while a stay is active. Only the manual start, the end button, persistence and the History duration are checked on the device; the NFC flow is not.
 - **History** with 90-day retention and a delete-all action with confirmation.
 - **Demo_Mode** with a 15-second Threshold and its own limits and counters, always labeled "Demo".
 - **English and Spanish**, with a system / light / dark theme setting.
@@ -103,7 +104,7 @@ Specs, steering and hooks are in `.kiro/`. Other documents are in `docs/`.
 
 ## How Kiro was used
 
-Requirements-first specs, three steering files, two hooks and spec-driven task execution. The details, with paths to the evidence, are in [docs/kiro-usage.md](docs/kiro-usage.md).
+Requirements-first specs, five steering files, two hooks and spec-driven task execution. The details, with paths to the evidence, are in [docs/kiro-usage.md](docs/kiro-usage.md).
 
 ## Known limitations
 
@@ -123,6 +124,7 @@ Requirements-first specs, three steering files, two hooks and spec-driven task e
 | `docs/kiro-usage.md` | How Kiro was used |
 | `docs/demo-video-script.md` | Script for the demo video |
 | `docs/delivery-checklist.md` | Delivery checklist for the hackathon |
+| `docs/release-devpost-checklist.md` | GitHub Release and Devpost checklist |
 | `docs/verified-rules.md` | Summary of the official Kiroween rules |
 
 ## License

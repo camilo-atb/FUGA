@@ -20,12 +20,30 @@ Run in PowerShell. keytool **asks** for the passwords; never type them on the co
 ```
 & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\.fuga-signing\fuga-release.jks" -alias <ALIAS> -keyalg RSA -keysize 4096 -validity 10000
 ```
-Create the folder `%USERPROFILE%\.fuga-signing\` first.
+Create the folder `%USERPROFILE%\.fuga-signing\` first (outside the repository `C:\Users\USER\Documents\kiroween`). Meaning of the options: `-keyalg RSA -keysize 4096` is the key type and size; `-validity 10000` is the validity in days (about 27 years); `-alias` is the key name, which you will use later as `FUGA_KEY_ALIAS`. keytool also asks for your name and organization: they go inside the certificate that anyone can read in the APK, so write only what you are happy to make public. With the default keystore format (PKCS12) the key password is the same as the keystore password; use that same value for `FUGA_KEY_PASSWORD`. Do this once, only after the owner decides to publish; the agent never runs this command.
 
 ## Where to keep it
-- The keystore in `%USERPROFILE%\.fuga-signing\` (protected by your Windows account), plus a second copy on an external drive or in encrypted cloud storage.
-- The passwords in a password manager.
-- Never in the repository, chat, screenshots or the README. `.gitignore` already blocks `*.jks`, `*.keystore`, `*.p12`, `signing.properties`, `keystore.properties`.
+Keep **two copies** of the keystore file, in two different places, and keep it **outside the repository** in all of them:
+1. The working copy in your user folder, `%USERPROFILE%\.fuga-signing\` (protected by your Windows account).
+2. A backup copy: an external drive or USB stick kept offline, or an encrypted archive (for example a password-protected archive of the `.jks`) in cloud storage. An unencrypted copy in a cloud folder is not acceptable: the file plus its password is the whole identity of the app.
+The two passwords and the alias go in a **password manager** (not in a text file, a chat, a screenshot or the README). Write the alias next to the file name in the manager entry.
+
+## Do not lose the password
+- Save the password in the manager **before** you create the key; copy it from there into the keytool prompt. Do not rely on memory.
+- After creating the key, test it once: run the `keytool -list` command below with the saved password. If it fails, create the key again before anything is signed with it.
+- Keep the backup copy and its password entry separate from the working copy, so one accident cannot take both.
+```
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -keystore "$env:USERPROFILE\.fuga-signing\fuga-release.jks"
+```
+
+## Make sure Git cannot take it
+The keystore is outside the repository, so Git does not see it. As a second barrier:
+- `.gitignore` blocks `*.jks`, `*.keystore`, `*.p12`, `signing.properties` and `keystore.properties` (lines 16 to 22). Check it with `git check-ignore -v fuga-release.jks` (it must print the `*.jks` rule) and `git ls-files "*.jks" "*.keystore" "*.p12"` (it must print nothing).
+- `.kiro\hooks\scripts\check-privacy.ps1` (hook `privacy-check`) fails if the main build declares INTERNET or if source or build files hold URLs or a literal secret such as `password = "..."`. It does **not** look for keystore files by name, so the `.gitignore` check above is the barrier for the file itself. The Gradle file reads the passwords from environment variables or an external properties file; it never contains them.
+- Before every push: `git status --short` must show no `.jks` and no `signing.properties`.
+
+## If you lose the keystore or its password
+**Warning:** Android only accepts an update signed with the same key as the installed app. Without the keystore (or its password) you cannot publish an update signed with the same key: users would have to uninstall FUGA (losing their data) and install a new build signed with a new key. Make the two backups before the first signed APK exists.
 
 ## Build signed (variables live only in this PowerShell session)
 ```
@@ -35,16 +53,42 @@ $s = Read-Host "Keystore password" -AsSecureString
 $env:FUGA_KEYSTORE_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
 $s = Read-Host "Key password" -AsSecureString
 $env:FUGA_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat :app:assembleRelease
 ```
-Type the passwords at your own prompt, not in a saved script. Close the window afterwards.
+The signed file is `app\build\outputs\apk\release\app-release.apk`. If the variables are incomplete, the build stops and names the missing variable (never its value). Type the passwords at your own prompt, not in a saved script. Close the window afterwards.
 Alternative: Android Studio, Build > Generate Signed Bundle / APK, using the same keystore.
 
-## Verify
+The signed APK is `app\build\outputs\apk\release\app-release.apk` (the unsigned build is `app-release-unsigned.apk`). `<version>` below is a folder in `%LOCALAPPDATA%\Android\Sdk\build-tools\` (this PC has 35.0.0, 36.0.0, 36.1.0 and 37.0.0; all tools below were found in 36.1.0 and 37.0.0).
+
+## Check the APK
+Set the variables once for the session:
 ```
-& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\apksigner.bat" verify --print-certs app\build\outputs\apk\release\app-release.apk
+$bt = "$env:LOCALAPPDATA\Android\Sdk\build-tools\37.0.0"
+$apk = "app\build\outputs\apk\release\app-release.apk"
 ```
-It must print one signer certificate and no errors.
+1. **Signature.** It must print one signer, its SHA-256 digest and no errors; keep the digest as a record of the signing key:
+```
+& "$bt\apksigner.bat" verify --print-certs $apk
+```
+2. **Not debuggable.** Nothing may match (a debuggable APK prints `application-debuggable`):
+```
+& "$bt\aapt2.exe" dump badging $apk | Select-String "debuggable"
+```
+3. **Permissions, no INTERNET.** The list must hold only `PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `NFC`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` and the AndroidX self-defined `com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (not a platform permission; see `docs/build-environment.md`). Any `android.permission.INTERNET` is a failure. The same command on the unsigned release APK was run read-only on 29 Nov 2026 and printed exactly that list:
+```
+& "$bt\aapt2.exe" dump permissions $apk
+& "$bt\aapt2.exe" dump permissions $apk | Select-String "INTERNET"
+```
+(The second command must print nothing. `apkanalyzer manifest permissions` gives the same list if you have the command-line tools installed; they are not on this PC.)
+4. **SHA-256 of the APK file**, for the Release notes. Compute it after the final build and write it in the notes together with the file name; if the APK is rebuilt, compute it again:
+```
+(Get-FileHash $apk -Algorithm SHA256).Hash
+```
+5. **Version.** `aapt2 dump badging` prints `versionName='1.0.0'` and `versionCode='1'`, which must match the tag `v1.0.0`.
+
+## Install over the debug build: uninstall first (data loss)
+The signed release uses another key than the debug build on the phone. Android refuses the update (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), so `adb install -r` cannot be used. The only way is `adb uninstall com.fuga.app`, which **deletes ALL FUGA data on the phone** (Intentions, Spaces, History, Stays, settings). Make the read-only backup and get the owner's approval first (`docs/demo-data-cleanup.md`, option 2). The agent never uninstalls or installs on its own.
 
 ## Data safety (read before installing anything)
 - The phone has the **debug** build, signed with the debug key. A release APK signed with a new key **cannot be installed over it**: Android refuses with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
