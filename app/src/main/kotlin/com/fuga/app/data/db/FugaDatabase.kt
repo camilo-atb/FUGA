@@ -13,6 +13,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.fuga.domain.intentions.Intention
@@ -542,17 +543,103 @@ interface DemoLimitStateDao {
 }
 
 /**
+ * Rato row (D32, requirement 18; version 9). Time the Person chose to spend at a Space or with an Intention. It records
+ * time only: it never proves an activity (9.17). A Rato is NOT a usage Session of an Observed_App.
+ *
+ * - [endedAtMs] NULL means active. At most one active row exists; Room has no partial unique index, so [RatoDao.startIfNoneActive]
+ *   checks and writes inside one transaction (18.3).
+ * - [durationSeconds]: `max(0, end - start)`, set when the Rato ends. For an automatic close it is 43 200 (D32-N9).
+ * - [startedBy]: NFC or MANUAL. [endedBy]: NFC, MANUAL or AUTO_CAP; NULL while active. [unclosed]: 1 when FUGA closed it at 12 h.
+ * - [intentionId]: a reference WITHOUT a foreign key (10.14): ids are never reused. [spaceId] and [arrivalId] use ON DELETE SET NULL
+ *   (deleting either keeps the Rato). [arrivalId] is UNIQUE: an Arrival offered at most one Rato.
+ * - The two snapshots are copies taken at the start (D32-N14). They are erased only by "Delete history" or by the 90-day
+ *   retention, and are never logged.
+ * - [demo]: the Demo flag of the Arrival that started it, or the Demo_Mode in effect for a manual start (D32-N15).
+ */
+@Entity(
+    tableName = "rato",
+    foreignKeys = [
+        ForeignKey(entity = SpaceEntity::class, parentColumns = ["id"], childColumns = ["space_id"], onDelete = ForeignKey.SET_NULL),
+        ForeignKey(entity = ArrivalEntity::class, parentColumns = ["id"], childColumns = ["arrival_id"], onDelete = ForeignKey.SET_NULL),
+    ],
+    indices = [Index("started_at_ms"), Index("ended_at_ms"), Index("space_id"), Index("arrival_id", unique = true)],
+)
+data class RatoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "started_at_ms") val startedAtMs: Long,
+    @ColumnInfo(name = "ended_at_ms") val endedAtMs: Long?,
+    @ColumnInfo(name = "duration_seconds") val durationSeconds: Long?,
+    @ColumnInfo(name = "started_by") val startedBy: String,
+    @ColumnInfo(name = "ended_by") val endedBy: String?,
+    @ColumnInfo(name = "unclosed", defaultValue = "0") val unclosed: Boolean = false,
+    @ColumnInfo(name = "intention_id") val intentionId: Long?,
+    @ColumnInfo(name = "space_id") val spaceId: Long?,
+    @ColumnInfo(name = "arrival_id") val arrivalId: Long?,
+    @ColumnInfo(name = "intention_text_snapshot") val intentionTextSnapshot: String,
+    @ColumnInfo(name = "space_name_snapshot") val spaceNameSnapshot: String?,
+    @ColumnInfo(name = "demo") val demo: Boolean,
+) {
+    // The snapshots are Intention text and Space names: never logged.
+    override fun toString(): String = "RatoEntity(id=$id, active=${endedAtMs == null}, unclosed=$unclosed, demo=$demo)"
+}
+
+@Dao
+abstract class RatoDao {
+    /** The active Rato (the newest if a corrupt state ever had two), or null. */
+    @Query("SELECT * FROM rato WHERE ended_at_ms IS NULL ORDER BY started_at_ms DESC, id DESC LIMIT 1")
+    abstract suspend fun active(): RatoEntity?
+
+    @Query("SELECT * FROM rato WHERE ended_at_ms IS NULL ORDER BY started_at_ms DESC, id DESC LIMIT 1")
+    abstract fun observeActive(): Flow<RatoEntity?>
+
+    /** Every active row, newest first (normally zero or one). */
+    @Query("SELECT * FROM rato WHERE ended_at_ms IS NULL ORDER BY started_at_ms DESC, id DESC")
+    abstract suspend fun allActive(): List<RatoEntity>
+
+    @Query("SELECT * FROM rato WHERE id = :id")
+    abstract suspend fun byId(id: Long): RatoEntity?
+
+    @Query("SELECT COUNT(*) FROM rato")
+    abstract suspend fun count(): Int
+
+    @Insert
+    abstract suspend fun insert(entity: RatoEntity): Long
+
+    /** Closes only a row that is still active, so a repeated close changes nothing. */
+    @Query(
+        "UPDATE rato SET ended_at_ms = :endedAtMs, duration_seconds = :durationSeconds, ended_by = :endedBy, unclosed = :unclosed " +
+            "WHERE id = :id AND ended_at_ms IS NULL",
+    )
+    abstract suspend fun close(id: Long, endedAtMs: Long, durationSeconds: Long, endedBy: String, unclosed: Boolean): Int
+
+    /**
+     * The one-active-Rato rule (18.3): ONE transaction that checks and writes. Returns the new row id, or -1 when a Rato is
+     * already active (nothing is written). SQLite serializes writers, so two concurrent starts end with one row.
+     */
+    @Transaction
+    open suspend fun startIfNoneActive(entity: RatoEntity): Long = if (active() != null) -1L else insert(entity)
+
+    /** "Delete history" (10.7): every CLOSED Rato. The active one stays. */
+    @Query("DELETE FROM rato WHERE ended_at_ms IS NOT NULL")
+    abstract suspend fun deleteClosed(): Int
+
+    /** Retention (10.8): closed Ratos that started strictly before [cutoffMs]. The active one is never purged. */
+    @Query("DELETE FROM rato WHERE ended_at_ms IS NOT NULL AND started_at_ms < :cutoffMs")
+    abstract suspend fun deleteClosedOlderThan(cutoffMs: Long): Int
+}
+/**
  * The app database (task 2.4 / 3.2). Version 2 adds the Observed_App table (Increment E); version 3 adds the Space
  * table (Increment F, F1); version 4 adds the single-row monitor checkpoint (B1); version 5 adds the Invitation record
- * and the single-row limit state (B2a); version 6 adds `observed_app.observed` (B2-H2, deselect keeps the configuration); version 7 adds the `arrival` table (B3); version 8 adds the separate `demo_limit_state` table (Demo limits profile). The schema is exported to `app/schemas`.
+ * and the single-row limit state (B2a); version 6 adds `observed_app.observed` (B2-H2, deselect keeps the configuration); version 7 adds the `arrival` table (B3); version 8 adds the separate `demo_limit_state` table (Demo limits profile); version 9 adds the `rato` table (D32). The schema is exported to `app/schemas`.
  * There is no destructive fallback: a missing Migration fails loudly instead of erasing data (13.8).
  */
 @Database(
     entities = [
         IntentionEntity::class, ObservedAppEntity::class, SpaceEntity::class, MonitorCheckpointEntity::class,
         InvitationRecordEntity::class, LimitStateEntity::class, ArrivalEntity::class, DemoLimitStateEntity::class,
+        RatoEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class FugaDatabase : RoomDatabase() {
@@ -564,6 +651,7 @@ abstract class FugaDatabase : RoomDatabase() {
     abstract fun limitState(): LimitStateDao
     abstract fun arrivals(): ArrivalDao
     abstract fun demoLimitState(): DemoLimitStateDao
+    abstract fun ratos(): RatoDao
 
     companion object {
         const val NAME = "fuga.db"
@@ -677,8 +765,33 @@ abstract class FugaDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Version 8 to 9 (Rato, D32): the `rato` table and its indices. It only creates a new empty table (no row = no Rato):
+         * no other table is read, altered or copied, so `limit_state`, `demo_limit_state`, `arrival` and every existing row stay
+         * byte-identical. No destructive step.
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `rato` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`started_at_ms` INTEGER NOT NULL, `ended_at_ms` INTEGER, `duration_seconds` INTEGER, " +
+                        "`started_by` TEXT NOT NULL, `ended_by` TEXT, `unclosed` INTEGER NOT NULL DEFAULT 0, " +
+                        "`intention_id` INTEGER, `space_id` INTEGER, `arrival_id` INTEGER, " +
+                        "`intention_text_snapshot` TEXT NOT NULL, `space_name_snapshot` TEXT, `demo` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`space_id`) REFERENCES `space`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , " +
+                        "FOREIGN KEY(`arrival_id`) REFERENCES `arrival`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_rato_started_at_ms` ON `rato` (`started_at_ms`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_rato_ended_at_ms` ON `rato` (`ended_at_ms`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_rato_space_id` ON `rato` (`space_id`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_rato_arrival_id` ON `rato` (`arrival_id`)")
+            }
+        }
         val ALL_MIGRATIONS: Array<Migration> =
-            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+            arrayOf(
+                MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
+                MIGRATION_8_9,
+            )
 
         fun build(context: Context, name: String = NAME): FugaDatabase =
             Room.databaseBuilder(context.applicationContext, FugaDatabase::class.java, name)

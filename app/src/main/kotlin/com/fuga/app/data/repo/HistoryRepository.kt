@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.combine
 
 /** Result of a History deletion (manual or automatic). A failure keeps every record (10.10). */
 sealed interface HistoryWrite {
-    /** [removed] counts Invitation records and Arrivals together. */
+    /** [removed] counts Invitation records, Arrivals and closed Ratos together. */
     data class Done(val removed: Int) : HistoryWrite
 
     data object Failed : HistoryWrite
@@ -36,7 +36,7 @@ interface HistoryRepository {
     fun observeEntries(): Flow<List<HistoryEntry>>
 
     /**
-     * Deletes every ended Invitation record and every Arrival in ONE transaction (10.7). `limit_state` is NOT touched
+     * Deletes every ended Invitation record, every Arrival and every CLOSED Rato in ONE transaction (10.7, 18.19; the active Rato stays). `limit_state` is NOT touched
      * (RN10, 10.7: counters and the Pause survive). A pending Invitation (no response yet) is a live Invitation, not a
      * History entry, and stays. On failure nothing changes.
      */
@@ -66,6 +66,7 @@ class RoomHistoryRepository(
 ) : HistoryRepository {
     private val invitations = db.invitations()
     private val arrivals = db.arrivals()
+    private val ratos = db.ratos()
 
     init {
         require(listCap > 0) { "listCap must be positive" }
@@ -78,8 +79,8 @@ class RoomHistoryRepository(
 
     override suspend fun deleteAll(): HistoryWrite = guarded {
         db.withTransaction {
-            // Arrivals first: no reference is left to a record that is about to go.
-            val removed = arrivals.deleteAll() + invitations.deleteEnded()
+            // Closed Ratos first (D32, 18.19): the active Rato stays. Arrivals next: no reference is left to a record that is about to go.
+            val removed = ratos.deleteClosed() + arrivals.deleteAll() + invitations.deleteEnded()
             beforeCommit()
             removed
         }
@@ -89,7 +90,8 @@ class RoomHistoryRepository(
         val cutoff = retention.cutoffMs(nowMs)
         db.withTransaction {
             val protectedKeys = openSessionKeys()
-            val removed = arrivals.deleteOlderThan(cutoff) + invitations.deleteEndedOlderThan(cutoff, protectedKeys)
+            // A closed Rato is purged by its start time; an active one never is (18.19).
+            val removed = ratos.deleteClosedOlderThan(cutoff) + arrivals.deleteOlderThan(cutoff) + invitations.deleteEndedOlderThan(cutoff, protectedKeys)
             beforeCommit()
             removed
         }

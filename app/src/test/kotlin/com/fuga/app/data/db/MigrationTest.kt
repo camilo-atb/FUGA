@@ -80,14 +80,64 @@ class MigrationTest {
         .build()
 
     @Test
-    fun exportedSchemasForVersions1To8ExistAndMigrationsCoverThem() {
-        for (v in 1..8) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
+    fun exportedSchemasForVersions1To9ExistAndMigrationsCoverThem() {
+        for (v in 1..9) assertTrue("$v.json", File(schemaDir, "$v.json").isFile)
         assertEquals(
-            listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 7, 7 to 8),
+            listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 7, 7 to 8, 8 to 9),
             FugaDatabase.ALL_MIGRATIONS.map { it.startVersion to it.endVersion },
         )
     }
 
+    @Test
+    fun migrating8To9KeepsEveryRowAndAddsAnEmptyRatoTableWithItsRules() = runBlocking {
+        createVersion(
+            8,
+            "INSERT INTO intention (id, text, is_active) VALUES (1, 'Read a chapter', 1)",
+            "INSERT INTO observed_app (package_name, display_name, threshold_minutes, preferred_intention_id, observed) VALUES ('a.one', 'One', 20, 1, 1)",
+            "INSERT INTO space (id, name, token_hash, intention_id) VALUES (1, 'Desk', X'0909090909090909090909090909090909090909090909090909090909090909', 1)",
+            "INSERT INTO invitation_record (id, session_key, decided_at_ms, local_day, package_name, session_duration_seconds, " +
+                "session_started_at_ms, offered_intention_id, chosen_intention_id, response, demo, published_at_ms, responded_at_ms, notification_id) " +
+                "VALUES (1, 'k', 1000, '2026-11-27', 'a.one', 900, 100, 1, 1, 'accepted', 0, 1100, 1200, 7)",
+            "INSERT INTO arrival (id, space_id, arrived_at_ms, invitation_id, demo) VALUES (1, 1, 5000, 1, 0)",
+            "INSERT INTO limit_state (id, daily_count, daily_date_key, consecutive_rejections, rejections_date_key, paused_until_ms, last_offered_intention_id) " +
+                "VALUES (1, 3, '2026-11-27', 2, '2026-11-27', 777, 1)",
+            "INSERT INTO demo_limit_state (id, daily_count, daily_date_key, consecutive_rejections, rejections_date_key, paused_until_ms, last_offered_intention_id) " +
+                "VALUES (1, 6, '2026-11-27', 0, NULL, NULL, NULL)",
+        )
+        val db = room()
+        try {
+            // Everything from version 8 is kept, and the limit rows are unchanged.
+            assertEquals(listOf("Read a chapter"), db.intentions().observeAll().first().map { it.text })
+            assertEquals(20, db.observedApps().anyByPackage("a.one")!!.thresholdMinutes)
+            assertEquals(listOf("Desk"), db.spaces().observeAll().first().map { it.name })
+            assertEquals("accepted", db.invitations().byId(1)!!.response)
+            assertEquals(5_000L, db.arrivals().byId(1)!!.arrivedAtMs)
+            assertEquals(LimitStateEntity(1, 3, "2026-11-27", 2, "2026-11-27", 777, 1), db.limitState().load())
+            assertEquals(DemoLimitStateEntity(1, 6, "2026-11-27", 0, null, null, null), db.demoLimitState().load())
+            // The new table starts empty (no row = no Rato) and works: unclosed defaults to 0, one active Rato, SET NULL, unique Arrival.
+            assertEquals(0, db.ratos().count())
+            assertEquals(null, db.ratos().active())
+            fun row(started: Long, arrival: Long?, space: Long?) = RatoEntity(
+                startedAtMs = started, endedAtMs = null, durationSeconds = null, startedBy = "NFC", endedBy = null,
+                intentionId = 1, spaceId = space, arrivalId = arrival, intentionTextSnapshot = "Read a chapter",
+                spaceNameSnapshot = "Desk", demo = false,
+            )
+            val id = db.ratos().startIfNoneActive(row(9_000, arrival = 1, space = 1))
+            assertTrue(id > 0)
+            assertFalse(db.ratos().byId(id)!!.unclosed)
+            assertEquals(-1L, db.ratos().startIfNoneActive(row(9_500, arrival = null, space = null)))
+            db.ratos().close(id, 12_000, 3, "MANUAL", false)
+            assertTrue(runCatching { db.ratos().insert(row(20_000, arrival = 1, space = null)) }.isFailure)
+            db.spaces().delete(1)
+            assertEquals(null, db.ratos().byId(id)!!.spaceId)
+            db.arrivals().deleteAll()
+            assertEquals(null, db.ratos().byId(id)!!.arrivalId)
+            db.intentions().delete(1)
+            assertEquals(1L, db.ratos().byId(id)!!.intentionId)
+        } finally {
+            db.close()
+        }
+    }
     @Test
     fun migrating7To8KeepsTheNormalLimitRowUnchangedAndAddsAnEmptySeparateDemoTable() = runBlocking {
         createVersion(

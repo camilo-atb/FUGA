@@ -1,0 +1,667 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 9,
+    "identityHash": "b0a5a93b35655887a35a41076cfec25e",
+    "entities": [
+      {
+        "tableName": "intention",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `text` TEXT NOT NULL, `is_active` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isActive",
+            "columnName": "is_active",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "observed_app",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`package_name` TEXT NOT NULL, `display_name` TEXT NOT NULL, `threshold_minutes` INTEGER NOT NULL, `preferred_intention_id` INTEGER, `observed` INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(`package_name`), FOREIGN KEY(`preferred_intention_id`) REFERENCES `intention`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "packageName",
+            "columnName": "package_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "thresholdMinutes",
+            "columnName": "threshold_minutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "preferredIntentionId",
+            "columnName": "preferred_intention_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "observed",
+            "columnName": "observed",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "1"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "package_name"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_observed_app_preferred_intention_id",
+            "unique": false,
+            "columnNames": [
+              "preferred_intention_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_observed_app_preferred_intention_id` ON `${TABLE_NAME}` (`preferred_intention_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "intention",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "preferred_intention_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "space",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `token_hash` BLOB NOT NULL, `intention_id` INTEGER, FOREIGN KEY(`intention_id`) REFERENCES `intention`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tokenHash",
+            "columnName": "token_hash",
+            "affinity": "BLOB",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intentionId",
+            "columnName": "intention_id",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_space_token_hash",
+            "unique": true,
+            "columnNames": [
+              "token_hash"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_space_token_hash` ON `${TABLE_NAME}` (`token_hash`)"
+          },
+          {
+            "name": "index_space_intention_id",
+            "unique": true,
+            "columnNames": [
+              "intention_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_space_intention_id` ON `${TABLE_NAME}` (`intention_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "intention",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "intention_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "monitor_checkpoint",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `cursor_ms` INTEGER NOT NULL, `keys_at_cursor` TEXT NOT NULL, `tracker_state` TEXT NOT NULL, `heartbeat_ms` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cursorMs",
+            "columnName": "cursor_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "keysAtCursor",
+            "columnName": "keys_at_cursor",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trackerState",
+            "columnName": "tracker_state",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "heartbeatMs",
+            "columnName": "heartbeat_ms",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "invitation_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `session_key` TEXT NOT NULL, `decided_at_ms` INTEGER NOT NULL, `local_day` TEXT NOT NULL, `package_name` TEXT NOT NULL, `session_duration_seconds` INTEGER NOT NULL, `session_started_at_ms` INTEGER, `offered_intention_id` INTEGER NOT NULL, `chosen_intention_id` INTEGER, `response` TEXT, `demo` INTEGER NOT NULL, `published_at_ms` INTEGER, `responded_at_ms` INTEGER, `notification_id` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionKey",
+            "columnName": "session_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "decidedAtMs",
+            "columnName": "decided_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDay",
+            "columnName": "local_day",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "packageName",
+            "columnName": "package_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionDurationSeconds",
+            "columnName": "session_duration_seconds",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionStartedAtMs",
+            "columnName": "session_started_at_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "offeredIntentionId",
+            "columnName": "offered_intention_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "chosenIntentionId",
+            "columnName": "chosen_intention_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "response",
+            "columnName": "response",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "demo",
+            "columnName": "demo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "publishedAtMs",
+            "columnName": "published_at_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "respondedAtMs",
+            "columnName": "responded_at_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "notificationId",
+            "columnName": "notification_id",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_invitation_record_session_key",
+            "unique": true,
+            "columnNames": [
+              "session_key"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_invitation_record_session_key` ON `${TABLE_NAME}` (`session_key`)"
+          },
+          {
+            "name": "index_invitation_record_decided_at_ms",
+            "unique": false,
+            "columnNames": [
+              "decided_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_invitation_record_decided_at_ms` ON `${TABLE_NAME}` (`decided_at_ms`)"
+          }
+        ]
+      },
+      {
+        "tableName": "limit_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `daily_count` INTEGER NOT NULL, `daily_date_key` TEXT, `consecutive_rejections` INTEGER NOT NULL, `rejections_date_key` TEXT, `paused_until_ms` INTEGER, `last_offered_intention_id` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dailyCount",
+            "columnName": "daily_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dailyDateKey",
+            "columnName": "daily_date_key",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "consecutiveRejections",
+            "columnName": "consecutive_rejections",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rejectionsDateKey",
+            "columnName": "rejections_date_key",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pausedUntilMs",
+            "columnName": "paused_until_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastOfferedIntentionId",
+            "columnName": "last_offered_intention_id",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "arrival",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `space_id` INTEGER, `arrived_at_ms` INTEGER NOT NULL, `invitation_id` INTEGER, `demo` INTEGER NOT NULL, FOREIGN KEY(`space_id`) REFERENCES `space`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`invitation_id`) REFERENCES `invitation_record`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "spaceId",
+            "columnName": "space_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "arrivedAtMs",
+            "columnName": "arrived_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "invitationId",
+            "columnName": "invitation_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "demo",
+            "columnName": "demo",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_arrival_space_id",
+            "unique": false,
+            "columnNames": [
+              "space_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_arrival_space_id` ON `${TABLE_NAME}` (`space_id`)"
+          },
+          {
+            "name": "index_arrival_arrived_at_ms",
+            "unique": false,
+            "columnNames": [
+              "arrived_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_arrival_arrived_at_ms` ON `${TABLE_NAME}` (`arrived_at_ms`)"
+          },
+          {
+            "name": "index_arrival_invitation_id",
+            "unique": true,
+            "columnNames": [
+              "invitation_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_arrival_invitation_id` ON `${TABLE_NAME}` (`invitation_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "space",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "space_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "invitation_record",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "invitation_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "demo_limit_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `daily_count` INTEGER NOT NULL, `daily_date_key` TEXT, `consecutive_rejections` INTEGER NOT NULL, `rejections_date_key` TEXT, `paused_until_ms` INTEGER, `last_offered_intention_id` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dailyCount",
+            "columnName": "daily_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dailyDateKey",
+            "columnName": "daily_date_key",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "consecutiveRejections",
+            "columnName": "consecutive_rejections",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rejectionsDateKey",
+            "columnName": "rejections_date_key",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pausedUntilMs",
+            "columnName": "paused_until_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastOfferedIntentionId",
+            "columnName": "last_offered_intention_id",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "rato",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `started_at_ms` INTEGER NOT NULL, `ended_at_ms` INTEGER, `duration_seconds` INTEGER, `started_by` TEXT NOT NULL, `ended_by` TEXT, `unclosed` INTEGER NOT NULL DEFAULT 0, `intention_id` INTEGER, `space_id` INTEGER, `arrival_id` INTEGER, `intention_text_snapshot` TEXT NOT NULL, `space_name_snapshot` TEXT, `demo` INTEGER NOT NULL, FOREIGN KEY(`space_id`) REFERENCES `space`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`arrival_id`) REFERENCES `arrival`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAtMs",
+            "columnName": "started_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endedAtMs",
+            "columnName": "ended_at_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "durationSeconds",
+            "columnName": "duration_seconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "startedBy",
+            "columnName": "started_by",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endedBy",
+            "columnName": "ended_by",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "unclosed",
+            "columnName": "unclosed",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "intentionId",
+            "columnName": "intention_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "spaceId",
+            "columnName": "space_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "arrivalId",
+            "columnName": "arrival_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "intentionTextSnapshot",
+            "columnName": "intention_text_snapshot",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "spaceNameSnapshot",
+            "columnName": "space_name_snapshot",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "demo",
+            "columnName": "demo",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_rato_started_at_ms",
+            "unique": false,
+            "columnNames": [
+              "started_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_rato_started_at_ms` ON `${TABLE_NAME}` (`started_at_ms`)"
+          },
+          {
+            "name": "index_rato_ended_at_ms",
+            "unique": false,
+            "columnNames": [
+              "ended_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_rato_ended_at_ms` ON `${TABLE_NAME}` (`ended_at_ms`)"
+          },
+          {
+            "name": "index_rato_space_id",
+            "unique": false,
+            "columnNames": [
+              "space_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_rato_space_id` ON `${TABLE_NAME}` (`space_id`)"
+          },
+          {
+            "name": "index_rato_arrival_id",
+            "unique": true,
+            "columnNames": [
+              "arrival_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_rato_arrival_id` ON `${TABLE_NAME}` (`arrival_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "space",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "space_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "arrival",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "arrival_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b0a5a93b35655887a35a41076cfec25e')"
+    ]
+  }
+}
