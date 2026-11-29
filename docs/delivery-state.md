@@ -18,10 +18,34 @@ Fecha límite: 4 dic 2026, 2:00 p. m. PT. Build de referencia: `cde8c1b`. Detall
 
 - Verificado antes: la cadena central, detección → Invitación → aceptar → Llegada NFC vinculada → Historial (ver `docs/validation/`).
 - Verificado en la ronda final (solo por adb y XML de uiautomator, sin cambiar datos): el build `cde8c1b` se instala y abre sin cierres; la base de datos está en la versión 9 con la tabla `rato` (0 filas) y los conteos esperados; Inicio sin Rato muestra el chip de estado, "Iniciar la detección" y "Empezar un rato"; el selector de Tema (Sistema, Claro, Oscuro) y de Paisaje (Bosque, Mar) cambia y se restauró; no hay "Visita" en la interfaz; los ajustes del teléfono quedaron como estaban.
-- Verificado en la ronda autorizada 5 a 16 (29 nov 2026, por adb y XML, build `cde8c1b`): Rato manual (empezar, línea "Desde <hora>" en minutos, una sola acción primaria, ruta del Rato activo), persistencia tras `force-stop` con el tiempo creciendo en minutos, terminar con el botón (mensaje breve sin "Listo": duración aproximada de 3 s implementada, medición física exacta pendiente; fila cerrada con `ended_by = MANUAL`), Historial con duración en el contrato oficial de tres líneas (D32-N7, aprobado el 29 nov 2026: "Rato", la Intención, "Tiempo: N min"), Rato activo ausente del Historial, Pausa de 15 min desde Ajustes y su cancelación, textos fijos de límites, estructura a fuente 2,0, Claro/Oscuro y Bosque/Mar, y el cambio del chip de detección con las escalas de animación en 0. Detalle en `docs/validation/final-device-round.md` (sección "Ronda autorizada 5 a 16").
+- Verificado en la ronda autorizada 5 a 16 (29 nov 2026, por adb y XML, build `cde8c1b`): Rato manual (empezar, línea "Desde <hora>" en minutos, una sola acción primaria, ruta del Rato activo), persistencia tras `force-stop` con el tiempo creciendo en minutos, terminar con el botón (mensaje breve sin "Listo": duración aproximada de 3 s implementada, medición física exacta pendiente; fila cerrada con `ended_by = MANUAL`), Historial con duración en el contrato oficial de tres líneas (D32-N7, aprobado provisionalmente para la entrega el 29 nov 2026: "Rato", la Intención, "Tiempo: N min"), Rato activo ausente del Historial, Pausa de 15 min desde Ajustes y su cancelación, textos fijos de límites, estructura a fuente 2,0, Claro/Oscuro y Bosque/Mar, y el cambio del chip de detección con las escalas de animación en 0. Detalle en `docs/validation/final-device-round.md` (sección "Ronda autorizada 5 a 16").
 - **VERIFIED en el Motorola (29 nov 2026, por adb y XML)**: inicio manual del Rato, cierre con botón, persistencia tras cerrar la app (`force-stop`) e Historial con duración (tres líneas). La duración exacta del mensaje breve (aproximada de 3 s) no se midió con cronómetro.
 - **Siguen PENDIENTES (propietario, en el teléfono)**: (1) flujo NFC: Llegada con oferta de Rato, cierre con la misma etiqueta y antirrebote (el NFC no se puede encender por adb ni tocar la etiqueta desde aquí); (2) TalkBack; (3) Invitaciones suspendidas durante un Rato (umbral de la app observada de 15 min, Demo apagado); (4) "Más tarde" y "Ahora no"; (5) juicio visual y de movimiento (Bosque y Mar, fuente 200 %, animación 0, jerarquía N8, criterios F2 a F11); (6) cierre automático a 12 h. Es el contenido de los bloques BLOCKED de la ronda, con instrucciones para el propietario.
 - **Notas del teléfono tras la ronda del 29 nov**: `accelerometer_rotation` quedó en 0, el valor con el que empezó la ronda (en la ronda del 28 nov estaba en 1). El motivo mostrado de la detección detenida cambió al texto neutro (antes decía "El sistema detuvo la detección"; tras detenerla a mano, el texto es el neutro, sin motivo).
+
+### Resumen de validación (sin nada inventado)
+
+| Nivel | Qué cubre |
+|---|---|
+| **VERIFIED PC** | Pruebas de `:domain` y `:app`, `assembleDebug`, `assembleRelease` (sin firmar), lint y `check-privacy.ps1` (tabla de arriba). Lista de permisos del APK release sin firmar: sin INTERNET (`aapt2 dump permissions`, 29 nov 2026). |
+| **VERIFIED dispositivo** | Cadena central (antes de la ronda). 28 y 29 nov 2026, por adb y XML: instalación, migración a la versión 9, selectores de Tema y Paisaje, sin "Visita" en la interfaz, inicio manual del Rato, cierre con el botón, persistencia tras `force-stop`, Historial en el contrato de tres líneas, Pausa de 15 min, textos fijos de límites y estructura a fuente 2,0. |
+| **PENDIENTE (propietario)** | NFC con Rato (Llegada, oferta, cierre con la misma etiqueta), antirrebote, Invitaciones suspendidas durante un Rato, "Más tarde" y "Ahora no", TalkBack, juicio visual y de movimiento, cierre automático a 12 h. |
+
+Comportamiento del Historial aprobado provisionalmente para la entrega (29 nov 2026, D32-N7): un Rato manual es una fila de tres líneas (tipo, Intención, "Tiempo: N min"); un Rato iniciado desde NFC se ve en la fila de la Llegada, con el Espacio y la duración, sin fila duplicada; un Rato con Espacio cuya Llegada se purgó muestra el nombre del Espacio en la segunda línea.
+
+### Ronda manual guiada del propietario
+
+Vacía. La rellena el propietario después de probar en el Motorola (instrucciones en `docs/validation/final-device-round.md`). Resultado: `pendiente`, `OK` o `FALLA`. Evidencia: captura, nota o ruta del archivo.
+
+| Id | Prueba | Resultado | Evidencia |
+|---|---|---|---|
+| M1 | NFC encendido en el teléfono | pendiente | |
+| M2 | Llegada con una etiqueta registrada, luego "Empezar un rato" | pendiente | |
+| M3 | Terminar el Rato con la misma etiqueta (sin Llegada nueva) | pendiente | |
+| M4 | Antirrebote: dos toques en menos de 5 s no empiezan ni terminan nada | pendiente | |
+| M5 | Invitaciones suspendidas durante un Rato, con Demo activado | pendiente | |
+| M6 | "Más tarde" y "Ahora no" en una Invitación real | pendiente | |
+| M7 | TalkBack y apariencia (Bosque y Mar, claro y oscuro, fuente 2,0) | pendiente | |
 
 ## PENDIENTE
 
@@ -30,9 +54,10 @@ Fecha límite: 4 dic 2026, 2:00 p. m. PT. Build de referencia: `cde8c1b`. Detall
 | Logo e ícono adaptativo | Bloqueado hasta que el propietario apruebe un logo. |
 | Splash propio | `core-splashscreen` no está aprobada como dependencia. Alternativa sin dependencia: un tema de arranque con `windowBackground`. |
 | Keystore y APK firmado | `docs/release-signing.md`. No se crea keystore sin el propietario. Instalar el release sobre el debug exige desinstalar y borra los datos del teléfono. |
+| APK de `:demo-feed` | Módulo `:demo-feed` (`com.fuga.demofeed`, versión 0.1.0, sin configuración de firma ni permisos). Hay que construirlo y firmarlo con la misma clave (`docs/release-signing.md`, "Demo feed APK"). Recomendación: adjuntarlo a la Release. **Decisión del propietario.** |
 | Limpieza de datos de demo | `docs/demo-data-cleanup.md`. Requiere la aprobación del propietario. |
 | Vídeo de menos de 3 min | `docs/demo-video-script.md` (actualizado con el Rato). Falta grabar, editar y subir. |
-| GitHub Release | Falta el APK firmado y la subida. Pasos en `docs/release-devpost-checklist.md`; plan por días en `docs/delivery-checklist.md`. |
+| GitHub Release | Faltan los dos APK firmados (`fuga-1.0.0.apk` y `fuga-demo-feed-0.1.0.apk`) y la subida. Pasos en `docs/release-devpost-checklist.md`; plan por días en `docs/delivery-checklist.md`. |
 | README | Añadir enlaces a la Release y al vídeo cuando existan. |
 | Formulario de Devpost | Descripción, instrucciones de prueba, enlaces. |
 | Repositorio público | Hoy privado. Lo hace el propietario. |

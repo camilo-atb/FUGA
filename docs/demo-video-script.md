@@ -31,6 +31,8 @@ Status column: **OK** = the step was checked on the Motorola (see `docs/validati
 | 2:15 to 2:30 | History | Open History. Show the day heading, the Invitation, and the Arrival row with its lines: the Space, "After an Invitation" and "Time: N min", marked Demo. | "A neutral local record. No scores, no streaks." | OK for the duration line (a stay with an Arrival is PENDING: block 11 with NFC) |
 | 2:30 to 2:40 | Home | Return to Home and hold the final frame. | "No backend. No accounts. No INTERNET. Everything stays on this phone. NFC records proximity only." | OK |
 
+History in this video follows the approved delivery behavior (D32-N7, provisional, 29 Nov 2026): with the tag, the stay shows on the **Arrival row** (Space, "After an Invitation" if linked, "Time: N min"), with no separate row; with the manual start (plan B), the stay is a **three-line row** (kind, Intention, "Time: N min"). Do not show both for the same stay.
+
 Do not show: a notification with a stopwatch (a stay has none), a weekly sentence (not built), a third-party app, an Intention text you want to keep private, or any password or serial number.
 
 ## Plan B: no tag (manual start, all steps checked on the device)

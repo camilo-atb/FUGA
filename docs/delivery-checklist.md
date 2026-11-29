@@ -22,8 +22,8 @@ Read-only checks run on 28 Nov 2026 at HEAD `a083bed`:
 | 4 | All source, assets and instructions | README with install, build and test steps | done | `README.md` rewritten on 28 Nov. Re-read it after the Release exists and add the links. |
 | 5 | Same | No secrets, no keystore, no scratch files committed | pending | Run `check-privacy.ps1` and a full-tree secret scan (task 13.7, 18.1). Do not commit `.validation-scratch/`, `scratch/` or `assets/`. |
 | 6 | Repository identity | GitHub About description and tagline | owner | Tagline: "Return to what matters." Description: "FUGA is a privacy-first Android app that detects prolonged use of selected apps and offers a voluntary transition back to a personal intention, entirely on-device, with optional NFC spaces and no backend." (from `decisions.md` 1.2). |
-| 7 | Working app, installable | Release APK attached to a GitHub Release | owner | Needs a non-debuggable, signed release build (task 15.5, 18.1), a clean install on the Motorola, and the upload. No keystore or password goes in the repository. Build type prepared on 28 Nov (docs/release-signing.md); the owner still creates the keystore. |
-| 8 | Testing instructions in the form | Install and test steps (task 16.2) | pending | The base is in the README. Add how to use Demo mode and how to test without a tag before filling the form. |
+| 7 | Working app, installable | Release APKs attached to a GitHub Release: `fuga-1.0.0.apk` and `fuga-demo-feed-0.1.0.apk` | owner | Needs a non-debuggable, signed release build (task 15.5, 18.1), a clean install on the Motorola, and the upload. No keystore or password goes in the repository. Build type prepared on 28 Nov (docs/release-signing.md); the owner still creates the keystore. The demo feed APK is signed with the same key (`docs/release-signing.md`, "Demo feed APK"); attaching it is the owner's decision (recommended). |
+| 8 | Testing instructions in the form | Install and test steps (task 16.2) | pending | The base is in the README. The text is ready in `docs/release-devpost-checklist.md` (Demo mode, the demo feed APK and the no-tag test); paste it into the form after the owner decides whether the demo feed is attached. |
 | 9 | Demo video under 3 minutes, public on YouTube | Script, recording, edit, upload | owner | Script: `docs/demo-video-script.md`. Cleanup first: `docs/demo-data-cleanup.md`. Verify logged out, length under 3:00. No third-party trademarks or copyrighted music. |
 | 10 | Video link in the README | Add the YouTube link | pending | After the upload. |
 | 11 | Write-up of how Kiro was used (only what was used) | Kiro usage text | done | `docs/kiro-usage.md`. Paste a short version in the form and link the file. |
@@ -85,7 +85,9 @@ Run on the phone that has the debug build `cde8c1b`. Write each result in `docs/
 - [ ] Decide what the failed or doubtful tests mean and approve the freeze (owner).
 - [ ] Freeze the code: no more feature changes; only documents after this point (agent proposes the commit, owner approves). Run `:domain:test`, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleRelease`, `check-privacy.ps1` on the final commit (agent; `docs/build-environment.md`).
 - [ ] Create the keystore outside the repository and make two backups (owner; `docs/release-signing.md`, "Create the key").
-- [ ] Build the signed APK, verify the signature, confirm it is not debuggable, confirm no INTERNET, compute the SHA-256 (agent prepares the commands, owner types the passwords; `docs/release-signing.md`, "Build signed" and "Check the APK").
+- [ ] Build the signed APK, verify the signature, confirm it is not debuggable, confirm no INTERNET, compute the SHA-256 (agent prepares the commands, owner types the passwords; `docs/release-signing.md`, "Build signed" and "Check the APK"). Name it `fuga-1.0.0.apk`.
+- [ ] Prepare the second APK: build `:demo-feed:assembleRelease` (unsigned, `com.fuga.demofeed` 0.1.0, no permissions), sign it with the same key using `apksigner`, verify it, compute its SHA-256 and name it `fuga-demo-feed-0.1.0.apk` (agent prepares the commands, owner types the passwords; `docs/release-signing.md`, "Demo feed APK").
+- [ ] Decide whether the demo feed APK is attached to the Release (owner; recommendation: yes; `docs/release-devpost-checklist.md`, section 2).
 - [ ] Back up the phone data read-only, then clean the demo data or do a clean install of the signed APK (owner approves each step; `docs/demo-data-cleanup.md`). Installing the release over the debug build needs an uninstall: ALL data is lost.
 - [ ] Walk the signed release once on the phone: first launch, Intention, detection, Demo mode (owner).
 
@@ -93,7 +95,7 @@ Run on the phone that has the debug build `cde8c1b`. Write each result in `docs/
 
 - [ ] Record the video with the signed build, under 3:00, with the shot list of `docs/demo-video-script.md`; upload as Public on YouTube and watch it logged out (owner).
 - [ ] Make the repository public; open the URL logged out; confirm GitHub shows "Apache-2.0" in About (owner; items 1 and 2 above).
-- [ ] Create the GitHub Release `v1.0.0` with the signed APK and its SHA-256 (owner; steps in `docs/release-devpost-checklist.md`; agent writes the notes).
+- [ ] Create the GitHub Release `v1.0.0` with `fuga-1.0.0.apk`, `fuga-demo-feed-0.1.0.apk` (if approved) and both SHA-256 values (owner; steps in `docs/release-devpost-checklist.md`; agent writes the notes).
 - [ ] README: add the Release and video links, and replace the "not published yet" line in "Install the APK" (agent, after the owner gives the links).
 - [ ] Fill the Devpost form from `docs/release-devpost-checklist.md` and `docs/delivery-state.md` (limitations); keep the draft saved (owner; agent writes the text).
 - [ ] Optional bonuses: blog post and `#KiroweenHackathon26` post (owner; bonus table above).

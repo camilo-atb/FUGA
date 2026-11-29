@@ -4,6 +4,8 @@ A checklist of what to clean on the demo phone before recording the video. **Not
 
 Why clean: the phone holds test records from development (Invitations, Arrivals, test Spaces, test Intentions). The video must show real data, but not leftover test noise or private text.
 
+**Safe cleanup starts with the read-only backup** (section "Read-only backup before any cleanup", below). **Nothing in this file is executed without the explicit confirmation of the owner**, step by step. The agent never deletes, uninstalls, installs or edits data on the phone.
+
 ## Decide first
 
 | Question | If yes | If no |
@@ -26,12 +28,13 @@ Why clean: the phone holds test records from development (Invitations, Arrivals,
 
 ## Recommended order (needs approval of each step)
 
-1. Owner decides: keep or replace the Intention and the Space for the video.
-2. Owner approves deleting the History. Run "Delete the History".
-3. Run "Reset demo limits".
-4. If test Spaces other than the one for the video exist, owner approves deleting them.
-5. Check the observed apps list.
-6. Do one dry run and look at History: it should be empty before the take, and contain the Invitation and the Arrival after it.
+1. **Read-only backup first** (debug build only; section below). Nothing is deleted before it exists and the owner has checked the files are not 0 bytes.
+2. Owner decides: keep or replace the Intention and the Space for the video.
+3. Owner approves deleting the History. Run "Delete the History".
+4. Run "Reset demo limits".
+5. If test Spaces other than the one for the video exist, owner approves deleting them.
+6. Check the observed apps list.
+7. Do one dry run and look at History: it should be empty before the take, and contain the Invitation and the Arrival after it.
 
 ## Do not
 
@@ -53,10 +56,10 @@ Use it when you keep the debug build for the video.
 6. Check the observed apps list: only the neutral `:demo-feed`.
 
 ### Option 2: clean install (all data is lost)
-Use it when you install the **signed release** (needed anyway: the release APK cannot be installed over the debug build, see `docs/release-signing.md`, "Install over the debug build").
+Use it when you install the **signed release** (needed anyway: the release APK cannot be installed over the debug build, see `docs/release-signing.md`, "Data safety: installing over the debug build").
 1. Back up first (next section).
 2. Owner approves the uninstall: `adb uninstall com.fuga.app` (or uninstall from the phone). **ALL FUGA data is lost**: Intentions, Spaces, Stays, History, settings and limits. The NFC tags keep their token and must be registered as Spaces again.
-3. Install the signed APK (`adb install app\build\outputs\apk\release\app-release.apk`), repeat the first launch steps (usage access, notifications, optional battery and NFC), write a neutral Intention, register the tag as a Space.
+3. Install the signed APK (`adb install fuga-1.0.0.apk`, the copy of `app\build\outputs\apk\release\app-release.apk`) and, for the video, the signed `fuga-demo-feed-0.1.0.apk` (its debug version on the phone has another key: uninstall `com.fuga.demofeed` too, it holds no data). Repeat the first launch steps (usage access, notifications, optional battery and NFC), write a neutral Intention, register the tag as a Space.
 4. This also gives the video a real first launch.
 
 ## Read-only backup before any cleanup (debug build only)

@@ -530,7 +530,7 @@ Ayer
 - "Eliminar el historial" va en el menú de overflow, con diálogo de confirmación de dos opciones (R10.6).
 - La hora va en `textoSuave`; el evento en `cuerpo`.
 - **Sin candado.** "Solo en este teléfono" se acompaña con un icono de teléfono, no de candado.
-- **Rato (D32, MVP; APROBADO D32-N7):** si el Rato empezó con una Llegada, la fila de esa Llegada añade una línea con la duración ("Tiempo: 42 min") y no hay una fila de Rato aparte; un Rato manual es una fila propia de tres líneas ("Rato"; la Intención en Fraunces, sin truncar; "Tiempo: 42 min"; formato aprobado el 29 nov 2026, D32-N7). Los Ratos no se colapsan con "×N". Un Rato activo no aparece. Duración en minutos, sin segundos. Un Rato cerrado por el sistema a las 12 h se muestra como "Rato sin cerrar" (D32-N9) y no se presenta como tiempo pasado. Sin frase semanal en el MVP (D29, P2).
+- **Rato (D32, MVP; APROBADO D32-N7):** si el Rato empezó con una Llegada, la fila de esa Llegada añade una línea con la duración ("Tiempo: 42 min") y no hay una fila de Rato aparte; un Rato manual es una fila propia de tres líneas ("Rato"; la Intención en Fraunces, sin truncar; "Tiempo: 42 min"; formato aprobado provisionalmente para la entrega el 29 nov 2026, D32-N7). Los Ratos no se colapsan con "×N". Un Rato activo no aparece. Duración en minutos, sin segundos. Un Rato cerrado por el sistema a las 12 h se muestra como "Rato sin cerrar" (D32-N9) y no se presenta como tiempo pasado. Sin frase semanal en el MVP (D29, P2).
 
 ### 8.5 Intenciones
 

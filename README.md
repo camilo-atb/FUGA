@@ -4,7 +4,10 @@
 
 FUGA is a privacy-first Android app that detects prolonged use of apps you chose and offers a voluntary transition back to a personal intention. It works entirely on the device, with optional NFC spaces and no backend. It is built with [Kiro](https://kiro.dev) for Kiroween 2026, category **Frankenstein**.
 
-> Status (28 Nov 2026): the app is built and tested on the development PC. Behavior was checked by hand on one device only. Items not checked on a device are marked "not verified" below and in `docs/current-status.md`.
+- **GitHub Release (APKs):** `[RELEASE_URL: add after the owner publishes v1.0.0]`
+- **Demo video (YouTube, under 3 minutes):** `[VIDEO_URL: add after the owner uploads it]`
+
+> Status (29 Nov 2026): the app is built and tested on the development PC. Behavior was checked by hand on one device only, partly by adb and screen dumps. The NFC flow with a stay, TalkBack, and some visual judgments are not yet verified on the device. The current list is in [docs/delivery-state.md](docs/delivery-state.md).
 
 ## What FUGA is
 
@@ -16,7 +19,8 @@ digital usage signal -> local rules -> voluntary Invitation -> personal Intentio
 - **Invitation**: a notification offered after a long session in an observed app. It has three actions: View options, Later and Not now. "Not now" is always a valid answer.
 - **Space**: a physical place with an NFC tag, optionally linked to an Intention.
 - **Arrival**: an NFC read that records that the phone was near a Space. It does not prove any activity.
-- **History**: a neutral list of Invitations, Arrivals and stays, grouped by day. No totals, streaks or scores.
+- **Stay ("Rato")**: optional time at a Space or with an Intention, in minutes.
+- **History**: a neutral list of Invitations, Arrivals and stays. No totals, streaks or scores.
 
 ## What FUGA is not
 
@@ -34,8 +38,8 @@ digital usage signal -> local rules -> voluntary Invitation -> personal Intentio
 - **Observed apps**: choose apps, set a Threshold per app, and set an optional preferred Intention per app.
 - **NFC Spaces**: register a tag as a Space and link an Intention. FUGA stores the SHA-256 of the tag token, not the token.
 - **Arrivals**: touching a registered tag shows a brief card (about 3 seconds) with a ring and a haptic confirmation. Repeated reads within 5 seconds count once.
-- **Stay ("Rato")**: optional time at a Space or with an Intention, started from an Arrival or by hand from Home, ended with the button or by touching the same tag. Time in whole minutes, no notification, no timer, no weekly sentence. Invitations are paused while a stay is active. Only the manual start, the end button, persistence and the History duration are checked on the device; the NFC flow is not.
-- **History** with 90-day retention and a delete-all action with confirmation.
+- **Stay ("Rato")**: optional time at a Space or with an Intention, started from an Arrival or by hand from Home, ended with the button or by touching the same tag. Time in whole minutes, no notification, no timer, no weekly sentence. Invitations are paused while a stay is active. Checked on the device: the manual start, the end button, persistence and the History duration. Not yet checked on the device: the NFC flow.
+- **History** with 90-day retention and a delete-all action with confirmation. A manual stay is one row in three lines (kind, Intention, "Time: N min"). A stay started from an Arrival shows the Space and the duration on the Arrival row, with no duplicate row. A stay whose Arrival was purged by retention shows the Space name on the second line.
 - **Demo_Mode** with a 15-second Threshold and its own limits and counters, always labeled "Demo".
 - **English and Spanish**, with a system / light / dark theme setting.
 - **Visual direction "El claro"** (Bosque palette): an illustrated Home with the Intention first, Figtree and Fraunces fonts packaged in the app.
@@ -70,15 +74,24 @@ NFC is optional (`required="false"`). The battery exemption is a voluntary step 
 
 ## Install the APK
 
-1. Download the APK from the GitHub Release. The Release is not published yet; this line will link to it.
-2. Allow installs from the browser or file manager when Android asks.
+1. Download the APKs from the GitHub Release (`[RELEASE_URL]`; not published yet). The Release has two files and each has its SHA-256 in the notes:
+   - `fuga-1.0.0.apk`: FUGA (`com.fuga.app`).
+   - `fuga-demo-feed-0.1.0.apk`: a small demo feed app (`com.fuga.demofeed`) made for this project, with no third-party brand, so you can test detection. Install it only if you want to try FUGA without observing one of your own apps. It declares no permissions. `[CONFIRM: the owner decides whether it is attached]`
+2. Allow installs from the browser or file manager when Android asks. If a debug build of FUGA is installed, uninstall it first: the signing key differs, and uninstalling deletes its data.
 3. Open FUGA and follow the first launch steps. Each is optional and can be done later:
    - Usage access: needed for detection.
    - Notifications: needed to see Invitations.
    - Battery exemption: optional, may help detection survive on some phones.
    - NFC: optional, needed to register a Space.
 4. Write at least one Intention. Without an active Intention there is no Invitation.
-5. To try it quickly, turn on Demo mode in Settings and observe the `:demo-feed` app (see below).
+5. To try it quickly, turn on Demo mode in Settings and observe the demo feed app (see below).
+
+### Try it without an NFC tag
+
+1. Settings: turn on Demo mode (15-second Threshold, its own limits; its records are labeled "Demo"). On Home, tap "Start detection".
+2. Observed apps: choose "Demo Feed" (or any app), open it and use it for about 15 seconds. An Invitation arrives without sound.
+3. On Home, tap "Start a stay" (no tag needed), wait a minute, then tap "End the stay". Invitations pause while a stay is active.
+4. Open History: the manual stay shows in three lines with its time. Turn Demo mode off afterwards.
 
 ## Build from source
 
@@ -98,7 +111,7 @@ The Gradle wrapper is in the repository. No keystore or secret is committed.
 |---|---|
 | `:domain` | Pure Kotlin/JVM: rules engine, limits, session tracking, templates, validators, NFC token codec. No Android classes. |
 | `:app` | Compose UI and view models, Room and DataStore, platform adapters (usage events, notifications, NFC). |
-| `:demo-feed` | A neutral demo app that FUGA observes during the demo, so no third-party app appears. Demo infrastructure, not part of the product. |
+| `:demo-feed` | A neutral demo app ("Demo Feed", `com.fuga.demofeed`, 0.1.0, no permissions) that FUGA observes during the demo, so no third-party app appears. Demo infrastructure, not part of the product. |
 
 Specs, steering and hooks are in `.kiro/`. Other documents are in `docs/`.
 
@@ -108,9 +121,13 @@ Requirements-first specs, five steering files, two hooks and spec-driven task ex
 
 ## Known limitations
 
+The full, current list is in [docs/delivery-state.md](docs/delivery-state.md). In short:
+
 - Validated on one device. OEM battery behavior on other phones is unknown.
 - NFC records proximity. It proves no activity, and tags can be cloned.
-- TalkBack checks are not done for the latest visual changes, and 200 % font and landscape were checked by eye only. See `docs/current-status.md`.
+- The NFC flow with a stay (offer on arrival, ending with the same tag, debounce) is covered by automated tests but not yet checked on the phone.
+- TalkBack has not been walked through on the device; only automated semantics tests exist. 200 % font was checked through screen dumps.
+- The 12-hour automatic close of a stay was tested only with automated tests.
 - Open decisions: D2 (definition of a prolonged session), D10 (service type `specialUse`), D12 (battery exemption) and D17 (notification importance). They stay open until there is evidence. See `.kiro/specs/fuga-mvp/decisions.md`.
 - No logo, splash or adaptive icon yet. They wait for an approved logo.
 
@@ -119,7 +136,9 @@ Requirements-first specs, five steering files, two hooks and spec-driven task ex
 | File | Purpose |
 |---|---|
 | `.kiro/specs/fuga-mvp/` | Requirements, design, tasks, decisions, PoC plan, product brief |
-| `docs/current-status.md` | Newest status and what is verified on a device |
+| `docs/delivery-state.md` | Verified items, pending items and limitations (newest) |
+| `docs/current-status.md` | Earlier status and what was verified on a device |
+| `docs/release-signing.md` | Signing and building the two release APKs |
 | `docs/validation/` | Device validation records |
 | `docs/kiro-usage.md` | How Kiro was used |
 | `docs/demo-video-script.md` | Script for the demo video |

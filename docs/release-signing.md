@@ -43,7 +43,7 @@ The keystore is outside the repository, so Git does not see it. As a second barr
 - Before every push: `git status --short` must show no `.jks` and no `signing.properties`.
 
 ## If you lose the keystore or its password
-**Warning:** Android only accepts an update signed with the same key as the installed app. Without the keystore (or its password) you cannot publish an update signed with the same key: users would have to uninstall FUGA (losing their data) and install a new build signed with a new key. Make the two backups before the first signed APK exists.
+**Warning:** Android only accepts an update signed with the same key as the installed app. Without the keystore (or its password) you cannot publish an update signed with the same key: users would have to uninstall FUGA (losing their data) and install a new build signed with a new key, and Play-style updates are impossible. If it happens: restore the backup first; otherwise create a new key, keep both backups, and tell users to reinstall. Make the two backups before the first signed APK exists.
 
 ## Build signed (variables live only in this PowerShell session)
 ```
@@ -59,7 +59,7 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 The signed file is `app\build\outputs\apk\release\app-release.apk`. If the variables are incomplete, the build stops and names the missing variable (never its value). Type the passwords at your own prompt, not in a saved script. Close the window afterwards.
 Alternative: Android Studio, Build > Generate Signed Bundle / APK, using the same keystore.
 
-The signed APK is `app\build\outputs\apk\release\app-release.apk` (the unsigned build is `app-release-unsigned.apk`). `<version>` below is a folder in `%LOCALAPPDATA%\Android\Sdk\build-tools\` (this PC has 35.0.0, 36.0.0, 36.1.0 and 37.0.0; all tools below were found in 36.1.0 and 37.0.0).
+The unsigned build is `app-release-unsigned.apk`. For the Release, give the signed file a clear name: copy it to `fuga-1.0.0.apk` (see "Demo feed APK" for the second file). The tools below live in `%LOCALAPPDATA%\Android\Sdk\build-tools\<version>\` (this PC has 35.0.0, 36.0.0, 36.1.0 and 37.0.0; all tools below were found in 36.1.0 and 37.0.0).
 
 ## Check the APK
 Set the variables once for the session:
@@ -87,16 +87,65 @@ $apk = "app\build\outputs\apk\release\app-release.apk"
 ```
 5. **Version.** `aapt2 dump badging` prints `versionName='1.0.0'` and `versionCode='1'`, which must match the tag `v1.0.0`.
 
-## Install over the debug build: uninstall first (data loss)
-The signed release uses another key than the debug build on the phone. Android refuses the update (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), so `adb install -r` cannot be used. The only way is `adb uninstall com.fuga.app`, which **deletes ALL FUGA data on the phone** (Intentions, Spaces, History, Stays, settings). Make the read-only backup and get the owner's approval first (`docs/demo-data-cleanup.md`, option 2). The agent never uninstalls or installs on its own.
-
-## Data safety (read before installing anything)
-- The phone has the **debug** build, signed with the debug key. A release APK signed with a new key **cannot be installed over it**: Android refuses with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
-- The only way is to uninstall the debug app, which **deletes all FUGA data on the phone**. Nothing in this project uninstalls automatically, and nothing should.
+## Data safety: installing over the debug build (read before installing anything)
+- The phone has the **debug** build, signed with the debug key. A release APK signed with a new key **cannot be installed over it**: Android refuses with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, so `adb install -r` cannot be used.
+- The only way is `adb uninstall com.fuga.app`, which **deletes ALL FUGA data on the phone** (Intentions, Spaces, History, Stays, settings). Make the read-only backup and get the owner's approval first (`docs/demo-data-cleanup.md`, option 2). The agent never uninstalls or installs on its own, and nothing in this project uninstalls automatically.
 - For the demo choose on purpose:
   - (a) Keep recording with the debug build. Data stays.
   - (b) Clean install of the release build, after the owner approves cleaning the data (see `docs/demo-data-cleanup.md`).
 - GitHub Release APK: the **signed release** is preferred. A debug APK uses the shared debug key and is debuggable, so `run-as` can read the app data on a phone with USB debugging. It is acceptable only if the owner prefers it for simplicity; say so in the release notes.
 
-## If the key is lost
-Restore the backup. Without it, an APK signed with a new key installs only after uninstalling the old one (data lost), and Play-style updates are impossible. Create a new key, keep both backups, and tell users to reinstall.
+## Demo feed APK (second file of the Release)
+
+**What it is.** `:demo-feed` is FUGA's own small feed app, with no third-party brand, so the judges can test detection without observing a real social app. Data read from `settings.gradle.kts`, `demo-feed/build.gradle.kts` and its manifest (29 Nov 2026):
+
+| Item | Value |
+|---|---|
+| Gradle module | `:demo-feed` (included in `settings.gradle.kts`) |
+| applicationId | `com.fuga.demofeed` |
+| versionName / versionCode | `0.1.0` / `1` |
+| Build types | Only the default `debug` and `release`. `release` is defined (`isMinifyEnabled = false`) and has **no signing configuration**, so `assembleRelease` always gives `demo-feed-release-unsigned.apk`. The environment variables of `:app` do not apply to it. |
+| Permissions | None declared in its manifest. The merged debug manifest holds only the AndroidX self-defined `com.fuga.demofeed.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. **No INTERNET.** |
+| Backup | `allowBackup="false"` |
+| Built so far | Only `demo-feed-debug.apk` exists on this PC. The release APK has not been built. |
+
+The build is not changed for this. Two options for the Release:
+
+- **Option A (recommended): sign the release APK with the same key as FUGA, using `apksigner`.** No code or Gradle change; the same key, one identity.
+- **Option B: attach `demo-feed-debug.apk`.** Debuggable and signed with the shared debug key. Acceptable for a test helper only if the notes say so (warning below).
+
+### Build both APKs
+```
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat :app:assembleRelease :demo-feed:assembleRelease
+```
+(Set the `FUGA_*` variables first, as in "Build signed", so `:app` comes out signed. `:demo-feed` still comes out unsigned.) Outputs:
+- `app\build\outputs\apk\release\app-release.apk` (signed) -> copy as `fuga-1.0.0.apk`.
+- `demo-feed\build\outputs\apk\release\demo-feed-release-unsigned.apk` -> sign as `fuga-demo-feed-0.1.0.apk` (the file name carries the module version `0.1.0`; the Release tag is `v1.0.0`).
+
+### Sign the demo feed with the same key (Option A)
+`apksigner` asks for the password at its own prompt; do not type it in the command.
+```
+$bt = "$env:LOCALAPPDATA\Android\Sdk\build-tools\37.0.0"
+$in = "demo-feed\build\outputs\apk\release\demo-feed-release-unsigned.apk"
+& "$bt\zipalign.exe" -c -v 4 $in
+& "$bt\apksigner.bat" sign --ks "$env:USERPROFILE\.fuga-signing\fuga-release.jks" --ks-key-alias "<ALIAS>" --out "fuga-demo-feed-0.1.0.apk" $in
+```
+If `zipalign -c` reports the file as not aligned, run `zipalign.exe -p -f 4 $in aligned.apk` and sign `aligned.apk` instead (align **before** signing). Keep the output outside the repository tree or in an ignored folder; do not commit APKs.
+
+### Check the demo feed APK
+```
+$apk2 = "fuga-demo-feed-0.1.0.apk"
+& "$bt\apksigner.bat" verify --print-certs $apk2
+& "$bt\aapt2.exe" dump badging $apk2 | Select-String "debuggable|package:"
+& "$bt\aapt2.exe" dump permissions $apk2
+& "$bt\aapt2.exe" dump permissions $apk2 | Select-String "INTERNET"
+(Get-FileHash $apk2 -Algorithm SHA256).Hash
+```
+Expected: one signer whose digest equals the one of `fuga-1.0.0.apk`; no `application-debuggable`; `package: name='com.fuga.demofeed' versionCode='1' versionName='0.1.0'`; permissions only `com.fuga.demofeed.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; the INTERNET search prints nothing. These are the expected values from the sources, not measured on a built release APK yet.
+
+### Warning if Option B is used
+The debug APK is debuggable and uses the shared debug key, so on a phone with USB debugging `run-as` can read its data (it holds none that matters: the demo feed stores nothing). Say in the notes that it is a test helper and that its signature differs from FUGA's.
+
+### Two APKs, record both
+Compute the SHA-256 of **each** file after the final build and write both in the Release notes (`docs/release-devpost-checklist.md`). Rebuilding changes the hash; compute again.
