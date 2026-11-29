@@ -1040,37 +1040,45 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Status (28 Nov 2026, commits ffd3e6e and 1f23a66): DONE on the PC. `SkipReason.RATO_ACTIVE`, `EvaluationRequest.ratoActive`; order NOT_PROLONGED, NO_ACTIVE_INTENTION, RATO_ACTIVE, then the limits; Property 29 in `RatoPlannerTest`; `InvitationCoordinator` takes `ratoActive` (AppContainer reads the Rato store after the 12 h close) and a Skip for a Rato does not mark the Session evaluated; `RatoCoordinatorTest` (5 tests). No exhaustive `when` over `SkipReason` exists in the app.
     - _Requirements: 18.12, 6.7, 10.17_
   - **Phase R2 (NFC, manual start, end, History)**
-  - [ ] 20.6 NFC tap connected to the tap policy (R2, MVP)
+  - [x] 20.6 NFC tap connected to the tap policy (R2, MVP)
     - `SpacesController` and `ArrivalRecorder` call the policy after the debounce; `EndRato` ends the Rato without an Arrival; `RecordArrival(offerRato)` records as today and sets `offerRato` in the notice state. Reads during onboarding or a registration wait never start or end a Rato.
     - Tests (first): controller tests (end by tag creates no Arrival; repeated delivery within 5 s does nothing; another Space keeps the Rato; offer only with an active Intention and no active Rato). Existing Arrival tests stay green.
+    - Status (28 Nov 2026, commit c78dd7c): DONE on the PC. `ArrivalRecorder` calls the tap policy through `RatoTapPort` after the 5 s debounce: the tag of the Space where the active Rato started ends it with `ended_by = NFC` and writes no Arrival (`ArrivalResult.RatoEnded`); another Space or a manual Rato records the Arrival and keeps the Rato; `RecordedWithOffer` only with an active Intention and no active Rato. A repeat of the end touch inside the window claims nothing (`RepeatedAfterRatoEnd`). A failure of the Rato side never stops the Arrival. `RatoTapFlowTest` (22 tests) and `RatoRoomFlowTest` (8 tests on real Room). The registration wait and the onboarding never start or end a Rato. NOT VERIFIED ON DEVICE.
     - _Requirements: 18.1, 18.2, 18.10, 18.11, 18.17, 9.4_
-  - [ ] 20.7 Start a Rato from the Arrival offer and by hand (R2, MVP)
+  - [x] 20.7 Start a Rato from the Arrival offer and by hand (R2, MVP)
     - `StartRato` use cases for `NFC` (with the Arrival id and the Intention rule) and `MANUAL` (no Space); the Intention rule of D32-N12; the demo flag from the Arrival that started it (manual start: from Demo_Mode).
     - Tests (first): start from an Arrival with and without a linked Intention; manual start with one and with several Intentions; refusal when one is active; the demo flag.
+    - Status (28 Nov 2026, commits c78dd7c and 979fb95): DONE on the PC. `RatoController.startFromArrival` (linked Intention, else newest active, D32-N12; Space name and Intention text copied, D32-N14; Demo flag of the Arrival) and `startManual` (one Intention starts at once, several open a bottom sheet with the Intentions in Fraunces, no Intention means no offer, D16). One active Rato (second start refused). The Arrival card keeps its text and gains two actions of the same size ("Start a stay", "Just log the arrival"), neither primary, no timer while the offer is open, closed by a choice, a newer read or leaving the screen (no Rato then). `RatoControllerTest` (22 tests), `SpacesArrivalOfferScreenTest` (9), `HomeRatoTest`. NOT VERIFIED ON DEVICE.
     - _Requirements: 18.3, 18.4, 18.5, 18.18_
-  - [ ] 20.8 End with the button and persistence (R2, MVP)
+  - [x] 20.8 End with the button and persistence (R2, MVP)
     - `EndRato` use case with `MANUAL`; works with NFC off; the Rato survives closing the app (source of truth in Room); the unreadable-state defensive rule of `design.md`.
     - Tests (first): end with the button, duration stored, end twice, recreate the repository (process death) and the Rato is still active.
+    - Status (28 Nov 2026, commits c78dd7c and 979fb95): DONE on the PC. "End the stay" on Home and on the active-Rato screen (route `rato`, not a destination of the bar, D32-N17) ends with `MANUAL`; it needs no NFC. Duration in whole minutes (59 s saved and shown as "Less than 1 min", 60 s = 1 min, negative span = 0); 12 h exactly closes as `AUTO_CAP` and "Unfinished stay", 12 h minus 1 ms stays active; the cap is evaluated when FUGA opens, once a minute while Home or the Rato screen is visible, and before every start or end. A new controller over the same store sees the same active Rato (process death). End message about 3 s, polite live region, no button, no praise. NOT VERIFIED ON DEVICE.
     - _Requirements: 18.7, 18.9_
-  - [ ] 20.9 History with Rato (R2, MVP)
+  - [x] 20.9 History with Rato (R2, MVP)
     - `HistoryRepository` joins `rato` to `arrival`; the Arrival row gains the duration; a manual Rato is its own row; an active Rato is not listed; "Demo" label; one sentence per row for TalkBack; order unchanged. D32-N7 is APPROVED; an `unclosed` Rato shows "Unfinished stay".
     - Tests (first): merger and repository tests (combined row, "After an Invitation" kept, manual row, Arrival removed by retention, active not listed, order, cap); History semantics test.
+    - Status (28 Nov 2026, commit 7149f31): DONE on the PC. `HistoryEntry.Arrival.rato` carries the time of the closed Rato that started from it (one row, no duplicate); `HistoryEntry.RatoEntry` is the own row of a manual Rato or of one whose Arrival was removed (Space name copy kept); an active Rato is never listed; "Unfinished stay" never shows the 12 hours; "Demo" first; one sentence per row for TalkBack; no x N. Merge order Arrival, Rato, Invitation at equal times. `HistoryRatoTest` (domain), `RoomHistoryRepositoryTest` (+11), `HistoryRatoScreenTest` (10, EN, ES, dark, 200 % font). NOT VERIFIED ON DEVICE.
     - _Requirements: 18.14, 18.15, 18.18, 10.16, 10.17_
-  - [ ] 20.10 R2 checkpoint (R2)
+  - [x] 20.10 R2 checkpoint (R2)
     - All tests green (`:domain` and `:app`), lint, permission list unchanged, no INTERNET, privacy check; manual 5-minute run on the reference device: Arrival, start, end by tag, end by button, History, close the app and reopen (manual, owner; not done). Decision point for the cut line.
+    - Status (28 Nov 2026): PC checkpoint DONE. `:domain:test` 334 tests and `:app:testDebugUnitTest` 1000 tests, 0 failures; `assembleDebug` and `assembleRelease` build; `lintDebug` 0 errors and 11 warnings (the base); privacy check OK; the manifest and the permission list did not change and there is no INTERNET. The manual 5-minute run on the Motorola (Arrival, start, end by tag, end by button, History, close and reopen) is NOT DONE: NOT VERIFIED ON DEVICE. Early R3 content delivered in R2 by the owner's request (card offer, Home states, active-Rato screen, strings) is listed under 20.11 to 20.13; their tasks stay open for the R3 pass.
     - _Requirements: 13.3, 18.1 to 18.19_
   - **Phase R3 (screens, accessibility, EN/ES, Bosque and Mar, 200 % font, TalkBack)**
   - [ ] 20.11 Arrival card with actions (R3, MVP)
     - The two actions of equal size on the existing bottom overlay; ring, haptic and live region unchanged; no time limit while shown; the 3 s card otherwise; "Just log the arrival" closes the offer. D32-N2 is APPROVED.
     - Tests (first): semantics (two actions, 48 dp, polite live region, one announcement), reduced-motion ring, no Intention in the card; manual: NFC read and TalkBack (not done).
+    - Early content (R2, commit e943e52): the two actions on the existing overlay, no time limit while the offer is shown, `SpacesArrivalOfferScreenTest` (semantics, sizes, live region, no Intention, 200 % font, dark and Mar, ES). Still open for R3: reduced-motion ring check and the manual NFC and TalkBack run.
     - _Requirements: 18.1, 18.2, 17.18, 14.1 to 14.4_
   - [ ] 20.12 Home with and without a Rato, and the active-Rato screen (R3, MVP)
     - `leadRank` with the active Rato first; SECONDARY tonal action "Start a Rato" (`primarioSuave`; D32-N8 changed); the intention sheet for several Intentions; route for the active-Rato screen (not a destination); "End the Rato" primary; chip for detection; time in minutes refreshed once a minute, not a live region; end message. D32-N8, N16 and N17 are APPROVED.
     - Tests (first): Home state tests (one PRIMARY action per state, tonal "Start a Rato" is not primary, outlined "Stop detection" kept), screen semantics, font scale 2.0 scrolls, time description updated for focus.
+    - Early content (R2, commit 979fb95): `leadRank` with `HomeNotice.RatoActive` first, tonal "Start a stay", sheet for several Intentions, "End the stay" as the only primary, outlined "Stop detection" kept, quiet "Start detection" during a Rato, route `rato` with the Intention in Fraunces, the time in whole minutes (not a live region, current description for focus), end message. D32-N8 stays PROVISIONAL until the owner sees it on the Motorola. Still open for R3: TalkBack and font checks on the device.
     - _Requirements: 18.5, 18.6, 18.8, 18.9, 14.1 to 14.6_
   - [ ] 20.13 Strings EN/ES, empty states and neutrality (R3, MVP)
     - New strings with plurals and no concatenation; Spanish "Rato"; English label "Stay" (D32-N1); "Unfinished stay" / "Rato sin cerrar"; forbidden-term check extended; parity test.
     - Tests (first): EN/ES parity, neutrality check (no "leíste", "lo lograste", "buen trabajo", "completaste", "you read", no praise), no hard-coded literals.
+    - Early content (R2, commit 979fb95): Rato strings in `values/` and `values-es/` ("stay" and "Rato", "Unfinished stay" and "Rato sin cerrar"), plural for the screen-reader time, no concatenation; `RatoStringsTest` (parity, slots, neutrality with the N10 words, no "visit"/"visita", sentence case, no hard-coded text in the Rato sources). Empty states stay for R3.
     - _Requirements: 18.20, 17.1, 17.6, 17.14_
   - [ ] 20.14 Accessibility and appearance pass (R3, MVP)
     - Bosque and Mar in light and dark, font scale 1.0, 1.3 and 2.0, TalkBack announcements "Rato started" and "Rato ended, n minutes" once, 48 dp targets, no new animation.
