@@ -23,6 +23,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -65,6 +69,11 @@ import com.fuga.app.core.ui.detectionGlyph
 import com.fuga.app.core.ui.TertiaryAction
 import com.fuga.app.core.ui.rememberReduceMotion
 import com.fuga.app.monitor.StartOutcome
+import com.fuga.app.rato.rememberRatoNow
+import com.fuga.app.rato.ratoTimeText
+import app.fuga.domain.rato.RatoDisplay
+import app.fuga.domain.rato.RatoDuration
+import kotlinx.coroutines.launch
 import com.fuga.app.platform.detection.ExitExplanation
 import com.fuga.app.platform.permissions.SettingsTarget
 import com.fuga.app.platform.permissions.SystemSettings
@@ -87,6 +96,11 @@ const val HOME_SCREEN_TAG = "home_screen"
 const val HOME_PAUSE_TAG = "home_pause"
 const val HOME_PAUSE_CANCEL_TAG = "home_pause_cancel"
 
+/** Test tags of the Rato lines and the sheet of Home (D32). */
+const val HOME_RATO_LINE_TAG = "home_rato_line"
+const val HOME_RATO_START_TAG = "home_rato_start"
+const val HOME_RATO_SHEET_TAG = "home_rato_sheet"
+
 /** Widest the Home content gets on big screens (steering section 4: 560 dp). The Claro still bleeds to the edges. */
 private val ContentMaxWidth = 560.dp
 
@@ -99,7 +113,7 @@ private val ContentMaxWidth = 560.dp
 // POST_NOTIFICATIONS is inlined; the runtime request below runs only on API 33+.
 @SuppressLint("InlinedApi")
 @Composable
-fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
+fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit, onOpenRato: () -> Unit = {}) {
     val context = LocalContext.current
     val permissions by container.permissions.state.collectAsState()
     val detection by container.detectionStatus.status.collectAsState()
@@ -109,6 +123,9 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
     val intentions by container.intentions.activeCount.collectAsState()
     val apps by container.observedApps.count.collectAsState()
     val progress by container.onboarding.progress.collectAsState()
+    val rato by container.ratoController.active.collectAsState()
+    val ratoNow by rememberRatoNow(rato, { container.clock.nowWallMs() }) { container.ratoController.refresh() }
+    val ratoScope = rememberCoroutineScope()
     // Unknown (first read, or a read error) is null: Home then shows no Intention rather than claiming anything.
     val shown by remember(container) {
         combine(container.intentions.observeAll(), container.spaces.observeAll()) { all, spaces -> homeIntentions(all, spaces) }
@@ -142,6 +159,7 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
             activeIntentionCount = intentions ?: 0,
             detection = detection,
             onboardingPending = !progress.isComplete(),
+            ratoActive = rato != null,
         ),
     ).filterNot { notice ->
         // While the stored count is not known yet (first read or a read error), do not claim there is none.
@@ -175,7 +193,32 @@ fun HomeScreen(container: AppContainer, onNavigate: (Destination) -> Unit) {
         // The Pause of the NORMAL state only: Demo_Mode keeps its own state and is never shown as this one.
         pause = rememberPauseLine(container.pauseController, container.clock),
         onCancelPause = { container.pauseController.cancel() },
+        // D32: the active Rato (time in whole minutes, refreshed once a minute) and its two actions.
+        rato = rato?.let {
+            HomeRato(
+                intentionText = it.intentionTextSnapshot,
+                spaceName = it.spaceNameSnapshot,
+                startedAtLabel = container.historyTimeFormatter.timeOnly(it.startedAtMs),
+                display = RatoDuration.display(RatoDuration.seconds(it.startedAtMs, ratoNow)),
+            )
+        },
+        onStartRato = { id -> ratoScope.launch { container.ratoController.startManual(id) } },
+        onEndRato = { ratoScope.launch { container.ratoController.endManual() } },
+        onOpenRato = onOpenRato,
     )
+}
+
+/**
+ * The active Rato as Home shows it (D32-N8). Texts are the copies taken at the start (D32-N14): Intention text and Space name,
+ * never printed. [display] is whole minutes, never seconds.
+ */
+class HomeRato(
+    val intentionText: String,
+    val spaceName: String?,
+    val startedAtLabel: String,
+    val display: RatoDisplay,
+) {
+    override fun toString(): String = "HomeRato(display=$display)"
 }
 
 private fun isActiveDetection(notice: HomeNotice): Boolean =
@@ -189,6 +232,7 @@ private fun isActiveDetection(notice: HomeNotice): Boolean =
  * a button does, only which one is drawn as the primary action.
  */
 internal fun leadRank(notice: HomeNotice): Int = when (notice) {
+    HomeNotice.RatoActive -> 0
     HomeNotice.ContinueSetup -> 8
     is HomeNotice.Detection -> when (notice.status) {
         DetectionStatus.RESTRICTED, DetectionStatus.PERMISSION_MISSING -> 1
@@ -238,12 +282,19 @@ fun HomeContent(
     reduceMotion: Boolean = rememberReduceMotion(),
     pause: PauseLine? = null,
     onCancelPause: () -> Unit = {},
+    rato: HomeRato? = null,
+    onStartRato: (Long) -> Unit = {},
+    onEndRato: () -> Unit = {},
+    onOpenRato: () -> Unit = {},
 ) {
     // Running detection, the setup row and the battery hint never lead: their actions are not filled, so a state that has
     // only those has no filled button at all.
     val lead = notices.filter { !isActiveDetection(it) && !it.isQuietRow() }.minByOrNull(::leadRank)
+    val ratoActive = HomeNotice.RatoActive in notices
     fun emphasis(notice: HomeNotice) = when {
         isActiveDetection(notice) -> ActionEmphasis.Outlined
+        // D32-N8: while a Rato is active "End the stay" is the only primary, so "Start detection" is a quiet text action.
+        ratoActive && notice is HomeNotice.Detection && notice.status == DetectionStatus.DETECTION_STOPPED -> ActionEmphasis.Tertiary
         notice.isQuietRow() -> ActionEmphasis.Tertiary
         notice == lead -> ActionEmphasis.Primary
         else -> ActionEmphasis.Secondary
@@ -274,7 +325,9 @@ fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             // (b) The protagonist Intention, or the empty state. Never both.
-            if (HomeNotice.NoIntention in notices) {
+            if (rato != null) {
+                ActiveRatoBlock(rato, onEndRato, onOpenRato)
+            } else if (HomeNotice.NoIntention in notices) {
                 NoIntentionState(emphasis(HomeNotice.NoIntention)) { onNavigate(Destination.Intentions) }
             } else if (intentions != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -321,8 +374,14 @@ fun HomeContent(
                 }
             }
 
+            // (c3) D32-N8: "Start a stay" is a visible TONAL secondary action, never the primary one. It sits below the detection
+            // area so it never competes with "Start detection" or "End the stay". With no active Intention there is no offer (D16).
+            if (rato == null && intentions != null && HomeNotice.NoIntention !in notices) {
+                StartRatoAction(intentions.choices, onStartRato)
+            }
+
             // (d) Pending items as quiet rows. Only the lead one is filled.
-            notices.filter { it !is HomeNotice.Detection && it != HomeNotice.NoIntention }.sortedBy(::pendingRank).forEach { notice ->
+            notices.filter { it !is HomeNotice.Detection && it != HomeNotice.NoIntention && it != HomeNotice.RatoActive }.sortedBy(::pendingRank).forEach { notice ->
                 when (notice) {
                     HomeNotice.ContinueSetup -> SetupRow(
                         onClick = onContinueSetup,
@@ -368,6 +427,89 @@ fun HomeContent(
 
             if (openFailed) {
                 Text(stringResource(R.string.settings_open_failed), style = MaterialTheme.typography.bodyMedium, color = colors.texto)
+            }
+        }
+    }
+}
+
+/**
+ * An active Rato on Home (D32-N8): the Intention stays the protagonist (Fraunces, the screen heading), one line says where
+ * and since when plus the whole minutes (one tappable row that opens the Rato screen), and "End the stay" is the one primary
+ * action. The time is not a live region.
+ */
+@Composable
+private fun ActiveRatoBlock(rato: HomeRato, onEnd: () -> Unit, onOpen: () -> Unit) {
+    val colors = MaterialTheme.fugaColors
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            rato.intentionText,
+            style = MaterialTheme.fugaText.intencionDisplay,
+            color = colors.texto,
+            modifier = Modifier.semantics { heading() },
+        )
+        val time = ratoTimeText(rato.display)
+        val line = if (rato.spaceName != null) {
+            stringResource(R.string.home_rato_line_space, rato.spaceName, rato.startedAtLabel, time)
+        } else {
+            stringResource(R.string.home_rato_line_manual, rato.startedAtLabel, time)
+        }
+        val openLabel = stringResource(R.string.home_rato_open_label)
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = TouchTarget).testTag(HOME_RATO_LINE_TAG)
+                .clickable(role = Role.Button, onClickLabel = openLabel, onClick = onOpen),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(line, style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+        }
+        PrimaryAction(stringResource(R.string.rato_end), onEnd)
+    }
+}
+
+/**
+ * "Start a stay" (D32-N8): the TONAL secondary action. One active Intention starts at once; several open a bottom sheet whose
+ * rows are the Intentions in Fraunces (at least 64 dp each). Nothing here is the primary action.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StartRatoAction(choices: List<RatoChoice>, onStart: (Long) -> Unit) {
+    var choosing by remember { mutableStateOf(false) }
+    SecondaryAction(
+        stringResource(R.string.rato_start),
+        onClick = {
+            when {
+                choices.size == 1 -> onStart(choices.single().id)
+                choices.size > 1 -> choosing = true
+            }
+        },
+        modifier = Modifier.testTag(HOME_RATO_START_TAG),
+    )
+    if (choosing) {
+        val colors = MaterialTheme.fugaColors
+        ModalBottomSheet(
+            onDismissRequest = { choosing = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = colors.superficieElevada,
+            contentColor = colors.texto,
+            shape = MaterialTheme.shapes.large,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag(HOME_RATO_SHEET_TAG)) {
+                Text(
+                    stringResource(R.string.rato_choose_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
+                )
+                choices.forEach { choice ->
+                    // The whole row is one button; the Intention is its only text, so a screen reader says it once.
+                    ListRow(
+                        modifier = Modifier.clickable(role = Role.Button) {
+                            choosing = false
+                            onStart(choice.id)
+                        },
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(choice.text, style = MaterialTheme.fugaText.intencionMedia, color = colors.texto)
+                    }
+                }
             }
         }
     }

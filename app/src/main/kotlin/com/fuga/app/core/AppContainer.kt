@@ -432,6 +432,8 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
     private var tagWaitingForOnboarding = false
 
     init {
+        // The active Rato is read from Room at once, so Home never shows "no Rato" for a moment after a restart (18.7).
+        ratoController.refreshAsync()
         // Once per process start: load the persisted heartbeat and read the last exit reason (4.34). Off the main thread.
         scope.launch(Dispatchers.IO) {
             try {

@@ -430,8 +430,8 @@
     <string name="rato_active_cd_less">In progress, less than a minute</string>
     <string name="rato_since_space">At %1$s since %2$s</string>
     <string name="rato_since_manual">Since %1$s</string>
-    <string name="home_rato_line_space">At %1$s since %2$s ? %3$s</string>
-    <string name="home_rato_line_manual">Since %1$s ? %2$s</string>
+    <string name="home_rato_line_space">At %1$s since %2$s · %3$s</string>
+    <string name="home_rato_line_manual">Since %1$s · %2$s</string>
     <string name="home_rato_open_label">Open the stay</string>
     <string name="rato_ended_space">Stay ended: %1$s at %2$s</string>
     <string name="rato_ended_intention">Stay ended: %1$s with %2$s</string>

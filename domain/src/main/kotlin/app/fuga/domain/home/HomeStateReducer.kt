@@ -20,6 +20,8 @@ data class HomeInputs(
     val detection: DetectionStatus,
     /** True when some onboarding step has no result yet (2.8). */
     val onboardingPending: Boolean,
+    /** A Rato is active (D32, 18.5). Defaults to false so existing callers are unchanged. */
+    val ratoActive: Boolean = false,
 )
 
 /** One notice or card of the home screen. Each carries its own action in the UI; none blocks another. */
@@ -41,6 +43,12 @@ sealed interface HomeNotice {
 
     /** No active Intention (3.7, D16). Neutral; never a fault. */
     data object NoIntention : HomeNotice
+
+    /**
+     * A Rato is active (D32-N8). It leads: "End the stay" is the one primary action of Home, so no other notice can be the
+     * filled one while it is shown.
+     */
+    data object RatoActive : HomeNotice
 }
 
 /**
@@ -52,6 +60,7 @@ sealed interface HomeNotice {
 object HomeStateReducer {
     fun reduce(i: HomeInputs): List<HomeNotice> {
         val out = ArrayList<HomeNotice>()
+        if (i.ratoActive) out += HomeNotice.RatoActive
         if (i.onboardingPending) out += HomeNotice.ContinueSetup
         out += HomeNotice.Detection(i.detection)
         if (i.observedAppCount <= 0) out += HomeNotice.NoApps

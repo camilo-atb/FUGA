@@ -416,8 +416,8 @@
     <string name="rato_end">Terminar el rato</string>
     <string name="rato_in_progress">En curso</string>
     <string name="rato_started">Rato empezado</string>
-    <string name="rato_start_failed">No se pudo empezar el rato. No se cambi? nada.</string>
-    <string name="rato_choose_title">Elige una intenci?n</string>
+    <string name="rato_start_failed">No se pudo empezar el rato. No se cambió nada.</string>
+    <string name="rato_choose_title">Elige una intención</string>
     <string name="rato_duration_less">Menos de 1 min</string>
     <string name="rato_duration_minutes">%1$d min</string>
     <string name="rato_duration_hours_minutes">%1$d h %2$02d min</string>
@@ -429,8 +429,8 @@
     <string name="rato_active_cd_less">En curso, menos de un minuto</string>
     <string name="rato_since_space">En %1$s desde las %2$s</string>
     <string name="rato_since_manual">Desde las %1$s</string>
-    <string name="home_rato_line_space">En %1$s desde las %2$s ? %3$s</string>
-    <string name="home_rato_line_manual">Desde las %1$s ? %2$s</string>
+    <string name="home_rato_line_space">En %1$s desde las %2$s · %3$s</string>
+    <string name="home_rato_line_manual">Desde las %1$s · %2$s</string>
     <string name="home_rato_open_label">Abrir el rato</string>
     <string name="rato_ended_space">Rato terminado: %1$s en %2$s</string>
     <string name="rato_ended_intention">Rato terminado: %1$s con %2$s</string>

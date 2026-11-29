@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -31,6 +32,12 @@ import com.fuga.app.history.HistoryScreen
 import com.fuga.app.home.HomeScreen
 import com.fuga.app.intentions.IntentionsScreen
 import com.fuga.app.observedapps.ObservedAppsScreen
+import com.fuga.app.rato.RATO_ROUTE
+import com.fuga.app.rato.RatoNoticeCard
+import com.fuga.app.rato.RatoScreen
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxSize
 import app.fuga.domain.onboarding.OnboardingStep
 import com.fuga.app.settings.AppearanceSettings
 import com.fuga.app.settings.ContinueSetupSetting
@@ -87,13 +94,22 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
         Column(Modifier.padding(innerPadding)) {
             // Demo_Mode indicator (11.2): on every main screen while the mode is on; it cannot be hidden.
             if (demoEnabled) DemoBanner()
+            Box(Modifier.weight(1f)) {
             NavHost(
                 navController = navController,
                 startDestination = Destination.Home.route,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxSize(),
             ) {
                 composable(Destination.Home.route) {
-                    HomeScreen(container) { destination -> navController.navigateTo(destination) }
+                    HomeScreen(
+                        container,
+                        onNavigate = { destination -> navController.navigateTo(destination) },
+                        onOpenRato = { navController.navigate(RATO_ROUTE) { launchSingleTop = true } },
+                    )
+                }
+                // The active-Rato screen is a route, not a destination of the bar (D32-N17, D30).
+                composable(RATO_ROUTE) {
+                    RatoScreen(container) { navController.popBackStack() }
                 }
                 composable(Destination.Intentions.route) {
                     IntentionsScreen(container.intentionsController)
@@ -180,6 +196,13 @@ fun AppScaffold(container: AppContainer, navController: NavHostController = reme
                         )
                     }
                 }
+            }
+            // The start and end message of a stay (D32-N16): a short card at the bottom of every screen, a polite live region,
+            // no button. The controller removes it after about 3 s.
+            val ratoNotice by container.ratoController.notice.collectAsState()
+            ratoNotice?.let {
+                RatoNoticeCard(it, Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp, vertical = 20.dp))
+            }
             }
         }
     }

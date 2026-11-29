@@ -2,8 +2,7 @@ package com.fuga.app.rato
 
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import app.fuga.domain.rato.RatoDisplay
 import com.fuga.app.R
 
@@ -28,13 +27,7 @@ fun Resources.ratoActiveDescription(display: RatoDisplay): String = when (displa
 }
 
 @Composable
-fun ratoTimeText(display: RatoDisplay): String {
-    LocalConfiguration.current // a language change recomposes
-    return LocalContext.current.resources.ratoTime(display)
-}
+fun ratoTimeText(display: RatoDisplay): String = LocalResources.current.ratoTime(display) // a language change recomposes
 
 @Composable
-fun ratoActiveDescriptionText(display: RatoDisplay): String {
-    LocalConfiguration.current
-    return LocalContext.current.resources.ratoActiveDescription(display)
-}
+fun ratoActiveDescriptionText(display: RatoDisplay): String = LocalResources.current.ratoActiveDescription(display)
