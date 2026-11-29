@@ -4,7 +4,7 @@ Target length 2:40. Hard limit 3:00 (official rule: public on YouTube, under 3 m
 
 ## Rules for the recording
 
-- **No third-party trademarks.** Hide other apps' icons and content: clear the notification shade, remove other apps' status bar icons if possible, use Do Not Disturb, and keep the home screen and recents off screen. The observed app is the neutral `:demo-feed`, not a third-party app.
+- **No third-party trademarks.** Hide other apps' icons and content: clear the notification shade, remove other apps' status bar icons if possible, keep Do Not Disturb OFF (with Do Not Disturb the Invitation does not peek in) and silence or pause other apps' notifications from Android settings instead, and keep the home screen and recents off screen. The observed app is the neutral `:demo-feed`, not a third-party app.
 - **No copyrighted music.** Use no music, or music you own or that is cleared for use.
 - **English.** Record with the phone and FUGA in English and add English captions. A Spanish UI is acceptable only with English captions. Recording in English is recommended.
 - **Real data only.** Real Intention, real Space, real tag, real Invitation. No faked screens. Test data may be cleaned first (see `docs/demo-data-cleanup.md`). Use a neutral Intention and Space name. Do not read out personal text you want kept private.
@@ -60,7 +60,7 @@ If the time is over 2:45 in the first take, shorten the feed scroll, the Setting
 - [ ] Usage access and notifications allowed. Detection runs without an error state on Home.
 - [ ] Demo mode on, banner visible. Demo limits reset if the demo daily cap is used up (Settings > Reset demo limits).
 - [ ] Test data cleaned, only with the owner's approval (`docs/demo-data-cleanup.md`).
-- [ ] Do Not Disturb on, and the notification shade empty except FUGA. Status bar free of other apps' icons.
+- [ ] Do Not Disturb OFF (with Do Not Disturb the Invitation does not peek in; silence or pause other apps' notifications from Android settings before recording), and the notification shade empty except FUGA. Status bar free of other apps' icons.
 - [ ] Phone language English. Screen brightness fixed, auto-rotate off, screen timeout long enough.
 - [ ] Recorder ready at 1080p: the phone's built-in recorder, or `adb shell screenrecord --bit-rate 12000000 /sdcard/fuga-demo.mp4` (add `--size` only if the default is not 1080p; each file is limited to 3 minutes, so record each part separately). Pull the file with `adb pull`. The tag touch is easier with the built-in recorder because the phone is not tethered to the cable.
 - [ ] Do one dry run with the stopwatch. Record the real time.
@@ -72,6 +72,6 @@ If the time is over 2:45 in the first take, shorten the feed scroll, the Setting
 1. Keep scrolling the feed. Demo mode checks every second and the Threshold is 15 seconds of continuous use, so the usual delay is short. Do not leave the feed: leaving for more than the interruption tolerance (30 seconds) ends the session (30 seconds is the initial target of D2, which is still open).
 2. Check Home: detection must be active. If it says stopped, start it and repeat the take.
 3. Check that the demo limits did not block it (cap, quiet hours, pause after "Later", three "Not now" in a row). Use Settings > Reset demo limits and repeat.
-4. Check that notifications are allowed for FUGA and that Do Not Disturb is not hiding the notification.
+4. Check that notifications are allowed for FUGA and that Do Not Disturb is off (it stops the Invitation from peeking in).
 5. If the Invitation still does not appear, record the take again and cut the waiting time in the edit. Do not stage or fake an Invitation.
 6. If the Arrival is not read, check that NFC is on, touch the back of the phone again and wait a few seconds. A repeated read within 5 seconds counts once.

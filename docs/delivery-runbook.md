@@ -211,7 +211,7 @@ Guion y plano B (sin etiqueta): `docs/demo-video-script.md`. Máximo 3:00 (objet
 | Demo Feed observada | Solo `com.fuga.demofeed` en Apps observadas, para que no salga ninguna marca de terceros. |
 | Demo activado | Con el aviso visible; reiniciar los límites de Demo si se agotó el tope. |
 | Detección en marcha | Chip "Detección activa" en Inicio, uso de acceso y notificaciones concedidos. |
-| Teléfono | Batería por encima del 60 % o cargador, NFC encendido, No molestar encendido, barra de notificaciones vacía salvo FUGA, idioma inglés, brillo fijo. |
+| Teléfono | Batería por encima del 60 % o cargador, NFC encendido, No molestar APAGADO (con No molestar la Invitación no asoma); para evitar notificaciones de otras apps, silenciarlas o pausarlas desde Ajustes de Android antes de grabar, o limpiar la barra; barra de notificaciones vacía salvo FUGA, idioma inglés, brillo fijo. |
 
 **Tema final de la demo: ________________** (lo elige y documenta el propietario antes de grabar; el agente no lo decide).
 
@@ -224,7 +224,7 @@ Guion y plano B (sin etiqueta): `docs/demo-video-script.md`. Máximo 3:00 (objet
 | 6.5 Subir como Público a YouTube con subtítulos en inglés y verlo con la sesión cerrada; confirmar que dura menos de 3:00 | [SOLO EL PROPIETARIO] |
 | 6.6 Si hay que extraer el vídeo con `adb pull` | [CONFIRMACIÓN DEL PROPIETARIO] (toca el teléfono) |
 
-**Cómo dejar el teléfono después de grabar:** apagar Demo, detener la detección, apagar No molestar, volver el NFC, el brillo y la rotación a como estaban, y borrar los registros de Demo del Historial solo si el propietario lo aprueba (bloque 7). Anotar el estado final.
+**Cómo dejar el teléfono después de grabar:** apagar Demo, detener la detección, dejar No molestar como estaba, volver el NFC, el brillo y la rotación a como estaban, y borrar los registros de Demo del Historial solo si el propietario lo aprueba (bloque 7). Anotar el estado final.
 
 ---
 
