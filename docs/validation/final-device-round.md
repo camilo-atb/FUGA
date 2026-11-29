@@ -193,7 +193,7 @@ Código descongelado solo para tres correcciones aprobadas. Teléfono: Motorola 
 
 ### Corrección 2: F4, disco de luz en modo claro
 
-Regla nueva: en claro el disco usa `primario` del paisaje con alfa 40 % (activa) y 18 % (detenida); oscuro sin cambios (45 % y 18 %). Es la opción más simple con tokens aprobados (sin capa de halo ni colores nuevos). Cálculo de la razón de luminancia disco/cielo en el centro del disco: unos 1,8:1 activa y 1,3:1 detenida en Bosque y Mar (decorativo, sin umbral WCAG). Las pruebas `ClaroTest` exigen al menos 1,3:1 activa, detenida menor y una diferencia de 0,3 entre ambas. Verificación visual en el teléfono: BLOCKED.
+Regla nueva: en claro el disco usa `primario` del paisaje con alfa 40 % (activa) y 18 % (detenida); oscuro sin cambios (45 % y 18 %). Es la opción más simple con tokens aprobados (sin capa de halo ni colores nuevos). Cálculo de la razón de luminancia disco/cielo en el centro del disco: unos 1,8:1 activa y 1,3:1 detenida en Bosque y Mar (decorativo, sin umbral WCAG). Las pruebas `ClaroTest` exigen al menos 1,3:1 activa, detenida menor y una diferencia de 0,3 entre ambas. Verificación visual en el teléfono: VERIFIED a ojo por el propietario el 29 nov 2026 (ver abajo).
 
 **Pasos para el propietario.** Con la build instalada, abrir Inicio en Claro y Oscuro, en Bosque y Mar, con la detección activa y detenida (cuatro combinaciones por tema). En claro el disco debe verse, más fuerte activo que detenido, sin parecer alarma ni mancha.
 
@@ -213,3 +213,28 @@ Causa NO establecida; no se cambió código. Lo observado:
 ### Estado restaurado
 
 Idioma de la app: [] (sistema, como al inicio; verificado con `cmd locale get-app-locales`). DataStore: idéntico byte a byte a la copia previa. Permiso de notificaciones: concedido con los mismos indicadores. No molestar 0, fuente 1,0, rotación automática, escala de animación 1,0, modo noche del sistema sin cambios, NFC sin tocar (apagado). Demo y detección no se tocaron. La app quedó detenida con `force-stop`.
+
+### Verificación visual del propietario (29 nov 2026) y reproducción exacta del parpadeo
+
+Resultados que el propietario comunicó tras mirar la build instalada en el Motorola (un solo dispositivo, a ojo, sin grabación):
+
+| Punto | Resultado |
+|---|---|
+| D17, opción B (Invitación con importancia alta, sin sonido ni vibración) | VERIFIED a ojo: la Invitación asoma unos segundos sin sonido ni vibración y luego queda en la barra; no se repite en la misma sesión. Con No molestar solo queda en la barra. Con esto D17 se cierra (ver `decisions.md`). |
+| F4, disco de luz en modo claro | VERIFIED a ojo: en claro el disco se ve, más fuerte activa que detenida, tranquilo; oscuro sin cambios. |
+| Parpadeo al cambiar el idioma | Sigue FAILED (visual menor). Reproducción exacta: el parpadeo oscuro fuerte ocurre SOLO al pasar de "Idioma del sistema" (lista de locales de la app vacía) a English o Español. De English a Español, o de Español a English, no ocurre. Pasa con Oscuro+Bosque y con Claro. La condición real NO es "justo tras abrir la app" (lo que se supuso antes). Sistema en es-US y en modo noche. |
+
+**Investigación con el teléfono (29 nov 2026, sin cambiar datos; sin código nuevo).** Código: `LocaleProvider.apply` llama a `AppCompatDelegate.setApplicationLocales`, que en Android 13 o superior delega en `LocaleManager`; `MainActivity` es `AppCompatActivity` con `configChanges="locale|layoutDirection"`; no hay `onConfigurationChanged` propio, ni `recreate`, ni `key(...)` sobre la configuración; el tema es `Theme.AppCompat.DayNight.NoActionBar` sin `windowBackground` ni `values-night`; `FugaTheme` lee tema y paisaje de `StateFlow` ya cargados. En el teléfono se compararon los dos casos con `dumpsys window`, `dumpsys activity`, `logcat -b all`, `gfxinfo` y capturas de pantalla seriadas (guardadas solo en `scratch\flicker-*`, no se commitean):
+
+| Dato | Idioma del sistema a English | English a Español (control) |
+|---|---|---|
+| Ventana de FUGA antes y después | misma ventana (`Window{38d143f}`), misma superficie (`@0x79377ed`), `HAS_DRAWN` | idéntico |
+| Registro de la actividad | el mismo `ActivityRecord`; ningún destroy, relaunch ni nueva ventana | idéntico |
+| Configuración reportada a la ventana | `[es_US]` a `[en,es_US]`, `night` sin cambio | `[en,es_US]` a `[es,es_US]`, `night` sin cambio |
+| Mensajes del sistema (`logcat`) | `PackageConfigPersister: App-specific configuration not found` (primera vez que la app recibe una configuración propia) y `DeferredDisplayUpdater: partially applying DisplayInfo` | solo `DeferredDisplayUpdater: partially applying DisplayInfo` |
+| `gfxinfo` | 1 fotograma lento, 99.º percentil 97 ms | 1 fotograma lento, 99.º percentil 113 ms |
+| Brillo de las capturas (unas 25 a 40 por segundo en la parte alta de la pantalla, 4 bucles en paralelo, Claro y Oscuro, sistema a English) | sin ningún fotograma oscuro: Claro estable en 241,6 (fondo `#F2F6F3`), Oscuro estable en 29,9 y luego 28,7 (el texto cambia) | no medido con esa tasa |
+
+**Conclusión.** La única diferencia observable entre los dos casos está en el sistema (el aviso `PackageConfigPersister` al pasar de lista vacía a no vacía); en la app no cambia nada: no se recrea la actividad, no se crea otra ventana y ningún fotograma capturado por el compositor es oscuro. Por eso la causa NO se estableció con evidencia, y la hipótesis anterior (fondo de ventana de AppCompat al recrear la actividad) queda descartada porque no hay recreación. Un destello de uno o dos fotogramas a nivel de panel o de transición del sistema (el mensaje `DeferredDisplayUpdater` aparece en ambos casos) no se puede ver con `screencap`, y no se grabó vídeo. **No se cambió código**: `windowBackground`, `setDefaultNightMode` o `configChanges` extra serían cambios especulativos sin una diferencia medible que los respalde. Si el propietario quiere probar una mitigación (por ejemplo fijar `windowBackground` al color de `fondo`), es una prueba a ojo en una build aparte y requiere su aprobación.
+
+**Estado restaurado tras esta investigación.** Idioma de la app: [] (sistema). Tema DARK y paisaje BOSQUE como al inicio (el DataStore real tenía `theme_mode` DARK; se comprobó idéntico byte a byte a la copia `scratch\pre-flk-settings.pb`). No molestar 0, Demo apagado, detección detenida, sin cambios de código ni reinstalación.

@@ -126,10 +126,10 @@ The full, current list is in [docs/delivery-state.md](docs/delivery-state.md). I
 - Validated on one device. OEM battery behavior on other phones is unknown.
 - NFC records proximity. It proves no activity, and tags can be cloned.
 - The NFC flow with a stay (offer on arrival, starting, ending with the same tag, debounce), Invitations pausing during a stay, and the "Later" and "Not now" answers were checked on the phone on 29 Nov 2026. Touching the tag of a different Space during an active stay was not checked on the phone.
-- Invitations are silent (no sound or vibration). Since 29 Nov 2026 the channel uses high importance so they can peek in for a few seconds without noise; this is implemented but has NOT been seen on the phone yet (D17 stays open). With Do Not Disturb on or the screen off they do not peek in and stay in the notification shade.
+- Invitations peek in on screen for a few seconds, without sound or vibration, and then stay in the notification shade. They do not repeat in the same session. With Do Not Disturb on they only stay in the shade (checked by eye on the phone on 29 Nov 2026, one device).
 - TalkBack has not been walked through on the device; only automated semantics tests exist. 200 % font was checked through screen dumps.
 - The 12-hour automatic close of a stay was tested only with automated tests.
-- Open decisions: D2 (definition of a prolonged session), D10 (service type `specialUse`), D12 (battery exemption) and D17 (notification importance). They stay open until there is evidence. See `.kiro/specs/fuga-mvp/decisions.md`.
+- Open decisions: D2 (definition of a prolonged session), D10 (service type `specialUse`) and D12 (battery exemption). They stay open until there is evidence. D17 (notification importance) was closed by the owner on 29 Nov 2026. See `.kiro/specs/fuga-mvp/decisions.md`.
 - No logo, splash or adaptive icon yet. They wait for an approved logo.
 
 ## Documents

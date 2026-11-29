@@ -226,12 +226,12 @@ No code was changed in this review.
 
 **F4 device result (29 Nov 2026, guided manual round, build `cde8c1b`, Motorola Edge 60 Fusion): FAILED.** The owner looked at Home in light and dark theme (Bosque and Mar). In light theme the light disc of the Claro cannot be told apart; in dark theme it can. Criterion not met: "disc legible in light" with the light color at 85 % (active) and 40 % (stopped) over a white `superficieElevada` on a pale sky. The landscape only changes the palette (D28), so the drawing is the same in Mar. No code was changed in that round. See `docs/validation/final-device-round.md`.
 
-### F4 correction: light disc in light theme (29 Nov 2026, owner-approved; PC only, PENDING a look on the phone, NOT VERIFIED ON DEVICE)
+### F4 correction: light disc in light theme (29 Nov 2026, owner-approved; VERIFIED by eye by the owner on the Motorola on 29 Nov 2026)
 
 - **Rule.** In light theme the disc uses `primario` of the landscape (the same token as in dark), at 40 % when detection is active and 18 % when stopped. Dark theme is unchanged (45 % / 18 %). Why this option: it is the simplest one with approved tokens only (no halo layer, no new draw call); the white disc (`superficieElevada`) could not stand out on a sky that is already almost white (about 1.1:1).
 - **Numbers (calculation, Bosque and Mar light, disc center against the sky at the same height, y 0.25 to 0.55).** Active about 1.8:1, stopped about 1.3:1. The disc is decorative: there is no WCAG threshold; `ClaroTest` requires at least 1.3:1 when active, a stopped disc dimmer than the active one, and a gap of at least 0.3 between both. Same result in Paramo and Atardecer by calculation.
 - **Unchanged.** 400 ms fade, reduced motion, ridges, decorative semantics, dark levels.
-- **Owner check (pending).** Open Home in Light and Dark, in Bosque and Mar, with detection active and stopped: the disc must be visible in light, brighter when active, and must not look like an alarm or a stain.
+- **Owner check (done, 29 Nov 2026): F4 VERIFIED by eye.** In light theme the disc is visible, stronger when active than when stopped, and calm (not an alarm or a stain); dark theme is unchanged. Single device, no recording.
 
 ### F5 "Continue setup" is a quiet row (28 Nov 2026, owner-approved; PC only, NOT verified on the device)
 
@@ -275,7 +275,7 @@ Each Space row is delimited by a 1 dp `contorno` divider (decorative) with 12 dp
 - Tests: `CompactEdgeToEdgeTest` (height rule; rail spans the full height and the cutout side while its first item is inside the insets; Home starts right after the rail with the Claro at y 0 and to the right edge, text clear of the right inset; other screens padded by the insets; Intention, chip and action reachable; 200 % font reaches the action and every destination). Insets are simulated by passing `WindowInsets(...)`, because Robolectric reports none. Real cutout and gesture-bar behavior is not verified.### Physical checks pending (NOT VERIFIED ON DEVICE), F1 to F12
 - F1: "Configure later" goes to Home on the next launch; "Continue setup" (Home and Settings) resumes at the first unresolved step; closing mid-way resumes.
 - F2: the detection chip shows one icon (light disc) and no extra dot.
-- F3 and F4: the Claro light in dark and in light theme, stopped and active (disc visible, active clearly brighter). F4: FAILED on the device on 29 Nov 2026 (disc not visible in light theme; visible in dark); corrected on 29 Nov 2026 with `primario` at 40 % / 18 % in light, PENDING a look on the phone. F3: not judged separately.
+- F3 and F4: the Claro light in dark and in light theme, stopped and active (disc visible, active clearly brighter). F4: FAILED on the device on 29 Nov 2026 (disc not visible in light theme; visible in dark); corrected on 29 Nov 2026 with `primario` at 40 % / 18 % in light, VERIFIED by eye by the owner on 29 Nov 2026. F3: not judged separately.
 - F5 and F6: the quiet setup row, and the battery notice (one line; full block only when restricted or stopped by the system).
 - F7: transparent top bar over the Claro, status bar icons readable in light and dark, bar turns opaque after scrolling.
 - F8: landscape Claro height, rail and Claro behind the cutout, status bar and gesture bar, no text under them, rotation back to portrait.

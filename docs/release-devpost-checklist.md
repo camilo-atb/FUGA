@@ -107,13 +107,13 @@ Demo Feed (`com.fuga.demofeed`): no permissions, no `INTERNET`.
 - FUGA was tested on a single device (Motorola Edge 60 Fusion, Android 16). Behavior on other phones, especially each manufacturer's battery management, is unknown.
 - An Arrival records that the phone was near an NFC tag. It does not prove any activity, and a tag can be cloned. NFC is not a security mechanism.
 - The following were checked on the phone (29 Nov 2026): the stay flow with an NFC tag (the offer on arrival, starting, ending with the same tag, 5-second debounce), the manual start, ending with the button, persistence after closing the app, the History duration, Invitations being suspended during a stay, and the "Later" and "Not now" answers. Touching the tag of a different Space during an active stay was not checked on the phone.
-- Invitations are silent (no sound or vibration). Since 29 Nov 2026 the channel uses high importance so they can peek in for a few seconds without noise; this is implemented but has NOT been seen on the phone yet (D17 stays open). With Do Not Disturb on or the screen off they do not peek in and stay in the notification shade.
+- Invitations peek in on screen for a few seconds, without sound or vibration, and then stay in the notification shade. They do not repeat in the same session. With Do Not Disturb on they only stay in the shade (checked by eye on the phone on 29 Nov 2026, one device).
 - TalkBack was reviewed through automated semantics tests, but the app has not been walked through on the phone with TalkBack turned on.
 - A stay is closed automatically after 12 hours; this is evaluated when the app opens and when the stay is read or written. There is no service, alarm or notification for a stay. This automatic close was tested only with automated tests.
 - There are two color landscapes ("Bosque" and "Mar"). App search and the weekly reflection are not built.
 - The local database is not encrypted. FUGA has no INTERNET permission, so there is no backup, sync or automatic update; uninstalling deletes the data.
 - The build is an unminified test APK. There is no custom logo or adaptive icon yet.
-- Four design decisions stay open because there is no evidence from more devices: the definition of a prolonged session (D2), the `specialUse` service type (D10), the battery exemption (D12) and the notification importance (D17).
+- Three design decisions stay open because there is no evidence from more devices: the definition of a prolonged session (D2), the `specialUse` service type (D10) and the battery exemption (D12). The notification importance (D17) was closed by the owner on 29 Nov 2026 after checking it by eye on the phone.
 - FUGA makes no claim to improve attention or health.
 
 Tested on: Motorola Edge 60 Fusion, Android 16. Requires Android 10 (API 29) or later.
