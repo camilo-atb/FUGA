@@ -308,11 +308,12 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
     internal val limitStateRepository: LimitStateRepository = RoomLimitStateRepository(database)
 
     /**
-     * The real notification publisher (B2b): the "invitations" channel at DEFAULT importance, silent, `BigTextStyle`, the
+     * The real notification publisher (B2b): the "invitations_v2" channel at HIGH importance (D17 option B, migrated from "invitations"), silent, `BigTextStyle`, the
      * three actions, `setTimeoutAfter(expiry)` and a delete intent. Expiry: PROVISIONAL (7.11 `[PENDING: PoC-7]`): 30 minutes,
      * the longest value PoC-7 measured firing its delete intent; a product choice within D18, injected here.
      */
     private val invitationPublisher = AndroidInvitationPublisher(appContext, AndroidNotificationSystem(appContext), INVITATION_EXPIRY_MS)
+        .also { it.ensureChannel() } // D17 option B: the v2 channel exists from startup (idempotent, no permission needed)
 
     /** Where every response ends (notification actions, delete intent, options screen, reconciliation). Limits: the D18 defaults. */
     override val responder = InvitationResponder(

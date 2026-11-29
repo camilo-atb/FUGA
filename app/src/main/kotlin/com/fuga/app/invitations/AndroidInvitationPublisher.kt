@@ -27,6 +27,10 @@ interface NotificationSystem {
     /** Importance of the channel as the Person left it, or null when the channel does not exist. */
     fun channelImportance(channelId: String): Int?
 
+    /** Importance, sound and vibration of a channel as it is now (the Person may have changed them), or null when it does not exist. */
+    fun channelSettings(channelId: String): ChannelSettings? =
+        channelImportance(channelId)?.let { ChannelSettings(it, sound = null, vibrates = false) }
+
     /** Creates the channel, or updates only its name and description if it exists (the Person's settings are kept). */
     fun createChannel(channel: NotificationChannel)
 
@@ -36,6 +40,9 @@ interface NotificationSystem {
     /** Ids of the notifications shown for this app. */
     fun activeIds(): Set<Int>
 }
+
+/** What FUGA reads from a channel to respect the Person's choices when it migrates (D17). No names or content. */
+data class ChannelSettings(val importance: Int, val sound: android.net.Uri?, val vibrates: Boolean)
 
 class AndroidNotificationSystem(context: Context) : NotificationSystem {
     private val appContext = context.applicationContext
@@ -48,6 +55,9 @@ class AndroidNotificationSystem(context: Context) : NotificationSystem {
             appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     override fun channelImportance(channelId: String): Int? = manager?.getNotificationChannel(channelId)?.importance
+
+    override fun channelSettings(channelId: String): ChannelSettings? =
+        manager?.getNotificationChannel(channelId)?.let { ChannelSettings(it.importance, it.sound, it.shouldVibrate()) }
 
     override fun createChannel(channel: NotificationChannel) {
         manager?.createNotificationChannel(channel)
@@ -69,12 +79,12 @@ enum class Deliverability { DELIVERABLE, NOTIFICATIONS_OFF, PERMISSION_DENIED, C
 
 /**
  * Posts Invitations (design "NotificationPublisher", 7.1, 7.2, 7.3, 7.11 to 7.14, 7.18). PoC-7 behavior reused:
- * a DEFAULT-importance channel with no sound and no vibration, `BigTextStyle`, `setTimeoutAfter` plus a delete intent, and
+ * a HIGH-importance channel (D17 option B, so the Invitation can peek in) with no sound and no vibration, `BigTextStyle`, `setTimeoutAfter` plus a delete intent, and
  * a deliverability check before `notify()` (a blocked `notify()` is dropped silently, so its outcome is never evidence).
  *
  * - The body is the Template text as it came (already at most 160 code points, cut by the TemplateRenderer).
  * - Lock screen: private, with a generic public version, so the Intention is not readable on a locked screen.
- * - No sound, no vibration, no heads-up request, no `fullScreenIntent`, no overlay, no retry.
+ * - No sound, no vibration, no `fullScreenIntent`, no overlay, no retry.
  * - The channel is created once; later calls only refresh its localized name and description. If the Person changed it
  *   in Android settings, FUGA keeps their choice (7.2).
  *
@@ -92,7 +102,7 @@ class AndroidInvitationPublisher(
 
     override suspend fun publish(invitationId: Long, content: InvitationContent): PublishResult {
         return try {
-            system.createChannel(buildChannel(context))
+            ensureChannel()
             when (deliverability()) {
                 Deliverability.DELIVERABLE -> {
                     val notificationId = InvitationNotificationIds.of(invitationId)
@@ -107,6 +117,25 @@ class AndroidInvitationPublisher(
         } catch (e: Exception) {
             PublishResult.Failed
         }
+    }
+
+    /**
+     * Creates the v2 channel once and keeps the Person's choices from the old one (D17 option B, 29 Nov 2026). Android never
+     * raises the importance of an existing channel, so HIGH needs a new id. The first creation decides the settings:
+     * - old channel missing, or untouched (DEFAULT, no sound, no vibration): HIGH, no sound, no vibration;
+     * - old channel blocked (NONE): the new one is created blocked too, so nothing the Person turned off turns back on;
+     * - old channel changed by hand (other importance, a sound or vibration): the new one copies those settings.
+     * Later calls find the new channel and only refresh its name and description (idempotent). The old channel is never
+     * deleted: only its label is refreshed to say it is the old one, and its settings stay as the Person left them.
+     */
+    fun ensureChannel() {
+        val legacy = system.channelSettings(LEGACY_CHANNEL_ID)
+        if (system.channelImportance(CHANNEL_ID) == null) {
+            system.createChannel(buildChannel(context, legacy))
+        } else {
+            system.createChannel(buildChannel(context, null))
+        }
+        if (legacy != null) system.createChannel(buildLegacyChannel(context, legacy.importance))
     }
 
     /** Checked BEFORE posting: the app toggle and the permission through `areNotificationsEnabled()`, then the channel importance. */
@@ -127,6 +156,7 @@ class AndroidInvitationPublisher(
     override fun activeNotificationIds(): Set<Int> =
         system.activeIds().filter { it >= InvitationNotificationIds.MIN_ID }.toSet()
 
+    @Suppress("DEPRECATION")
     internal fun buildNotification(recordId: Long, notificationId: Int, body: String): Notification {
         val title = context.getString(R.string.invitation_notification_title)
         val public = Notification.Builder(context, CHANNEL_ID)
@@ -162,6 +192,8 @@ class AndroidInvitationPublisher(
             )
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_RECOMMENDATION) // not CATEGORY_REMINDER: reminders can pass Do Not Disturb
+            .setPriority(Notification.PRIORITY_HIGH) // ignored from API 26 (the channel decides); kept for builder coherence
             .setShowWhen(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
@@ -173,20 +205,35 @@ class AndroidInvitationPublisher(
         Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_notification), context.getString(label), intent).build()
 
     companion object {
-        /** The Invitations channel. The detection service has its own ("detection"). */
-        const val CHANNEL_ID = "invitations"
+        /** The Invitations channel (D17 option B). The detection service has its own ("detection"). */
+        const val CHANNEL_ID = "invitations_v2"
+
+        /** The channel of builds up to 28 Nov 2026 (DEFAULT importance). It is no longer used and is never deleted. */
+        const val LEGACY_CHANNEL_ID = "invitations"
 
         /**
-         * DEFAULT importance, no sound, no vibration, no badge, private on the lock screen. Importance is only a starting
-         * value: after the first creation the system keeps the Person's choice (7.2, D17 open).
+         * HIGH importance (so the Invitation can peek in), no sound, no vibration, no lights, no badge, private on the lock
+         * screen. HIGH is only the starting value: after the first creation the system keeps the Person's choice (7.2).
+         * When the old channel was changed by hand, [legacy] carries its settings and they win over the defaults above.
          */
-        fun buildChannel(context: Context): NotificationChannel =
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.invitation_channel_name), NotificationManager.IMPORTANCE_DEFAULT).apply {
+        fun buildChannel(context: Context, legacy: ChannelSettings?): NotificationChannel {
+            val untouched = legacy == null ||
+                (legacy.importance == NotificationManager.IMPORTANCE_DEFAULT && legacy.sound == null && !legacy.vibrates)
+            val importance = if (untouched) NotificationManager.IMPORTANCE_HIGH else legacy!!.importance
+            return NotificationChannel(CHANNEL_ID, context.getString(R.string.invitation_channel_name), importance).apply {
                 description = context.getString(R.string.invitation_channel_description)
-                setSound(null, null)
-                enableVibration(false)
+                if (!untouched && legacy!!.sound != null) setSound(legacy.sound, null) else setSound(null, null)
+                enableVibration(!untouched && legacy!!.vibrates)
+                enableLights(false)
                 setShowBadge(false)
                 lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            }
+        }
+
+        /** Same id as the old channel: Android only refreshes the name and description, never the Person's settings. */
+        fun buildLegacyChannel(context: Context, currentImportance: Int): NotificationChannel =
+            NotificationChannel(LEGACY_CHANNEL_ID, context.getString(R.string.invitation_channel_legacy_name), currentImportance).apply {
+                description = context.getString(R.string.invitation_channel_legacy_description)
             }
     }
 }

@@ -357,6 +357,8 @@
     <!-- Invitaciones: canal, notificación y pantalla de opciones (R7, B2b). Neutral y positivo; sin juicio sobre el uso del teléfono. -->
     <string name="invitation_channel_name">Invitaciones</string>
     <string name="invitation_channel_description">Invitaciones amables para volver a algo que elegiste. No hacen ruido.</string>
+    <string name="invitation_channel_legacy_name">Invitaciones (antiguo)</string>
+    <string name="invitation_channel_legacy_description">FUGA ya no usa este canal. Las invitaciones llegan ahora al canal llamado Invitaciones.</string>
     <string name="invitation_notification_title">Una invitación de FUGA</string>
     <string name="invitation_action_view">Ver opciones</string>
     <string name="invitation_action_later">Más tarde</string>

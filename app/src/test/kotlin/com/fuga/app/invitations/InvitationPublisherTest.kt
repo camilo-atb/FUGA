@@ -44,10 +44,23 @@ class FakeNotificationSystem : NotificationSystem {
 
     override fun areNotificationsEnabled() = enabled
     override fun postPermissionGranted() = permission
-    override fun channelImportance(channelId: String): Int? = userImportance ?: channels[channelId]?.importance
+    override fun channelImportance(channelId: String): Int? =
+        if (channelId == AndroidInvitationPublisher.CHANNEL_ID && userImportance != null) userImportance else channels[channelId]?.importance
+    override fun channelSettings(channelId: String): ChannelSettings? =
+        channels[channelId]?.let { ChannelSettings(it.importance, it.sound, it.shouldVibrate()) }
+
+    /** Like Android: an existing channel keeps importance, sound and vibration; only name and description are refreshed. */
     override fun createChannel(channel: NotificationChannel) {
-        channels[channel.id] = channel
+        val existing = channels[channel.id]
+        if (existing == null) {
+            channels[channel.id] = channel
+        } else {
+            existing.name = channel.name
+            existing.description = channel.description
+        }
+        createdCount++
     }
+    var createdCount = 0
 
     override fun notify(id: Int, notification: Notification) {
         if (failNotify) error("notify failed")
@@ -140,12 +153,14 @@ class InvitationPublisherTest {
     // --- channel (7.2, 8.12) ---
 
     @Test
-    fun theChannelIsDefaultImportanceSilentWithoutVibrationOrBadge() {
+    fun theChannelIsHighImportanceSilentWithoutVibrationLightsOrBadge() {
         publish()
         val channel = system.channels.getValue(AndroidInvitationPublisher.CHANNEL_ID)
-        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
+        assertEquals("invitations_v2", channel.id)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
         assertNull(channel.sound)
         assertFalse(channel.shouldVibrate())
+        assertFalse(channel.shouldShowLights())
         assertFalse(channel.canShowBadge())
         assertEquals(Notification.VISIBILITY_PRIVATE, channel.lockscreenVisibility)
         assertEquals(context.getString(com.fuga.app.R.string.invitation_channel_name), channel.name.toString())
@@ -154,9 +169,82 @@ class InvitationPublisherTest {
     @Test
     fun theInvitationsChannelIsNotTheDetectionChannel() {
         publish()
-        assertEquals("invitations", AndroidInvitationPublisher.CHANNEL_ID)
+        assertEquals("invitations_v2", AndroidInvitationPublisher.CHANNEL_ID)
         assertFalse(AndroidInvitationPublisher.CHANNEL_ID == com.fuga.app.monitor.MonitorService.CHANNEL_ID)
         assertTrue(system.channels.keys.none { it == com.fuga.app.monitor.MonitorService.CHANNEL_ID })
+    }
+
+    // --- channel migration (D17 option B, 29 Nov 2026) ---
+
+    private fun legacy(importance: Int, sound: android.net.Uri? = null, vibrate: Boolean = false) {
+        val c = NotificationChannel(AndroidInvitationPublisher.LEGACY_CHANNEL_ID, "Invitations", importance)
+        c.setSound(sound, null)
+        c.enableVibration(vibrate)
+        system.channels[c.id] = c
+    }
+
+    @Test
+    fun withoutAnOldChannelOrWithAnUntouchedOneTheNewChannelIsHigh() {
+        publisher.ensureChannel()
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, system.channels.getValue("invitations_v2").importance)
+        assertNull(system.channels["invitations"]) // nothing is created for the old id
+
+        val other = FakeNotificationSystem()
+        other.channels["invitations"] = NotificationChannel("invitations", "Invitations", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            setSound(null, null); enableVibration(false)
+        }
+        AndroidInvitationPublisher(context, other, expiry).ensureChannel()
+        val migrated = other.channels.getValue("invitations_v2")
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, migrated.importance)
+        assertNull(migrated.sound)
+        assertFalse(migrated.shouldVibrate())
+    }
+
+    @Test
+    fun aBlockedOldChannelMakesTheNewOneBlockedAndNothingIsPosted() {
+        legacy(NotificationManager.IMPORTANCE_NONE)
+        assertEquals(PublishResult.NotDeliverable, publish())
+        assertEquals(NotificationManager.IMPORTANCE_NONE, system.channels.getValue("invitations_v2").importance)
+        assertTrue(system.notified.isEmpty())
+    }
+
+    @Test
+    fun anImportanceTheOldChannelHadChangedByHandIsCopied() {
+        legacy(NotificationManager.IMPORTANCE_LOW)
+        publisher.ensureChannel()
+        assertEquals(NotificationManager.IMPORTANCE_LOW, system.channels.getValue("invitations_v2").importance)
+    }
+
+    @Test
+    fun aSoundOrVibrationTheOldChannelHadChangedByHandIsCopied() {
+        val tone = android.net.Uri.parse("content://settings/system/notification_sound")
+        legacy(NotificationManager.IMPORTANCE_DEFAULT, sound = tone, vibrate = true)
+        publisher.ensureChannel()
+        val c = system.channels.getValue("invitations_v2")
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, c.importance)
+        assertEquals(tone, c.sound)
+        assertTrue(c.shouldVibrate())
+    }
+
+    @Test
+    fun theMigrationRunsOnceAndALaterChangeOfTheNewChannelIsKept() {
+        legacy(NotificationManager.IMPORTANCE_DEFAULT)
+        publisher.ensureChannel()
+        // The Person lowers the new channel in Android settings; later calls must not touch it.
+        system.channels.getValue("invitations_v2").let { assertEquals(NotificationManager.IMPORTANCE_HIGH, it.importance) }
+        system.channels["invitations_v2"] = NotificationChannel("invitations_v2", "x", NotificationManager.IMPORTANCE_LOW)
+        publisher.ensureChannel()
+        publisher.ensureChannel()
+        assertEquals(NotificationManager.IMPORTANCE_LOW, system.channels.getValue("invitations_v2").importance)
+    }
+
+    @Test
+    fun theOldChannelIsNeverDeletedOnlyRelabeledAndKeepsItsSettings() {
+        legacy(NotificationManager.IMPORTANCE_LOW)
+        publisher.ensureChannel()
+        val old = system.channels.getValue("invitations")
+        assertEquals(NotificationManager.IMPORTANCE_LOW, old.importance)
+        assertEquals(context.getString(com.fuga.app.R.string.invitation_channel_legacy_name), old.name.toString())
     }
 
     // --- the notification (7.1, 7.3, 7.11, 7.14) ---
@@ -193,8 +281,10 @@ class InvitationPublisherTest {
         assertNull(n.fullScreenIntent) // D3, 7.14
         assertNull(n.sound)
         assertEquals(0, n.defaults)
-        assertNull(n.category)
-        assertEquals(AndroidInvitationPublisher.CHANNEL_ID, n.channelId)
+        assertEquals(Notification.CATEGORY_RECOMMENDATION, n.category) // never CATEGORY_REMINDER (it can pass Do Not Disturb)
+        @Suppress("DEPRECATION") assertNull(n.vibrate)
+        assertEquals(Notification.PRIORITY_HIGH, @Suppress("DEPRECATION") n.priority)
+        assertEquals("invitations_v2", n.channelId)
     }
 
     @Test

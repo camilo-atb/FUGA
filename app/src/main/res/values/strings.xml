@@ -359,6 +359,8 @@
     <!-- Invitations: channel, notification and options screen (R7, B2b). Neutral and positive; no judgment of device use. -->
     <string name="invitation_channel_name">Invitations</string>
     <string name="invitation_channel_description">Gentle invitations to go back to something you chose. They make no sound.</string>
+    <string name="invitation_channel_legacy_name">Invitations (old)</string>
+    <string name="invitation_channel_legacy_description">FUGA no longer uses this channel. Invitations now arrive in the channel called Invitations.</string>
     <string name="invitation_notification_title">An invitation from FUGA</string>
     <string name="invitation_action_view">View options</string>
     <string name="invitation_action_later">Later</string>
