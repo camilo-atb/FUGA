@@ -97,6 +97,8 @@ class InvitationCoordinator(
     private val clock: Clock,
     private val thresholds: ThresholdValidator = ThresholdValidator(),
     private val maxRemembered: Int = 256,
+    /** True while a Rato is active (D32-N4). The container passes the read of the Rato store; the default keeps every older caller valid. */
+    private val ratoActive: suspend () -> Boolean = { false },
 ) : SessionEvaluator {
     private val mutex = Mutex()
 
@@ -150,6 +152,7 @@ class InvitationCoordinator(
             language = sources.language(),
             demo = demo,
             sessionStartedAtMs = session.startedAtMs,
+            ratoActive = ratoActive(),
         )
         val plan = try {
             planner.plan(request)
@@ -162,7 +165,9 @@ class InvitationCoordinator(
 
         return when (plan) {
             is Plan.Skip -> {
-                remember(key)
+                // A Skip for an active Rato does not mark the Session evaluated: once the Rato ends, a Session that is still
+                // prolonged can be evaluated (and invite once). Nothing was written, so re-reading it each tick costs one read.
+                if (plan.reason != SkipReason.RATO_ACTIVE) remember(key)
                 CoordinatorResult.Skipped(plan.reason)
             }
             is Plan.Invite -> {

@@ -15,7 +15,9 @@ import app.fuga.domain.model.DomainDefaults
 import app.fuga.domain.nfc.ArrivalDebounce
 import app.fuga.domain.nfc.ArrivalLinker
 import app.fuga.domain.nfc.SpaceRegistration
+import app.fuga.domain.rato.ObserveActiveRato
 import com.fuga.app.data.repo.ArrivalRepository
+import com.fuga.app.data.repo.RatoRepository
 import com.fuga.app.data.repo.RoomArrivalRepository
 import com.fuga.app.platform.haptics.HapticArrivalFeedback
 import com.fuga.app.spaces.ArrivalRecorder
@@ -248,6 +250,9 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
      * (5 s, agent choice, not owner-approved); both are injected here. Demo flag read at the moment of the touch.
      */
     val arrivals: ArrivalRepository = RoomArrivalRepository(database, ArrivalLinker(DomainDefaults.ARRIVAL_LINK_WINDOW_MINUTES))
+
+    /** The Rato store (D32). R1 only exposes the store and the planner rule; no screen, notification or service uses it yet. */
+    val ratos: RatoRepository = RatoRepository(database)
     private val arrivalRecorder = ArrivalRecorder(
         arrivals = arrivals,
         clock = clock,
@@ -355,6 +360,8 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
             publisher = invitationPublisher,
             clock = clock,
             thresholds = ThresholdValidator(thresholdConfig),
+            // D32-N4: no Invitation while a Rato is active. The 12-hour close is applied first, so a forgotten Rato cannot block for ever.
+            ratoActive = { ObserveActiveRato(ratos, clock).current() != null },
         )
     }
 
