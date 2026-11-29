@@ -634,7 +634,7 @@ erDiagram
 | `LimitState` | Single row. `dailyCount` + `dailyDateKey`; `consecutiveRejections` + `rejectionsDateKey` (the local date the Rejection counter refers to); `pausedUntilMs` (single instant for any Pause, including "Later"); `lastOfferedIntentionId`. No separate block column: the Rejection block is derived (counter ≥ 3 and `rejectionsDateKey` = today) | R8, 13.6 | MVP |
 | `SessionState` | Per Observed_App with an open Session: `startedAtMs`, `lastActiveMs`, `invited`; deleted when the Session closes | 4.7, 13.6 | MVP |
 | `MonitorCheckpoint` | Single row `lastProcessedEventMs` | 4.7, 13.6 | MVP |
-| `Rato` (D32, NOT built; Room 9) | Time at a Space or with an Intention. Not a `Session`. Fields and rules in "Rato (MVP) as designed" below | R18 | MVP (proposed names, `[PENDING: D32-N1]`) |
+| `Rato` (D32, NOT built; Room 9) | Time at a Space or with an Intention. Not a `Session`. Fields and rules in "Rato (MVP) as designed" below | R18 | MVP (names approved, D32-N1, 28 Nov 2026) |
 
 There is no usage-events table. The 7-day view (STRETCH, D20) adds no table: it is computed from system data without persisting events or aggregates (10.20).
 
@@ -718,15 +718,15 @@ Rejected: Arrival columns inside `InvitationRecord` (forces updating finalized r
 
 `exportSchema` on, schema JSONs versioned; an explicit `Migration` and a `MigrationTestHelper` test per version; **never** `fallbackToDestructiveMigration` (no backup, RN6, 13.9). The STRETCH encryption adds an `encrypted` column and a startup data migration. `RetentionJob` deletes `InvitationRecord` and `Arrival` rows older than `now − 90 × 24 h` (D14, 10.8) when the app opens and at the first cycle of a new Local_Day, after finalizing expired pending records; on failure it keeps everything and retries (10.10).
 
-## Rato (MVP) as designed (D32; approved scope 28 Nov 2026; NOT built, NOT verified on the device)
+## Rato (MVP) as designed (D32; scope and D32-N1 to D32-N17 APPROVED 28 Nov 2026; code in phases R1 to R3, NOT verified on the device)
 
-Design for requirement 18. Names are proposals `[PENDING: D32-N1]`: the entity is `Rato`, never `Session` (the usage Session of an Observed_App keeps its name). Every point marked `[PENDING: D32-Nx]` is in `decisions.md` 4.15 and `docs/rato-reconciliation.md`. Rato v2 items (reminder, automatic close, notes, hide the time, notification, weekly phrase, statistics, pause, Space change, advanced restart recovery, categories, goals, streaks, gamification) are FUTURE and not designed here.
+Design for requirement 18. Names approved (D32-N1): the entity is `Rato`, the English label "Stay", and `Session` is never the product name of a Rato (the usage Session of an Observed_App keeps its name). Every `D32-Nx` tag is in `decisions.md` 4.15 and `docs/rato-reconciliation.md`. Rato v2 items (3-hour reminder, notes, hide the time, notification, weekly phrase, statistics, pause, Space change, advanced restart recovery, categories, goals, streaks, gamification) are FUTURE and not designed here.
 
 ### Domain model (`:domain`, package `app.fuga.domain.rato`, pure Kotlin)
 
-- `RatoStart` ∈ {`NFC`, `MANUAL`} and `RatoEnd` ∈ {`NFC`, `MANUAL`}.
+- `RatoStartedBy` ∈ {`NFC`, `MANUAL`} and `RatoEndedBy` ∈ {`NFC`, `MANUAL`, `AUTO_CAP`}.
 - `ActiveRato(id, spaceId?, startedAtMs)`: the facts the tap policy needs.
-- `RatoDuration.seconds(startMs, endMs) = max(0, (endMs - startMs) / 1000)`; a negative span (clock change) is 0. `RatoDuration.format(seconds)` gives whole minutes: below 60 s "Less than 1 min" (a string resource key, not a literal), below 1 h "42 min", otherwise "1 h 05 min"; no seconds ever. Pure, locale-neutral (the app formats with plural resources).
+- `RatoDuration.seconds(startMs, endMs) = max(0, (endMs - startMs) / 1000)`; a negative span (clock change) is 0. `RatoDuration.minutes(seconds)` and `RatoDuration.display(seconds)` give a value type, not a string: `LessThanOneMinute`, `Minutes(n)` below 1 h, or `HoursMinutes(h, m)`; the app maps it to resources ("Less than 1 min", "42 min", "1 h 05 min"); no seconds ever; a Rato under 60 s is saved (D32-N5). Pure, locale-neutral (the app formats with plural resources).
 - No default `Locale`, no `Random`, no direct clock access: instants are passed in (technical conventions).
 
 ### Tap policy (replaces `HandleSpaceTap`/`TapOutcome` of the original spec for the MVP)
@@ -737,12 +737,12 @@ Design for requirement 18. Names are proposals `[PENDING: D32-N1]`: the entity i
 |---|---|---|
 | Debounced repeat | `Ignored` (decided by `ArrivalDebounce`, before the policy) | Nothing |
 | No active Rato | `RecordArrival(offerRato = ratoOfferPossible)` | Arrival recorded as today (9.4); the card shows the two actions when `offerRato` (18.1), else the 3 s card |
-| Active Rato whose `spaceId` equals the tapped Space | `EndRato` | Rato ended with `ended_by = NFC`; NO Arrival recorded `[PENDING: D32-N13]` |
-| Active Rato of another Space, or a manual Rato (no Space) | `RecordArrival(offerRato = false)` | Arrival recorded as today; the Rato is unchanged; no prompt `[PENDING: D32-N6]` |
+| Active Rato whose `spaceId` equals the tapped Space | `EndRato` | Rato ended with `ended_by = NFC`; NO Arrival recorded `[APPROVED: D32-N13]` |
+| Active Rato of another Space, or a manual Rato (no Space) | `RecordArrival(offerRato = false)` | Arrival recorded as today; the Rato is unchanged; no prompt `[APPROVED: D32-N6]` |
 
 Out of the MVP: `SpaceChangeNeedsChoice` and its bottom sheet (FUTURE).
 
-`ratoOfferPossible` is true when no Rato is active and at least one active Intention exists (D16). The Intention used is the Space's linked one, else the most recently created active one `[PENDING: D32-N12]`.
+`ratoOfferPossible` is true when no Rato is active and at least one active Intention exists (D16). The Intention used is the Space's linked one, else the most recently created active one; none means no offer `[APPROVED: D32-N12]`.
 
 ### Room (version 9, `MIGRATION_8_9`, schema `9.json`)
 
@@ -753,15 +753,15 @@ New table `rato` (singular, like `arrival`). The migration only creates the tabl
 | `id` | INTEGER PK AUTOINCREMENT | `Long`, never reused (corrects the UUID of the original spec) |
 | `started_at_ms` | INTEGER NOT NULL | Epoch UTC ms from the injected Clock (wall time) |
 | `ended_at_ms` | INTEGER NULL | NULL means active |
-| `duration_seconds` | INTEGER NULL | Set when the Rato ends: `max(0, ...)`. Redundant with start and end, kept as the owner asked `[PENDING: D32-N11]` |
+| `duration_seconds` | INTEGER NULL | Set when the Rato ends: `max(0, ...)`. Redundant with start and end, kept as the owner asked `[APPROVED: D32-N11]` |
 | `started_by` | TEXT NOT NULL | `NFC` or `MANUAL` |
-| `ended_by` | TEXT NULL | `NFC` or `MANUAL`; NULL while active |
+| `ended_by` | TEXT NULL | `NFC`, `MANUAL` or `AUTO_CAP`; NULL while active |
 | `intention_id` | INTEGER NULL | NO foreign key (10.14; ids are never reused) |
 | `space_id` | INTEGER NULL | FK to `space`, `ON DELETE SET NULL`; NULL for a manual Rato |
 | `arrival_id` | INTEGER NULL | FK to `arrival`, `ON DELETE SET NULL`, UNIQUE; the Arrival that offered it |
-| `intention_text_snapshot` | TEXT NOT NULL | Copy at the start; never logged; erased only by delete-all or retention `[PENDING: D32-N14]` |
+| `intention_text_snapshot` | TEXT NOT NULL | Copy at the start; never logged; erased only by delete-all or the 90-day retention `[APPROVED: D32-N14]` |
 | `space_name_snapshot` | TEXT NULL | Same |
-| `demo` | INTEGER NOT NULL | Demo_Mode flag at the start `[PENDING: D32-N15]` |
+| `demo` | INTEGER NOT NULL | Demo flag of the Arrival that started it; manual start: the Demo_Mode in effect `[APPROVED: D32-N15]` |
 
 Indexes: `started_at_ms`, `ended_at_ms`, `arrival_id` (unique). Room has no partial unique index, so the "one active Rato" rule is a transaction, not a constraint.
 
@@ -769,32 +769,32 @@ Indexes: `started_at_ms`, `ended_at_ms`, `arrival_id` (unique). Room has no part
 
 - `start(...)`: ONE `@Transaction` in the DAO: `SELECT ... WHERE ended_at_ms IS NULL LIMIT 1`; if a row exists return `AlreadyActive` and write nothing; otherwise insert. SQLite serializes writers, so two concurrent starts end with one row and one `AlreadyActive`.
 - `end(endedBy, nowMs)`: one transaction that reads the active row, computes `duration_seconds` and updates it; returns `NoActive` when none.
-- `observeActive()`: `Flow` of the active row (single source of truth; the process may die at any time).
+- `closeExpired(nowMs)`: one transaction that closes every active row with `nowMs - started_at_ms >= 12 h` as `AUTO_CAP` (above). Called on opening, on the minute refresh and before any start or end; no service or alarm. of the active row (single source of truth; the process may die at any time).
 - If a state with two active rows ever existed (corruption), `start` and `observeActive` take the newest and `end` closes all of them at `nowMs`; this is a defensive rule, not a feature.
 - `HistoryRepository.deleteAll()` also deletes closed `rato` rows (same transaction; an active row stays). `purgeExpired(nowMs)` deletes closed rows with `started_at_ms` strictly older than 90 days; an active row is never purged. A failure rolls back everything (10.10).
 - Nothing is persisted from a Skip, and no raw usage event is stored (4.10, 13.5).
 
 ### Planner: `SkipReason.RATO_ACTIVE`
 
-`EvaluationRequest` gains `ratoActive: Boolean` (default false, so existing tests stay valid). In `InvitationPlanner.plan`, after `NO_ACTIVE_INTENTION` and `NOT_PROLONGED` and before the limits, `ratoActive` returns `Plan.Skip(RATO_ACTIVE, facts)`. It reads and changes no `LimitsBook` state and persists nothing (10.17). It applies to both profiles. Every exhaustive `when` over `SkipReason` is reviewed. A usage Session still prolonged after the Rato ends can invite once (the Skip does not mark the Session). Proposed Property 29 (kept out of the numbered list above until the owner approves D32-N4): for every request with `ratoActive = true` the result is a Skip with `RATO_ACTIVE` unless the Skip reason is `NO_ACTIVE_INTENTION` or `NOT_PROLONGED`, and `limitsAfter` equals the input limits.
+`EvaluationRequest` gains `ratoActive: Boolean` (default false, so existing tests stay valid). In `InvitationPlanner.plan`, after `NO_ACTIVE_INTENTION` and `NOT_PROLONGED` and before the limits, `ratoActive` returns `Plan.Skip(RATO_ACTIVE, facts)`. It reads and changes no `LimitsBook` state and persists nothing (10.17). It applies to both profiles. Every exhaustive `when` over `SkipReason` is reviewed. A usage Session still prolonged after the Rato ends can invite once (the Skip does not mark the Session). Proposed Property 29 (D32-N4 is approved; it is numbered 29 in `tasks.md` 20.5): for every request with `ratoActive = true` the result is a Skip with `RATO_ACTIVE` unless the Skip reason is `NO_ACTIVE_INTENTION` or `NOT_PROLONGED`, and `limitsAfter` equals the input limits.
 
 ### History presentation
 
-- The History reads `rato` joined to `arrival` by `arrival_id`. A closed Rato with an Arrival does NOT make its own row: the Arrival row gains the duration ("Arrival · <Space name copy> · 42 min") and keeps "After an Invitation" when linked `[PENDING: D32-N7]`. A closed Rato without an Arrival (manual, or its Arrival was removed by retention) is one row "Rato · <Intention copy> · 42 min" (with a Space: "Rato · <Space copy> · 42 min").
+- The History reads `rato` joined to `arrival` by `arrival_id`. A closed Rato with an Arrival does NOT make its own row: the Arrival row gains the duration ("Arrival · <Space name copy> · 42 min") and keeps "After an Invitation" when linked `[APPROVED: D32-N7]`. An `unclosed` Rato shows "Unfinished stay" and the 12 h duration is not presented as time spent. A closed Rato without an Arrival (manual, or its Arrival was removed by retention) is one row "Rato · <Intention copy> · 42 min" (with a Space: "Rato · <Space copy> · 42 min").
 - Order, "Demo" label, one-sentence TalkBack row, day headings and the 1 000-entry cap are unchanged. No "x N", no totals, no weekly phrase.
-- The copies feed the Rato row, so an edit or deletion of the Intention or Space does not change it `[PENDING: D32-N14]`; a plain Arrival without a Rato keeps "Space removed" and "Intention deleted" (9.8, 10.14).
+- The copies feed the Rato row, so an edit or deletion of the Intention or Space does not change it `[APPROVED: D32-N14]`; a plain Arrival without a Rato keeps "Space removed" and "Intention deleted" (9.8, 10.14).
 
 ### UI states (proposed; none built)
 
-- **Arrival card with actions** (`SpacesUiState.arrivalNotice` gains `offerRato`): same bottom overlay, ring, haptic and polite live region; two actions of equal size, "Start a Rato" and "Just log the arrival"; no time limit while the offer is shown; closes on a choice or when the Person leaves the screen; without `offerRato` it stays the 3 s card of F10 `[PENDING: D32-N2]`. It still does not show the Intention (9.8 table of `decisions.md`, point 6).
-- **Home** (`leadRank`): active Rato first. States: no Intention (empty state, unchanged); Intention and no Rato (text action "Start a Rato"); active Rato (line "At <Space> since 6:24 p. m. · 42 min", "End the Rato" filled, "Stop detection" outlined, detection chip) `[PENDING: D32-N8]`.
-- **Active-Rato screen**: a route from Home, not a destination (D30); small Claro (light on, no animation), Intention in `intencionDisplay`, Space and start time in `cuerpoSuave`, time in minutes, one primary "End the Rato" (56 dp). No eye, no padlock, no hide-time control `[PENDING: D32-N17]`.
-- **End**: brief non-blocking message with a polite live region, then the screen closes `[PENDING: D32-N16]`.
+- **Arrival card with actions** (`SpacesUiState.arrivalNotice` gains `offerRato`): same bottom overlay, ring, haptic and polite live region; two actions of equal size, "Start a Rato" and "Just log the arrival"; no time limit while the offer is shown; closes on a choice or when the Person leaves the screen; without `offerRato` it stays the 3 s card of F10 `[APPROVED: D32-N2]`. It still does not show the Intention (9.8 table of `decisions.md`, point 6).
+- **Home** (`leadRank`): active Rato first. States: no Intention (empty state, unchanged); Intention and no Rato (SECONDARY tonal action "Start a Rato", `primarioSuave`; "Stop detection" outlined); active Rato (line "At <Space> since 6:24 p. m. · 42 min", "End the Rato" is the only primary action, "Stop detection" outlined, detection chip, no "Start a Rato") `[APPROVED: D32-N8, changed]`.
+- **Active-Rato screen**: a route from Home, not a destination (D30); small Claro (light on, no animation), Intention in `intencionDisplay`, Space and start time in `cuerpoSuave`, time in minutes, one primary "End the Rato" (56 dp). No eye, no padlock, no hide-time control `[APPROVED: D32-N17]`.
+- **End**: brief non-blocking message with a polite live region, no "Done" button, no extra sound, about 3 s `[APPROVED: D32-N16]`.
 - No new color role and no new animation (17.18). The time refreshes at most once a minute and is not a live region.
 
 ### What stays out
 
-Everything in requirement 18.22. No foreground service, notification, chronometer, DataStore key, permission or dependency is added. The backup exclusions already cover the database (13.x).
+Everything in requirement 18.22 (the 12 h close of 18.24 is IN). No foreground service, notification, chronometer, DataStore key, permission or dependency is added. The backup exclusions already cover the database (13.x).
 
 ### Tests planned (see tasks 20.1 to 20.15)
 
@@ -1367,7 +1367,7 @@ All sizes are in `sp`; no fixed heights on containers with text; no `maxLines` o
 
 Three surfaces: the Intention surface (`intencionContenedor`, radius 28 dp, Fraunces text, at most one per screen); the base surface (`superficie`, radius 20 dp, no border); the row (no surface, no border, minimum height 64 dp). Never more than two consecutive base surfaces of the same weight. Other radii: dialogs and sheets 28 dp, text fields 16 dp, chips 12 dp, buttons a pill. Migration of the existing `SurfaceRole`: Neutral to base surface, Intention to the Intention surface, State to a chip, Setup to a base surface without a colored border. No shadows; depth is tonal (`superficie`, `superficieElevada`).
 
-Actions: primary (filled `primario`, label `sobrePrimario`, 56 dp, one per screen or state), secondary (tonal `primarioSuave`, label `sobrePrimarioSuave`, 56 dp), tertiary (text in `primario`, at least 48 dp) and destructive (text in `error`, only inside the overflow menu and the confirmation dialog). Exception approved by the owner: while detection is active, "Stop detection" is an outlined secondary action and Home has no filled button. Archiving or deleting one item runs and offers "Undo" in a snackbar; deleting the whole History uses a confirmation dialog. The state of the detection is a chip (dot plus text), never only color.
+Actions: primary (filled `primario`, label `sobrePrimario`, 56 dp, one per screen or state), secondary (tonal `primarioSuave`, label `sobrePrimarioSuave`, 56 dp), tertiary (text in `primario`, at least 48 dp) and destructive (text in `error`, only inside the overflow menu and the confirmation dialog). Exception approved by the owner: while detection is active, "Stop detection" is an outlined secondary action and Home has no PRIMARY (filled `primario`) action while detection is active (clarified by D32-N8, 28 Nov 2026: the tonal secondary "Start a Rato" may be shown). Archiving or deleting one item runs and offers "Undo" in a snackbar; deleting the whole History uses a confirmation dialog. The state of the detection is a chip (dot plus text), never only color.
 
 ### The Claro (Home) and motion
 

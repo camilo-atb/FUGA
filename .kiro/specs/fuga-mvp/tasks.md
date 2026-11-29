@@ -1010,29 +1010,29 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 14.1_
 
 - [ ] 20. Rato MVP (phases R1, R2, R3; D32; requirement 18)
-  - Increment: time at a Space or with an Intention, after an Arrival or started by hand. Approved scope on 28 Nov 2026 (D32); documents only so far, NOTHING is built or verified on the device. Analysis, table and cut line: `docs/rato-reconciliation.md`; spec: `.kiro/steering/rato-spec.md`; design: `design.md` ("Rato (MVP) as designed"). Each task is one small commit and starts with its tests (test-first). The core chain (detection, Invitation, Arrival, History) is never sacrificed for the Rato. No new permission, no INTERNET, no new dependency, no notification, no foreground service. D2, D10, D12 and D17 stay open. Names are proposals `[PENDING: D32-N1]`; each task that depends on a pending point says so and follows the recommendation until the owner decides.
-  - Not to build (Rato v2 / FUTURE): 3-hour reminder, 12-hour automatic close, notes, hide the time, chronometer notification, weekly phrase, statistics, pause, Space change during a Rato, advanced recovery after a restart, categories, goals, streaks, gamification.
+  - Increment: time at a Space or with an Intention, after an Arrival or started by hand. Approved scope on 28 Nov 2026 (D32); documents updated after the owner approved D32-N1 to D32-N17 on 28 Nov 2026; code starts with R1; NOTHING is verified on the device. Analysis, table and cut line: `docs/rato-reconciliation.md`; spec: `.kiro/steering/rato-spec.md`; design: `design.md` ("Rato (MVP) as designed"). Each task is one small commit and starts with its tests (test-first). The core chain (detection, Invitation, Arrival, History) is never sacrificed for the Rato. No new permission, no INTERNET, no new dependency, no notification, no foreground service. D2, D10, D12 and D17 stay open. All 17 points D32-N1 to D32-N17 are APPROVED (28 Nov 2026; N8 and N9 changed from the recommendation, see `decisions.md` 4.15).
+  - Not to build (Rato v2 / FUTURE): 3-hour reminder (the 12-hour automatic close IS in the MVP, D32-N9), notes, hide the time, chronometer notification, weekly phrase, statistics, pause, Space change during a Rato, advanced recovery after a restart, categories, goals, streaks, gamification.
   - Time: about 14 to 18 hours in total (R1 5 to 6 h, R2 4 to 5 h, R3 5 to 7 h). Cut line: R3 polish, then the combined History row, then the intention sheet; never the end button, the manual start, the one-Rato rule or the Invitation suspension. If the checkpoint 20.10 is not through on 2 Dec, the Rato is left out of the delivery and the video.
   - **Phase R1 (domain, Room, one-Rato rule)**
   - [ ] 20.1 Rato domain model and duration (R1, MVP)
-    - `app.fuga.domain.rato`: `RatoStart`, `RatoEnd`, `ActiveRato`, `RatoDuration.seconds` (negative gives 0) and `RatoDuration.format` (whole minutes, "Less than 1 min", "1 h 05 min", no seconds). Pure Kotlin, injected instants.
-    - Tests (first): unit tests (0, 59 s, 60 s, 3 600 s, 3 900 s, negative span) and a Kotest property (duration never negative, format never contains seconds), at least 100 iterations.
-    - _Requirements: 18.8, 18.9, 18.13, 18.16_
+    - `app.fuga.domain.rato`: `Rato`, `RatoStartedBy` and `RatoEndedBy` (NFC, MANUAL, AUTO_CAP), `ActiveRato`, `RatoDuration.seconds` (negative gives 0) and `RatoDuration.display` (value type: less than 1 min, minutes, hours and minutes; no UI strings), `RatoAutoClose` (12 h cap: `unclosed`, end = start + 12 h), `RatoIntentionChoice` (D32-N12), use cases `StartRato`, `EndRato`, `ObserveActiveRato` over a `RatoStore` interface and the injected Clock. Pure Kotlin, injected instants.
+    - Tests (first): unit tests (0, 59 s saved, 60 s, 3 600 s, 3 900 s, negative span, exactly 12 h closes, 12 h minus 1 ms stays active, Intention choice) and Kotest properties (duration never negative, display never has seconds, one active Rato), at least 100 iterations.
+    - _Requirements: 18.3, 18.8, 18.9, 18.13, 18.16, 18.24_
   - [ ] 20.2 Tap policy (R1, MVP)
     - `RatoTapPolicy.decide` with the table of `design.md`: no active Rato gives `RecordArrival(offerRato)`; active Rato of the tapped Space gives `EndRato`; another Space or a manual Rato gives `RecordArrival(offerRato = false)`. `Ignored` stays in `ArrivalDebounce`.
-    - Tests (first): table tests for every row, including a manual Rato with a tag, and a property that exactly one decision exists for every input. Depends on `[PENDING: D32-N6, D32-N13, D32-N12]`.
+    - Tests (first): table tests for every row, including a manual Rato with a tag, and a property that exactly one decision exists for every input. Decisions D32-N6, D32-N13 and D32-N12 are APPROVED.
     - _Requirements: 18.1, 18.4, 18.10, 18.11, 18.17_
   - [ ] 20.3 `rato` table, DAO and migration 8 to 9 (R1, MVP)
-    - `RatoEntity` (columns of `design.md`), `RatoDao` with the transactional start (one active Rato), `end`, `observeActive`, `MIGRATION_8_9`, `FugaDatabase` version 9 and exported schema `9.json`. No destructive migration.
+    - `RatoEntity` (columns of `design.md`, including `unclosed`), `RatoDao` with the transactional start (one active Rato), `end`, `observeActive`, `MIGRATION_8_9`, `FugaDatabase` version 9 and exported schema `9.json`. No destructive migration.
     - Tests (first): in-memory DAO (start, second start refused, two concurrent starts leave one row, end, double end, a space and an arrival deleted give NULL, the intention has no FK); `MigrationTestHelper` 8 to 9 keeps every existing row.
     - _Requirements: 18.3, 18.7, 18.13_
   - [ ] 20.4 `RatoRepository` and History cleanup (R1, MVP)
-    - Repository over the DAO with the injected Clock; `HistoryRepository.deleteAll` and `purgeExpired` include closed Ratos and never touch the active one.
-    - Tests (first): delete-all and 90-day retention with one active and several closed Ratos (a failure rolls back everything); snapshots stay after the Intention is edited or deleted and after the Space is renamed or deleted. Depends on `[PENDING: D32-N14, D32-N11]`.
+    - Repository over the DAO with the injected Clock, including `closeExpired` (12 h `AUTO_CAP`); `HistoryRepository.deleteAll` and `purgeExpired` include closed Ratos and never touch the active one; `limit_state` untouched.
+    - Tests (first): delete-all and 90-day retention with one active and several closed Ratos (a failure rolls back everything); snapshots stay after the Intention is edited or deleted and after the Space is renamed or deleted. Decisions D32-N14 and D32-N11 are APPROVED.
     - _Requirements: 18.13, 18.19, 10.7, 10.8_
   - [ ] 20.5 Invitations suspended while a Rato is active (R1, MVP)
     - `SkipReason.RATO_ACTIVE`, `EvaluationRequest.ratoActive` (default false), order after `NO_ACTIVE_INTENTION` and `NOT_PROLONGED`, before the limits; `limitsAfter` unchanged; nothing persisted; the app passes the flag from `observeActive`. Review every `when` over `SkipReason`.
-    - Tests (first): planner unit tests in both profiles; Kotest property (proposed Property 29): with `ratoActive = true` the result is a Skip and limits are unchanged; existing planner tests stay green. Depends on `[PENDING: D32-N4]`.
+    - Tests (first): planner unit tests in both profiles; Kotest property (Property 29): with `ratoActive = true` the result is a Skip and limits are unchanged, also with the Demo profile; existing planner tests stay green. D32-N4 is APPROVED.
     - _Requirements: 18.12, 6.7, 10.17_
   - **Phase R2 (NFC, manual start, end, History)**
   - [ ] 20.6 NFC tap connected to the tap policy (R2, MVP)
@@ -1040,7 +1040,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Tests (first): controller tests (end by tag creates no Arrival; repeated delivery within 5 s does nothing; another Space keeps the Rato; offer only with an active Intention and no active Rato). Existing Arrival tests stay green.
     - _Requirements: 18.1, 18.2, 18.10, 18.11, 18.17, 9.4_
   - [ ] 20.7 Start a Rato from the Arrival offer and by hand (R2, MVP)
-    - `StartRato` use cases for `NFC` (with the Arrival id and the Intention rule) and `MANUAL` (no Space); the Intention rule of D32-N12; the demo flag from Demo_Mode.
+    - `StartRato` use cases for `NFC` (with the Arrival id and the Intention rule) and `MANUAL` (no Space); the Intention rule of D32-N12; the demo flag from the Arrival that started it (manual start: from Demo_Mode).
     - Tests (first): start from an Arrival with and without a linked Intention; manual start with one and with several Intentions; refusal when one is active; the demo flag.
     - _Requirements: 18.3, 18.4, 18.5, 18.18_
   - [ ] 20.8 End with the button and persistence (R2, MVP)
@@ -1048,7 +1048,7 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Tests (first): end with the button, duration stored, end twice, recreate the repository (process death) and the Rato is still active.
     - _Requirements: 18.7, 18.9_
   - [ ] 20.9 History with Rato (R2, MVP)
-    - `HistoryRepository` joins `rato` to `arrival`; the Arrival row gains the duration; a manual Rato is its own row; an active Rato is not listed; "Demo" label; one sentence per row for TalkBack; order unchanged. Depends on `[PENDING: D32-N7]`.
+    - `HistoryRepository` joins `rato` to `arrival`; the Arrival row gains the duration; a manual Rato is its own row; an active Rato is not listed; "Demo" label; one sentence per row for TalkBack; order unchanged. D32-N7 is APPROVED; an `unclosed` Rato shows "Unfinished stay".
     - Tests (first): merger and repository tests (combined row, "After an Invitation" kept, manual row, Arrival removed by retention, active not listed, order, cap); History semantics test.
     - _Requirements: 18.14, 18.15, 18.18, 10.16, 10.17_
   - [ ] 20.10 R2 checkpoint (R2)
@@ -1056,16 +1056,16 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - _Requirements: 13.3, 18.1 to 18.19_
   - **Phase R3 (screens, accessibility, EN/ES, Bosque and Mar, 200 % font, TalkBack)**
   - [ ] 20.11 Arrival card with actions (R3, MVP)
-    - The two actions of equal size on the existing bottom overlay; ring, haptic and live region unchanged; no time limit while shown; the 3 s card otherwise; "Just log the arrival" closes the offer. Depends on `[PENDING: D32-N2]`.
+    - The two actions of equal size on the existing bottom overlay; ring, haptic and live region unchanged; no time limit while shown; the 3 s card otherwise; "Just log the arrival" closes the offer. D32-N2 is APPROVED.
     - Tests (first): semantics (two actions, 48 dp, polite live region, one announcement), reduced-motion ring, no Intention in the card; manual: NFC read and TalkBack (not done).
     - _Requirements: 18.1, 18.2, 17.18, 14.1 to 14.4_
   - [ ] 20.12 Home with and without a Rato, and the active-Rato screen (R3, MVP)
-    - `leadRank` with the active Rato first; text action "Start a Rato"; the intention sheet for several Intentions; route for the active-Rato screen (not a destination); "End the Rato" primary; chip for detection; time in minutes refreshed once a minute, not a live region; end message. Depends on `[PENDING: D32-N8, D32-N16, D32-N17]`.
-    - Tests (first): Home state tests (one filled action per state, outlined "Stop detection" kept), screen semantics, font scale 2.0 scrolls, time description updated for focus.
+    - `leadRank` with the active Rato first; SECONDARY tonal action "Start a Rato" (`primarioSuave`; D32-N8 changed); the intention sheet for several Intentions; route for the active-Rato screen (not a destination); "End the Rato" primary; chip for detection; time in minutes refreshed once a minute, not a live region; end message. D32-N8, N16 and N17 are APPROVED.
+    - Tests (first): Home state tests (one PRIMARY action per state, tonal "Start a Rato" is not primary, outlined "Stop detection" kept), screen semantics, font scale 2.0 scrolls, time description updated for focus.
     - _Requirements: 18.5, 18.6, 18.8, 18.9, 14.1 to 14.6_
   - [ ] 20.13 Strings EN/ES, empty states and neutrality (R3, MVP)
-    - New strings with plurals and no concatenation; Spanish "Rato"; English label per D32-N1; forbidden-term check extended; parity test.
-    - Tests (first): EN/ES parity, neutrality check (no "you read", no praise), no hard-coded literals.
+    - New strings with plurals and no concatenation; Spanish "Rato"; English label "Stay" (D32-N1); "Unfinished stay" / "Rato sin cerrar"; forbidden-term check extended; parity test.
+    - Tests (first): EN/ES parity, neutrality check (no "leíste", "lo lograste", "buen trabajo", "completaste", "you read", no praise), no hard-coded literals.
     - _Requirements: 18.20, 17.1, 17.6, 17.14_
   - [ ] 20.14 Accessibility and appearance pass (R3, MVP)
     - Bosque and Mar in light and dark, font scale 1.0, 1.3 and 2.0, TalkBack announcements "Rato started" and "Rato ended, n minutes" once, 48 dp targets, no new animation.

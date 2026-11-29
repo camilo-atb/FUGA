@@ -11,7 +11,7 @@ Si algo no está aquí, no se inventa: se pregunta o se aplica el principio más
 >
 > **Validación:** esta dirección se revisó en papel y por cálculo (contraste, script del 28 nov 2026). No se verificó nada en el teléfono.
 >
-> **Rato MVP (28 nov 2026, decisión D32 aprobada; solo documentación).** El Rato es tiempo en un espacio o con una intención (`.kiro/steering/rato-spec.md`, requisito 18, `docs/rato-reconciliation.md`). Aquí se integran su vocabulario, Inicio (8.1), la Llegada (8.3), el Historial (8.4) y la pantalla de Rato activo (8.10). Lo marcado **[PENDING: D32-Nx]** NO está aprobado: se mantiene el comportamiento y el texto actuales hasta que el propietario decida (sección 17.2, punto 12). La frase semanal NO es parte del Rato MVP (STRETCH, P2, D29). Este documento sigue siendo la única autoridad visual: `visual-design (2).md` es una copia antigua con reglas superadas y no manda (D32-N3).
+> **Rato MVP (28 nov 2026, decisión D32 aprobada; solo documentación; los 17 puntos D32-N1 a D32-N17 APROBADOS el 28 nov 2026).** El Rato es tiempo en un espacio o con una intención (`.kiro/steering/rato-spec.md`, requisito 18, `docs/rato-reconciliation.md`). Aquí se integran su vocabulario, Inicio (8.1), la Llegada (8.3), el Historial (8.4) y la pantalla de Rato activo (8.10). Todo lo marcado **[APROBADO: D32-Nx]** es decisión del propietario; ya no queda ningún punto pendiente (sección 17.2, punto 12). El código se construye por fases (R1 a R3) y nada está verificado en el teléfono. La frase semanal NO es parte del Rato MVP (STRETCH, P2, D29). Este documento sigue siendo la única autoridad visual: `visual-design (2).md` es una copia antigua con reglas superadas y no manda (D32-N3).
 ---
 
 ## 1. Punto de partida
@@ -342,7 +342,7 @@ Regla anticlonación: **nunca más de dos superficies base consecutivas con el m
 | Tipo | Aspecto | Regla |
 |---|---|---|
 | **Primaria** | Relleno `primario`, texto `sobrePrimario`, 56 dp, píldora | Una por pantalla o estado. Si hay dos candidatas, solo una es primaria |
-| **Secundaria** | Relleno `primarioSuave`, texto `sobrePrimarioSuave`, 56 dp | Sin contorno blanco. **Excepción aprobada por el propietario en el primer pase visual:** "Detener la detección" se queda con contorno (acción secundaria) y mientras la detección está activa no hay ningún botón relleno en Inicio |
+| **Secundaria** | Relleno `primarioSuave`, texto `sobrePrimarioSuave`, 56 dp | Sin contorno blanco. **Excepción aprobada por el propietario en el primer pase visual:** "Detener la detección" se queda con contorno (acción secundaria) y mientras la detección está activa no hay ninguna acción PRIMARIA rellena en Inicio. **Aclaración D32-N8 (28 nov 2026):** lo que se prohíbe es la acción primaria (`primario`); la acción secundaria tonal "Empezar un rato" (`primarioSuave`) sí puede mostrarse en Inicio sin rato activo, porque no es la primaria |
 | **Terciaria** | Solo texto `primario`, alto mínimo 48 dp | Para acciones de bajo peso |
 | **Destructiva** | Texto `error`, solo dentro del menú de overflow y del diálogo de confirmación | Nunca como botón suelto en la tarjeta |
 
@@ -439,13 +439,13 @@ Orden de prioridad (de arriba abajo):
 - Batería: solo aparece (una línea + acción terciaria) cuando Android detuvo la detección. Si no, vive en Ajustes.
 - Si hay varias intenciones, Inicio muestra una: la intención activa más recientemente creada. No hay "intención fijada" (exigiría un campo nuevo en Room y una migración; no aprobado). Las demás aparecen como filas en `intencionMedia`.
 - Sin intención activa: el Claro con la luz y una superficie con la frase de estado vacío y una única acción primaria ("Escribir mi intención"). Sin intención activa no hay Invitación (D16).
-- **Detección activa:** el chip "Detección activa" y, sin botón relleno, la acción "Detener la detección" con contorno (decisión aprobada en el primer pase visual; Home sigue con una sola acción rellena por estado, escogida por `leadRank`).
+- **Detección activa:** el chip "Detección activa" y, sin acción primaria rellena, la acción "Detener la detección" con contorno (decisión aprobada en el primer pase visual; Home sigue con una sola acción PRIMARIA por estado, escogida por `leadRank`). Con D32-N8 se reconcilia así: sin rato activo y con una intención, "Empezar un rato" es secundaria tonal (`primarioSuave`) y no cuenta como primaria.
 - El Claro y la lista deben poder hacer scroll: a escala de fuente 2,0 no caben en una pantalla.
 - Sin saludo ("Hola", "Bienvenido de nuevo") y sin etiqueta sobre la intención.
 - Debe caber en una pantalla de 360 × 800 dp a escala de fuente 1,0.
-- **Rato (D32, MVP; los puntos marcados están PENDIENTES):**
-  - **[PENDING: D32-N8]** Sin rato activo y con una intención activa: una acción **terciaria de solo texto** "Empezar un rato" (no un botón relleno: con la detección activa no hay botón relleno en Inicio). Con varias intenciones, una hoja inferior para elegir (filas en `intencionMedia`).
-  - **[PENDING: D32-N8]** Con un rato activo: la intención sigue siendo la protagonista; una línea bajo ella ("En Mesa de lectura desde las 6:24 p. m. · 42 min", sin concatenar cadenas); **"Terminar el rato" es la única acción rellena** (una acción principal por estado); "Detener la detección" conserva su contorno; el estado de la detección es un chip. Si la detección está detenida, "Iniciar la detección" pasa a ser terciaria durante el rato. `leadRank` pone el rato activo primero.
+- **Rato (D32, MVP; los 17 puntos APROBADOS el 28 nov 2026):**
+  - **[APROBADO: D32-N8, CAMBIO frente a la recomendación]** Sin rato activo y con una intención activa: "Empezar un rato" es una acción **SECUNDARIA tonal visible** (`primarioSuave`, texto `sobrePrimarioSuave`, 56 dp), no terciaria ni de solo texto. No es la acción primaria, así que no rompe la regla de que con la detección activa no hay acción primaria rellena en Inicio; "Detener la detección" sigue con contorno. Con varias intenciones, una hoja inferior para elegir (filas en `intencionMedia`).
+  - **[APROBADO: D32-N8]** Con un rato activo: la intención sigue siendo la protagonista; una línea bajo ella ("En Mesa de lectura desde las 6:24 p. m. · 42 min", sin concatenar cadenas); **"Terminar el rato" es la única acción primaria (relleno `primario`)** y "Empezar un rato" no se muestra (una acción principal por estado); "Detener la detección" conserva su contorno; el estado de la detección es un chip. Si la detección está detenida, "Iniciar la detección" pasa a ser terciaria durante el rato. `leadRank` pone el rato activo primero.
   - El tiempo se muestra en minutos, sin segundos, sin animación y sin región en vivo (8.10).
   - Sin intención activa no hay oferta de rato (D16).
 
@@ -502,7 +502,7 @@ Se activa al acercar el teléfono a una etiqueta NFC registrada. **Decisión apr
 - Se conserva el texto vigente ("Solo se anota que estuviste cerca"). No se usa candado.
 - Etiqueta desconocida: se conserva el mensaje vigente de R9.5 (token no registrado o formato inválido) con el mismo lenguaje visual; el registro como Espacio sigue su flujo actual.
 - Sin confeti, sin insignias, sin contador de llegadas.
-- **Rato (D32, MVP; PENDIENTE D32-N2, no cambia el comportamiento actual hasta que el propietario decida):** la llegada ya quedó anotada al leer la etiqueta. Cuando se puede ofrecer un Rato (hay una intención activa y no hay un Rato activo), la tarjeta ofrece dos acciones del mismo tamaño y peso, **"Empezar un rato"** y **"Solo registrar la llegada"**; ninguna es obligatoria. Con la oferta visible la tarjeta sigue siendo superpuesta abajo y no modal, no se cierra sola y se cierra al elegir o al ir a otra pantalla. Conserva el anillo, la vibración y la región en vivo cortés, sin sonido, sin candado, sin mostrar la intención y sin botón "Listo". Si no se puede ofrecer un Rato, se conserva la confirmación de unos 3 s. Detalle en `.kiro/steering/rato-spec.md` (5.1).
+- **Rato (D32, MVP; APROBADO D32-N2, 28 nov 2026; todavía no construido):** la llegada ya quedó anotada al leer la etiqueta. Cuando se puede ofrecer un Rato (hay una intención activa y no hay un Rato activo), la tarjeta ofrece dos acciones del mismo tamaño y peso, **"Empezar un rato"** y **"Solo registrar la llegada"**; ninguna es obligatoria. Con la oferta visible la tarjeta sigue siendo superpuesta abajo y no modal, NO se cierra sola (la persona elige "Empezar un rato" o "Solo registrar la llegada") y se cierra al elegir o al ir a otra pantalla. Conserva el anillo, la vibración y la región en vivo cortés, sin sonido, sin candado, sin mostrar la intención y sin botón "Listo". Si no se puede ofrecer un Rato, se conserva la confirmación de unos 3 s. Detalle en `.kiro/steering/rato-spec.md` (5.1).
 
 ### 8.4 Historial
 
@@ -528,7 +528,7 @@ Ayer
 - "Eliminar el historial" va en el menú de overflow, con diálogo de confirmación de dos opciones (R10.6).
 - La hora va en `textoSuave`; el evento en `cuerpo`.
 - **Sin candado.** "Solo en este teléfono" se acompaña con un icono de teléfono, no de candado.
-- **Rato (D32, MVP; PENDIENTE D32-N7):** si el Rato empezó con una Llegada, la fila de esa Llegada añade la duración ("Llegada · (Espacio) · 42 min") y no hay una fila de Rato aparte; un Rato manual es una fila propia ("Rato · (Intención) · 42 min"). Los Ratos no se colapsan con "×N". Un Rato activo no aparece. Duración en minutos, sin segundos. Sin frase semanal en el MVP (D29, P2).
+- **Rato (D32, MVP; APROBADO D32-N7):** si el Rato empezó con una Llegada, la fila de esa Llegada añade la duración ("Llegada · (Espacio) · 42 min") y no hay una fila de Rato aparte; un Rato manual es una fila propia ("Rato · (Intención) · 42 min"). Los Ratos no se colapsan con "×N". Un Rato activo no aparece. Duración en minutos, sin segundos. Un Rato cerrado por el sistema a las 12 h se muestra como "Rato sin cerrar" (D32-N9) y no se presenta como tiempo pasado. Sin frase semanal en el MVP (D29, P2).
 
 ### 8.5 Intenciones
 
@@ -575,7 +575,7 @@ Es la primera impresión y el primer fotograma del video de demo (que puede empe
 - Se abre desde Inicio. Claro pequeño de 140 dp con la luz encendida y sin animación; la intención en `intencionDisplay`; una línea con el espacio (si hay) y la hora de inicio; el tiempo en minutos ("42 min", "1 h 05 min", "Menos de 1 min"), sin segundos, sin animación y sin región en vivo (su `contentDescription` se actualiza para quien lo enfoque).
 - Una sola acción primaria: "Terminar el rato" (56 dp). Sin pausa, sin ojo, sin candado, sin metas, sin notas ni notificación con cronómetro (Rato v2 / FUTURE).
 - Salir de la pantalla no termina el Rato. Se anuncia una vez "Rato empezado" y "Rato terminado, 42 minutos" con región en vivo cortés. Sin háptica nueva ni animaciones nuevas.
-- Cierre: mensaje breve no bloqueante (unos 3 s) **[PENDING: D32-N16]**. Detalle en `.kiro/steering/rato-spec.md` (5.2 a 5.5).
+- Cierre: mensaje breve no bloqueante (unos 3 s), sin botón "Listo" y sin sonido extra **[APROBADO: D32-N16]**. Detalle en `.kiro/steering/rato-spec.md` (5.2 a 5.5).
 
 ---
 
@@ -637,7 +637,7 @@ Cada estado vacío tiene: glifo de crestas de 96 dp (`primario` al 40 %), un tí
 | Space | Espacio | Space |
 | Invitation | Invitación | Invitation |
 | Arrival | Llegada (reemplaza "Visita"; aprobado y aplicado el 28 nov 2026, F12) | Arrival (reemplaza "Visit"; aprobado y aplicado el 28 nov 2026, F12) |
-| Rato (D32; tiempo en un espacio o con una intención; NO es una Sesión de uso de una app) | Rato | **[PENDING: D32-N1]** propuesta "Stay" (alternativas "Time here"; "Session" choca con la Sesión de uso del glosario). Acciones: "Empezar un rato" / "Terminar el rato" |
+| Rato (D32; tiempo en un espacio o con una intención; NO es una Sesión de uso de una app) | Rato | **[APROBADO: D32-N1]** "Stay" ("Session" nunca como nombre de producto: choca con la Sesión de uso del glosario). Acciones: "Empezar un rato" / "Terminar el rato" |
 | Observed apps | Apps observadas | Watched apps (**[APROBACIÓN PENDIENTE]**; hoy la interfaz y los requisitos dicen "Observed apps"; el cambio de nombre en inglés espera aprobación) |
 | History | Historial | History |
 | Detection | Detección | Detection |
@@ -851,6 +851,6 @@ Las fases son las que definió el propietario. Todo lo que aparece en este docum
 9. Excepción de palabras prohibidas ("no bloquea nada" y "límites diarios").
 10. Etiqueta de alcance (MVP o STRETCH) de los elementos P1.
 11. Contrato de la Invitación y tarjeta de Llegada de unos 3 s con TalkBack: se mantienen como están.
-12. Rato MVP (D32): D32-N1 a D32-N17 (`decisions.md` 4.15, `docs/rato-reconciliation.md`). Hasta que el propietario decida, no cambia ningún texto ni comportamiento construido.
+12. Rato MVP (D32): D32-N1 a D32-N17 (`decisions.md` 4.15, `docs/rato-reconciliation.md`). Aprobados el 28 nov 2026 (N8 y N9 cambiaron frente a la recomendación). No cambia ningún texto ni comportamiento construido hasta que se implemente cada fase. **Conflicto reconciliado:** la regla "sin botón relleno en Inicio con la detección activa" se entiende como "sin acción primaria rellena"; el tonal "Empezar un rato" no es primaria.
 
 Las decisiones D2, D10, D12 y D17 siguen ABIERTAS.

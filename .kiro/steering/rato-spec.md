@@ -2,13 +2,13 @@
 
 Spec de implementación de una función nueva. Se lee junto con `visual-design.md` (colores, tipografía, componentes, movimiento y accesibilidad se toman de ahí; este documento no los redefine).
 
-> **Estado (28 de noviembre de 2026).** **Alcance MVP aprobado por el propietario: decisión D32** (`.kiro/specs/fuga-mvp/decisions.md`, 4.15). Solo documentación: nada está construido ni verificado en el teléfono.
+> **Estado (28 de noviembre de 2026).** **Alcance MVP aprobado por el propietario: decisión D32** (`.kiro/specs/fuga-mvp/decisions.md`, 4.15). **El propietario aprobó los 17 puntos D32-N1 a D32-N17 el 28 de noviembre de 2026** (dos cambiaron frente a la recomendación: N8 y N9). Nada está verificado en el teléfono; el código empieza en la fase R1.
 >
 > **Qué está dentro.** Llegada, empezar un Rato, Rato activo, terminar el Rato, Historial. Inicio manual desde Inicio; terminar con un botón o con la misma etiqueta; guardar inicio, fin, duración, ids de intención y espacio y copias de sus nombres; un solo Rato activo (transacción del DAO); Invitaciones suspendidas mientras hay un Rato activo; duración en minutos sin segundos; el Historial muestra la duración sin duplicar la Llegada.
 >
-> **Marcas en este documento.** **[MVP]** = dentro del alcance. **[Rato v2 / FUTURE]** = documentado, NO se construye (recordatorio de 3 h, cierre automático de 12 h, notas, ocultar el tiempo, notificación con cronómetro, frase semanal, estadísticas, pausa, cambio de espacio durante un Rato, recuperación avanzada tras reinicio, categorías, metas, rachas, gamificación). **[PENDING: D32-Nx]** = depende de una decisión del propietario que aún no se tomó; la recomendación se aplica solo como propuesta.
+> **Marcas en este documento.** **[MVP]** = dentro del alcance. **[Rato v2 / FUTURE]** = documentado, NO se construye (recordatorio de 3 h, notas, ocultar el tiempo, notificación con cronómetro, frase semanal, estadísticas, pausa, cambio de espacio durante un Rato, recuperación avanzada tras reinicio, categorías, metas, rachas, gamificación). **[APROBADO: D32-Nx]** = decisión del propietario del 28 de noviembre de 2026. Ya no queda ningún punto pendiente. El cierre automático de 12 h **entra** en el MVP (N9).
 >
-> **Reconciliación.** Este documento se alineó con la dirección visual oficial (`visual-design.md`): Llegada y Arrival (nunca "Visita"), tarjeta de Llegada no bloqueante, sin candado, sin icono de ojo, minutos sin segundos, tokens Bosque. El análisis completo, la tabla y las fases R1, R2 y R3 están en `docs/rato-reconciliation.md`. Los 17 puntos pendientes (D32-N1 a D32-N17) están en `decisions.md` 4.15. El nombre del código es una **propuesta** (`Rato`, no `Session`, porque `Session` ya significa el uso continuo de una app observada); el texto original de este documento se conserva donde se indica como historial.
+> **Reconciliación.** Este documento se alineó con la dirección visual oficial (`visual-design.md`): Llegada y Arrival (nunca "Visita"), tarjeta de Llegada no bloqueante, sin candado, sin icono de ojo, minutos sin segundos, tokens Bosque. El análisis completo, la tabla y las fases R1, R2 y R3 están en `docs/rato-reconciliation.md`. Los 17 puntos aprobados (D32-N1 a D32-N17) están en `decisions.md` 4.15. El nombre del código es `Rato` (aprobado, N1; no `Session`, porque `Session` ya significa el uso continuo de una app observada); el texto original de este documento se conserva donde se indica como historial.
 >
 > **Prevalece.** Si este documento y `visual-design.md` discrepan, manda `visual-design.md`. Si discrepan con `requirements.md` (requisito 18) o `design.md`, mandan esos.
 
@@ -37,14 +37,14 @@ Esta función existe solo porque FUGA tiene intenciones y espacios. Si se quitar
 
 ## 2. Vocabulario
 
-| Dominio (código, **propuesto**) | Español (UI) | English (UI, **PENDING: D32-N1**) |
+| Dominio (código, **APROBADO: D32-N1**) | Español (UI) | English (UI, **APROBADO: D32-N1**) |
 |---|---|---|
-| `Rato` (antes `Session` en este documento) | Rato | Stay (propuesta; alternativas "Time here" o "Session") |
+| `Rato` (antes `Session` en este documento) | Rato | Stay ("Session" nunca como nombre de producto) |
 | Empezar | Empezar un rato | Start a stay |
 | Terminar | Terminar el rato | End the stay |
 | En curso | En curso | In progress |
 
-- **`Session` ya existe en FUGA**: es el uso continuo de una app observada (`SessionTracker`, `session_key`, requisito 4, glosario). Por eso el código del Rato **no** usa `Session` ni en la entidad ni en la etiqueta en inglés **[PENDING: D32-N1]**. Casos de uso propuestos: `StartRato`, `EndRato`, `ObserveActiveRato`.
+- **`Session` ya existe en FUGA**: es el uso continuo de una app observada (`SessionTracker`, `session_key`, requisito 4, glosario). Por eso el código del Rato **no** usa `Session` ni en la entidad ni en la etiqueta en inglés **[APROBADO: D32-N1]**. Casos de uso: `StartRato`, `EndRato`, `ObserveActiveRato`.
 - En español se usa "rato" porque suena a tiempo propio, no a trabajo. El original de este documento proponía "Session" en inglés; se conserva aquí como historial.
 - Nunca usar: temporizador, sesión de trabajo, tarea, meta, productividad, enfoque (en el sentido de rendimiento).
 - Nunca asumir el verbo de la actividad. La intención es texto libre ("Quiero volver a leer"); la app no puede decir "Leíste 42 min". Copy neutro: "42 min en Mesa de lectura".
@@ -57,19 +57,19 @@ Estas reglas viven en el módulo de dominio (Kotlin puro, sin Android) y se prue
 
 1. **[MVP]** **Un solo rato activo a la vez** (garantizado en una transacción del DAO).
 2. **[MVP]** Un rato empieza por **toque NFC** (`startedBy = NFC`, solo si la persona elige "Empezar un rato" en la tarjeta de Llegada) o **a mano desde Inicio** (`startedBy = MANUAL`).
-3. **[MVP]** Un rato termina por **toque NFC de la misma etiqueta** (`NFC`) o por **botón** (`MANUAL`). ~~Cierre automático (`AUTO_CAP`)~~ **[Rato v2 / FUTURE]**.
+3. **[MVP]** Un rato termina por **toque NFC de la misma etiqueta** (`NFC`), por **botón** (`MANUAL`) o por el **cierre automático a las 12 h** (`AUTO_CAP`, regla 7).
 4. **[MVP]** **Antirrebote:** una lectura NFC puede dispararse dos veces. Se usa el antirrebote que ya existe (`ArrivalDebounce`, 5 s, tiempo monotónico, PROVISIONAL): un toque repetido de la misma etiqueta ni empieza ni termina un rato.
-5. **[PENDING: D32-N5]** Un rato de **menos de 60 segundos**. Texto original: no se guarda, se muestra "Rato descartado" con "Deshacer" 5 s (el "Deshacer" no está aprobado y descartar oculta un registro). **Propuesta:** se guarda y se muestra "Menos de 1 min". Alternativa: descartarlo en silencio, sin "Deshacer".
+5. **[APROBADO: D32-N5]** Un rato de **menos de 60 segundos** se guarda y se muestra "Menos de 1 min". Sin descarte, sin "Deshacer", sin logros ni estadísticas. (Texto original superado: se descartaba con "Deshacer" 5 s.)
 6. **[MVP]** **Duración = fin − inicio**, con la hora de pared inyectada (epoch UTC). Si por un cambio de hora resulta negativa, se trata como 0. Se guarda en `duration_seconds` al terminar.
-7. **[Rato v2 / FUTURE]** ~~Cierre automático a las 12 h~~ (estado "sin cerrar", ajustar la hora de fin). **Consecuencia aceptada en el MVP:** un rato olvidado sigue activo, y suspende las Invitaciones, hasta que la persona lo cierra **[PENDING: D32-N9]**.
-8. **[Rato v2 / FUTURE]** ~~Recordatorio a las 3 h~~ (notificación, "Sigo aquí").
-9. **[MVP]** **Invitaciones suspendidas** mientras hay un rato activo, también en Demo_Mode **[PENDING: D32-N4]**. Se implementa como un motivo nuevo del planificador (`SkipReason.RATO_ACTIVE`). Las invitaciones suprimidas no se registran en el historial (R10.17).
-10. **[MVP]** Eliminar una intención o un espacio con un rato activo **no lo interrumpe** ni cambia el historial: el rato guarda una copia del texto de la intención y del nombre del espacio **[PENDING: D32-N14]** (consecuencia de privacidad: borrar el espacio no borra su nombre de los ratos ya guardados; lo borran "Eliminar el historial" y la retención de 90 días).
-11. **[MVP]** El toque que **termina** un rato no anota una Llegada nueva **[PENDING: D32-N13]**. Una etiqueta de **otro** espacio (o cualquier etiqueta durante un rato manual) anota la Llegada como hoy y deja el rato sin cambios, sin pregunta **[PENDING: D32-N6]**.
+7. **[MVP, APROBADO: D32-N9, CAMBIO frente a la recomendación]** **Cierre automático a las 12 h:** un rato activo desde hace 12 h o más (reloj inyectado) se cierra con `ended_by = AUTO_CAP`, `unclosed = true` y fin = inicio + 12 h (`duration_seconds = 43 200`); se muestra como "Rato sin cerrar" (EN "Unfinished stay") y no entra en ninguna frase semanal. Se evalúa al abrir la app, en el refresco por minuto y antes de empezar o terminar; no hay servicio, alarma ni notificación. 12 h menos 1 ms sigue activo. "Ajustar la hora de fin" es Rato v2.
+8. **[Rato v2 / FUTURE]** ~~Recordatorio a las 3 h~~ (notificación, "Sigo aquí"). Pasa a Rato v2 (N9).
+9. **[MVP]** **Invitaciones suspendidas** mientras hay un rato activo, también en Demo_Mode **[APROBADO: D32-N4]**. Se implementa como un motivo nuevo del planificador (`SkipReason.RATO_ACTIVE`). Las invitaciones suprimidas no se registran en el historial ni como rechazadas o ignoradas (R10.17).
+10. **[MVP]** Eliminar una intención o un espacio con un rato activo **no lo interrumpe** ni cambia el historial: el rato guarda una copia del texto de la intención y del nombre del espacio **[APROBADO: D32-N14]** (consecuencia de privacidad: borrar el espacio no borra su nombre de los ratos ya guardados; lo borran "Eliminar el historial" y la retención de 90 días).
+11. **[MVP]** El toque que **termina** un rato no anota una Llegada nueva **[APROBADO: D32-N13]**. Una etiqueta de **otro** espacio (o cualquier etiqueta durante un rato manual) anota la Llegada como hoy y deja el rato sin cambios, sin pregunta, con confirmación neutral **[APROBADO: D32-N6]**.
 
 ### Resultado de un toque NFC
 
-**Propuesta MVP (nombres propuestos, `:domain` puro).** La función pura `RatoTapPolicy.decide(active, tappedSpaceId, ratoOfferPossible)` devuelve `RecordArrival(offerRato)` (sin rato activo, o con un rato de otro espacio o manual) o `EndRato` (rato activo del mismo espacio). `Ignored` lo decide antes `ArrivalDebounce`. No hay `SpaceChangeNeedsChoice` en el MVP. Detalle en `design.md`, "Rato (MVP) as designed".
+**MVP (nombres aprobados, `:domain` puro).** La función pura `RatoTapPolicy.decide(active, tappedSpaceId, ratoOfferPossible)` devuelve `RecordArrival(offerRato)` (sin rato activo, o con un rato de otro espacio o manual) o `EndRato` (rato activo del mismo espacio). `Ignored` lo decide antes `ArrivalDebounce`. No hay `SpaceChangeNeedsChoice` en el MVP. Detalle en `design.md`, "Rato (MVP) as designed".
 
 **Texto original de este documento (historial, SUPERADO en lo que contradice lo anterior):**
 
@@ -99,7 +99,7 @@ al leer etiqueta del espacio S, ahora = clock.now():
 
 ### Casos de uso
 
-**[MVP, nombres propuestos]** `StartRato(intentionId, spaceId?, arrivalId?, startedBy)`, `EndRato(endedBy, endedAt)`, `ObserveActiveRato`.
+**[MVP, aprobados]** `StartRato(intentionId, spaceId?, arrivalId?, startedBy)`, `EndRato(endedBy, endedAt)`, `ObserveActiveRato`.
 
 **[Rato v2 / FUTURE]** `DiscardSession`, `AddNoteToSession`, `AdjustSessionEnd`, `GetWeekSummary` (descartar con "Deshacer" depende de D32-N5).
 
@@ -107,7 +107,7 @@ al leer etiqueta del espacio S, ahora = clock.now():
 
 ## 4. Datos (Room)
 
-**Propuesta MVP (Room 9, `MIGRATION_8_9`, esquema `9.json`) [PENDING: D32-N11].** Tabla `rato` (singular, como `arrival`), ids `Long` autogenerados (corrección de coherencia: el original usa UUID y todas las tablas de FUGA usan `Long`). Columnas: `id`, `started_at_ms`, `ended_at_ms` (NULL = activo), `duration_seconds`, `started_by` (NFC o MANUAL), `ended_by` (NFC o MANUAL), `intention_id` (sin clave foránea, 10.14), `space_id` (clave foránea `SET NULL`), `arrival_id` (clave foránea `SET NULL`, único), `intention_text_snapshot`, `space_name_snapshot`, `demo`. Sin `unclosed` ni `note` (Rato v2). "Un solo rato activo" se garantiza con una transacción del DAO (Room no tiene índice parcial único). "Eliminar el historial" borra también los ratos cerrados; la retención de 90 días cuenta desde `started_at_ms`; un rato activo no se borra. Detalle en `design.md`.
+**MVP (Room 9, `MIGRATION_8_9`, esquema `9.json`) [APROBADO: D32-N11].** Tabla `rato` (singular, como `arrival`), ids `Long` autogenerados (corrección de coherencia: el original usa UUID y todas las tablas de FUGA usan `Long`). Columnas: `id`, `started_at_ms`, `ended_at_ms` (NULL = activo), `duration_seconds`, `started_by` (NFC o MANUAL), `ended_by` (NFC, MANUAL o AUTO_CAP), `unclosed` (0 o 1), `intention_id` (sin clave foránea, 10.14), `space_id` (clave foránea `SET NULL`), `arrival_id` (clave foránea `SET NULL`, único), `intention_text_snapshot`, `space_name_snapshot`, `demo`. Sin `note` (Rato v2). `unclosed` es 1 solo cuando FUGA cerró el rato a las 12 h. "Un solo rato activo" se garantiza con una transacción del DAO (Room no tiene índice parcial único). "Eliminar el historial" borra también los ratos cerrados; la retención de 90 días cuenta desde `started_at_ms`; un rato activo no se borra. Detalle en `design.md`.
 
 **Texto original de este documento (historial, SUPERADO por la propuesta anterior en lo que contradice):**
 
@@ -162,8 +162,8 @@ data class SessionEntity(
 
 - **No es una pantalla completa ni una hoja con "Listo".** Es la tarjeta de Llegada vigente (superpuesta abajo, no modal, no bloquea el resto de la pantalla) con el anillo de 900 ms una vez, la vibración breve de confirmación y la región en vivo cortés, y sin sonido. No muestra la intención (R9.17).
 - La llegada ya quedó registrada al tocar. "Solo registrar la llegada" cierra la oferta sin más y no crea ningún rato. Ninguna acción es obligatoria; ir a otra pantalla también cierra la oferta.
-- **[PENDING: D32-N2]** Con la oferta visible la tarjeta no se cierra sola (una elección no puede tener un límite de tiempo). Sin oferta (ya hay un rato activo, o no hay ninguna intención activa) se conserva la confirmación de unos 3 s. Alternativa: mantener la tarjeta de 3 s y ofrecer una fila discreta "Empezar un rato en <Espacio>" durante una ventana.
-- **[PENDING: D32-N12]** El rato usa la intención vinculada al espacio; si no hay, la intención activa más reciente; si no hay ninguna, no se ofrece el rato.
+- **[APROBADO: D32-N2]** Con la oferta visible la tarjeta no se cierra sola (una elección no puede tener un límite de tiempo). Sin oferta (ya hay un rato activo, o no hay ninguna intención activa) se conserva la confirmación de unos 3 s.
+- **[APROBADO: D32-N12]** El rato usa la intención vinculada al espacio; si no hay, la intención activa más reciente; si no hay ninguna, no se ofrece el rato.
 - Si no hay espacio vinculado a la etiqueta (etiqueta sin registrar), se mantiene el flujo "Registrar como espacio" y no hay rato.
 
 ### 5.2 Rato en curso
@@ -186,13 +186,13 @@ data class SessionEntity(
 - **[Rato v2 / FUTURE]** ~~Ocultar el tiempo~~ (icono de ojo y preferencia en DataStore). El ojo está prohibido por la dirección visual; si algún día se construye, necesita otro icono.
 - **[MVP]** Sin botón de pausa (la pausa es Rato v2). Si se interrumpe, se termina el rato y se empieza otro.
 - **[MVP]** El Claro no se anima. La pantalla comunica calma, no cuenta regresiva.
-- **[MVP]** Salir de la pantalla no termina el rato. Es una **ruta**, no un destino de la barra (D30: siguen cinco destinos) **[PENDING: D32-N17]**.
+- **[MVP]** Salir de la pantalla no termina el rato. Es una **ruta**, no un destino de la barra (D30: siguen cinco destinos) **[APROBADO: D32-N17]**.
 
 ### 5.3 Inicio con un rato activo
 
-- **[PENDING: D32-N8]** La intención sigue siendo la protagonista, con una línea debajo: "En Mesa de lectura desde las 6:24 p. m. · 42 min".
-- **[PENDING: D32-N8]** La acción rellena pasa a ser **"Terminar el rato"**; "Detener la detección" conserva su contorno (excepción aprobada); si la detección está detenida, "Iniciar la detección" pasa a ser una acción terciaria y el estado un chip.
-- **[PENDING: D32-N8]** Sin rato activo y con al menos una intención: acción **terciaria de solo texto** "Empezar un rato" (inicio manual). El original proponía un botón secundario relleno; eso rompe la regla aprobada "con la detección activa no hay ningún botón relleno en Inicio".
+- **[APROBADO: D32-N8]** La intención sigue siendo la protagonista, con una línea debajo: "En Mesa de lectura desde las 6:24 p. m. · 42 min".
+- **[APROBADO: D32-N8]** La única acción primaria (relleno `primario`) pasa a ser **"Terminar el rato"**; "Empezar un rato" no se muestra; "Detener la detección" conserva su contorno (excepción aprobada); si la detección está detenida, "Iniciar la detección" pasa a ser una acción terciaria y el estado un chip.
+- **[APROBADO: D32-N8, CAMBIO frente a la recomendación]** Sin rato activo y con al menos una intención: "Empezar un rato" es una acción **SECUNDARIA tonal visible** (`primarioSuave`, 56 dp), no terciaria. No es la acción primaria, así que la regla "con la detección activa no hay botón primario relleno en Inicio" se mantiene; "Detener la detección" sigue con contorno. Conflicto con 6 y 8.1 de `visual-design.md` reconciliado allí (el tonal no cuenta como primaria).
 
 ### 5.4 Inicio manual
 
@@ -203,7 +203,7 @@ data class SessionEntity(
 
 ### 5.5 Cierre del rato
 
-**[MVP, PENDING: D32-N16]** Propuesta: un mensaje breve y no bloqueante (unos 3 s, región en vivo cortés, el mismo patrón que la Llegada, sin botón "Listo"): "Rato terminado: 42 min en Mesa de lectura" (o con la intención si el rato fue manual). Sin notas, sin elogios, sin comparaciones. Alternativa: la hoja de abajo sin la nota.
+**[MVP, APROBADO: D32-N16]** Un mensaje breve y no bloqueante (unos 3 s, región en vivo cortés, el mismo patrón que la Llegada, sin botón "Listo"): "Rato terminado: 42 min en Mesa de lectura" (o con la intención si el rato fue manual). Sin notas, sin elogios, sin comparaciones.
 
 **[Rato v2 / FUTURE]** La nota ("Añadir una nota", hasta 140 caracteres) y todo lo que sigue en esta sección hasta el final de 5.5. Original de este documento:
 
@@ -233,13 +233,13 @@ En el MVP el rato no usa notificación, cronómetro, servicio en primer plano ni
 - Si el permiso de notificaciones (Android 13+) está denegado, el rato funciona igual: la fuente de verdad es la hora de inicio guardada, no la notificación.
 - No se necesita servicio en primer plano: no hay trabajo continuo.
 
-### 5.7 Historial [MVP; PENDING: D32-N7]
+### 5.7 Historial [MVP; APROBADO: D32-N7]
 
 - Si el rato empezó con una Llegada, **la fila de esa Llegada gana la duración** y no hay una fila de rato aparte: "Llegada · Mesa de lectura · 42 min" (con "Tras una invitación" si estaba ligada, DD3). La Llegada sigue siendo una entrada (R10.16). El original decía que el rato "reemplaza" la entrada; eso se reinterpreta así para no contradecir R10.
 - Rato manual (sin espacio): fila propia "Rato · Quiero volver a leer · 42 min". Un rato con espacio cuya Llegada ya fue purgada por la retención: "Rato · Mesa de lectura · 42 min".
-- Un rato activo no aparece en el Historial. Etiqueta "Demo" cuando corresponde (10.4). Nombres tomados de las copias [PENDING: D32-N14].
+- Un rato activo no aparece en el Historial. Etiqueta "Demo" cuando corresponde (10.4). Nombres tomados de las copias [APROBADO: D32-N14]. Un rato `unclosed` muestra "Rato sin cerrar" y no presenta las 12 h como tiempo pasado.
 - Los ratos no se colapsan con "×N" (tampoco las Llegadas).
-- Nodos: el Historial vigente usa un glifo por tipo y divisores de 1 dp (F11); la línea de recorrido de 2 dp no está construida y no es parte del Rato. ~~Rato sin cerrar + "Ajustar la hora"~~ **[Rato v2 / FUTURE]**.
+- Nodos: el Historial vigente usa un glifo por tipo y divisores de 1 dp (F11); la línea de recorrido de 2 dp no está construida y no es parte del Rato. "Rato sin cerrar" entra en el MVP (N9); ~~"Ajustar la hora"~~ **[Rato v2 / FUTURE]**.
 
 ### 5.8 Frase semanal [Rato v2 / FUTURE: no entra en el MVP]
 
@@ -255,7 +255,7 @@ La reflexión semanal es STRETCH, P2 (D29) y habla de Llegadas, no de ratos. Est
 
 ## 6. Textos
 
-**[MVP]** Claves propuestas con prefijo `rato_` en lugar de `session_` (para no chocar con la Sesión de uso). Entran en el MVP: empezar, terminar, en curso, desde, "Solo registrar la llegada", terminado y resumen, y "Menos de 1 min" (clave nueva). **[Rato v2 / FUTURE]**: notas, ocultar o mostrar el tiempo, recordatorio, "Sigo aquí", sin cerrar, ajustar la hora, cambiar de espacio, `week_summary`. **[PENDING: D32-N5]**: descartado y deshacer. La columna English es el original; la etiqueta inglesa "Session" **no se usa** (**[PENDING: D32-N1]**, propuesta "Stay"). Todas las cadenas pasan la prueba de neutralidad (R17.6): sin "leíste", sin elogios.
+**[MVP]** Claves propuestas con prefijo `rato_` en lugar de `session_` (para no chocar con la Sesión de uso). Entran en el MVP: empezar, terminar, en curso, desde, "Solo registrar la llegada", terminado y resumen, y "Menos de 1 min" (clave nueva). **[Rato v2 / FUTURE]**: notas, ocultar o mostrar el tiempo, recordatorio, "Sigo aquí", ajustar la hora, cambiar de espacio, `week_summary`. Entra en el MVP "Rato sin cerrar" (N9). **Eliminadas por N5:** descartado y deshacer. La columna English es el original (historial); la etiqueta inglesa aprobada es "Stay" y "Session" **no se usa** (**[APROBADO: D32-N1]**). Prohibido (N10): "leíste", "lo lograste", "buen trabajo", "completaste" y equivalentes. Todas las cadenas pasan la prueba de neutralidad (R17.6): sin "leíste", sin elogios.
 
 | Clave | Español | English |
 |---|---|---|
@@ -307,7 +307,7 @@ La reflexión semanal es STRETCH, P2 (D29) y habla de Llegadas, no de ratos. Est
 
 ## 8. Casos borde
 
-**[MVP]** salvo donde diga lo contrario. Las filas con notificación, aviso a las 3 h, cierre a las 12 h, "sin cerrar", hoja de elección de espacio y permiso de notificaciones son **[Rato v2 / FUTURE]**. Reiniciar el teléfono: el rato sigue activo porque vive en Room; la recuperación avanzada (receptor de arranque, notificación) es Rato v2.
+**[MVP]** salvo donde diga lo contrario. Las filas con notificación, aviso a las 3 h, hoja de elección de espacio y permiso de notificaciones son **[Rato v2 / FUTURE]**. Reiniciar el teléfono: el rato sigue activo porque vive en Room; la recuperación avanzada (receptor de arranque, notificación) es Rato v2.
 
 | Caso | Comportamiento |
 |---|---|
@@ -319,7 +319,7 @@ La reflexión semanal es STRETCH, P2 (D29) y habla de Llegadas, no de ratos. Est
 | Se toca la etiqueta de otro espacio con un rato activo | Hoja de elección (sección 3) |
 | Se elimina la intención o el espacio durante el rato | El rato continúa; el historial conserva los nombres copiados |
 | NFC apagado al terminar | Se termina con el botón; siempre disponible |
-| Rato olvidado | Aviso a las 3 h; cierre automático a las 12 h como "sin cerrar" |
+| Rato olvidado | Cierre automático a las 12 h (`AUTO_CAP`, `unclosed`), mostrado como "Rato sin cerrar" (N9). El aviso a las 3 h es Rato v2 |
 | Dos ratos "activos" por un error | La transacción del DAO lo impide; si ocurriera, el más antiguo se cierra como `AUTO_CAP` |
 | "Eliminar el historial" | Elimina también los ratos |
 | Permiso de notificaciones denegado | El rato funciona igual, sin notificación |
@@ -329,7 +329,7 @@ La reflexión semanal es STRETCH, P2 (D29) y habla de Llegadas, no de ratos. Est
 
 ## 9. Pruebas
 
-**[MVP]** Las pruebas del MVP están en `tasks.md`, grupo 20 (tareas 20.1 a 20.15, fases R1, R2 y R3). En las listas de abajo (original) quedan fuera las de cierre automático, frase semanal, notificación y permiso de notificaciones (**[Rato v2 / FUTURE]**); "Toque de otro espacio" se prueba con el comportamiento propuesto (la Llegada se anota y el rato sigue, **[PENDING: D32-N6]**); "Rato de 59 s" depende de **[PENDING: D32-N5]**. El guion de demo del MVP no incluye la notificación con cronómetro ni la frase semanal.
+**[MVP]** Las pruebas del MVP están en `tasks.md`, grupo 20 (tareas 20.1 a 20.15, fases R1, R2 y R3). En las listas de abajo (original) quedan fuera las de frase semanal, notificación y permiso de notificaciones (**[Rato v2 / FUTURE]**); "Toque de otro espacio" se prueba con el comportamiento propuesto (la Llegada se anota y el rato sigue, **[APROBADO: D32-N6]**); "Rato de 59 s" se guarda y se muestra "Menos de 1 min" (**[APROBADO: D32-N5]**); el cierre automático a las 12 h se prueba en 12 h exactas y 12 h menos 1 ms (**[APROBADO: D32-N9]**). El guion de demo del MVP no incluye la notificación con cronómetro ni la frase semanal.
 
 **Unitarias del dominio** (con `FakeClock` y repositorio en memoria)
 
@@ -365,7 +365,7 @@ La reflexión semanal es STRETCH, P2 (D29) y habla de Llegadas, no de ratos. Est
 
 ## 10. Fuera de alcance (esta versión) = Rato v2 / FUTURE
 
-Aprobado por el propietario el 28 de noviembre de 2026 (D32): **no se construye** el recordatorio de 3 horas, el cierre automático de 12 horas, las notas, ocultar el tiempo, la notificación con cronómetro, la frase semanal, las estadísticas, la pausa, el cambio de espacio durante un rato, la recuperación avanzada tras un reinicio, las categorías, las metas, las rachas ni ninguna gamificación. Lista original:
+Aprobado por el propietario el 28 de noviembre de 2026 (D32): **no se construye** el recordatorio de 3 horas (el cierre automático de 12 horas SÍ entra, N9), las notas, ocultar el tiempo, la notificación con cronómetro, la frase semanal, las estadísticas, la pausa, el cambio de espacio durante un rato, la recuperación avanzada tras un reinicio, las categorías, las metas, las rachas ni ninguna gamificación. Lista original:
 
 Pausa del rato, categorías o etiquetas, metas de duración, rachas, puntos, calendario, programación de ratos, estadísticas por app, gráficas, compartir, sincronización, copias de seguridad y exportación, tiempo lejos de las redes, fricción (pantalla en grises, launcher).
 
@@ -428,9 +428,9 @@ unitarias, y detente para que yo los revise antes de continuar con la interfaz.
 - [ ] Un rato también se puede empezar y terminar a mano, sin NFC.
 - [ ] El tiempo se muestra en minutos, sin segundos. (Ocultarlo: Rato v2 / FUTURE.)
 - [ ] Una lectura NFC duplicada no termina el rato por error.
-- [ ] Un rato de menos de 1 minuto se trata como decida el propietario [PENDING: D32-N5] (original: se descarta con "Deshacer").
-- ~~Un rato olvidado recibe un aviso a las 3 h y se cierra a las 12 h como "sin cerrar".~~ [Rato v2 / FUTURE]
-- [ ] La tarjeta de Llegada ofrece las dos acciones sin bloquear y ninguna es obligatoria [PENDING: D32-N2].
+- [ ] Un rato de menos de 1 minuto se guarda y se muestra "Menos de 1 min", sin descarte ni "Deshacer" [APROBADO: D32-N5].
+- [ ] Un rato olvidado se cierra a las 12 h como "Rato sin cerrar" [APROBADO: D32-N9]. El aviso a las 3 h es [Rato v2 / FUTURE].
+- [ ] La tarjeta de Llegada ofrece las dos acciones sin bloquear y ninguna es obligatoria [APROBADO: D32-N2].
 - [ ] La Llegada guarda su anillo, vibración y anuncio accesible; la lista de permisos no cambió y no hay INTERNET.
 - [ ] El rato sobrevive a cerrar la app y a reiniciar el teléfono.
 - [ ] Las invitaciones se suspenden durante un rato.
