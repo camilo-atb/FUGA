@@ -261,7 +261,7 @@ class HomeRatoTest {
     fun inSpanishTheActionsAndTheLineUseRato() {
         show(notices(DetectionStatus.ACTIVE, rato = true), rato = rato())
         rule.onNode(hasText("Terminar el rato") and hasClickAction()).assertIsDisplayed()
-        rule.onNodeWithTag(HOME_RATO_LINE_TAG).assert(hasText("En Desk desde las 6:24 PM", substring = true))
+        rule.onNodeWithTag(HOME_RATO_LINE_TAG).assert(hasText("En Desk desde 6:24 PM", substring = true))
         rule.onNodeWithTag(HOME_RATO_LINE_TAG).assert(hasText("42 min", substring = true))
     }
 

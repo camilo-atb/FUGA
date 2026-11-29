@@ -190,7 +190,7 @@ data class SessionEntity(
 
 ### 5.3 Inicio con un rato activo
 
-- **[APROBADO: D32-N8]** La intención sigue siendo la protagonista, con una línea debajo: "En Mesa de lectura desde las 6:24 p. m. · 42 min".
+- **[APROBADO: D32-N8]** La intención sigue siendo la protagonista, con una línea debajo: "En Mesa de lectura desde 6:24 p. m. · 42 min".
 - **[APROBADO: D32-N8]** La única acción primaria (relleno `primario`) pasa a ser **"Terminar el rato"**; "Empezar un rato" no se muestra; "Detener la detección" conserva su contorno (excepción aprobada); si la detección está detenida, "Iniciar la detección" pasa a ser una acción terciaria y el estado un chip.
 - **[APROBADO: D32-N8, CAMBIO frente a la recomendación]** Sin rato activo y con al menos una intención: "Empezar un rato" es una acción **SECUNDARIA tonal visible** (`primarioSuave`, 56 dp), no terciaria. No es la acción primaria, así que la regla "con la detección activa no hay botón primario relleno en Inicio" se mantiene; "Detener la detección" sigue con contorno. Conflicto con 6 y 8.1 de `visual-design.md` reconciliado allí (el tonal no cuenta como primaria).
 
@@ -262,7 +262,7 @@ La reflexión semanal es STRETCH, P2 (D29) y habla de Llegadas, no de ratos. Est
 | `session_start` | Empezar un rato | Start a session |
 | `session_end` | Terminar el rato | End session |
 | `session_in_progress` | En curso | In progress |
-| `session_since` | En %1$s desde las %2$s | At %1$s since %2$s |
+| `session_since` | En %1$s desde %2$s | At %1$s since %2$s |
 | `session_skip_start` | Solo registrar la llegada | Just log the arrival |
 | `session_done_title` | Rato terminado | Session ended |
 | `session_done_summary` | %1$s en %2$s | %1$s at %2$s |

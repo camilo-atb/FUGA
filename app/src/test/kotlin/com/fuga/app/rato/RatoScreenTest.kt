@@ -121,7 +121,7 @@ class RatoScreenTest {
     @Config(qualifiers = "es-w360dp-h2400dp")
     fun inSpanishTheScreenUsesRato() {
         show()
-        rule.onNode(hasText("En Desk desde las 6:24 PM")).assertIsDisplayed()
+        rule.onNode(hasText("En Desk desde 6:24 PM")).assertIsDisplayed()
         rule.onNode(hasText("En curso")).assertIsDisplayed()
         rule.onNodeWithTag(PRIMARY_ACTION_TAG).assert(hasText("Terminar el rato"))
         rule.onNodeWithTag(RATO_TIME_TAG).assert(hasContentDescription("En curso, 42 minutos"))

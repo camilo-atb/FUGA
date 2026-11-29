@@ -427,10 +427,10 @@
         <item quantity="other">En curso, %1$d minutos</item>
     </plurals>
     <string name="rato_active_cd_less">En curso, menos de un minuto</string>
-    <string name="rato_since_space">En %1$s desde las %2$s</string>
-    <string name="rato_since_manual">Desde las %1$s</string>
-    <string name="home_rato_line_space">En %1$s desde las %2$s · %3$s</string>
-    <string name="home_rato_line_manual">Desde las %1$s · %2$s</string>
+    <string name="rato_since_space">En %1$s desde %2$s</string>
+    <string name="rato_since_manual">Desde %1$s</string>
+    <string name="home_rato_line_space">En %1$s desde %2$s · %3$s</string>
+    <string name="home_rato_line_manual">Desde %1$s · %2$s</string>
     <string name="home_rato_open_label">Abrir el rato</string>
     <string name="rato_ended_space">Rato terminado: %1$s en %2$s</string>
     <string name="rato_ended_intention">Rato terminado: %1$s con %2$s</string>
