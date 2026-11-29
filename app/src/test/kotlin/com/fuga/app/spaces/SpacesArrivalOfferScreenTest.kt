@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.fuga.domain.nfc.NfcTokenCodec
+import com.fuga.app.A11yAsserts
 import com.fuga.app.core.theme.FugaTheme
 import com.fuga.app.core.theme.Landscape
 import com.fuga.app.core.ui.PRIMARY_ACTION_TAG
@@ -169,6 +170,44 @@ class SpacesArrivalOfferScreenTest {
         deliver()
         rule.onNodeWithTag(ARRIVAL_OFFER_START_TAG).assertIsDisplayed().assert(hasClickAction())
         rule.onNodeWithTag(ARRIVAL_OFFER_SKIP_TAG).assertIsDisplayed().assert(hasClickAction())
+    }
+
+    // ---- accessibility pass (task 20.14)
+
+    private val inCard = hasTestTag(ARRIVAL_NOTICE_TAG) or hasAnyAncestor(hasTestTag(ARRIVAL_NOTICE_TAG))
+
+    @Test
+    fun theCardWithAnOfferReadsTextThenStartThenSkipInVisualOrderWithBigTargetsAndOneLiveRegion() {
+        show()
+        deliver()
+        val units = A11yAsserts.units(rule, inCard)
+        A11yAsserts.assertVisualOrder("card with offer", units)
+        A11yAsserts.assertTargets("card with offer", units, rule.density)
+        val words = units.map { A11yAsserts.words(it) }
+        val text = words.indexOfFirst { it.contains("Arrival noted: Desk") }
+        val start = words.indexOf("Start a stay")
+        val skip = words.indexOf("Just log the arrival")
+        assertTrue("$words", text in 0 until start && start < skip)
+        rule.onAllNodes(A11yAsserts.liveRegion and inCard).assertCountEquals(1)
+        units.filter { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
+            .forEach { assertTrue(A11yAsserts.minHeightDp(it, rule.density) >= 55.5f) }
+    }
+
+    @Test
+    fun theCardWithoutAnOfferIsOneAnnouncedSentenceWithNoAction() {
+        show(withIntention = false)
+        deliver()
+        val units = A11yAsserts.units(rule, inCard)
+        assertTrue(units.none { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) })
+        assertTrue(units.any { A11yAsserts.words(it).contains("Arrival noted: Desk") })
+        rule.onAllNodes(A11yAsserts.liveRegion and inCard).assertCountEquals(1)
+    }
+
+    @Test
+    fun theCardWithAnOfferReadsInOrderAtFontScale2() {
+        show(fontScale = 2.0f)
+        deliver()
+        A11yAsserts.assertVisualOrder("card with offer 200%", A11yAsserts.units(rule, inCard))
     }
 
     @Test

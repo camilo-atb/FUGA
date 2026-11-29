@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -30,6 +31,7 @@ import app.fuga.domain.home.HomeNotice
 import app.fuga.domain.home.HomeStateReducer
 import app.fuga.domain.home.PermissionsState
 import app.fuga.domain.rato.RatoDisplay
+import com.fuga.app.A11yAsserts
 import com.fuga.app.R
 import com.fuga.app.core.theme.FugaTheme
 import com.fuga.app.core.theme.Landscape
@@ -281,6 +283,75 @@ class HomeRatoTest {
             HomeNotice.NoApps, HomeNotice.NotificationsMissing, HomeNotice.BatteryHint, HomeNotice.NoIntention,
         )
         assertTrue(others.all { leadRank(it) > leadRank(HomeNotice.RatoActive) })
+    }
+
+    // ---- accessibility pass (task 20.14): focus order = visual order, targets, one primary per state, empty state
+
+    private fun assertOrderAndTargets(label: String) {
+        val units = A11yAsserts.units(rule)
+        A11yAsserts.assertVisualOrder(label, units)
+        A11yAsserts.assertTargets(label, units, rule.density)
+    }
+
+    @Test
+    fun homeWithARatoReadsInVisualOrderIntentionSummaryThenTheActions() {
+        show(notices(DetectionStatus.ACTIVE, rato = true), rato = rato())
+        assertOrderAndTargets("home with a Rato")
+        val words = A11yAsserts.units(rule).map { A11yAsserts.words(it) }
+        val intention = words.indexOf("Read")
+        val summary = words.indexOfFirst { it.startsWith("At Desk since") }
+        val end = words.indexOf(s(R.string.rato_end))
+        assertTrue("$words", intention in 0 until summary && summary < end)
+    }
+
+    private fun assertNoRatoOrder(status: DetectionStatus) {
+        show(notices(status))
+        assertOrderAndTargets("home $status")
+        val words = A11yAsserts.units(rule).map { A11yAsserts.words(it) }
+        assertTrue("$words", words.indexOf("Read") in 0 until words.indexOf(s(R.string.rato_start)))
+    }
+
+    @Test
+    fun homeWithoutARatoAndDetectionActiveReadsInVisualOrder() = assertNoRatoOrder(DetectionStatus.ACTIVE)
+
+    @Test
+    fun homeWithoutARatoAndDetectionStoppedReadsInVisualOrder() = assertNoRatoOrder(DetectionStatus.DETECTION_STOPPED)
+
+    @Test
+    fun theIntentionSheetReadsInVisualOrderWithRowsOf64dpAndNoPrimary() {
+        show(notices(DetectionStatus.ACTIVE), intentions = several())
+        rule.onNode(hasText(s(R.string.rato_start))).performScrollTo().performClick()
+        rule.waitForIdle()
+        val inSheet = hasAnyAncestor(androidx.compose.ui.test.hasTestTag(HOME_RATO_SHEET_TAG))
+        val units = A11yAsserts.units(rule, inSheet)
+        assertEquals(listOf(s(R.string.rato_choose_title), "Walk", "Read"), units.map { A11yAsserts.words(it) })
+        A11yAsserts.assertVisualOrder("sheet", units)
+        A11yAsserts.assertTargets("sheet", units, rule.density)
+        units.filter { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
+            .forEach { assertTrue(A11yAsserts.minHeightDp(it, rule.density) >= 63.5f) }
+    }
+
+    @Test
+    fun theSheetKeepsItsRowsReachableAtFontScale2() {
+        RuntimeEnvironment.setFontScale(2.0f)
+        show(notices(DetectionStatus.ACTIVE), intentions = several())
+        rule.onNode(hasText(s(R.string.rato_start))).performScrollTo().performClick()
+        rule.waitForIdle()
+        val inSheet = hasAnyAncestor(androidx.compose.ui.test.hasTestTag(HOME_RATO_SHEET_TAG))
+        val units = A11yAsserts.units(rule, inSheet)
+        A11yAsserts.assertVisualOrder("sheet 200%", units)
+        assertEquals(3, units.size)
+    }
+
+    @Test
+    @Config(qualifiers = "es-w360dp-h2400dp")
+    fun withoutAnIntentionHomeInSpanishOffersNoRatoAndLeadsToWritingOne() {
+        show(notices(DetectionStatus.ACTIVE, intentions = 0), intentions = null)
+        rule.onAllNodesWithText("Empezar un rato").assertCountEquals(0)
+        assertOrderAndTargets("home without an Intention")
+        val primaries = rule.onAllNodesWithTag(PRIMARY_ACTION_TAG).fetchSemanticsNodes()
+        assertTrue(primaries.size <= 1)
+        primaries.forEach { assertTrue(A11yAsserts.words(it).contains("intención", ignoreCase = true)) }
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithText(text: String) =

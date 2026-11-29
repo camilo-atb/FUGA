@@ -20,6 +20,7 @@ import app.fuga.domain.history.HistorySpace
 import app.fuga.domain.rato.RatoDisplay
 import com.fuga.app.R
 import com.fuga.app.core.theme.FugaTheme
+import com.fuga.app.core.theme.Landscape
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,9 +58,9 @@ class HistoryRatoScreenTest {
     private fun rato(id: Long, at: Long, time: HistoryRatoTime, intention: String = "Read", space: String? = null, demo: Boolean = false) =
         HistoryEntry.RatoEntry(id, at, demo, intention, space, time)
 
-    private fun show(vararg entries: HistoryEntry, dark: Boolean = false) {
+    private fun show(vararg entries: HistoryEntry, dark: Boolean = false, landscape: Landscape = Landscape.BOSQUE) {
         val controller = HistoryController(FakeHistoryRepository(entries.toList()), scope)
-        rule.setContent { FugaTheme(darkTheme = dark) { HistoryScreen(controller, TestHistoryFormats()) } }
+        rule.setContent { FugaTheme(darkTheme = dark, landscape = landscape) { HistoryScreen(controller, TestHistoryFormats()) } }
         rule.waitForIdle()
     }
 
@@ -143,8 +144,16 @@ class HistoryRatoScreenTest {
     }
 
     @Test
-    fun at200PercentFontALongIntentionOfARatoReadsInFull() {
-        RuntimeEnvironment.setFontScale(2.0f)
+    fun marShowsTheSameRatoRowsInLightAndDark() {
+        show(rato(1, 6_000, minutes(42), demo = true), arrival(2, 7_000, HistoryRatoTime.Unfinished), landscape = Landscape.MAR, dark = true)
+        rule.onNode(hasContentDescription("${s(R.string.history_demo)}. T6000. ${s(R.string.history_kind_rato)}. ${s(R.string.history_intention_line, "Read")}. " +
+            s(R.string.history_rato_duration, s(R.string.rato_duration_minutes, 42)))).assertIsDisplayed()
+        rule.onNode(hasContentDescription("T7000. ${s(R.string.history_kind_arrival)}. ${s(R.string.history_arrival_line, "Desk")}. ${s(R.string.rato_unfinished)}"))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun at200PercentFontALongIntentionOfARatoReadsInFull() {        RuntimeEnvironment.setFontScale(2.0f)
         show(rato(1, 6_000, minutes(42), intention = "Read a few pages of a book"))
         rule.onNodeWithTag(HISTORY_LIST_TAG).performScrollToNode(hasText("Read a few pages of a book"))
         rule.onNode(hasText("Read a few pages of a book")).assertIsDisplayed()

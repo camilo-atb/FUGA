@@ -85,6 +85,15 @@ fun rememberRatoNow(rato: Rato?, nowMs: () -> Long, onMinute: suspend () -> Unit
 
 private const val MINUTE_MS = 60_000L
 
+/** The route has nothing to show once the state was read and there is no active Rato (ended elsewhere, or closed by the 12-hour cap). */
+fun shouldCloseRatoRoute(rato: Rato?, loaded: Boolean): Boolean = loaded && rato == null
+
+/** Closes the active-Rato route when [shouldCloseRatoRoute] holds. It draws nothing: the route simply goes back (empty state of 20.13). */
+@Composable
+fun RatoRouteGuard(rato: Rato?, loaded: Boolean, onClose: () -> Unit) {
+    LaunchedEffect(rato, loaded) { if (shouldCloseRatoRoute(rato, loaded)) onClose() }
+}
+
 /**
  * The active-Rato screen (D32, 18.6 to 18.9, 5.2). It is opened from Home and closes when the Rato is gone (ended by the button,
  * by the same tag, or by the 12-hour cap). Leaving it does not end the Rato.
@@ -99,7 +108,7 @@ fun RatoScreen(container: AppContainer, onClose: () -> Unit) {
         controller.refresh()
         loaded = true
     }
-    LaunchedEffect(rato, loaded) { if (loaded && rato == null) onClose() }
+    RatoRouteGuard(rato, loaded, onClose)
     val now by rememberRatoNow(rato, { container.clock.nowWallMs() }) { controller.refresh() }
     val scope = rememberCoroutineScope()
     rato?.let { current ->
