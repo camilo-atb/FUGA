@@ -99,6 +99,16 @@ class RatoA11yTest {
         assertEquals("Read a few pages of a book at the green table", A11yAsserts.words(units.first()))
     }
 
+    @Test
+    fun at130PercentFontTheRouteReadsInOrderWithItsTargets() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        showRoute()
+        val units = A11yAsserts.units(rule)
+        A11yAsserts.assertVisualOrder("route 130%", units)
+        A11yAsserts.assertTargets("route 130%", units, rule.density)
+        assertEquals(5, units.size)
+    }
+
     // ---- live regions
 
     @Test

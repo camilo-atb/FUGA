@@ -1065,27 +1065,32 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - Status (28 Nov 2026): PC checkpoint DONE. `:domain:test` 334 tests and `:app:testDebugUnitTest` 1000 tests, 0 failures; `assembleDebug` and `assembleRelease` build; `lintDebug` 0 errors and 11 warnings (the base); privacy check OK; the manifest and the permission list did not change and there is no INTERNET. The manual 5-minute run on the Motorola (Arrival, start, end by tag, end by button, History, close and reopen) is NOT DONE: NOT VERIFIED ON DEVICE. Early R3 content delivered in R2 by the owner's request (card offer, Home states, active-Rato screen, strings) is listed under 20.11 to 20.13; their tasks stay open for the R3 pass.
     - _Requirements: 13.3, 18.1 to 18.19_
   - **Phase R3 (screens, accessibility, EN/ES, Bosque and Mar, 200 % font, TalkBack)**
-  - [ ] 20.11 Arrival card with actions (R3, MVP)
+  - [x] 20.11 Arrival card with actions (R3, MVP)
     - The two actions of equal size on the existing bottom overlay; ring, haptic and live region unchanged; no time limit while shown; the 3 s card otherwise; "Just log the arrival" closes the offer. D32-N2 is APPROVED.
     - Tests (first): semantics (two actions, 48 dp, polite live region, one announcement), reduced-motion ring, no Intention in the card; manual: NFC read and TalkBack (not done).
     - Early content (R2, commit e943e52): the two actions on the existing overlay, no time limit while the offer is shown, `SpacesArrivalOfferScreenTest` (semantics, sizes, live region, no Intention, 200 % font, dark and Mar, ES). Still open for R3: reduced-motion ring check and the manual NFC and TalkBack run.
+    - R3 evidence (JVM): reduced-motion ring covered by ArrivalRingTest (duration 0, never starts); SpacesArrivalOfferScreenTest adds visual order (text, start, skip), 56 dp actions, exactly one polite live region in the card, the card without an offer as one sentence with no action, order at font scale 2.0. Manual NFC and TalkBack: NOT VERIFIED ON DEVICE (docs/validation/rato-r3-device.md).
     - _Requirements: 18.1, 18.2, 17.18, 14.1 to 14.4_
-  - [ ] 20.12 Home with and without a Rato, and the active-Rato screen (R3, MVP)
+  - [x] 20.12 Home with and without a Rato, and the active-Rato screen (R3, MVP)
     - `leadRank` with the active Rato first; SECONDARY tonal action "Start a Rato" (`primarioSuave`; D32-N8 changed); the intention sheet for several Intentions; route for the active-Rato screen (not a destination); "End the Rato" primary; chip for detection; time in minutes refreshed once a minute, not a live region; end message. D32-N8, N16 and N17 are APPROVED.
     - Tests (first): Home state tests (one PRIMARY action per state, tonal "Start a Rato" is not primary, outlined "Stop detection" kept), screen semantics, font scale 2.0 scrolls, time description updated for focus.
     - Early content (R2, commit 979fb95): `leadRank` with `HomeNotice.RatoActive` first, tonal "Start a stay", sheet for several Intentions, "End the stay" as the only primary, outlined "Stop detection" kept, quiet "Start detection" during a Rato, route `rato` with the Intention in Fraunces, the time in whole minutes (not a live region, current description for focus), end message. D32-N8 stays PROVISIONAL until the owner sees it on the Motorola. Still open for R3: TalkBack and font checks on the device.
+    - R3 evidence (JVM): HomeRatoTest adds focus order = visual order and 48 dp targets for Home with a Rato, Home without a Rato (detection active and stopped), the Intention sheet (rows of 64 dp, order, font scale 2.0) and Home without an Intention in Spanish (no offer, the only action leads to writing one); RatoA11yTest covers the route (order Intention, since line, state, time, End; 48 dp targets and the 56 dp action in Bosque and Mar, light and dark; font scales 1.3 and 2.0; no live region anywhere in it; no animation and the time does not change by itself; a manual Rato reads with no hole) and the new RatoRouteGuard (the route closes only when the state was read and there is no Rato). Physical checks: NOT VERIFIED ON DEVICE.
     - _Requirements: 18.5, 18.6, 18.8, 18.9, 14.1 to 14.6_
-  - [ ] 20.13 Strings EN/ES, empty states and neutrality (R3, MVP)
+  - [x] 20.13 Strings EN/ES, empty states and neutrality (R3, MVP)
     - New strings with plurals and no concatenation; Spanish "Rato"; English label "Stay" (D32-N1); "Unfinished stay" / "Rato sin cerrar"; forbidden-term check extended; parity test.
     - Tests (first): EN/ES parity, neutrality check (no "leíste", "lo lograste", "buen trabajo", "completaste", "you read", no praise), no hard-coded literals.
     - Early content (R2, commit 979fb95): Rato strings in `values/` and `values-es/` ("stay" and "Rato", "Unfinished stay" and "Rato sin cerrar"), plural for the screen-reader time, no concatenation; `RatoStringsTest` (parity, slots, neutrality with the N10 words, no "visit"/"visita", sentence case, no hard-coded text in the Rato sources). Empty states stay for R3.
+    - R3 evidence (JVM): empty states reuse EmptyState (96 dp ridges glyph at 40 % primario, one action at most; EmptyStatesTest); Home without an Intention offers no Rato; a manual Rato omits the Space; the active-Rato route closes when the Rato is gone; the Rato messages (started, start failed, ended, unfinished) in EN and ES with the N10 neutrality check (RatoStringsTest, RatoA11yTest); the Spanish since lines say desde with no article (RatoTimeLineTest).
     - _Requirements: 18.20, 17.1, 17.6, 17.14_
-  - [ ] 20.14 Accessibility and appearance pass (R3, MVP)
+  - [x] 20.14 Accessibility and appearance pass (R3, MVP)
     - Bosque and Mar in light and dark, font scale 1.0, 1.3 and 2.0, TalkBack announcements "Rato started" and "Rato ended, n minutes" once, 48 dp targets, no new animation.
     - Tests: semantics and Robolectric checks where possible; manual on the device (not done).
+    - R3 evidence (JVM): RatoContrastTest (19 pairs the Rato screens draw, in Bosque and Mar, light and dark) next to the unchanged ContrastTest (26 pairs); RatoA11yTest (one polite live region per message, none on the time); HistoryRatoScreenTest adds Mar dark. Only Bosque and Mar exist as landscapes, so there are 4 contrast cases, not 8. The announcement the live region speaks is the message card text of N16 (for example Stay ended: 42 min at Desk). TalkBack, 200 % font on screen, rotation and the system animation scale: NOT VERIFIED ON DEVICE.
     - _Requirements: 18.21, 14.1 to 14.6, 17.18_
-  - [ ] 20.15 Rato checkpoint (R3)
+  - [x] 20.15 Rato checkpoint (R3)
     - Tests, lint, permission list and no INTERNET; manual 5-minute demo run including the Rato (manual, owner; not done); cut decision for the video.
+    - R3 state: all automated checks green (:domain, :app, lint 0 errors and 11 warnings, assembleDebug, privacy check, permission list unchanged, no INTERNET). The manual 5-minute run and every physical check are NOT VERIFIED ON DEVICE: the list is in docs/validation/rato-r3-device.md. The cut decision for the video stays with the owner.
     - _Requirements: 13.3, 18.1 to 18.23_
 
 ## Visible increments (owner order, 8 Nov 2026; execution order updated 15 Nov 2026)
