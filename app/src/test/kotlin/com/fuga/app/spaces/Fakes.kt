@@ -188,13 +188,14 @@ fun newSpacesController(
     arrivalNoticeMs: Long = 60_000,
     debounceMs: Long = 5_000,
     feedback: ArrivalFeedback = ArrivalFeedback.None,
+    rato: com.fuga.app.rato.RatoController? = null,
 ): SpacesController {
     val rules = SpaceRules()
     val registration = SpaceRegistration(clock, Duration.ofSeconds(30), NfcTokenCodec(bytes), rules)
-    val recorder = ArrivalRecorder(arrivalRepository, clock, demo, ArrivalDebounce(debounceMs))
+    val recorder = ArrivalRecorder(arrivalRepository, clock, demo, ArrivalDebounce(debounceMs), rato)
     return SpacesController(
         spaces, intentions, nfc, scope, registration, tagIo, recorder, rules,
-        io = Dispatchers.Unconfined, arrivalNoticeMs = arrivalNoticeMs, feedback = feedback,
+        io = Dispatchers.Unconfined, arrivalNoticeMs = arrivalNoticeMs, feedback = feedback, rato = rato,
     )
 }
 

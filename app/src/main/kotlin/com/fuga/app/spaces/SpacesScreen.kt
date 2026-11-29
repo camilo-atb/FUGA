@@ -125,7 +125,13 @@ fun SpacesScreen(controller: SpacesController, haptics: HapticArrivalFeedback? =
         ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
     }
     state.arrivalNotice?.let {
-        ArrivalNotice(it, Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp, vertical = 20.dp))
+        ArrivalNotice(
+            message = it,
+            offerRato = state.ratoOffer != null,
+            onStartRato = controller::acceptRatoOffer,
+            onSkipRato = controller::declineRatoOffer,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp, vertical = 20.dp),
+        )
     }
     }
 }
@@ -201,6 +207,10 @@ private fun SectionHeading(text: String) {
 
 /** Test tag of the Arrival confirmation card (overlay). */
 const val ARRIVAL_NOTICE_TAG = "arrival_notice"
+
+/** Test tags of the two actions of the Arrival card offer (D32-N2). */
+const val ARRIVAL_OFFER_START_TAG = "arrival_offer_start"
+const val ARRIVAL_OFFER_SKIP_TAG = "arrival_offer_skip"
 
 /** Test tag of the Space name field. */
 const val SPACE_NAME_FIELD_TAG = "space_name_field"
@@ -327,7 +337,13 @@ private fun NameField(
  * anything was done.
  */
 @Composable
-private fun ArrivalNotice(message: SpaceMessage, modifier: Modifier = Modifier) {
+private fun ArrivalNotice(
+    message: SpaceMessage,
+    offerRato: Boolean,
+    onStartRato: () -> Unit,
+    onSkipRato: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.fugaColors
     Surface(
         modifier = modifier.widthIn(max = 560.dp).fillMaxWidth().testTag(ARRIVAL_NOTICE_TAG),
@@ -337,18 +353,21 @@ private fun ArrivalNotice(message: SpaceMessage, modifier: Modifier = Modifier) 
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
-        Row(
-            Modifier.padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Keyed to the notice: the ring plays once per shown notice (never on a plain recomposition).
-            key(message) { ArrivalRing() }
-            Text(
-                message.text(),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-            )
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Keyed to the notice: the ring plays once per shown notice (never on a plain recomposition).
+                key(message) { ArrivalRing() }
+                Text(
+                    message.text(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            if (offerRato) {
+                // D32-N2: two actions of the same size and weight, neither primary and neither required.
+                SecondaryAction(stringResource(R.string.rato_start), onStartRato, Modifier.testTag(ARRIVAL_OFFER_START_TAG))
+                SecondaryAction(stringResource(R.string.rato_skip_start), onSkipRato, Modifier.testTag(ARRIVAL_OFFER_SKIP_TAG))
+            }
         }
     }
 }

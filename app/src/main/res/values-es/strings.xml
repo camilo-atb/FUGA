@@ -409,4 +409,35 @@
     <string name="history_delete_cancel">Cancelar</string>
     <string name="history_deleted">Se eliminó el Historial.</string>
     <string name="history_delete_failed">No se completó la eliminación. No se eliminó nada.</string>
+
+    <!-- Rato (D32, R2): solo registra tiempo, nunca una actividad, nunca elogios (D32-N10). -->
+    <string name="rato_start">Empezar un rato</string>
+    <string name="rato_skip_start">Solo registrar la llegada</string>
+    <string name="rato_end">Terminar el rato</string>
+    <string name="rato_in_progress">En curso</string>
+    <string name="rato_started">Rato empezado</string>
+    <string name="rato_start_failed">No se pudo empezar el rato. No se cambi? nada.</string>
+    <string name="rato_choose_title">Elige una intenci?n</string>
+    <string name="rato_duration_less">Menos de 1 min</string>
+    <string name="rato_duration_minutes">%1$d min</string>
+    <string name="rato_duration_hours_minutes">%1$d h %2$02d min</string>
+    <plurals name="rato_active_cd">
+        <item quantity="one">En curso, %1$d minuto</item>
+        <item quantity="many">En curso, %1$d de minutos</item>
+        <item quantity="other">En curso, %1$d minutos</item>
+    </plurals>
+    <string name="rato_active_cd_less">En curso, menos de un minuto</string>
+    <string name="rato_since_space">En %1$s desde las %2$s</string>
+    <string name="rato_since_manual">Desde las %1$s</string>
+    <string name="home_rato_line_space">En %1$s desde las %2$s ? %3$s</string>
+    <string name="home_rato_line_manual">Desde las %1$s ? %2$s</string>
+    <string name="home_rato_open_label">Abrir el rato</string>
+    <string name="rato_ended_space">Rato terminado: %1$s en %2$s</string>
+    <string name="rato_ended_intention">Rato terminado: %1$s con %2$s</string>
+    <string name="rato_ended_space_short">Rato terminado: menos de 1 min en %1$s</string>
+    <string name="rato_ended_intention_short">Rato terminado: menos de 1 min con %1$s</string>
+    <string name="rato_unfinished">Rato sin cerrar</string>
+    <string name="history_kind_rato">Rato</string>
+    <string name="history_rato_duration">Tiempo: %1$s</string>
+
 </resources>

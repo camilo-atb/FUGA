@@ -411,4 +411,34 @@
     <string name="history_delete_cancel">Cancel</string>
     <string name="history_deleted">The History was deleted.</string>
     <string name="history_delete_failed">The deletion was not completed. Nothing was deleted.</string>
+
+    <!-- Rato (D32, R2): "stay" in English, "Rato" in Spanish. It records time only, never an activity, never praise (D32-N10). -->
+    <string name="rato_start">Start a stay</string>
+    <string name="rato_skip_start">Just log the arrival</string>
+    <string name="rato_end">End the stay</string>
+    <string name="rato_in_progress">In progress</string>
+    <string name="rato_started">Stay started</string>
+    <string name="rato_start_failed">The stay could not be started. Nothing was changed.</string>
+    <string name="rato_choose_title">Choose an Intention</string>
+    <string name="rato_duration_less">Less than 1 min</string>
+    <string name="rato_duration_minutes">%1$d min</string>
+    <string name="rato_duration_hours_minutes">%1$d h %2$02d min</string>
+    <plurals name="rato_active_cd">
+        <item quantity="one">In progress, %1$d minute</item>
+        <item quantity="other">In progress, %1$d minutes</item>
+    </plurals>
+    <string name="rato_active_cd_less">In progress, less than a minute</string>
+    <string name="rato_since_space">At %1$s since %2$s</string>
+    <string name="rato_since_manual">Since %1$s</string>
+    <string name="home_rato_line_space">At %1$s since %2$s ? %3$s</string>
+    <string name="home_rato_line_manual">Since %1$s ? %2$s</string>
+    <string name="home_rato_open_label">Open the stay</string>
+    <string name="rato_ended_space">Stay ended: %1$s at %2$s</string>
+    <string name="rato_ended_intention">Stay ended: %1$s with %2$s</string>
+    <string name="rato_ended_space_short">Stay ended: less than 1 min at %1$s</string>
+    <string name="rato_ended_intention_short">Stay ended: less than 1 min with %1$s</string>
+    <string name="rato_unfinished">Unfinished stay</string>
+    <string name="history_kind_rato">Stay</string>
+    <string name="history_rato_duration">Time: %1$s</string>
+
 </resources>

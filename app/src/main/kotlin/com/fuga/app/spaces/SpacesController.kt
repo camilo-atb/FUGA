@@ -31,6 +31,7 @@ import com.fuga.app.platform.nfc.NfcSpaceManager
 import com.fuga.app.platform.nfc.TagHandle
 import com.fuga.app.platform.nfc.TagIo
 import com.fuga.app.platform.nfc.TagListener
+import com.fuga.app.rato.RatoController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -111,6 +112,11 @@ sealed interface RegistrationUi {
     data class Outcome(val message: SpaceMessage, val action: OutcomeAction) : RegistrationUi
 }
 
+/** The Arrival a Rato may start from. The Space name is shown as in the card text and never logged. */
+data class RatoOffer(val arrivalId: Long, val spaceId: Long, val demo: Boolean) {
+    override fun toString(): String = "RatoOffer(arrivalId=$arrivalId)"
+}
+
 /** The one edit open at a time (F3). Names are never logged. */
 sealed interface SpaceEdit {
     val spaceId: Long
@@ -147,6 +153,11 @@ data class SpacesUiState(
      * polite live region, never a notification, never blocking. It says nothing about any activity (9.17).
      */
     val arrivalNotice: SpaceMessage? = null,
+    /**
+     * A Rato can be offered for the Arrival just noted (D32-N2). While it is not null the card shows two actions of the same
+     * weight and does NOT close by itself. It closes on a choice, on a newer read, or when the screen is left (no Rato then).
+     */
+    val ratoOffer: RatoOffer? = null,
     val nfc: NfcAvailability = NfcAvailability.NoHardware,
     /** The system NFC settings could not be opened (9.9). */
     val settingsNotOpened: Boolean = false,
@@ -180,6 +191,8 @@ class SpacesController(
     private val arrivalNoticeMs: Long = DomainDefaults.ARRIVAL_MESSAGE_MS,
     /** Called once per saved Arrival (never for a repeated touch or any error). */
     private val feedback: ArrivalFeedback = ArrivalFeedback.None,
+    /** Starts the Rato from the offer on the Arrival card (D32-N2). Null: no offer is ever shown. */
+    private val rato: RatoController? = null,
 ) {
     private val ui = MutableStateFlow(SpacesUiState(nfc = nfc.availability.value))
     val state: StateFlow<SpacesUiState> = ui
@@ -275,6 +288,8 @@ class SpacesController(
                 limitMessage = null,
                 readResult = if (activityGoingAway) it.readResult else null,
                 arrivalNotice = if (activityGoingAway) it.arrivalNotice else null,
+                // Leaving the screen closes the offer and starts nothing; the Arrival stays recorded.
+                ratoOffer = if (activityGoingAway) it.ratoOffer else null,
             )
         }
         publish()
@@ -397,7 +412,22 @@ class SpacesController(
     /** Closes the "arrival noted" message before its time is up. */
     fun dismissArrivalNotice() {
         noticeJob?.cancel()
-        ui.update { it.copy(arrivalNotice = null) }
+        ui.update { it.copy(arrivalNotice = null, ratoOffer = null) }
+    }
+
+    /** "Start a Rato" on the Arrival card: closes the offer and starts. A failure leaves the Arrival and the card as they were. */
+    fun acceptRatoOffer() {
+        val offer = ui.value.ratoOffer ?: return
+        val port = rato ?: return
+        noticeJob?.cancel()
+        ui.update { it.copy(arrivalNotice = null, ratoOffer = null) }
+        scope.launch { port.startFromArrival(offer.arrivalId, offer.spaceId, offer.demo) }
+    }
+
+    /** "Just log the arrival": the Arrival is already noted; the offer closes and nothing else happens. */
+    fun declineRatoOffer() {
+        noticeJob?.cancel()
+        ui.update { it.copy(arrivalNotice = null, ratoOffer = null) }
     }
 
     /**
@@ -439,10 +469,33 @@ class SpacesController(
                     !recordArrival -> SpaceMessage(R.string.spaces_read_setup_open)
                     else -> when (val result = arrivals.record(outcome.spaceId)) {
                         // A repeated touch is the same arrival: it was already noted, so the same message is shown again.
-                        ArrivalResult.Recorded, ArrivalResult.RepeatedTouch -> {
+                        ArrivalResult.Recorded -> {
                             showArrivalNotice(stored.firstOrNull { it.id == outcome.spaceId }?.name.orEmpty())
                             // Only a saved Arrival is confirmed physically, once, after the card state is set.
-                            if (result == ArrivalResult.Recorded) feedback.arrivalRecorded()
+                            feedback.arrivalRecorded()
+                            null
+                        }
+                        is ArrivalResult.RecordedWithOffer -> {
+                            // The card keeps its text and gains two actions; it does not close by itself (D32-N2).
+                            showArrivalNotice(
+                                stored.firstOrNull { it.id == outcome.spaceId }?.name.orEmpty(),
+                                RatoOffer(result.arrivalId, result.spaceId, result.demo),
+                            )
+                            feedback.arrivalRecorded()
+                            null
+                        }
+                        // A repeated touch is the same arrival: it was already noted, so the same message is shown again.
+                        // An open offer is never replaced by the plain card, and the repeat of an end touch claims nothing.
+                        ArrivalResult.RepeatedTouch -> {
+                            if (ui.value.ratoOffer == null) {
+                                showArrivalNotice(stored.firstOrNull { it.id == outcome.spaceId }?.name.orEmpty())
+                            }
+                            null
+                        }
+                        // The Rato ended by this tag: the end message comes from the Rato controller; no Arrival card.
+                        is ArrivalResult.RatoEnded, ArrivalResult.RepeatedAfterRatoEnd -> {
+                            noticeJob?.cancel()
+                            ui.update { it.copy(arrivalNotice = null, ratoOffer = null, readResult = null) }
                             null
                         }
                         ArrivalResult.SpaceMissing -> SpaceMessage(R.string.spaces_read_unregistered)
@@ -461,14 +514,18 @@ class SpacesController(
         }
         if (message != null) {
             noticeJob?.cancel()
-            ui.update { it.copy(readResult = message, arrivalNotice = null) }
+            ui.update { it.copy(readResult = message, arrivalNotice = null, ratoOffer = null) }
         }
     }
 
     /** Shows the confirmation and removes it after [arrivalNoticeMs]. A newer one replaces it and restarts the time. */
-    private fun showArrivalNotice(spaceName: String) {
+    private fun showArrivalNotice(spaceName: String, offer: RatoOffer? = null) {
         noticeJob?.cancel()
-        ui.update { it.copy(arrivalNotice = SpaceMessage(R.string.spaces_arrival_noted, listOf(spaceName)), readResult = null) }
+        ui.update {
+            it.copy(arrivalNotice = SpaceMessage(R.string.spaces_arrival_noted, listOf(spaceName)), ratoOffer = offer, readResult = null)
+        }
+        // With an offer the person is choosing: nothing closes the card by itself (a choice cannot have a time limit).
+        if (offer != null) return
         noticeJob = scope.launch {
             delay(arrivalNoticeMs)
             ui.update { it.copy(arrivalNotice = null) }

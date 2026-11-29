@@ -1,4 +1,4 @@
-package com.fuga.app.history
+﻿package com.fuga.app.history
 
 import app.fuga.domain.model.Language
 import app.fuga.domain.templates.ForbiddenSet
@@ -93,9 +93,9 @@ class HistoryStringsTest {
     }
 
     @Test
-    fun theOnlyStringsWithASlotAreTheResponseTheAppLabelTheIntentionAndTheSpace() {
-        // No string has a slot for a package name: the app slot receives a label or "an observed app".
+    fun theOnlyStringsWithASlotAreTheResponseTheAppLabelTheIntentionTheSpaceAndTheRatoTime() {
+        // No string has a slot for a package name: the app slot receives a label or "an observed app". The Rato time slot receives a whole-minute text.
         val slots = strings("values").filterKeys { it.startsWith("history_") }.filterValues { it.contains("%1$") }.keys
-        assertEquals(setOf("history_invitation_line", "history_app_line", "history_intention_line", "history_arrival_line"), slots)
+        assertEquals(setOf("history_invitation_line", "history_app_line", "history_intention_line", "history_arrival_line", "history_rato_duration"), slots)
     }
 }

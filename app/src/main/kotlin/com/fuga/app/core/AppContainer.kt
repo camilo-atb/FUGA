@@ -20,6 +20,7 @@ import com.fuga.app.data.repo.ArrivalRepository
 import com.fuga.app.data.repo.RatoRepository
 import com.fuga.app.data.repo.RoomArrivalRepository
 import com.fuga.app.platform.haptics.HapticArrivalFeedback
+import com.fuga.app.rato.RatoController
 import com.fuga.app.spaces.ArrivalRecorder
 import com.fuga.app.core.navigation.Destination
 import com.fuga.app.platform.nfc.AndroidTagIo
@@ -253,11 +254,22 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
 
     /** The Rato store (D32). R1 only exposes the store and the planner rule; no screen, notification or service uses it yet. */
     val ratos: RatoRepository = RatoRepository(database)
+
+    /** Starts and ends the Rato (R2, D32). Room stays the source of truth; the controller keeps a copy for the screens. */
+    val ratoController: RatoController = RatoController(
+        store = ratos,
+        intentions = intentions,
+        spaces = spaces,
+        clock = clock,
+        demo = { demoModeHolder.enabled.value },
+        scope = scope,
+    )
     private val arrivalRecorder = ArrivalRecorder(
         arrivals = arrivals,
         clock = clock,
         demo = { demoModeHolder.enabled.value },
         debounce = ArrivalDebounce(DomainDefaults.ARRIVAL_DEBOUNCE_MS),
+        rato = ratoController,
     )
 
     /** Brief standard haptic confirmation of a recorded Arrival (owner decision of 22 Nov 2026). One-shot, no VIBRATE permission. */
@@ -270,6 +282,7 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
         SpacesController(
             spaces, intentions, nfc, scope, registration, AndroidTagIo(), arrivalRecorder, spaceRules,
             feedback = arrivalHaptics,
+            rato = ratoController,
         )
     }
 
@@ -471,6 +484,8 @@ class AppContainer(context: Context) : MonitorHost, InvitationHost {
                 // Nothing is claimed; the next start or resume tries again.
             }
         }
+        // D32-N9, 18.7: the active Rato is read from Room (with the 12-hour close) every time FUGA comes to the foreground.
+        ratoController.refreshAsync()
         // 10.8: the retention check on every app open. Idempotent; a failure keeps every record and retries at the next check.
         scope.launch(Dispatchers.IO) { historyRetention.onAppOpen() }
         detectionStatus.refresh()
