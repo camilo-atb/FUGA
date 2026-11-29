@@ -7,7 +7,7 @@ FUGA is a privacy-first Android app that detects prolonged use of apps you chose
 - **GitHub Release (APKs):** `[RELEASE_URL: add after the owner publishes v1.0.0]`
 - **Demo video (YouTube, under 3 minutes):** `[VIDEO_URL: add after the owner uploads it]`
 
-> Status (29 Nov 2026): the app is built and tested on the development PC. Behavior was checked by hand on one device only, partly by adb and screen dumps. The NFC flow with a stay, TalkBack, and some visual judgments are not yet verified on the device. The current list is in [docs/delivery-state.md](docs/delivery-state.md).
+> Status (29 Nov 2026): the app is built and tested on the development PC. Behavior was checked by hand on one device only, partly by adb and screen dumps. TalkBack, the 12-hour automatic close and some visual judgments are not yet verified on the device. The current list is in [docs/delivery-state.md](docs/delivery-state.md).
 
 ## What FUGA is
 
@@ -125,7 +125,8 @@ The full, current list is in [docs/delivery-state.md](docs/delivery-state.md). I
 
 - Validated on one device. OEM battery behavior on other phones is unknown.
 - NFC records proximity. It proves no activity, and tags can be cloned.
-- The NFC flow with a stay (offer on arrival, ending with the same tag, debounce) is covered by automated tests but not yet checked on the phone.
+- The NFC flow with a stay (offer on arrival, starting, ending with the same tag, debounce), Invitations pausing during a stay, and the "Later" and "Not now" answers were checked on the phone on 29 Nov 2026. Touching the tag of a different Space during an active stay was not checked on the phone.
+- Invitations are silent. On the test device they do not pop up on screen: the notification shade has to be pulled down to see them.
 - TalkBack has not been walked through on the device; only automated semantics tests exist. 200 % font was checked through screen dumps.
 - The 12-hour automatic close of a stay was tested only with automated tests.
 - Open decisions: D2 (definition of a prolonged session), D10 (service type `specialUse`), D12 (battery exemption) and D17 (notification importance). They stay open until there is evidence. See `.kiro/specs/fuga-mvp/decisions.md`.

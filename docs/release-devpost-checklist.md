@@ -106,7 +106,8 @@ Demo Feed (`com.fuga.demofeed`): no permissions, no `INTERNET`.
 
 - FUGA was tested on a single device (Motorola Edge 60 Fusion, Android 16). Behavior on other phones, especially each manufacturer's battery management, is unknown.
 - An Arrival records that the phone was near an NFC tag. It does not prove any activity, and a tag can be cloned. NFC is not a security mechanism.
-- The full stay flow with an NFC tag (the offer on arrival, ending with the same tag, debounce) is covered by automated tests but has not yet been checked on the phone. The manual start, ending with the button, persistence after closing the app and the History duration were checked on the phone.
+- The following were checked on the phone (29 Nov 2026): the stay flow with an NFC tag (the offer on arrival, starting, ending with the same tag, 5-second debounce), the manual start, ending with the button, persistence after closing the app, the History duration, Invitations being suspended during a stay, and the "Later" and "Not now" answers. Touching the tag of a different Space during an active stay was not checked on the phone.
+- Invitations are silent (no sound or vibration). On the test device they do not pop up on screen: the notification shade has to be pulled down to see them.
 - TalkBack was reviewed through automated semantics tests, but the app has not been walked through on the phone with TalkBack turned on.
 - A stay is closed automatically after 12 hours; this is evaluated when the app opens and when the stay is read or written. There is no service, alarm or notification for a stay. This automatic close was tested only with automated tests.
 - There are two color landscapes ("Bosque" and "Mar"). App search and the weekly reflection are not built.

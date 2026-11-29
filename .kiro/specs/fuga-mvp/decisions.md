@@ -380,6 +380,10 @@ When a PoC changes an app-op or a similar system setting, the harness restores t
 
 The built Invitation channel uses DEFAULT importance with no sound and no vibration. For three Invitations the owner reported no sound or vibration. The notifications were read by the owner in the shade (title, body, three actions); heads-up was not relied on and was not verified. Not verified: lock screen, Do Not Disturb, the position of the Intention in the collapsed view (the rotation Template puts it at about character 66, see section 9.4). Needed to close D17 is unchanged: lock screen check and owner approval. Source: `docs/validation/step-b-detection-device.md`.
 
+#### D17 evidence note, guided manual round (29 Nov 2026). D17 stays OPEN.
+
+On the Motorola Edge 60 Fusion (Android 16, build `cde8c1b`), with the Invitation channel at DEFAULT importance, no sound and no vibration, the Invitation does not pop up on screen (no heads-up) and stays in the notification shade. The owner observed that the person does not notice it unless the shade is pulled down. Single device. Options for the owner, NOT decided: **A** keep DEFAULT; **B** HIGH importance with no sound and no vibration (silent heads-up; needs a NEW channel because Android does not change the importance of an existing channel), recommended by the agent; **C** HIGH importance with one short vibration. Nothing is approved and the channel is not changed. Source: `docs/validation/final-device-round.md` (guided manual round).
+
 ### 4.6 D18: intervention limits (Closed)
 
 **Approved values.**
@@ -638,6 +642,8 @@ Dark mode (background `#0F172A`):
 | D32-N17 | Active-Rato screen | A route from Home, not a destination of the bar. D30 unchanged (five destinations). |
 
 **Conflict note on D32-N8 (to report).** The approved rule in `visual-design.md` 6 and 8.1 says that with detection active Home has no filled button, and that Home keeps one filled action per state. A tonal `primarioSuave` button IS a filled surface, so the old wording contradicts N8. Reconciliation applied: the rule counts only the PRIMARY action (`primario`); the tonal secondary action is allowed because it is not the primary one; "Stop detection" keeps the outline. With a Rato active the only primary is "End the Rato", and "Start a Rato" is not shown. Home can show "Start a Rato" (tonal) and "Stop detection" (outline) together with no primary action, which stays consistent. The owner should confirm this reading when reviewing the screen on the device.
+
+**D32-N8, validated by eye by the owner on 29 Nov 2026.** In the guided manual round on the Motorola (light and dark theme, Bosque and Mar, Home) the owner saw "Start a Rato" as a secondary action that does not compete with the other actions. The provisional confirmation becomes validated by the owner. The reading of the conflict note (the rule counts only the primary action) stands.
 
 **D32-N8, PROVISIONAL confirmation (28 Nov 2026, before R2).** "Start a Rato" is a visible SECONDARY tonal action (`primarioSuave`). It is NOT the primary action and must not compete visually with "Start detection" or with "End the Rato". Hierarchy per state: Rato active = "End the Rato" is the only primary; detection active and no Rato = no primary, "Stop detection" keeps its outline, "Start a Rato" tonal; detection stopped and no Rato = "Start detection" is the primary and "Start a Rato" is tonal, placed below it with less emphasis. The owner will validate this visually on the Motorola; until then it stays provisional (NOT VERIFIED ON DEVICE).
 

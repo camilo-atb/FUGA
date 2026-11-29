@@ -43,18 +43,18 @@ Nota: las tareas de prueba salieron `UP-TO-DATE` en la última corrida porque la
 | 2 | Mar y selector | PARTIAL: selector VERIFIED; apariencia BLOCKED | `ui_set_claro/oscuro/mar.xml`: Tema Sistema/Claro/Oscuro y Paisaje Bosque/Mar existen y cambian su estado `checked` al tocarlos. Solo hay dos paisajes (Páramo y Atardecer no construidos). Se restauró Sistema + Bosque. Cómo se ve Mar: BLOCKED. |
 | 3 | Fuente 200 % y horizontal | PARTIAL: BLOCKED para el juicio visual | Fuente 2,0 (`ui_font2_home.xml`): Home sigue teniendo un contenedor desplazable, el chip, "Iniciar la detección" y "Empezar un rato". Hallazgo: con 2,0 el borde inferior de "Empezar un rato" (y=2419) toca el borde superior de la barra de navegación; hace falta desplazar para verlo entero. Horizontal (`ui_land_home.xml`, rotation=1): desplazable y con rail; "Iniciar la detección" queda en el borde inferior (altura visible 15 px), hay que desplazar. Si se ve cortado o es aceptable lo decide el propietario. Ajustes restaurados. |
 | 4 | TalkBack | BLOCKED | Activar TalkBack no está permitido en esta ronda. Pasos abajo. |
-| 5 | Arrival con oferta de Rato | BLOCKED | Requiere tocar la etiqueta NFC. Además, en este teléfono el NFC está apagado (Espacios muestra "El NFC está apagado"). Crea una fila `arrival`. |
+| 5 | Arrival con oferta de Rato | VERIFIED (29 nov 2026, ronda manual guiada, M2) | Antes BLOCKED (NFC apagado y etiqueta física). El propietario encendió el NFC y tocó la etiqueta: anillo, vibración breve, tarjeta con las dos acciones del mismo tamaño, sin cierre automático. Ver "Ronda manual guiada del propietario". |
 | 6 | Inicio manual | BLOCKED | Crea una fila `rato` (intención activa, `started_by = MANUAL`, `space_id` nulo, `arrival_id` nulo, `demo` según el modo, con copia del texto de la intención). Si se pulsa y se termina crea además la actualización con `ended_at_ms`/`duration_seconds`. |
 | 7 | Cierre con botón | BLOCKED | Cierra la fila anterior (`ended_by = MANUAL`). Depende del 6. |
-| 8 | Cierre con la misma etiqueta | BLOCKED | NFC físico. |
-| 9 | Antirrebote | BLOCKED | NFC físico (dos lecturas en menos de 5 s). Cubierto por pruebas JVM, no por dispositivo. |
+| 8 | Cierre con la misma etiqueta | VERIFIED (29 nov 2026, M3) | Antes BLOCKED (NFC físico). Rato 3 terminado por NFC a las 09:40:57 (216 s), sin Llegada nueva. |
+| 9 | Antirrebote | VERIFIED (29 nov 2026, M4) | Antes BLOCKED. Un tercer toque a menos de 5 s no produjo tarjeta, Llegada ni Rato nuevos. |
 | 10 | Rato activo tras cerrar y reabrir | BLOCKED | Necesita un Rato activo (ver 6). La persistencia en Room está cubierta por pruebas JVM y migración 8 a 9 verificada: `user_version` = 9 y la tabla `rato` existe (0 filas). |
 | 11 | Historial con duración | NOT VERIFIED ON DEVICE | `ui_hist.xml`: encabezado "Hoy", 5 filas "Llegada", 0 apariciones de "Visita". Sin Rato en la base no hay duración que comprobar. |
-| 12 | Invitaciones suspendidas con Rato | BLOCKED | Requiere un Rato activo y uso de una app observada. Cubierto por pruebas JVM (`SkipReason.RATO_ACTIVE`). |
+| 12 | Invitaciones suspendidas con Rato | VERIFIED (29 nov 2026, M5, con Demo activado) | Antes BLOCKED. Con el Rato 5 manual activo y Demo Feed usada unos 40 s no hubo Invitación; con el Rato terminado, la Invitación 6 se publicó a 15 s de sesión. Sin Demo (umbral de 15 min) no se probó. |
 | 13 | Cierre automático a 12 h | BLOCKED | No se espera 12 h ni se cambia la hora. Cubierto por pruebas JVM (12 h exactas y 12 h menos 1 ms). |
 | 14 | Escala de animación 0 | NOT VERIFIED ON DEVICE | No se puso `animator_duration_scale` en 0 en esta ronda (sin verificación útil sin ver el Claro ni el anillo). Instrucciones abajo. |
 | 15 | Corrida de 5 minutos de la cadena completa con Rato | BLOCKED | Crea Invitaciones, Llegadas y Ratos. La cadena sin Rato se validó antes en el Motorola: detección, Invitación, aceptar, Llegada NFC vinculada, Historial. |
-| 16 | Límites normales y pausa | BLOCKED | Cambiar límites o pausas y pulsar "Más tarde"/"Ahora no" no está permitido. La fila `limit_state` existe (1). |
+| 16 | Límites normales y pausa | PARCIAL: "Ahora no" y "Más tarde" VERIFIED con Demo (29 nov 2026, M6); límites normales sin probar | Antes BLOCKED. Invitación 6 `not_now` (rechazos 1); Invitación 7 `later` (pausa de 60 min en `demo_limit_state`, rechazos siguen en 1). `limit_state` normal sin cambios. Las pausas de 3 rechazos seguidos y el tope diario normal no se probaron en el teléfono. |
 | 17 | F1 a F12 restantes | Ver tabla siguiente | |
 
 ### Bloque 17: F1 a F12
@@ -63,13 +63,13 @@ Nota: las tareas de prueba salieron `UP-TO-DATE` en la última corrida porque la
 |---|---|---|
 | F1 Onboarding reaparece | NOT VERIFIED ON DEVICE | Al abrir, la app mostró Home con la fila "Continuar la configuración 1 de 5", no el onboarding. Sin reinstalar no se puede probar el caso completo. |
 | F2 Un icono en el chip | BLOCKED | Juicio visual. |
-| F3 y F4 Luz del Claro | BLOCKED | Juicio visual (luz detenida visible, disco legible en claro). |
+| F3 y F4 Luz del Claro | F4 FAILED (29 nov 2026); F3 sin juicio nuevo | En la ronda manual guiada el propietario vio que en modo claro el disco de luz no se distingue (en oscuro sí). F3 (luz detenida visible) no se juzgó por separado. |
 | F5 "Continuar la configuración" tranquila | BLOCKED | Existe como fila clicable; si es discreta lo decide el ojo. |
 | F6 Aviso de batería discreto | BLOCKED | Existe con una acción terciaria "Abrir ajustes de batería"; peso visual: ojo. |
 | F7 Barra superior transparente | BLOCKED | Juicio visual. |
 | F8 Horizontal sin franjas | BLOCKED | La estructura horizontal existe; los bordes se ven con el ojo. |
 | F9 Espacios | PARTIAL | `ui_spaces.xml`: sin NFC apagado no hay tarjeta redundante, pero hoy el NFC está apagado y aparece el aviso con "Abrir ajustes de NFC". El resto, ojo. |
-| F10 Tarjeta de Llegada de unos 3 s | BLOCKED | NFC físico. |
+| F10 Tarjeta de Llegada de unos 3 s | PARCIAL (29 nov 2026) | VERIFIED: con la oferta de Rato la tarjeta se muestra abajo y no se cierra sola (siguió abierta más de 10 s). No se midió la tarjeta de unos 3 s sin oferta. |
 | F11 Historial | PARTIAL | Encabezado "Hoy" y filas "Llegada" presentes; el resto es visual. |
 | F12 Llegada en lugar de Visita | VERIFIED | `ui_hist.xml` y `ui_spaces.xml`: 0 apariciones de "Visita"; 11 de "Llegada" en el Historial. |
 
@@ -134,3 +134,35 @@ Build instalado `cde8c1b` (debug, Room 9), Motorola Edge 60 Fusion, hora del dis
 **Fallos.** Ninguno funcional. Observaciones: "Desde 8:25 a. m. · Menos de 1 min" muestra el Rato manual sin espacio, como se esperaba.
 
 **Pendiente para el propietario.** Con el NFC encendido, la etiqueta registrada y FUGA > Espacios en pantalla: toque 1, tarjeta con "Empezar un rato" y "Solo registrar la llegada" del mismo tamaño y sin cierre automático; elegir "Empezar un rato"; toque 2 de la misma etiqueta termina el Rato sin crear una Llegada; toque 3 en menos de 5 s no hace nada. Después TalkBack (10c), el juicio visual (Bosque y Mar, fuente 200 %, animación 0), Invitaciones suspendidas (prueba 8) y "Más tarde"/"Ahora no" (prueba 9). Dejar el NFC como estaba.
+
+## Ronda manual guiada del propietario (29 nov 2026, 09:23 a 10:15)
+
+Build `cde8c1b`, Motorola Edge 60 Fusion, Android 16. El propietario hizo los toques y miró la pantalla; el agente leyó copias de solo lectura de la base por adb `run-as` y volcados XML de uiautomator. Sin cambiar código, sin Gradle. Copia previa: `scratch\pre-m-fuga.db` (con wal y shm) y `scratch\pre-m-settings.pb` (09:23); copia final: `scratch\post-m.db` (10:15). No se versionan.
+
+**Estado previo (09:23).** Base versión 9; conteos intention 1 (activa), observed_app 2, space 5 (1 con intención), invitation_record 5, arrival 9, rato 2 (cerrados). NFC apagado, fuente 1,0, TalkBack apagado, `accelerometer_rotation` 0, Sistema + Bosque, Demo apagado, detección detenida.
+
+| Id | Prueba | Resultado | Evidencia |
+|---|---|---|---|
+| M1 | NFC encendido | VERIFIED | Lo encendió el propietario; el aviso de NFC apagado desapareció según su relato. |
+| M2 | Llegada con oferta, luego "Empezar un rato" | VERIFIED | Propietario: vibración breve sentida, anillo visible, tarjeta abajo "Llegada anotada: Mesa de lectura. Solo se anota que estuviste cerca." con "Empezar un rato" y "Solo registrar la llegada" del mismo tamaño; no se cerró sola (más de 10 s; la base muestra 2 min 20 s entre la Llegada 12 a las 09:35:00 y el inicio del Rato a las 09:37:20); no muestra la Intención. Inicio: "En Mesa de lectura desde 9:37 a. m. · Menos de 1 min" y "Terminar el rato". Base: rato 3, `started_by` NFC, `arrival_id` 12, `space_id` 1, Intención del Espacio (N12), copias de nombres guardadas, demo 0. Las Llegadas 10, 11 y 12 (09:33:59, 09:34:42, 09:35:00) vienen de tres toques con más de 5 s entre sí, cerrando y reabriendo la app: comportamiento correcto, no es fallo. |
+| M3 | Terminar con la misma etiqueta | VERIFIED | Mensaje "Rato terminado: 3 minutos en Mesa de lectura", se cerró solo, sin botón "Listo" (según recuerda el propietario); Inicio vuelve a "Empezar un rato". Rato 3 `ended_by` NFC a las 09:40:57, 216 s, unclosed 0; sin Llegada nueva (siguen 12). La vibración al terminar no se recuerda (no se exige). El sonido oído es probablemente el del sistema Android al leer NFC; FUGA no reproduce sonidos. |
+| M4 | Antirrebote | VERIFIED | Toque 1 a las 09:45:26: Llegada 13 y oferta. Rato 4 NFC 09:45:28, terminado por NFC 09:45:48 (20 s, "Menos de 1 min"). Toque 3 a menos de 5 s: sin tarjeta, sin oferta, sin Llegada (siguen 13), sin Rato nuevo (siguen 4), "Empezar un rato" en Inicio. "Rato terminado" salió una sola vez. |
+| M5 | Invitaciones suspendidas con Demo | VERIFIED | Demo activado, detección iniciada, Rato 5 manual a las 09:48:43 (demo 1); Demo Feed usada unos 40 s; ninguna Invitación (siguen 5). Control: tras terminar el Rato 5 con el botón (09:51:56, 192 s), Invitación 6 publicada a las 09:52:19 a 15 s de sesión, demo 1. |
+| M6 | "Ahora no" y "Más tarde" | VERIFIED | Invitación 6 `not_now` a las 09:53:23 (`demo_limit` rechazos 1). Invitación 7 publicada a las 09:55:52, `later` a las 09:56:47; `demo_limit` `paused_until` ≈ 10:56:47 (60 min), rechazos siguen en 1 ("Más tarde" no es rechazo, RN11). `limit_state` normal sin cambios (3, 2026-11-20, 0, sin pausa). |
+| M7 | Apariencia (Claro/Oscuro × Bosque/Mar en Inicio, a ojo) | PARCIAL | Texto legible sin cortes: OK. "Empezar un rato" se ve secundaria y no compite: N8 VERIFIED a ojo (la confirmación provisional pasa a validada por el propietario). El propietario identificó la tarjeta morada de la Intención (no es un botón). FAILED: en modo claro el disco de luz del Claro no se distingue (en oscuro sí); F4 con la luz clara al 85 % y 40 % sobre `superficieElevada` (blanco) en cielo claro. El paisaje solo cambia la paleta (D28); el dibujo y la composición no cambian: es lo esperado. |
+| M7 | TalkBack | BLOCKED | El propietario decidió no hacerlo por falta de tiempo. Sigue como limitación. |
+| - | Cierre automático a 12 h | BLOCKED | Sin cambiar el reloj. |
+| - | Escala de animación 0, parte visual | BLOCKED | Sigue pendiente. |
+
+**Filas creadas.** `arrival` 10, 11, 12 y 13 (space 1, demo 0); `rato` 3 (NFC, 216 s), 4 (NFC, 20 s) y 5 (MANUAL, 192 s, demo 1); `invitation_record` 6 (`not_now`, demo 1) y 7 (`later`, demo 1).
+
+**Filas modificadas.** `demo_limit_state`: fecha 2026-11-29, daily_count 2, rechazos 1, `paused_until` ≈ 10:56:47. `limit_state` normal sin cambios. Nada borrado.
+
+**Restaurado y comprobado (10:15).** NFC `mState=off`; `font_scale` 1.0; sin servicios de accesibilidad; `accelerometer_rotation` 0; DataStore idéntico byte a byte al previo (tema Sistema, paisaje Bosque, Demo apagado, idioma); Inicio muestra "Detección detenida", "Iniciar la detección" y "Empezar un rato", sin Rato activo ni Demo.
+
+**Hallazgos.**
+
+1. **FAILED (F4).** Disco de luz del Claro no distinguible en modo claro.
+2. **FAILED, visual menor.** Al cambiar el idioma de FUGA justo después de reiniciar la app hay un parpadeo oscuro fuerte una vez; los cambios siguientes no lo producen. Contradice `visual-design.md` 11 ("Sin parpadeo al cambiar de tema"). Causa no confirmada (hipótesis: fondo de ventana oscuro antes del primer fotograma al recrear la actividad). No se cambió código.
+3. **Evidencia para D17 (sigue ABIERTA).** Con el canal de Invitaciones de importancia por defecto sin sonido ni vibración, en este Motorola la Invitación no se asoma (no hay heads-up) y queda en la barra; el propietario observó que la persona no se entera si no baja la barra. Opciones para el propietario, sin decidir: A mantener; B importancia alta sin sonido ni vibración (heads-up silencioso; requiere un canal nuevo porque Android no cambia la importancia de un canal existente), recomendada por el agente; C importancia alta con una vibración corta. Registrado en `decisions.md`.
+4. **Pendiente en el teléfono.** Etiqueta de otro Espacio con un Rato activo (R-7); pantalla del Historial con una Llegada con Rato tras el flujo NFC (la duración se vio en la base, la pantalla no se revisó); TalkBack; cierre a 12 h; animación 0 en lo visual.
