@@ -134,7 +134,7 @@
     </plurals>
     <string name="settings_limits_quiet_label">Horas de silencio</string>
     <string name="settings_limits_quiet_value">de %1$s a %2$s</string>
-    <string name="settings_limits_quiet_value_cd">Desde las %1$s hasta las %2$s</string>
+    <string name="settings_limits_quiet_value_cd">De %1$s a %2$s</string>
     <string name="settings_limits_quiet_change">Cambiar las horas de silencio</string>
     <string name="settings_limits_quiet_title">Horas de silencio</string>
     <string name="settings_limits_quiet_help">FUGA no te invita desde la hora de inicio hasta la hora de fin. Pueden cruzar la medianoche y durar de 1 a 12 horas.</string>
