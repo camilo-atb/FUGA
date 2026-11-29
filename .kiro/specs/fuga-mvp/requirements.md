@@ -70,6 +70,7 @@ MVP = mandatory for the deliverable product. STRETCH = valuable, implemented onl
 | Intervention limits | 8 |
 | Spaces and Arrival via NFC | 9 |
 | Neutral History with 90-day retention | 10 |
+| Rato MVP: Arrival, start a Rato, active Rato, end the Rato, History (D32; v2 items FUTURE) | 18 |
 | Demo mode | 11 |
 | Offline operation | 12 |
 | Privacy baseline (private storage, backup exclusion, SHA-256 tokens, no sensitive logs) | 13 |
@@ -139,6 +140,7 @@ The full classification (Verified / Hypothesis / Requires PoC) is in "Classifica
 - **Invitation**: a voluntary FUGA proposal, shown by notification, to go back to an Intention. An Invitation exists only when at least one active Intention exists (D16).
 - **Space**: a physical place linked to an NFC_Tag, with a name of 1 to 50 visible characters (Unicode extended grapheme clusters, D19-N2), optionally linked to one Intention. The Person creates, names and associates Spaces in FUGA. At most 5 Spaces exist at once (owner decision, 15 Nov 2026).
 - **Arrival**: a read of the NFC_Tag of a Space that records proximity to that Space. It does not prove any activity was done. It is stored as its own record, optionally linked to an Invitation (DD3, 10.16).
+- **Rato** (D32, owner-approved 28 Nov 2026; Spanish word kept as the domain name; the English interface label is `[PENDING: D32-N1]`): a period of time that the Person chooses to spend at a Space or with an Intention. It starts with an Arrival (when the Person chooses to start it) or by hand from Home, and ends with a button or with the same NFC_Tag. It records time only: it does not prove any activity, has no goal and is not a Session. A Rato is NOT a **Session** (the usage period of an Observed_App defined above); the two never share a table, a type or a label. Requirement 18.
 - **NFC_Tag**: an NDEF tag holding a random token. FUGA stores only its SHA-256 (D15, closed).
 - **InsightEngine**: local, deterministic, network-free component that detects prolonged Sessions, computes duration and Threshold, relates an Observed_App to an Intention, produces Verifiable_Facts, applies the Intervention_Limits and generates Invitations from Templates. It uses no AI.
 - **InsightProvider**: the interface through which the main flow obtains the content of an Invitation. **RuleBasedInsightProvider**: the MVP implementation, based on the InsightEngine. **LocalAiInsightProvider** and **RemoteAiInsightProvider**: future implementations, outside the MVP (D21, FUTURE).
@@ -612,6 +614,38 @@ The Intention comes first, then a short invitation, then the time and context (B
 
 **Informative note: color tokens and contrast (calculation of 28 Nov 2026; the `ContrastTest` is authoritative).** The complete token tables (15 roles x 4 Landscapes x 2 modes) and the contrast matrix (26 pairs x 8 combinations; every pair passes; minimum 3.13:1 for field borders, 4.93:1 for the primary icon on the soft primary and 5.14:1 for the error color) are in `design.md`, sections "Color tokens" and "Contrast matrix". The thresholds are 4.5:1 for normal text and 3:1 for graphics and borders (14.3). The earlier D25 portfolio palette and its derived variants are SUPERSEDED (D26, 28 Nov 2026) and are not used by any criterion; they remain only as history in `decisions.md`, section 4.11.
 
+### Requirement 18: Rato (time at a Space or with an Intention)
+
+**Scope:** MVP (decision D32, approved by the owner on 28 Nov 2026). Criteria marked `[FUTURE]` are out of the MVP. Criteria marked `[PENDING: D32-Nx]` depend on a pending owner decision; the recommendation is applied as a proposal until the owner decides (`docs/rato-reconciliation.md`, `decisions.md` 4.15).
+
+**User Story:** As a Person, I want to note how long I stay at a Space or with an Intention that I chose, so that the moment after an Arrival has a calm continuation, without goals, scores or judgments.
+
+#### Acceptance Criteria
+
+1. WHEN an Arrival is recorded (9.4) and the Person has at least one active Intention, THE FUGA SHALL offer two actions next to the Arrival confirmation: "Start a Rato" and "Just log the arrival" (Spanish "Empezar un rato" and "Solo registrar la llegada"), keeping the ring, the haptic confirmation, the polite live region and the discreet style of 9.17. Neither action is mandatory. The offer is non-modal, does not block the rest of the screen and is not a notification. WHILE the offer is shown, THE FUGA SHALL NOT close it after a time limit; it closes when the Person chooses an action or leaves the screen `[PENDING: D32-N2]` (recommended option (a); option (b) keeps the 3 s confirmation and offers a quiet row for a window). WHEN no Rato can be started (a Rato is already active, or no active Intention exists), THE FUGA SHALL show only the existing confirmation of about 3 s (9.17, F10) without actions.
+2. WHEN the Person chooses "Just log the arrival" or leaves the screen without choosing, THE FUGA SHALL create no Rato and leave the Arrival exactly as recorded by 9.4.
+3. THE FUGA SHALL keep at most one active Rato (a Rato with no end) at any time. THE FUGA SHALL check and write inside one Room transaction. IF a Rato is already active when another start is requested, THEN THE FUGA SHALL change nothing and show that a Rato is in progress.
+4. WHEN the Person chooses "Start a Rato" on the Arrival offer, THE FUGA SHALL create the Rato with the Space of the Arrival, the Arrival id, `started_by = NFC`, and the Intention linked to the Space; IF the Space has no linked Intention, THE FUGA SHALL use the most recently created active Intention `[PENDING: D32-N12]`.
+5. WHERE Home shows an active Intention and no Rato is active, THE FUGA SHALL offer a text action "Start a Rato" `[PENDING: D32-N8]`; WHEN the Person chooses it, THE FUGA SHALL create a Rato with no Space and `started_by = MANUAL`, using the single active Intention, or asking the Person to choose one from a bottom sheet when there are several `[PENDING: D32-N12]`.
+6. WHILE a Rato is active, THE FUGA SHALL show on Home the protagonist Intention, one line with the Space name (if any), the start time and the elapsed minutes, and SHALL make "End the Rato" the only filled action; the state of the detection SHALL be a quiet chip and "Stop detection" SHALL keep its outlined style `[PENDING: D32-N8]`. THE FUGA SHALL provide an active-Rato screen reached from Home that is a route and NOT a sixth bottom-bar destination (D30) `[PENDING: D32-N17]`; leaving it SHALL NOT end the Rato.
+7. THE FUGA SHALL keep the start instant in Room as the single source of truth for an active Rato. THE FUGA SHALL keep the Rato active after the app is closed. THE FUGA SHALL NOT use a foreground service, a notification, a chronometer or a new permission for the Rato (13.3 is unchanged).
+8. THE FUGA SHALL show the Rato time in whole minutes only ("42 min", "1 h 05 min", and "Less than 1 min" below one minute), never in seconds, SHALL refresh it at most once a minute, SHALL NOT use animated counters, and SHALL NOT expose it as a live region; the accessibility description of the time SHALL be updated for when the Person focuses it.
+9. WHEN the Person chooses "End the Rato", THE FUGA SHALL close the Rato with `ended_by = MANUAL`, `ended_at` from the injected Clock and `duration_seconds = max(0, end - start)`, available at any time even when NFC is off, and show a brief non-blocking confirmation with a polite live region that names the minutes and the Space or Intention ("Rato ended: 42 min at <Space>") without praise or comparison `[PENDING: D32-N16]`.
+10. WHEN a registered tag of the Space where the active Rato started is read, THE FUGA SHALL end that Rato with `ended_by = NFC` and SHALL NOT record a new Arrival for that read (an exception to 9.4) `[PENDING: D32-N13]`.
+11. THE FUGA SHALL apply the Arrival debounce of 9.17 (same Space, less than 5 s, monotonic time, `[PROVISIONAL]`) to Rato starts and ends, so a repeated delivery of one touch neither starts a Rato nor ends the one just started.
+12. WHILE a Rato is active, THE FUGA SHALL generate no Invitation: THE InsightEngine planner SHALL return a Skip with the reason `RATO_ACTIVE`, evaluated after `NO_ACTIVE_INTENTION` and `NOT_PROLONGED` and before the Intervention_Limits, SHALL change no counter or Pause, and SHALL persist nothing (10.17). The rule SHALL apply to the normal profile and to Demo_Mode `[PENDING: D32-N4]`.
+13. WHEN a Rato is created and closed, THE FUGA SHALL store: start and end instants (epoch milliseconds UTC), duration in seconds, `started_by` and `ended_by` (NFC or MANUAL), the Intention id and the Space id (both nullable), the Arrival id (nullable) and a copy of the Intention text and of the Space name `[PENDING: D32-N14]`. THE History row of a closed Rato SHALL NOT change when the Intention is edited, archived or deleted or when the Space is renamed or deleted. THE FUGA SHALL NOT write the copies to any log.
+14. THE FUGA SHALL show a closed Rato that has no Arrival as one History entry "Rato · <Intention> · 42 min", in the order of 10.17, with the label "Demo" when it was started in Demo_Mode (10.4). An active Rato SHALL NOT be listed.
+15. WHEN a closed Rato has an Arrival, THE FUGA SHALL show ONE History entry for that Arrival that adds the duration ("Arrival · <Space> · 42 min"), SHALL keep "After an Invitation" when the Arrival is linked (10.16), and SHALL NOT show a second entry for the same Rato. The Arrival stays an entry (10.16) and the link rule of DD3 does not change `[PENDING: D32-N7]`.
+16. WHEN a Rato lasts less than 60 seconds, THE FUGA SHALL save it and show "Less than 1 min" `[PENDING: D32-N5]` (alternative: discard it silently, with no Undo).
+17. WHEN a tag of another Space is read while a Rato is active, THE FUGA SHALL record the Arrival as in 9.4, keep the active Rato unchanged and show no prompt. The same applies to any tag while a Rato with no Space is active `[PENDING: D32-N6]`.
+18. THE FUGA SHALL set the Demo flag of a Rato from the Demo_Mode in effect when it started, and Demo and real Rato rows SHALL never be mixed in a count `[PENDING: D32-N15]`.
+19. WHEN the Person deletes the History (10.6, 10.7), THE FUGA SHALL also delete every closed Rato in the same transaction. WHEN a closed Rato starts more than 90 days before the check, THE FUGA SHALL delete it (10.8). Neither operation SHALL delete or end the active Rato.
+20. THE FUGA SHALL word every Rato text as time at a Space or with an Intention and SHALL NOT state or imply that an activity was done (no "you read", no "you trained"), SHALL contain no praise, comparison, goal, streak, score or percentage, and SHALL pass the neutrality check of 17.6 in English and Spanish. The English interface label is `[PENDING: D32-N1]`; the Spanish label is "Rato".
+21. THE FUGA SHALL meet 14.1 to 14.6 for every Rato control and screen: targets of at least 48 dp (56 dp for the primary action), font scale 2.0 without clipping, heading semantics, one primary action per screen and state, no state carried by color alone, reduced motion, and TalkBack announcing "Rato started" and "Rato ended, <n> minutes" once. THE FUGA SHALL add no animation beyond those of 17.18.
+22. THE FUGA SHALL NOT build in this scope `[FUTURE: Rato v2]`: the 3-hour reminder, the 12-hour automatic close and the "unclosed" state, notes, hiding the time, the chronometer notification, the weekly phrase (see 10.21 and D29), statistics, pause, change of Space during a Rato, advanced recovery after a device restart, categories, goals, streaks and any gamification.
+23. THE FUGA SHALL keep the Rato entirely local: no INTERNET, no backend, no AI, no export, and no new entry in the manifest permission list (13.3). The backup exclusions of 13.x apply to the new table.
+
 ## Business rules
 
 | ID | Rule |
@@ -665,6 +699,7 @@ The Intention comes first, then a short invitation, then the time and context (B
 | 10. Demo mode | MVP | CU10 | 11 |
 | 11. Offline operation | MVP | all | 12 |
 | 12. Localization and appearance | MVP | CU11 | 17 |
+| 12b. Rato (time at a Space or with an Intention; D32; v2 items are FUTURE) | MVP | CU6, CU7, CU9 | 18 |
 | 13. Open associated app | STRETCH | CU5 | 7.8, 7.16 |
 | 14. 7-day descriptive view | STRETCH | CU9 | 10.18 to 10.20 |
 | 15. Selective encryption | STRETCH | CU3, CU6 | 13.13 to 13.15 |
@@ -833,5 +868,6 @@ These are the only open items:
 9. Social or group experiences.
 10. Wearables integration.
 11. Portuguese and French.
+12. Rato v2 (D32, FUTURE, not built): 3-hour reminder, 12-hour automatic close, notes, hiding the time, chronometer notification, weekly phrase, Rato statistics, pause, change of Space during a Rato, advanced recovery after a restart, categories, goals, streaks and gamification (18.22).
 
 Launcher, grayscale and app blocking were evaluated and are outside the plan: they act before an app is opened, need special permissions or consents (V9, V10) and overlap with manufacturer features (V8).

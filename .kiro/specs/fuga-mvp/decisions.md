@@ -132,6 +132,7 @@ These facts were observed on the development machine. They are observed, not gua
 | D29 | Weekly reflection. Classified STRETCH, phase P2. Off by default, local, optional, computed on demand from the last 7 days of Arrivals; no scores, streaks, percentages, comparisons or judgments; never claims FUGA improved attention. NOT built now. Distinct from the 7-day view of D20. | Approved by the owner, 28 Nov 2026 (classification only; not built) | STRETCH | Allows one descriptive sentence without turning FUGA into a dashboard. | If built: review of 10.13, 13.5, 13.6 and R10.20 (no persisted aggregates); Demo records not counted with real ones. | Not built; no impact on the core. | 10.21, 10.22 |
 | D30 | Navigation. FUGA keeps five destinations (Home, Intentions, Watched or Observed apps, Spaces, History); Apps is NOT moved to Settings. A 4-destination change is P2, only after the hackathon delivery and only if a usability test shows it does not harm setup or the demo. | Approved by the owner, 28 Nov 2026 | MVP | The five-destination bar is already built and verified; moving Apps risks the setup and the demo. | Usability test before any change (post-delivery). | No change. | 14.1 |
 | D31 | Visual implementation phases. P0 = Bosque light and dark; Figtree and Fraunces; the Claro on Home; Intention as protagonist; chips and surfaces; action hierarchy; empty states; Arrival with ring, haptic and accessible announcement; main icons. P1 = Mar, Páramo and Atardecer; landscape selector; app search; onboarding improvements; History refinement; remaining own icons. P2 = optional weekly reflection; advanced History grouping; the 4-destination change (post-delivery only). | Approved by the owner, 28 Nov 2026 | MVP / P1 / P2 | The owner's final order. The core chain (detection, Invitation, Arrival, History) is never sacrificed for design. | Tasks 19.x; a manual 5-minute run of the demo on the reference device at the end of each phase (not done). | Cut line of `.kiro/steering/visual-design.md`, section 16. | 14.1 to 14.6, 17.8 to 17.18 |
+| D32 | Rato MVP scope. A Rato is time the Person chooses to spend at a Space or with an Intention. IN: Arrival offers "Start a Rato" and "Just log the arrival" (neither mandatory); start by Arrival or by hand from Home; active Rato; end with a button or with the same NFC tag; stored start, end, duration, Intention and Space ids and name copies; one active Rato (DAO transaction); Invitations suspended while a Rato is active; time in whole minutes; History shows the duration without duplicating the Arrival. OUT (Rato v2 / FUTURE, not built): 3-hour reminder, 12-hour automatic close, notes, hide the time, chronometer notification, weekly phrase, statistics, pause, change of Space during a Rato, advanced recovery after a restart, categories, goals, streaks, gamification. Phases R1 (domain, Room, one-Rato rule), R2 (NFC integration, manual start, end by tag and button, History), R3 (screens, accessibility, EN/ES, Bosque and Mar, 200 % font, TalkBack). Local only: no INTERNET, no backend, no AI, no new permission. The naming, the card behavior and 15 more points are PENDING (4.15, D32-N1 to D32-N17). | Approved by the owner, 28 Nov 2026 (scope only; the pending points are NOT approved) | MVP (v2 items FUTURE) | Continues the chain Arrival, then time at the Space, without becoming a task manager or a judge: no goals, no streaks, time only. Reuses the Arrival, History and planner code. | Tasks 20.1 to 20.15; a manual 5-minute demo run on the reference device after R2 and after R3 (not done). Time risk: about 14 to 18 hours against about 4 working days; cut line in `docs/rato-reconciliation.md`, section g. | If time runs out, R3 polish is cut first, then the combined History row, then the intention sheet; the core chain is never sacrificed; if R2 is not through its checkpoint on 2 Dec, the Rato is left out of the delivery and the video. | 18, 9.4, 9.17, 10.14 to 10.17, 14.1 to 14.6, 6.7, 17 |
 
 ---
 
@@ -608,6 +609,38 @@ Dark mode (background `#0F172A`):
 
 ---
 
+### 4.15 D32: Rato MVP (approved by the owner on 28 Nov 2026; documents only)
+
+**Status.** The SCOPE of the Rato MVP is approved (decision table, D32). Documents only in this step: no code, resources, Gradle or tests were changed, and nothing was verified on the device. D2, D10, D12 and D17 stay OPEN. Sources: `.kiro/steering/rato-spec.md` (status block at the top), `docs/rato-reconciliation.md` (full analysis, table and phases), requirement 18, `design.md` ("Rato (MVP) as designed"), tasks 20.1 to 20.15.
+
+**Corrections of consistency applied without a decision** (they follow existing rules): ids are `Long` like every table (not UUID); "Llegada" and "Arrival", never "Visita"; no padlock and no eye icon; no weekly phrase in the MVP (D29 is the STRETCH reflection); minutes only, no seconds; the injected Clock; no new animation outside 17.18; no new permission and no notification for the Rato.
+
+**PENDING owner decisions.** None is approved. The recommendation is applied only as a proposal in the documents and carries `[PENDING: D32-Nx]`.
+
+| ID | Topic | Recommendation (agent) | Alternative |
+|---|---|---|---|
+| D32-N1 | Name: `Session` already means a usage Session of an Observed_App | Code `Rato` (table `rato`, `StartRato`, `EndRato`); Spanish label "Rato"; English label "Stay" | "Time here" or "Session" (collides with the glossary) |
+| D32-N2 | The 3 s Arrival card cannot host actions | (a) With a startable Rato the card stays (non-modal, no time limit) until an action or leaving the screen; otherwise keep the 3 s confirmation | (b) Keep the 3 s card and show a quiet "Start a Rato at <Space>" row for a window (60 minutes) |
+| D32-N3 | `visual-design (2).md` is a second always-included steering file with superseded rules (untracked) | Merge the Rato parts into `visual-design.md` (done) and move the copy to `docs/archive/` as history | Delete it; or keep it (not recommended) |
+| D32-N4 | Invitations suspended during a Rato | New `SkipReason.RATO_ACTIVE`, after `NO_ACTIVE_INTENTION` and `NOT_PROLONGED`, before the limits; not persisted; same rule in Demo_Mode | Apply only in the normal profile |
+| D32-N5 | A Rato under 60 s | Save it and show "Less than 1 min" | Discard silently with a neutral message and no Undo |
+| D32-N6 | A tag of another Space (or any tag during a manual Rato) | Record the Arrival as today; the Rato continues; no prompt | Ask whether to end the Rato (v2) |
+| D32-N7 | Rato versus DD3 and "each Arrival is an entry" | DD3 unchanged; one History row: "Arrival · <Space> · 42 min", plus "After an Invitation" when linked; manual Rato row "Rato · <Intention> · 42 min" | Two rows (Arrival and Rato) |
+| D32-N8 | Home with and without an active Rato | No Rato: text action "Start a Rato"; active Rato: "End the Rato" is the only filled action, "Stop detection" stays outlined, detection state is a chip | Secondary filled "Start a Rato" (breaks the approved no-filled-button rule) |
+| D32-N9 | Time risk and the forgotten Rato (no 12-hour close in the MVP) | Accept; Home always shows the active Rato and its time; cut line in the reconciliation document | Add the 12-hour close to the MVP |
+| D32-N10 | A Rato does not prove an activity | Texts speak of time at a Space or with an Intention; the neutrality check covers the new strings | None needed |
+| D32-N11 | Data model, migration 8 to 9 | Table `rato`, `Long` ids, `arrival_id` and `space_id` with `SET NULL`, `intention_id` without FK, copies, `duration_seconds`, `demo`; delete-all and retention include closed Ratos | Drop `duration_seconds` (derive it) |
+| D32-N12 | Which Intention a Rato uses | The Space's linked Intention, else the most recent active one; none means no offer; a sheet when starting by hand with several | Always ask |
+| D32-N13 | The tag read that ends a Rato versus R9.4 | It records no new Arrival (exception to 9.4) | It records an Arrival too |
+| D32-N14 | Name copies versus "Space removed" and "Intention deleted" | Follow the owner's instruction: Rato rows use the copies; delete-all and 90-day retention erase them; never logged | Combined row also shows "Space removed" |
+| D32-N15 | Demo flag on the Rato | Column `demo`; label "Demo" in History | None |
+| D32-N16 | Confirmation when a Rato ends | Brief non-blocking message (about 3 s, polite live region) | Bottom sheet with "Done" |
+| D32-N17 | Active-Rato screen is not a destination | A route from Home; D30 unchanged | Add a sixth destination (not recommended) |
+
+D2, D10, D12 and D17 stay OPEN. D18 is untouched: the Rato suspension is not a limit.
+
+---
+
 ## 5. AI as a future extension (D21)
 
 **Status.** Closed, FUTURE. The main build includes no AI dependencies and no `INTERNET` permission (R12, 16.3, 16.5). Nothing about AI is implemented in this delivery.
@@ -884,3 +917,11 @@ Owner decision of 28 Nov 2026 (F10, after the P0 device review): the Arrival car
 | 10 | Scope label (MVP or STRETCH) of the P1 items | They follow the cut line of the steering, section 16 |
 
 D2, D10, D12 and D17 stay OPEN. The decision table above is the authority for D26 to D31.
+
+### 9.9 Rato MVP: approved scope and pending points (28 Nov 2026). Status: documents only; nothing was verified on the device
+
+**Approved by the owner on 28 Nov 2026:** D32, the Rato MVP scope (Arrival, start a Rato, active Rato, end the Rato, History) with the exclusions of Rato v2 / FUTURE. See 4.15 and the decision table.
+
+**Still PENDING (NOT approved; each is listed with its recommendation in 4.15 and in `docs/rato-reconciliation.md`):** D32-N1 (English label and code name), D32-N2 (Arrival card with actions), D32-N3 (the duplicate steering file `visual-design (2).md`; untracked; not touched), D32-N4 (Invitations suspended, including Demo_Mode), D32-N5 (Rato under 60 s), D32-N6 (tag of another Space), D32-N7 (combined History row), D32-N8 (Home), D32-N9 (time risk and the forgotten Rato), D32-N10 (wording), D32-N11 (data model), D32-N12 (which Intention), D32-N13 (end by tag versus 9.4), D32-N14 (name copies and privacy), D32-N15 (Demo flag), D32-N16 (confirmation at the end), D32-N17 (the screen is a route).
+
+D2, D10, D12 and D17 stay OPEN.
