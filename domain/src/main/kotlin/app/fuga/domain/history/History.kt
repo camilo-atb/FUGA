@@ -1,6 +1,8 @@
 package app.fuga.domain.history
 
 import app.fuga.domain.model.UserResponse
+import app.fuga.domain.rato.RatoDisplay
+import app.fuga.domain.rato.RatoDuration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -65,14 +67,49 @@ sealed interface HistoryEntry {
         val intention: HistoryIntention,
     ) : HistoryEntry
 
-    /** An Arrival (proximity to a Space, never proof of an activity). [afterInvitation]: it is linked to an Invitation (10.16). */
+    /**
+     * An Arrival (proximity to a Space, never proof of an activity). [afterInvitation]: it is linked to an Invitation (10.16).
+     * [rato] is the time of the closed Rato that started from this Arrival, or null (D32-N7: the Arrival row gains the time and
+     * no second row exists).
+     */
     data class Arrival(
         override val id: Long,
         override val atMs: Long,
         override val demo: Boolean,
         val space: HistorySpace,
         val afterInvitation: Boolean,
+        val rato: HistoryRatoTime? = null,
     ) : HistoryEntry
+
+    /**
+     * A closed Rato that has no Arrival row: started by hand, or its Arrival was removed by the retention (D32-N7). [atMs] is
+     * its start. The texts are the copies taken at the start (D32-N14), so the row never says "Intention deleted". The row
+     * says time only, never an activity (R9.17). Redacted `toString`: both texts are the Person's words.
+     */
+    data class RatoEntry(
+        override val id: Long,
+        override val atMs: Long,
+        override val demo: Boolean,
+        val intentionText: String,
+        val spaceName: String?,
+        val time: HistoryRatoTime,
+    ) : HistoryEntry {
+        override fun toString(): String = "HistoryEntry.RatoEntry(id=$id, atMs=$atMs, demo=$demo, time=$time)"
+    }
+}
+
+/** The time of a closed Rato as the History shows it: whole minutes, or "unfinished" for a Rato the 12-hour cap closed (D32-N9). */
+sealed interface HistoryRatoTime {
+    data class Closed(val display: RatoDisplay) : HistoryRatoTime
+
+    /** Closed by the 12-hour cap: the 12 hours are never shown as time spent. */
+    data object Unfinished : HistoryRatoTime
+
+    companion object {
+        /** [unclosed] wins over any stored duration. A null duration of a closed Rato counts as below one minute. */
+        fun of(durationSeconds: Long?, unclosed: Boolean): HistoryRatoTime =
+            if (unclosed) Unfinished else Closed(RatoDuration.display(durationSeconds ?: 0L))
+    }
 }
 
 /**
@@ -80,23 +117,30 @@ sealed interface HistoryEntry {
  *
  * Total order, so the result does not depend on the order of the input or on the database:
  * 1. [HistoryEntry.atMs] descending;
- * 2. equal times: an Arrival before an Invitation (an Arrival linked to an Invitation cannot be older than it);
+ * 2. equal times: an Arrival, then a Rato, then an Invitation (an Arrival linked to an Invitation cannot be older than it);
  * 3. equal kind: the higher id first (ids grow with creation).
  *
  * [limit] keeps only the newest entries (the screen cap); null keeps all. Nothing is lost or duplicated otherwise.
  */
 object HistoryMerger {
+    private fun kindRank(e: HistoryEntry): Int = when (e) {
+        is HistoryEntry.Arrival -> 2
+        is HistoryEntry.RatoEntry -> 1
+        is HistoryEntry.Invitation -> 0
+    }
+
     private val order: Comparator<HistoryEntry> = compareByDescending<HistoryEntry> { it.atMs }
-        .thenByDescending { it is HistoryEntry.Arrival }
+        .thenByDescending { kindRank(it) }
         .thenByDescending { it.id }
 
     fun merge(
         invitations: List<HistoryEntry.Invitation>,
         arrivals: List<HistoryEntry.Arrival>,
         limit: Int? = null,
+        ratos: List<HistoryEntry.RatoEntry> = emptyList(),
     ): List<HistoryEntry> {
         require(limit == null || limit >= 0) { "limit must not be negative" }
-        val all = (invitations + arrivals).sortedWith(order)
+        val all = (invitations + arrivals + ratos).sortedWith(order)
         return if (limit == null) all else all.take(limit)
     }
 }

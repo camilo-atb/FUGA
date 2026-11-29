@@ -43,6 +43,7 @@ import app.fuga.domain.history.HistoryApp
 import app.fuga.domain.history.HistoryEntry
 import app.fuga.domain.history.groupByDay
 import app.fuga.domain.history.HistoryIntention
+import app.fuga.domain.history.HistoryRatoTime
 import app.fuga.domain.history.HistorySpace
 import app.fuga.domain.model.UserResponse
 import com.fuga.app.R
@@ -56,6 +57,7 @@ import com.fuga.app.core.ui.NoticeCard
 import com.fuga.app.core.ui.ScreenHeading
 import com.fuga.app.core.theme.fugaColors
 import com.fuga.app.core.theme.fugaText
+import com.fuga.app.rato.ratoTimeText
 import java.time.Instant
 
 /** Test tag of the list (stable across languages). */
@@ -64,6 +66,7 @@ const val HISTORY_LIST_TAG = "history_list"
 /** Test tags of the row glyphs and of the decorative divider between rows. */
 const val HISTORY_ARRIVAL_GLYPH_TAG = "history_arrival_glyph"
 const val HISTORY_INVITATION_GLYPH_TAG = "history_invitation_glyph"
+const val HISTORY_RATO_GLYPH_TAG = "history_rato_glyph"
 const val HISTORY_DIVIDER_TAG = "history_divider"
 
 /**
@@ -207,7 +210,18 @@ private fun DayHeading(title: String) {
 }
 
 /** A stable list key per kind: an Invitation and an Arrival can share an id. */
-private fun rowKey(entry: HistoryEntry): String = (if (entry is HistoryEntry.Arrival) "a" else "i") + entry.id
+private fun rowKey(entry: HistoryEntry): String = when (entry) {
+    is HistoryEntry.Arrival -> "a"
+    is HistoryEntry.RatoEntry -> "r"
+    is HistoryEntry.Invitation -> "i"
+} + entry.id
+
+/** The time line of a Rato: whole minutes, "Less than 1 min", or "Unfinished stay" (never the 12 hours). */
+@Composable
+private fun ratoTimeLine(time: HistoryRatoTime): String = when (time) {
+    is HistoryRatoTime.Closed -> stringResource(R.string.history_rato_duration, ratoTimeText(time.display))
+    HistoryRatoTime.Unfinished -> stringResource(R.string.rato_unfinished)
+}
 
 @Composable
 private fun responseText(response: UserResponse): String = stringResource(
@@ -247,6 +261,12 @@ private fun rowLines(entry: HistoryEntry): List<String> = when (entry) {
             is HistorySpace.Named -> add(stringResource(R.string.history_arrival_line, s.name))
         }
         if (entry.afterInvitation) add(stringResource(R.string.history_after_invitation))
+        entry.rato?.let { add(ratoTimeLine(it)) }
+    }
+    is HistoryEntry.RatoEntry -> buildList {
+        val space = entry.spaceName
+        add(if (space != null) stringResource(R.string.history_arrival_line, space) else stringResource(R.string.history_intention_line, entry.intentionText))
+        add(ratoTimeLine(entry.time))
     }
 }
 
@@ -258,7 +278,13 @@ private fun rowLines(entry: HistoryEntry): List<String> = when (entry) {
 @Composable
 private fun HistoryRow(entry: HistoryEntry, formats: HistoryFormats) {
     val colors = MaterialTheme.fugaColors
-    val kind = stringResource(if (entry is HistoryEntry.Arrival) R.string.history_kind_arrival else R.string.history_kind_invitation)
+    val kind = stringResource(
+        when (entry) {
+            is HistoryEntry.Arrival -> R.string.history_kind_arrival
+            is HistoryEntry.RatoEntry -> R.string.history_kind_rato
+            is HistoryEntry.Invitation -> R.string.history_kind_invitation
+        },
+    )
     val lines = rowLines(entry)
     val demo = stringResource(R.string.history_demo)
     val sentence = (listOfNotNull(demo.takeIf { entry.demo }, formats.dateTime(entry.atMs), kind) + lines).joinToString(". ")
@@ -273,6 +299,14 @@ private fun HistoryRow(entry: HistoryEntry, formats: HistoryFormats) {
                     contentDescription = null,
                     tint = colors.primario,
                     modifier = Modifier.size(24.dp).testTag(HISTORY_ARRIVAL_GLYPH_TAG),
+                )
+            } else if (entry is HistoryEntry.RatoEntry) {
+                // The ridges motif: time spent, not an Arrival and not an Invitation. Decorative: the kind is written.
+                Icon(
+                    FugaIcons.Ridges,
+                    contentDescription = null,
+                    tint = colors.primario,
+                    modifier = Modifier.size(24.dp).testTag(HISTORY_RATO_GLYPH_TAG),
                 )
             } else {
                 Icon(
@@ -299,6 +333,27 @@ private fun HistoryRow(entry: HistoryEntry, formats: HistoryFormats) {
                         if (entry.afterInvitation) {
                             Text(stringResource(R.string.history_after_invitation), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
                         }
+                        entry.rato?.let {
+                            Text(ratoTimeLine(it), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
+                        }
+                    }
+                    is HistoryEntry.RatoEntry -> {
+                        // Words the Person wrote: Fraunces. The Space name first when the Rato has one; else the Intention.
+                        val space = entry.spaceName
+                        if (space != null) {
+                            Text(space, style = MaterialTheme.fugaText.intencionMedia, color = colors.texto)
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                                Icon(
+                                    FugaIcons.SproutOutlined,
+                                    contentDescription = null,
+                                    tint = colors.intencion,
+                                    modifier = Modifier.padding(top = 3.dp).size(20.dp),
+                                )
+                                Text(entry.intentionText, style = MaterialTheme.fugaText.intencionMedia, color = colors.intencion)
+                            }
+                        }
+                        Text(ratoTimeLine(entry.time), style = MaterialTheme.typography.bodyMedium, color = colors.textoSuave)
                     }
                     is HistoryEntry.Invitation -> {
                         Text(

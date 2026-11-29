@@ -241,8 +241,25 @@ data class HistoryArrivalRow(
     @ColumnInfo(name = "demo") val demo: Boolean,
     @ColumnInfo(name = "space_name") val spaceName: String?,
     @ColumnInfo(name = "linked") val linked: Boolean,
+    /** Seconds of the CLOSED Rato that started from this Arrival, or null when there is none (an active Rato is not listed). */
+    @ColumnInfo(name = "rato_seconds") val ratoSeconds: Long? = null,
+    @ColumnInfo(name = "rato_unclosed") val ratoUnclosed: Boolean = false,
+    @ColumnInfo(name = "rato_closed") val ratoClosed: Boolean = false,
 ) {
     override fun toString(): String = "HistoryArrivalRow(id=$id)"
+}
+
+/** A closed Rato without an Arrival row, as the History reads it (a query row, not a table). The copies are never logged. */
+data class HistoryRatoRow(
+    @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "at_ms") val atMs: Long,
+    @ColumnInfo(name = "demo") val demo: Boolean,
+    @ColumnInfo(name = "intention_text") val intentionText: String,
+    @ColumnInfo(name = "space_name") val spaceName: String?,
+    @ColumnInfo(name = "seconds") val seconds: Long?,
+    @ColumnInfo(name = "unclosed") val unclosed: Boolean,
+) {
+    override fun toString(): String = "HistoryRatoRow(id=$id)"
 }
 
 /** An ended Invitation record as the History reads it (a query row, not a table). Texts and labels are never logged. */
@@ -296,7 +313,12 @@ interface ArrivalDao {
      */
     @Query(
         "SELECT a.id AS id, a.arrived_at_ms AS at_ms, a.demo AS demo, s.name AS space_name, " +
-            "(a.invitation_id IS NOT NULL) AS linked FROM arrival a LEFT JOIN space s ON s.id = a.space_id " +
+            "(a.invitation_id IS NOT NULL) AS linked, r.duration_seconds AS rato_seconds, " +
+            "COALESCE(r.unclosed, 0) AS rato_unclosed, (r.id IS NOT NULL) AS rato_closed " +
+            "FROM arrival a LEFT JOIN space s ON s.id = a.space_id " +
+            // D32-N7: the closed Rato that started from this Arrival adds its time to the row. `arrival_id` is unique, so no
+            // Arrival is repeated, and an active Rato (no end yet) is not joined.
+            "LEFT JOIN rato r ON r.arrival_id = a.id AND r.ended_at_ms IS NOT NULL " +
             "ORDER BY a.arrived_at_ms DESC, a.id DESC LIMIT :limit",
     )
     fun observeHistoryRows(limit: Int): Flow<List<HistoryArrivalRow>>
@@ -618,6 +640,19 @@ abstract class RatoDao {
      */
     @Transaction
     open suspend fun startIfNoneActive(entity: RatoEntity): Long = if (active() != null) -1L else insert(entity)
+
+    /**
+     * The History rows of Ratos that have NO Arrival row (D32-N7): started by hand, or their Arrival was removed by the
+     * retention. A closed Rato with an Arrival shows through that Arrival's row. The active Rato is not listed (18.14). Newest
+     * first by start. The texts are the copies taken at the start (D32-N14).
+     */
+    @Query(
+        "SELECT id, started_at_ms AS at_ms, demo, intention_text_snapshot AS intention_text, " +
+            "space_name_snapshot AS space_name, duration_seconds AS seconds, unclosed " +
+            "FROM rato WHERE ended_at_ms IS NOT NULL AND arrival_id IS NULL " +
+            "ORDER BY started_at_ms DESC, id DESC LIMIT :limit",
+    )
+    abstract fun observeHistoryRows(limit: Int): Flow<List<HistoryRatoRow>>
 
     /** "Delete history" (10.7): every CLOSED Rato. The active one stays. */
     @Query("DELETE FROM rato WHERE ended_at_ms IS NOT NULL")

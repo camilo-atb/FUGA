@@ -7,7 +7,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.fuga.domain.history.HistoryApp
 import app.fuga.domain.history.HistoryEntry
 import app.fuga.domain.history.HistoryIntention
+import app.fuga.domain.history.HistoryRatoTime
 import app.fuga.domain.history.HistorySpace
+import app.fuga.domain.rato.RatoDisplay
 import app.fuga.domain.history.RetentionPolicy
 import app.fuga.domain.invitation.SessionKeys
 import app.fuga.domain.model.UserResponse
@@ -404,5 +406,151 @@ class RoomHistoryRepositoryTest {
         assertEquals(1, history.observeEntries().first().size)
         history.deleteAll()
         assertEquals(0, history.observeEntries().first().size)
+    }
+
+    // ---- the Rato (task 20.9; D32-N7, N9, N14; requirements 18.14, 18.15, 18.18)
+
+    private fun rato(
+        startMs: Long,
+        seconds: Long? = 42 * 60L,
+        arrivalId: Long? = null,
+        spaceId: Long? = null,
+        intention: String = "Read",
+        space: String? = null,
+        unclosed: Boolean = false,
+        demo: Boolean = false,
+        closed: Boolean = true,
+    ): Long = runBlocking {
+        db.ratos().insert(
+            com.fuga.app.data.db.RatoEntity(
+                startedAtMs = startMs,
+                endedAtMs = if (closed) startMs + (seconds ?: 0) * 1000 else null,
+                durationSeconds = if (closed) seconds else null,
+                startedBy = if (arrivalId != null) "NFC" else "MANUAL",
+                endedBy = if (!closed) null else if (unclosed) "AUTO_CAP" else "MANUAL",
+                unclosed = unclosed,
+                intentionId = 1, spaceId = spaceId, arrivalId = arrivalId,
+                intentionTextSnapshot = intention, spaceNameSnapshot = space, demo = demo,
+            ),
+        )
+    }
+
+    private fun minutes(n: Int) = HistoryRatoTime.Closed(RatoDisplay.Minutes(n))
+
+    @Test
+    fun theArrivalRowGainsTheTimeAndThereIsNoSecondRowForTheRato() {
+        val a = arrival(5_000, spaceId = 1)
+        rato(5_000, arrivalId = a, spaceId = 1, space = "Desk")
+        val list = entries()
+        assertEquals(1, list.size)
+        val row = list.single() as HistoryEntry.Arrival
+        assertEquals(minutes(42), row.rato)
+        assertEquals(HistorySpace.Named("Desk"), row.space)
+    }
+
+    @Test
+    fun anArrivalWithoutARatoHasNoTimeAndAfterAnInvitationIsKept() {
+        val i = record(1_000)
+        val plain = arrival(2_000, spaceId = 1, invitationId = i)
+        val withRato = arrival(9_000, spaceId = 2)
+        rato(9_000, seconds = 120, arrivalId = withRato, spaceId = 2, space = "Park")
+        val rows = entries().filterIsInstance<HistoryEntry.Arrival>().associateBy { it.id }
+        assertEquals(null, rows.getValue(plain).rato)
+        assertTrue(rows.getValue(plain).afterInvitation)
+        assertEquals(minutes(2), rows.getValue(withRato).rato)
+    }
+
+    @Test
+    fun aManualRatoIsItsOwnRowWithTheCopiedIntentionAndTheDemoFlag() {
+        val id = rato(7_000, seconds = 15 * 60L, demo = true)
+        val row = entries().single() as HistoryEntry.RatoEntry
+        assertEquals(id, row.id)
+        assertEquals(7_000L, row.atMs)
+        assertEquals("Read", row.intentionText)
+        assertEquals(null, row.spaceName)
+        assertEquals(minutes(15), row.time)
+        assertTrue(row.demo)
+    }
+
+    @Test
+    fun aRatoWhoseArrivalWasRemovedIsItsOwnRowAndKeepsTheSpaceName() {
+        val a = arrival(5_000, spaceId = 1)
+        rato(5_000, arrivalId = a, spaceId = 1, space = "Desk")
+        runBlocking { db.arrivals().deleteAll() } // the retention removed the Arrival: the Rato's reference becomes NULL
+        val row = entries().single() as HistoryEntry.RatoEntry
+        assertEquals("Desk", row.spaceName)
+        assertEquals(minutes(42), row.time)
+    }
+
+    @Test
+    fun anActiveRatoIsNeverListedAloneOrOnItsArrivalRow() {
+        rato(3_000, closed = false)
+        val a = arrival(4_000, spaceId = 1)
+        rato(4_000, arrivalId = a, spaceId = 1, closed = false)
+        val list = entries()
+        assertEquals(1, list.size)
+        assertEquals(null, (list.single() as HistoryEntry.Arrival).rato)
+    }
+
+    @Test
+    fun underAMinuteIsLessThanOneMinuteAndAnUnclosedRatoIsUnfinishedWithoutTheTwelveHours() {
+        rato(1_000, seconds = 59)
+        rato(2_000, seconds = 12 * 3600L, unclosed = true)
+        val a = arrival(3_000, spaceId = 1)
+        rato(3_000, seconds = 12 * 3600L, arrivalId = a, spaceId = 1, space = "Desk", unclosed = true)
+        val byAt = entries().associateBy { it.atMs }
+        assertEquals(HistoryRatoTime.Closed(RatoDisplay.LessThanOneMinute), (byAt.getValue(1_000) as HistoryEntry.RatoEntry).time)
+        assertEquals(HistoryRatoTime.Unfinished, (byAt.getValue(2_000) as HistoryEntry.RatoEntry).time)
+        assertEquals(HistoryRatoTime.Unfinished, (byAt.getValue(3_000) as HistoryEntry.Arrival).rato)
+    }
+
+    @Test
+    fun theCopiesSurviveTheIntentionBeingDeletedAndTheSpaceBeingRemoved() {
+        val a = arrival(5_000, spaceId = 1)
+        rato(5_000, arrivalId = a, spaceId = 1, space = "Desk", intention = "Read")
+        rato(6_000, intention = "Read")
+        runBlocking {
+            db.spaces().delete(1)
+            db.intentions().delete(1)
+        }
+        val list = entries()
+        assertEquals("Read", (list[0] as HistoryEntry.RatoEntry).intentionText) // never "Intention deleted"
+        val arrivalRow = list[1] as HistoryEntry.Arrival
+        assertEquals(HistorySpace.Removed, arrivalRow.space)
+        assertEquals(minutes(42), arrivalRow.rato)
+    }
+
+    @Test
+    fun theThreeKindsShareOneListNewestFirst() {
+        val i = record(1_000)
+        val r = rato(2_000)
+        val a = arrival(3_000, spaceId = 1)
+        assertEquals(listOf("A$a", "R$r", "I$i"), entries().map { (if (it is HistoryEntry.Arrival) "A" else if (it is HistoryEntry.RatoEntry) "R" else "I") + it.id })
+    }
+
+    @Test
+    fun theListCapAppliesToTheRatoRowsToo() {
+        val capped = RoomHistoryRepository(db, RetentionPolicy(90), listCap = 2)
+        rato(1_000); rato(2_000); rato(3_000)
+        val list = runBlocking { capped.observeEntries().first() }
+        assertEquals(listOf(3_000L, 2_000L), list.map { it.atMs })
+    }
+
+    @Test
+    fun deletingTheHistoryRemovesClosedRatosAndKeepsTheActiveOne() {
+        rato(1_000)
+        rato(2_000, closed = false)
+        runBlocking { history.deleteAll() }
+        assertEquals(0, entries().size)
+        assertEquals(1, runBlocking { db.ratos().count() })
+    }
+
+    @Test
+    fun theFlowEmitsAgainWhenARatoEnds() = runBlocking {
+        val a = arrival(5_000, spaceId = 1)
+        val id = rato(5_000, arrivalId = a, spaceId = 1, closed = false)
+        assertEquals(null, (history.observeEntries().first().single() as HistoryEntry.Arrival).rato)
+        db.ratos().close(id, 5_000 + 600_000, 600, "MANUAL", false)
+        assertEquals(minutes(10), (history.observeEntries().first().single() as HistoryEntry.Arrival).rato)
     }
 }

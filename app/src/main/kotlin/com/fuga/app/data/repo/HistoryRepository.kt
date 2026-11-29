@@ -6,6 +6,7 @@ import app.fuga.domain.history.HistoryCounts
 import app.fuga.domain.history.HistoryEntry
 import app.fuga.domain.history.HistoryIntention
 import app.fuga.domain.history.HistoryMerger
+import app.fuga.domain.history.HistoryRatoTime
 import app.fuga.domain.history.HistorySpace
 import app.fuga.domain.history.RecordFact
 import app.fuga.domain.history.RetentionPolicy
@@ -13,6 +14,7 @@ import app.fuga.domain.invitation.SessionKeys
 import com.fuga.app.data.db.FugaDatabase
 import com.fuga.app.data.db.HistoryArrivalRow
 import com.fuga.app.data.db.HistoryInvitationRow
+import com.fuga.app.data.db.HistoryRatoRow
 import com.fuga.app.monitor.CheckpointCodec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -73,8 +75,12 @@ class RoomHistoryRepository(
     }
 
     override fun observeEntries(): Flow<List<HistoryEntry>> =
-        combine(invitations.observeHistoryRows(listCap), arrivals.observeHistoryRows(listCap)) { inv, arr ->
-            HistoryMerger.merge(inv.mapNotNull { it.toEntry() }, arr.map { it.toEntry() }, listCap)
+        combine(
+            invitations.observeHistoryRows(listCap),
+            arrivals.observeHistoryRows(listCap),
+            ratos.observeHistoryRows(listCap),
+        ) { inv, arr, rat ->
+            HistoryMerger.merge(inv.mapNotNull { it.toEntry() }, arr.map { it.toEntry() }, listCap, rat.map { it.toEntry() })
         }
 
     override suspend fun deleteAll(): HistoryWrite = guarded {
@@ -150,4 +156,14 @@ private fun HistoryArrivalRow.toEntry() = HistoryEntry.Arrival(
     demo = demo,
     space = spaceName?.let { HistorySpace.Named(it) } ?: HistorySpace.Removed,
     afterInvitation = linked,
+    rato = if (ratoClosed) HistoryRatoTime.of(ratoSeconds, ratoUnclosed) else null,
+)
+
+private fun HistoryRatoRow.toEntry() = HistoryEntry.RatoEntry(
+    id = id,
+    atMs = atMs,
+    demo = demo,
+    intentionText = intentionText,
+    spaceName = spaceName,
+    time = HistoryRatoTime.of(seconds, unclosed),
 )
