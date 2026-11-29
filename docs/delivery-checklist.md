@@ -67,6 +67,8 @@ Read-only checks run on 28 Nov 2026 at HEAD `a083bed`:
 
 Deadline: **Fri 4 Dec 2026, 2:00 PM PT**. Plan to submit on **Wed 2 or Thu 3 Dec**; 4 Dec is only for an emergency. Who: **owner** = the owner does it or approves it; **agent** = the agent prepares it (documents, commands), and never runs a destructive step. Nothing below has been executed yet. Order matters: tests on the phone first, then freeze, then the signed APK (which needs an uninstall and loses data).
 
+**Update, 29 Nov 2026 (owner decisions).** Functional development is FROZEN. D17 and F4 are CLOSED. The guided manual round (M1 to M7) is done; the owner decided not to do TalkBack (stays a limitation). The language-change flicker (F13) is an accepted finding and is not a main limitation. The old notification channel is kept. The unsigned release APKs were pre-checked read-only (docs/release-signing.md). The step-by-step plan, with who does what, is docs/delivery-runbook.md (in Spanish); where it differs from the list below, the runbook wins. The unchecked boxes of Sun 29 and Mon 30 Nov below are the tests the owner has not done (they are not blockers unless one fails).
+
 ### Sun 29 Nov and Mon 30 Nov: pending manual tests (owner)
 
 Run on the phone that has the debug build `cde8c1b`. Write each result in `docs/validation/final-device-round.md` with the date and OK, FAIL or doubt, without copying the text of your Intentions. Instructions: "Instrucciones para el propietario" in that file and `docs/validation/rato-r3-device.md`.
@@ -110,4 +112,4 @@ Run on the phone that has the debug build `cde8c1b`. Write each result in `docs/
 
 - [ ] Emergency fixes only, before 2:00 PM PT. Convert the deadline to your local time first (owner).
 
-Related documents: `docs/delivery-state.md` (verified and pending, limitations for Devpost), `docs/release-signing.md`, `docs/demo-data-cleanup.md`, `docs/demo-video-script.md`, `docs/release-devpost-checklist.md`, `docs/verified-rules.md`, `.kiro/steering/submission.md`.
+Related documents: `docs/delivery-runbook.md`, `docs/delivery-state.md` (verified and pending, limitations for Devpost), `docs/release-signing.md`, `docs/demo-data-cleanup.md`, `docs/demo-video-script.md`, `docs/release-devpost-checklist.md`, `docs/verified-rules.md`, `.kiro/steering/submission.md`.

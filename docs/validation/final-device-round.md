@@ -238,3 +238,18 @@ Resultados que el propietario comunicó tras mirar la build instalada en el Moto
 **Conclusión.** La única diferencia observable entre los dos casos está en el sistema (el aviso `PackageConfigPersister` al pasar de lista vacía a no vacía); en la app no cambia nada: no se recrea la actividad, no se crea otra ventana y ningún fotograma capturado por el compositor es oscuro. Por eso la causa NO se estableció con evidencia, y la hipótesis anterior (fondo de ventana de AppCompat al recrear la actividad) queda descartada porque no hay recreación. Un destello de uno o dos fotogramas a nivel de panel o de transición del sistema (el mensaje `DeferredDisplayUpdater` aparece en ambos casos) no se puede ver con `screencap`, y no se grabó vídeo. **No se cambió código**: `windowBackground`, `setDefaultNightMode` o `configChanges` extra serían cambios especulativos sin una diferencia medible que los respalde. Si el propietario quiere probar una mitigación (por ejemplo fijar `windowBackground` al color de `fondo`), es una prueba a ojo en una build aparte y requiere su aprobación.
 
 **Estado restaurado tras esta investigación.** Idioma de la app: [] (sistema). Tema DARK y paisaje BOSQUE como al inicio (el DataStore real tenía `theme_mode` DARK; se comprobó idéntico byte a byte a la copia `scratch\pre-flk-settings.pb`). No molestar 0, Demo apagado, detección detenida, sin cambios de código ni reinstalación.
+
+## Decisiones del propietario (29 nov 2026, después de la verificación visual)
+
+Desarrollo funcional congelado. Los hallazgos de arriba que dicen "FAILED" o "sigue ABIERTA" son el registro de la ronda; lo que vale ahora es esto:
+
+| Punto | Decisión | Estado |
+|---|---|---|
+| D17 (importancia de la notificación) | Opción B verificada a ojo; la cerró el propietario | CERRADA |
+| F4 (disco de luz en modo claro) | Corregido y verificado a ojo; lo cerró el propietario | CERRADA |
+| Canal antiguo `invitations` ("Invitaciones (antiguo)") | Se conserva sin eliminar para esta entrega; sin migraciones ni cambios de canal adicionales | Decidido |
+| F13, parpadeo al pasar de "Idioma del sistema" a un idioma concreto | Opción A: limitación visual menor asociada a Android. No se prueba ni se implementa la mitigación de `windowBackground` | HALLAZGO ACEPTADO |
+
+**F13, hallazgo aceptado.** Observado: no hubo recreación de la actividad (misma ventana, misma superficie, mismo `ActivityRecord`, sin destroy ni relaunch) ni fallo interno de FUGA. La única diferencia entre "Idioma del sistema a English" y "English a Español" es un mensaje del sistema, `PackageConfigPersister: App-specific configuration not found`. La causa no se estableció. Este hallazgo se queda en este archivo y en `docs/delivery-state.md`; NO va entre las limitaciones principales de Devpost, del README ni de las notas de la Release.
+
+Decisiones abiertas: D2, D10 y D12. No se cerró nada más.

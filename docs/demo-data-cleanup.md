@@ -1,6 +1,6 @@
 # Demo data cleanup
 
-A checklist of what to clean on the demo phone before recording the video. **Nothing here has been executed.** Each action needs the owner's approval first. Do not write the owner's Intention text, Space names, the device serial or any token in this file or in the repository.
+A checklist of what to clean on the demo phone before recording the video (the order of the steps is in `docs/delivery-runbook.md`, block 7). **Nothing here has been executed.** Each action needs the owner's approval first. Do not write the owner's Intention text, Space names, the device serial or any token in this file or in the repository.
 
 Why clean: the phone holds test records from development (Invitations, Arrivals, test Spaces, test Intentions). The video must show real data, but not leftover test noise or private text.
 

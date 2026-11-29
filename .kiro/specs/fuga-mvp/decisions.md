@@ -396,6 +396,13 @@ The owner approved option B on 29 Nov 2026: HIGH importance, no sound, no vibrat
 
 The closing condition recorded for option B was that the owner sees on the phone that the Invitation peeks in for a few seconds without sound or vibration, does not repeat in the same Session, and respects Do Not Disturb. On 29 Nov 2026 the owner reported on the Motorola Edge 60 Fusion (Android 16): the Invitation peeks in for a few seconds without sound or vibration and then stays in the notification shade; it does not repeat in the same Session; with Do Not Disturb on it only stays in the shade. Single device, by eye, no recording. D17 is CLOSED by the owner after that visual verification (option B, channel invitations_v2). The older list in "Needed to close D17" (lock screen check) was superseded by the condition above and is not a closing condition. Still open and separate from D17: whether to delete the old invitations channel after a few builds (FUGA does not do it without approval). Source: docs/validation/final-device-round.md ("Correcciones del 29 nov 2026").
 
+#### Owner decisions of 29 Nov 2026 after the D17 closure (development functionally FROZEN)
+
+1. **D17 CLOSED** (option B, channel `invitations_v2`; see the closure above). **F4 CLOSED** (light-theme disc: `primario` at 40 % / 18 %, verified by eye by the owner on 29 Nov 2026; see `docs/validation/p0-visual-device.md`).
+2. **Old channel `invitations` ("Invitations (old)" / "Invitaciones (antiguo)"): KEPT for this delivery, not deleted.** No further migration or channel change. This answers the earlier question about deleting it: no, not for this delivery. It stays unused as an orphan entry in Android's notification settings for FUGA.
+3. **F13, language-change flicker: ACCEPTED FINDING (option A).** Id: **F13**. Observation: a strong dark flash happens only when the language changes from "System language" to a concrete language (English or Español), in Dark+Bosque and in Light. It does not happen from English to Español or the reverse. Owner decision: accepted as a minor visual limitation associated with Android. The `windowBackground` mitigation is NOT tested and NOT implemented. Evidence for the record: no Activity recreation was observed (same window, same surface, same `ActivityRecord`, no destroy or relaunch) and no FUGA internal failure was found; the only difference between the two cases is the system message `PackageConfigPersister: App-specific configuration not found`. The cause is not established. It is kept in `docs/validation/final-device-round.md` and `docs/delivery-state.md` as an accepted finding and is NOT listed among the main limitations in Devpost, README or the Release notes. It still contradicts the wording of `visual-design.md` 11 ("no flicker when changing theme"); this is accepted by the owner for this delivery.
+4. **Open decisions: D2, D10 and D12 only.** Nothing else was closed.
+
 ### 4.6 D18: intervention limits (Closed)
 
 **Approved values.**
@@ -938,7 +945,7 @@ Owner decision of 28 Nov 2026 (F10, after the P0 device review): the Arrival car
 | 9 | Exceptions to the forbidden words ("no bloquea nada", "límites diarios") | Current texts |
 | 10 | Scope label (MVP or STRETCH) of the P1 items | They follow the cut line of the steering, section 16 |
 
-D2, D10, D12 and D17 stay OPEN. The decision table above is the authority for D26 to D31.
+D2, D10 and D12 stay OPEN (D17 was CLOSED by the owner on 29 Nov 2026, see 4.5). The decision table above is the authority for D26 to D31.
 
 ### 9.9 Rato MVP: approved scope and pending points (28 Nov 2026). Status: documents only; nothing was verified on the device
 
@@ -946,4 +953,4 @@ D2, D10, D12 and D17 stay OPEN. The decision table above is the authority for D2
 
 **Still PENDING (NOT approved; each is listed with its recommendation in 4.15 and in `docs/rato-reconciliation.md`):** D32-N1 (English label and code name), D32-N2 (Arrival card with actions), D32-N3 (the duplicate steering file `visual-design (2).md`; untracked; not touched), D32-N4 (Invitations suspended, including Demo_Mode), D32-N5 (Rato under 60 s), D32-N6 (tag of another Space), D32-N7 (combined History row), D32-N8 (Home), D32-N9 (time risk and the forgotten Rato), D32-N10 (wording), D32-N11 (data model), D32-N12 (which Intention), D32-N13 (end by tag versus 9.4), D32-N14 (name copies and privacy), D32-N15 (Demo flag), D32-N16 (confirmation at the end), D32-N17 (the screen is a route).
 
-D2, D10, D12 and D17 stay OPEN.
+D2, D10 and D12 stay OPEN (D17 was CLOSED by the owner on 29 Nov 2026, see 4.5).

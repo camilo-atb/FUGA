@@ -10,9 +10,20 @@ Código descongelado solo para tres correcciones aprobadas por el propietario. D
 |---|---|
 | D17, opción B (canal `invitations_v2`, importancia alta, sin sonido ni vibración, migración del canal antiguo) | Implementada y probada en JVM. En el teléfono, VERIFIED por `dumpsys`: el canal nuevo existe con importancia 4, sin sonido ni vibración; el antiguo sigue existiendo (importancia 3), no se borró; permiso denegado sin cierres. VERIFIED a ojo por el propietario el 29 nov 2026: la Invitación asoma unos segundos sin sonido ni vibración, luego queda en la barra, no se repite en la misma sesión y con No molestar solo queda en la barra. D17 CERRADA por el propietario tras esa verificación visual. |
 | F4, disco de luz en modo claro (`primario` al 40 % activa y 18 % detenida) | Implementada y probada en JVM (razón de luminancia disco/cielo de unos 1,8:1 activa y 1,3:1 detenida, decorativa). VERIFIED a ojo por el propietario el 29 nov 2026: en claro el disco se ve, más fuerte activa que detenida, tranquilo; oscuro sin cambios. |
-| Parpadeo al cambiar el idioma | Reproducción exacta del propietario: ocurre solo al pasar de "Idioma del sistema" a English o Español (no de English a Español ni al revés), en Oscuro+Bosque y en Claro. Causa NO establecida con evidencia: en el teléfono la ventana, la superficie y la actividad son las mismas en ambos casos, no hay relaunch, y capturas de 25 a 40 por segundo no muestran ningún fotograma oscuro. Sin cambios de código. Detalle en `final-device-round.md`. |
+| F13, parpadeo al cambiar el idioma (HALLAZGO ACEPTADO, opción A del propietario, 29 nov 2026) | Reproducción exacta del propietario: ocurre solo al pasar de "Idioma del sistema" a English o Español (no de English a Español ni al revés), en Oscuro+Bosque y en Claro. Limitación visual menor asociada a Android: no se observó recreación de la actividad ni fallo interno de FUGA (misma ventana, misma superficie, sin relaunch); la única diferencia es el mensaje del sistema `PackageConfigPersister: App-specific configuration not found`. Causa no establecida. No se prueba ni se implementa la mitigación de `windowBackground`. Sin cambios de código. No va entre las limitaciones principales de Devpost, README ni Release. Detalle en `final-device-round.md`. |
 
 Pruebas en el PC tras las correcciones: `:domain:test` 334 (0 fallos), `:app:testDebugUnitTest` 1036 (0 fallos), `:app:assembleDebug` y `:app:assembleRelease` (sin firmar) correctos, lint 0 errores y 11 advertencias, privacy-check OK. Sin keystore ni APK firmado.
+
+### Decisiones del propietario (29 nov 2026) y estado de la entrega
+
+- **Desarrollo funcional congelado.** Desde aquí solo se tocan documentos.
+- **D17 CERRADA y F4 CERRADA.**
+- **Canal antiguo `invitations` ("Invitaciones (antiguo)"):** se conserva sin eliminar para esta entrega; sin migraciones ni cambios de canal adicionales.
+- **F13, parpadeo al pasar de "Idioma del sistema" a un idioma concreto: HALLAZGO ACEPTADO** (opción A). Limitación visual menor asociada a Android; no se prueba ni se implementa la mitigación de `windowBackground`. No se observó recreación de la actividad ni fallo interno de FUGA; la única diferencia es el mensaje del sistema `PackageConfigPersister: App-specific configuration not found`. Se documenta aquí y en `docs/validation/final-device-round.md`; no va entre las limitaciones principales de Devpost, README ni Release.
+- **Decisiones abiertas:** D2, D10 y D12.
+- **APK sin firmar (pre-check del 29 nov 2026, solo lectura):** ver `docs/release-signing.md`, sección "Pre-check of the unsigned release APKs (29 Nov 2026)". La firma y el SHA-256 finales se calculan después de firmar.
+- **Siguiente paso:** `docs/delivery-runbook.md` (quién hace qué hasta el 4 dic 2026, 2:00 p. m. PT).
+
 ## VERIFICADO
 
 ### En el PC (sobre `cde8c1b`)
@@ -33,7 +44,7 @@ Pruebas en el PC tras las correcciones: `:domain:test` 334 (0 fallos), `:app:tes
 - **VERIFIED en el Motorola (29 nov 2026, por adb y XML)**: inicio manual del Rato, cierre con botón, persistencia tras cerrar la app (`force-stop`) e Historial con duración (tres líneas). La duración exacta del mensaje breve (aproximada de 3 s) no se midió con cronómetro.
 - **VERIFIED en el Motorola en la ronda manual guiada del propietario (29 nov 2026, 09:23 a 10:15, build `cde8c1b`; el propietario hizo los toques y miró la pantalla, el agente leyó copias de solo lectura de la base por adb `run-as` y XML de uiautomator)**: flujo NFC del Rato (Llegada con oferta, "Empezar un rato", cierre con la misma etiqueta sin Llegada nueva), antirrebote de 5 s, Invitaciones suspendidas durante un Rato con Demo activado, "Ahora no" y "Más tarde", y la jerarquía visual N8 ("Empezar un rato" tonal secundaria, validada a ojo). Detalle en la tabla M1 a M7 de abajo y en `docs/validation/final-device-round.md`.
 - **Siguen PENDIENTES o BLOCKED**: (1) TalkBack (BLOCKED: el propietario decidió no hacerlo por falta de tiempo; sigue como limitación); (2) cierre automático a 12 h (BLOCKED sin cambiar el reloj); (3) escala de animación 0 en lo visual (la luz sin transición y el anillo asentado; BLOCKED); (4) el resto del juicio visual (F2, F5 a F9, F11 y la fuente 200 % a ojo); (5) etiqueta de otro Espacio con un Rato activo (R-7) y la pantalla del Historial con una Llegada con Rato tras el flujo NFC (la duración se vio en la base, la pantalla no se revisó).
-- **FAILED en el teléfono (hallazgos, sin cambiar código)**: el disco de luz del Claro no se distingue en modo claro (F4); parpadeo oscuro fuerte una vez al cambiar el idioma justo después de reiniciar la app. Ver "Hallazgos de la ronda manual".
+- **Hallazgos de la ronda manual, estado final (29 nov 2026)**: el disco de luz del Claro en modo claro (F4) falló en la ronda, se corrigió y el propietario lo verificó a ojo y lo cerró; el parpadeo al cambiar de "Idioma del sistema" a un idioma concreto (F13) es un hallazgo aceptado por el propietario. Ver "Hallazgos de la ronda manual".
 - **Notas del teléfono tras la ronda del 29 nov**: `accelerometer_rotation` quedó en 0, el valor con el que empezó la ronda (en la ronda del 28 nov estaba en 1). El motivo mostrado de la detección detenida cambió al texto neutro (antes decía "El sistema detuvo la detección"; tras detenerla a mano, el texto es el neutro, sin motivo).
 
 ### Resumen de validación (sin nada inventado)
@@ -42,7 +53,7 @@ Pruebas en el PC tras las correcciones: `:domain:test` 334 (0 fallos), `:app:tes
 |---|---|
 | **VERIFIED PC** | Pruebas de `:domain` y `:app`, `assembleDebug`, `assembleRelease` (sin firmar), lint y `check-privacy.ps1` (tabla de arriba). Lista de permisos del APK release sin firmar: sin INTERNET (`aapt2 dump permissions`, 29 nov 2026). |
 | **VERIFIED dispositivo** | Cadena central (antes de la ronda). 28 y 29 nov 2026, por adb y XML: instalación, migración a la versión 9, selectores de Tema y Paisaje, sin "Visita" en la interfaz, inicio manual del Rato, cierre con el botón, persistencia tras `force-stop`, Historial en el contrato de tres líneas, Pausa de 15 min, textos fijos de límites y estructura a fuente 2,0. 29 nov 2026, ronda manual guiada del propietario (adb `run-as` y XML, más lo que el propietario vio y sintió): flujo NFC del Rato (Llegada con oferta, empezar, terminar con la misma etiqueta), antirrebote, Invitaciones suspendidas durante un Rato con Demo, "Ahora no" y "Más tarde", y N8 a ojo. |
-| **FAILED en dispositivo** | Disco de luz del Claro no distinguible en modo claro (F4). Parpadeo oscuro una vez al cambiar el idioma justo después de reiniciar la app (menor). |
+| **Hallazgos cerrados o aceptados** | F4 (disco de luz en claro): corregido, verificado a ojo y CERRADO por el propietario. F13 (parpadeo al pasar de "Idioma del sistema" a un idioma concreto): HALLAZGO ACEPTADO, limitación visual menor asociada a Android, sin mitigación. D17: CERRADA. |
 | **PENDIENTE / BLOCKED** | TalkBack (BLOCKED, no se hará por falta de tiempo), cierre automático a 12 h (BLOCKED sin cambiar el reloj), escala de animación 0 en lo visual (BLOCKED), resto del juicio visual, etiqueta de otro Espacio con un Rato activo (NOT VERIFIED ON DEVICE). |
 
 Comportamiento del Historial aprobado provisionalmente para la entrega (29 nov 2026, D32-N7): un Rato manual es una fila de tres líneas (tipo, Intención, "Tiempo: N min"); un Rato iniciado desde NFC se ve en la fila de la Llegada, con el Espacio y la duración, sin fila duplicada; un Rato con Espacio cuya Llegada se purgó muestra el nombre del Espacio en la segunda línea.
@@ -66,7 +77,7 @@ Filas creadas en la ronda: `arrival` 10, 11, 12 y 13 (space 1, demo 0); `rato` 3
 ### Hallazgos de la ronda manual
 
 1. **Disco de luz en modo claro (FAILED, F4; corregido el 29 nov 2026 y VERIFIED a ojo por el propietario ese día).** En modo claro el disco de luz del Claro no se distingue; en oscuro sí. Criterio incumplido: "disco legible en claro" con la luz clara al 85 % y 40 % sobre `superficieElevada` (blanco) en un cielo claro. Sin cambio de código en esta ronda.
-2. **Parpadeo al cambiar el idioma (FAILED, visual menor; causa no establecida el 29 nov 2026, sin cambios de código).** Reproducción exacta del propietario (29 nov 2026): el parpadeo oscuro fuerte ocurre solo al pasar de "Idioma del sistema" a un idioma concreto; de English a Español y al revés no. Contradice `visual-design.md` 11 ("Sin parpadeo al cambiar de tema"). Causa no confirmada: la hipótesis del fondo de ventana al recrear la actividad quedó descartada por evidencia (no hay recreación). Sin cambio de código.
+2. **Parpadeo al cambiar el idioma (F13; FAILED en la ronda, luego HALLAZGO ACEPTADO por el propietario el 29 nov 2026, opción A; causa no establecida, sin cambios de código).** Reproducción exacta del propietario (29 nov 2026): el parpadeo oscuro fuerte ocurre solo al pasar de "Idioma del sistema" a un idioma concreto; de English a Español y al revés no. Contradice `visual-design.md` 11 ("Sin parpadeo al cambiar de tema"). Causa no confirmada: la hipótesis del fondo de ventana al recrear la actividad quedó descartada por evidencia (no hay recreación). Sin cambio de código.
 3. **Evidencia para D17 (CERRADA por el propietario el 29 nov 2026: opción B implementada y verificada a ojo).** Con el canal de Invitaciones de importancia por defecto, sin sonido ni vibración, en este Motorola la Invitación no se asoma (no hay heads-up) y queda en la barra de notificaciones; el propietario observó que la persona no se entera si no baja la barra. Opciones para el propietario, sin decidir: A mantener; B importancia alta sin sonido ni vibración (heads-up silencioso; exige un canal nuevo porque Android no cambia la importancia de un canal existente), recomendada por el agente; C importancia alta con una vibración corta. Registrado en `decisions.md` (D17).
 4. Sin fallo: tres toques de la etiqueta con más de 5 s entre sí crean tres Llegadas (10, 11 y 12); es el comportamiento esperado.
 
@@ -85,7 +96,7 @@ Filas creadas en la ronda: `arrival` 10, 11, 12 y 13 (space 1, demo 0); `rato` 3
 | Formulario de Devpost | Descripción, instrucciones de prueba, enlaces. |
 | Repositorio público | Hoy privado. Lo hace el propietario. |
 | Bloques BLOCKED de la ronda final | La ronda manual guiada del 29 nov 2026 resolvió el flujo NFC, el antirrebote, las Invitaciones suspendidas y "Más tarde"/"Ahora no". Siguen BLOCKED: TalkBack, cierre a 12 h y animación 0 en lo visual. |
-| Disco de luz del Claro en modo claro | FAILED en el teléfono (F4). Sin corregir; decide el propietario. |
+| Disco de luz del Claro en modo claro | F4 CERRADA por el propietario (29 nov 2026). |
 
 ## LIMITACIONES a mencionar (solo las ciertas)
 
@@ -124,11 +135,11 @@ Cada línea se puede quitar cuando el propietario la compruebe en el teléfono. 
 - FUGA was tested on a single device (Motorola Edge 60 Fusion, Android 16). Behavior on other phones, especially each manufacturer's battery management, is unknown.
 - An Arrival records that the phone was near an NFC tag. It does not prove any activity, and a tag can be cloned. NFC is not a security mechanism.
 - The following were checked on the phone (29 Nov 2026): the Stay ("Rato") flow with an NFC tag (the offer on arrival, starting, ending with the same tag, 5-second debounce), the manual start, ending with the button, persistence after closing the app, the History duration, Invitations being suspended during a Stay, and the "Later" and "Not now" answers. Touching the tag of a different Space during an active Stay was not checked on the phone.
-- Invitations are silent (no sound or vibration). Since 29 Nov 2026 the channel uses high importance so they can peek in for a few seconds without noise; this is implemented but has NOT been seen on the phone yet (D17 stays open). With Do Not Disturb on or the screen off they do not peek in and stay in the notification shade.
+- Invitations are silent (no sound or vibration). The channel uses high importance so they peek in for a few seconds without noise; the owner checked this by eye on the phone on 29 Nov 2026 (D17 closed). With Do Not Disturb on they only stay in the notification shade.
 - TalkBack was reviewed through automated semantics tests, but the app has not been walked through on the phone with TalkBack turned on.
 - A Stay is closed automatically after 12 hours; this is evaluated when the app opens and when the Stay is read or written. There is no service, alarm or notification for a Stay. This automatic close was tested only with automated tests.
 - There are two color landscapes ("Bosque" and "Mar", the same names in both languages). App search and the weekly reflection are not built.
 - The local database is not encrypted. FUGA has no INTERNET permission, so there is no backup, sync or automatic update; uninstalling deletes the data.
 - The build is an unminified test APK. There is no custom logo or adaptive icon yet.
-- Four design decisions stay open because there is no evidence from more devices: the definition of a prolonged session (D2), the `specialUse` service type (D10), the battery exemption (D12) and the notification importance (D17).
+- Three design decisions stay open because there is no evidence from more devices: the definition of a prolonged session (D2), the `specialUse` service type (D10) and the battery exemption (D12).
 - FUGA makes no claim to improve attention or health.

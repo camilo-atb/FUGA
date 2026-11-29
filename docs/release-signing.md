@@ -149,3 +149,19 @@ The debug APK is debuggable and uses the shared debug key, so on a phone with US
 
 ### Two APKs, record both
 Compute the SHA-256 of **each** file after the final build and write both in the Release notes (`docs/release-devpost-checklist.md`). Rebuilding changes the hash; compute again.
+
+## Pre-check of the unsigned release APKs (29 Nov 2026)
+
+Read-only check, no keystore, no `FUGA_*` variables (0 in the session before building). Command: `gradlew.bat :app:assembleRelease :demo-feed:assembleRelease` (BUILD SUCCESSFUL), then `aapt2` 37.0.0 and `zipalign` 37.0.0. Nothing was installed, signed or published, and the phone was not touched. Built from the code frozen on 29 Nov 2026.
+
+| Item | `app-release-unsigned.apk` (FUGA) | `demo-feed-release-unsigned.apk` (Demo Feed) |
+|---|---|---|
+| Package | `com.fuga.app` | `com.fuga.demofeed` |
+| versionName / versionCode | `1.0.0` / `1` | `0.1.0` / `1` |
+| minSdkVersion / targetSdkVersion | 29 / 36 | 29 / 36 |
+| `application-debuggable` in `dump badging` | Absent (nothing printed) | Absent (nothing printed) |
+| Permissions (`dump permissions`) | `android.permission.PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `NFC`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, and the AndroidX self-defined `com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (declared and used) | Only the AndroidX self-defined `com.fuga.demofeed.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (declared and used) |
+| `android.permission.INTERNET` | None (0 matches) | None (0 matches) |
+| `zipalign -c -v 4` | Not run (the Gradle build signs and aligns FUGA when it is signed) | `Verification successful` (exit code 0): already aligned, so it can be signed as is |
+
+Both lists equal the expected ones in the sections above. **The signature and the final SHA-256 do not exist yet:** they are computed after signing, from the final files `fuga-1.0.0.apk` and `fuga-demo-feed-0.1.0.apk` (a signed file has a different hash from the unsigned one; do not publish the unsigned hashes). The only difference with the signed FUGA APK should be the signature block.

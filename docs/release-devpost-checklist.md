@@ -1,6 +1,6 @@
 # GitHub Release and Devpost checklist
 
-Prepared on 29 Nov 2026. Nothing here has been done yet. Sources: `docs/verified-rules.md` (summary of the official rules), `.kiro/steering/submission.md`, `docs/delivery-checklist.md` (day-by-day plan), `docs/delivery-state.md` (verified items and limitations) and `docs/release-signing.md` (keystore, signing, the two APKs). Where the repository does not say something, the line is marked **confirm on the hackathon page** (https://kiroween.devpost.com/rules); do not assume it. Who: **owner** or **agent** (the agent writes text and commands, and never publishes, signs, uploads or deletes).
+Prepared on 29 Nov 2026. Nothing here has been done yet. The ordered plan with who does what is in `docs/delivery-runbook.md` (Spanish); the texts to paste stay here, in English. Sources: `docs/verified-rules.md` (summary of the official rules), `.kiro/steering/submission.md`, `docs/delivery-checklist.md` (day-by-day plan), `docs/delivery-state.md` (verified items and limitations) and `docs/release-signing.md` (keystore, signing, the two APKs). Where the repository does not say something, the line is marked **confirm on the hackathon page** (https://kiroween.devpost.com/rules); do not assume it. Who: **owner** or **agent** (the agent writes text and commands, and never publishes, signs, uploads or deletes).
 
 ## 1. Before the Release
 

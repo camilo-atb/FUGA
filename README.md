@@ -38,7 +38,7 @@ digital usage signal -> local rules -> voluntary Invitation -> personal Intentio
 - **Observed apps**: choose apps, set a Threshold per app, and set an optional preferred Intention per app.
 - **NFC Spaces**: register a tag as a Space and link an Intention. FUGA stores the SHA-256 of the tag token, not the token.
 - **Arrivals**: touching a registered tag shows a brief card (about 3 seconds) with a ring and a haptic confirmation. Repeated reads within 5 seconds count once.
-- **Stay ("Rato")**: optional time at a Space or with an Intention, started from an Arrival or by hand from Home, ended with the button or by touching the same tag. Time in whole minutes, no notification, no timer, no weekly sentence. Invitations are paused while a stay is active. Checked on the device: the manual start, the end button, persistence and the History duration. Not yet checked on the device: the NFC flow.
+- **Stay ("Rato")**: optional time at a Space or with an Intention, started from an Arrival or by hand from Home, ended with the button or by touching the same tag. Time in whole minutes, no notification, no timer, no weekly sentence. Invitations are paused while a stay is active. Checked on the device (29 Nov 2026): the manual start, the end button, persistence, the History duration and the NFC flow (offer on arrival, start, end with the same tag, 5-second debounce).
 - **History** with 90-day retention and a delete-all action with confirmation. A manual stay is one row in three lines (kind, Intention, "Time: N min"). A stay started from an Arrival shows the Space and the duration on the Arrival row, with no duplicate row. A stay whose Arrival was purged by retention shows the Space name on the second line.
 - **Demo_Mode** with a 15-second Threshold and its own limits and counters, always labeled "Demo".
 - **English and Spanish**, with a system / light / dark theme setting.
@@ -144,6 +144,7 @@ The full, current list is in [docs/delivery-state.md](docs/delivery-state.md). I
 | `docs/kiro-usage.md` | How Kiro was used |
 | `docs/demo-video-script.md` | Script for the demo video |
 | `docs/delivery-checklist.md` | Delivery checklist for the hackathon |
+| `docs/delivery-runbook.md` | Step-by-step delivery plan (in Spanish): who does what, until 4 Dec 2026 |
 | `docs/release-devpost-checklist.md` | GitHub Release and Devpost checklist |
 | `docs/verified-rules.md` | Summary of the official Kiroween rules |
 

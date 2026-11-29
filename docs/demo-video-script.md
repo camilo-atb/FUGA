@@ -18,17 +18,17 @@ Status column: **OK** = the step was checked on the Motorola (see `docs/validati
 
 | Time | Screen | Action | Caption (English) | Depends on |
 |---|---|---|---|---|
-| 0:00 to 0:10 | Home | Open FUGA. Show the Claro and the Intention in the serif font. Hold for 3 seconds. | "FUGA: Return to what matters." / "Local and private. No INTERNET permission." | PENDING: visual judgment (Bosque, light or dark) |
+| 0:00 to 0:10 | Home | Open FUGA. Show the Claro and the Intention in the serif font. Hold for 3 seconds. | "FUGA: Return to what matters." / "Local and private. No INTERNET permission." | OK (checked by eye by the owner on 29 Nov 2026, dark and light; F4 closed). The final theme is chosen by the owner before recording. |
 | 0:10 to 0:20 | Settings | Switch Demo mode on. Show the Demo banner. | "Demo mode: a 15-second Threshold and its own limits, only for this demo." | OK (Demo profile, earlier rounds) |
-| 0:20 to 0:28 | Home | Start the detection. Show the "Detection active" chip and the lit Claro. | "FUGA watches only the apps you chose, on this phone." | OK (chip); PENDING: light judgment |
+| 0:20 to 0:28 | Home | Start the detection. Show the "Detection active" chip and the lit Claro. | "FUGA watches only the apps you chose, on this phone." | OK (chip and light, checked by eye on 29 Nov 2026) |
 | 0:28 to 0:50 | `:demo-feed` | Scroll the neutral demo feed for about 20 seconds. | "A session in an observed app." | OK (detection chain, earlier rounds) |
-| 0:50 to 1:05 | Notification shade | Pull down the shade when the Invitation appears. Show View options, Later and Not now. | "A quiet Invitation. Not now is always fine." | OK (Invitation, earlier rounds); PENDING: "Later" and "Not now" are not pressed in this shot |
+| 0:50 to 1:05 | Notification shade | The Invitation peeks in for a few seconds without sound or vibration, then stays in the shade: pull down the shade to show View options, Later and Not now. | "A quiet Invitation. Not now is always fine." | OK (peek-in and shade, checked by eye on 29 Nov 2026; "Later" and "Not now" checked in round M6; they are not pressed in this shot) |
 | 1:05 to 1:20 | Options screen | Tap View options. Show the Intention and tap it. | "You choose what to return to." | OK (earlier rounds) |
-| 1:20 to 1:40 | The tag | Touch the phone to the tag. Show the ring and the card with "Start a stay" and "Just log the arrival". | "Arrival noted. Only that you were near is recorded. Starting a stay is optional." (The haptic cannot be seen: say it in the caption.) | **PENDING: NFC flow (blocks 5 and 8)** |
-| 1:40 to 1:50 | Home | Choose "Start a stay". Home shows the Intention, the line with the Space and the time in minutes, and "End the stay". | "Time in minutes, no seconds. No notification, no timer." | **PENDING** (start from an Arrival); the Home screen of a stay was checked for a manual start |
+| 1:20 to 1:40 | The tag | Touch the phone to the tag. Show the ring and the card with "Start a stay" and "Just log the arrival". | "Arrival noted. Only that you were near is recorded. Starting a stay is optional." (The haptic cannot be seen: say it in the caption.) | OK (NFC flow, round M2 of 29 Nov 2026; the haptic and the ring were felt and seen by the owner) |
+| 1:40 to 1:50 | Home | Choose "Start a stay". Home shows the Intention, the line with the Space and the time in minutes, and "End the stay". | "Time in minutes, no seconds. No notification, no timer." | OK (start from an Arrival, M2; the Home line of a stay, M2) |
 | 1:50 to 2:00 | Any | Cut: use the real clock, stay at least 1 minute, and put "Time passes" on screen if you cut. Do not edit the minutes shown. | "Time passes (cut)." | OK (minutes shown) |
-| 2:00 to 2:15 | The tag | Touch the same tag. The stay ends and the brief message shows the minutes. No new Arrival is created. | "Touch the same tag, or use the button, to end the stay." | **PENDING: end with the same tag (block 8)** |
-| 2:15 to 2:30 | History | Open History. Show the day heading, the Invitation, and the Arrival row with its lines: the Space, "After an Invitation" and "Time: N min", marked Demo. | "A neutral local record. No scores, no streaks." | OK for the duration line (a stay with an Arrival is PENDING: block 11 with NFC) |
+| 2:00 to 2:15 | The tag | Touch the same tag. The stay ends and the brief message shows the minutes. No new Arrival is created. | "Touch the same tag, or use the button, to end the stay." | OK (end with the same tag, no new Arrival, M3) |
+| 2:15 to 2:30 | History | Open History. Show the day heading, the Invitation, and the Arrival row with its lines: the Space, "After an Invitation" and "Time: N min", marked Demo. | "A neutral local record. No scores, no streaks." | OK for the duration in the database and for a manual stay on screen; the History screen with an Arrival row that has a stay was not reviewed on screen after the NFC flow (PENDING: look at it once before recording) |
 | 2:30 to 2:40 | Home | Return to Home and hold the final frame. | "No backend. No accounts. No INTERNET. Everything stays on this phone. NFC records proximity only." | OK |
 
 History in this video follows the approved delivery behavior (D32-N7, provisional, 29 Nov 2026): with the tag, the stay shows on the **Arrival row** (Space, "After an Invitation" if linked, "Time: N min"), with no separate row; with the manual start (plan B), the stay is a **three-line row** (kind, Intention, "Time: N min"). Do not show both for the same stay.
@@ -49,7 +49,7 @@ Use it if the tag or NFC fails in the take, or if the NFC test is still pending 
 
 If you want the three-line stay row in the main plan too, add a manual stay of at least 1 minute after the tag shots (about 20 seconds more: stay under 3:00).
 
-The Invitations are paused while a stay is active (also in Demo mode), so end the stay before the next take (this suspension is PENDING on the device: `final-device-round.md`, test 8). Clean the stay rows afterwards (`docs/demo-data-cleanup.md`).
+The Invitations are paused while a stay is active (also in Demo mode), so end the stay before the next take (this suspension was checked on the phone on 29 Nov 2026, round M5 of `final-device-round.md`). Clean the stay rows afterwards (`docs/demo-data-cleanup.md`).
 
 If the time is over 2:45 in the first take, shorten the feed scroll, the Settings shot and the "time passes" cut first (in that order). Never cut the Invitation, the Intention choice or the stay shots.
 ## Checklist before recording
