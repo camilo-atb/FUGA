@@ -120,6 +120,8 @@ data class VerifiableFacts(
 enum class SkipReason {
     NOT_PROLONGED, PAUSE_ACTIVE, QUIET_HOURS, DAILY_CAP,
     REJECTION_SPACING, ALREADY_INVITED_IN_SESSION, NO_ACTIVE_INTENTION,
+    /** A Rato is active (D32-N4). Not a limit: it changes no counter and persists nothing (10.17). */
+    RATO_ACTIVE,
 }
 
 enum class SelectionSource { PREFERRED, ROTATION }

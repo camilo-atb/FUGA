@@ -73,6 +73,8 @@ data class EvaluationRequest(
     val language: Language,
     val demo: Boolean,
     val sessionStartedAtMs: Long? = null,
+    /** True while a Rato is active (D32-N4): the planner returns a Skip before the limits, also in Demo_Mode. */
+    val ratoActive: Boolean = false,
 ) {
     override fun toString(): String = "EvaluationRequest(durationSeconds=$durationSeconds, thresholdSeconds=$thresholdSeconds, demo=$demo)"
 }
@@ -88,6 +90,28 @@ sealed interface Plan {
         val draft: InvitationDraft,
         val limitsAfter: LimitsState,
     ) : Plan
+}
+
+/**
+ * While a Rato is active (D32-N4): NOT_PROLONGED and NO_ACTIVE_INTENTION keep their reasons, otherwise RATO_ACTIVE, always before
+ * the limits. A Skip carries no effect, so no counter, Pause or record changes; the Session is not marked as invited.
+ */
+private fun ratoSkip(r: EvaluationRequest): Plan.Skip {
+    val reached = r.durationSeconds >= r.thresholdSeconds
+    val facts = VerifiableFacts(
+        appId = r.appId,
+        appDisplayName = r.appDisplayName,
+        durationSeconds = r.durationSeconds,
+        durationMinutes = r.durationSeconds / 60,
+        thresholdMinutes = r.thresholdSeconds / 60,
+        reachedThreshold = reached,
+    )
+    val reason = when {
+        !reached -> SkipReason.NOT_PROLONGED
+        r.intentions.none { it.active } -> SkipReason.NO_ACTIVE_INTENTION
+        else -> SkipReason.RATO_ACTIVE
+    }
+    return Plan.Skip(reason, facts)
 }
 
 /**
@@ -107,6 +131,7 @@ class InvitationPlanner(private val engine: InsightEngine, private val limits: L
         plan(r.copy(limits = book.of(r.demo), settings = profiles.settingsFor(r.demo)))
 
     fun plan(r: EvaluationRequest): Plan {
+        if (r.ratoActive) return ratoSkip(r)
         val input = DecisionInput(
             session = SessionFacts(r.sessionKey, r.appId, r.appDisplayName, r.durationSeconds, r.alreadyInvited),
             thresholdSeconds = r.thresholdSeconds,
