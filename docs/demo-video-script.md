@@ -23,11 +23,14 @@ Target length 2:30. Hard limit 3:00 (official rule: public on YouTube, under 3 m
 | 0:55 to 1:10 | Notification shade | Pull down the shade when the Invitation appears. Show View options, Later and Not now. | "A quiet Invitation. Not now is always fine." |
 | 1:10 to 1:30 | Options screen | Tap View options. Show the Intention and tap it. | "You choose what to return to." |
 | 1:30 to 1:55 | Spaces / the tag | Walk to the desk with the tag. Touch the phone to the tag. Show the ring and the Arrival card. | "Arrival noted. Only that you were near is recorded." (The haptic cannot be seen: say it in the caption.) |
-| 1:55 to 2:10 | History | Open History. Show the Invitation and the linked Arrival, both marked Demo. | "A neutral local record. No scores, no streaks." |
-| 2:10 to 2:22 | Settings | Show Theme (System / Light / Dark) and Language. Switch the theme once. | "English and Spanish. Light and dark." |
-| 2:22 to 2:30 | Home | Return to Home. Hold the final frame. | "No backend. No accounts. No INTERNET. Everything stays on this phone. NFC records proximity only." |
+| 1:55 to 2:05 | Arrival card | On the card choose "Start a stay". Home shows the Intention with the time in minutes and "End the stay". | "Optional: start a stay. Time in minutes, no seconds. No notification, no timer." |
+| 2:05 to 2:12 | Home | Tap "End the stay". Show the brief closing message. | "End it with the button or by touching the same tag." |
+| 2:12 to 2:22 | History | Open History. Show the Invitation and the Arrival with its duration, marked Demo. | "A neutral local record. No scores, no streaks." |
+| 2:22 to 2:30 | Settings, then Home | Switch the theme once, then return to Home and hold the final frame. | "No backend. No accounts. No INTERNET. Everything stays on this phone. NFC records proximity only." |
 
-If the time is over 2:45 in the first take, shorten the feed scroll and the Settings shot first. Never cut the Invitation, the Intention choice or the Arrival.
+The Invitations are paused while a stay is active (also in Demo mode), so end the stay before the next take. Without a tag, start the stay by hand from Home ("Start a stay"); that creates a stay row, so clean it afterwards (see `docs/demo-data-cleanup.md`). The stay has no notification, no timer in the shade and no weekly sentence.
+
+If the time is over 2:45 in the first take, shorten the feed scroll, the Settings shot and the stay shots first (in that order). Never cut the Invitation, the Intention choice or the Arrival. Run the new stay shots on the phone first: they are not verified on the device (`docs/validation/final-device-round.md`).
 
 ## Checklist before recording
 

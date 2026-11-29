@@ -30,7 +30,7 @@ Read-only checks run on 28 Nov 2026 at HEAD `a083bed`:
 | 12 | Text description of the features | Feature description for the form | pending | Take it from the README "Features as built". No claim that FUGA improves attention. |
 | 13 | Category | Frankenstein | owner | Select in the form. |
 | 14 | All materials in English | Documents and captions in English | pending | `fuga-evaluacion-estrategica.md` (tracked, Spanish) already has an English summary in `docs/strategic-evaluation-summary.md`; the owner decides whether to keep the Spanish original (task 16.7). Other documents and the validation records were not re-checked for Spanish text. Video captions in English. |
-| 15 | Device validation before delivery | Final checks on the Motorola | owner | Tasks 13.x and 15.x: TalkBack, 200 % font, battery, airplane mode, traffic capture, and a 5-minute run of the central chain. Not done on the latest build. |
+| 15 | Device validation before delivery | Final checks on the Motorola | owner | Tasks 13.x and 15.x: TalkBack, 200 % font, battery, airplane mode, traffic capture, and a 5-minute run of the central chain. Not done on the latest build. Round of 28 Nov: `docs/validation/final-device-round.md` (adb-only checks done, the rest BLOCKED for the owner, including the whole Stay ("Rato") flow). Delivery state: `docs/delivery-state.md`. |
 
 ## Bonus items (optional)
 
