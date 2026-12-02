@@ -85,9 +85,9 @@ Filas creadas en la ronda: `arrival` 10, 11, 12 y 13 (space 1, demo 0); `rato` 3
 
 | Elemento | Estado y nota |
 |---|---|
-| Logo e ícono adaptativo | Aprobados por el propietario el 1 dic 2026 (D33, símbolo C en `branding/`). Implementados en el PC: ícono adaptativo con capa monocromo, fondo `#0E1B20`. Pendiente de revisión visual del propietario en el Motorola (NOT VERIFIED ON DEVICE): `docs/validation/brand-device-check.md`. |
-| Splash propio | Aprobado (D33, opción B, `core-splashscreen:1.2.0` aprobada por el propietario). Implementado en el PC: tema `Theme.Fuga.Starting`, fondo `#0E1B20`, símbolo C, sin wordmark ni animación propia. NOT VERIFIED ON DEVICE. |
-| Keystore y APK firmado | `docs/release-signing.md`. No se crea keystore sin el propietario. Instalar el release sobre el debug exige desinstalar y borra los datos del teléfono. |
+| Logo e ícono adaptativo | Aprobados por el propietario el 1 dic 2026 (D33, símbolo C en `branding/`). Implementados: ícono adaptativo con capa monocromo, fondo `#0E1B20`. Verificado a ojo por el propietario en el Motorola el 1 dic 2026 (build debug `0b93084`): ícono y forma PASS; monocromo N/A (su launcher no ofrece íconos temáticos; el recurso existe en el APK). `docs/validation/brand-device-check.md`. |
+| Splash propio | Aprobado (D33, opción B, `core-splashscreen:1.2.0` aprobada por el propietario). Implementado en el PC: tema `Theme.Fuga.Starting`, fondo `#0E1B20`, símbolo C, sin wordmark ni animación propia. Verificado a ojo por el propietario el 1 dic 2026 (splash en frío y transición: PASS). |
+| Keystore y APK firmado | `docs/release-signing.md`. **Siguiente paso: el keystore (alias `fuga`), todavía no creado por decisión del propietario.** No se crea keystore sin el propietario. Instalar el release sobre el debug exige desinstalar y borra los datos del teléfono. |
 | APK de `:demo-feed` | Módulo `:demo-feed` (`com.fuga.demofeed`, versión 0.1.0, sin configuración de firma ni permisos). Hay que construirlo y firmarlo con la misma clave (`docs/release-signing.md`, "Demo feed APK"). Recomendación: adjuntarlo a la Release. **Decisión del propietario.** |
 | Limpieza de datos de demo | `docs/demo-data-cleanup.md`. Requiere la aprobación del propietario. |
 | Vídeo de menos de 3 min | `docs/demo-video-script.md` (actualizado con el Rato). Falta grabar, editar y subir. |
