@@ -29,9 +29,10 @@ Build and prepare (commands in `docs/release-signing.md`; the owner types the pa
 
 Check each file (see `docs/release-signing.md`): `apksigner verify --print-certs` (same signer digest on both), `aapt2 dump badging` has no `application-debuggable`, `aapt2 dump permissions` has no `android.permission.INTERNET`, and `(Get-FileHash <file> -Algorithm SHA256).Hash`.
 
-- [ ] SHA-256 of `fuga-1.0.0.apk` computed and written down: `[SHA256_FUGA]`.
-- [ ] SHA-256 of `fuga-demo-feed-0.1.0.apk` computed and written down: `[SHA256_DEMO_FEED]`.
-- [ ] **Decision for the owner: attach the demo feed APK?** Recommendation: **yes, attach it**. Without it, the judges must observe one of their own apps and wait for the real Threshold, or they cannot reproduce the demo. It costs one extra file with no permissions. Mark the decision here: `[ ] attach  [ ] do not attach`. If it is not attached, delete the demo feed lines from the notes and from the judges' instructions, and say "use any app you want to observe".
+- [x] SHA-256 of `fuga-1.0.0.apk` (verified read-only on 1 Dec 2026): `9DA8BD1FE04637D897FDA21145B844F5A46C3FF40483F37B9384195BE2D4BDA4`.
+- [x] SHA-256 of `fuga-demo-feed-0.1.0.apk` (verified read-only on 1 Dec 2026): `88473D36AD93C93014819F115FEFF6A3B0330871B5039C7228BFC9C9395D8C17`.
+- [x] Signer certificate SHA-256 (the same on both files; a record of the signing key): `638fbdd8e898e515e6c80753d4d8031e4270a8d6ed7694b3b75610b71998aa2a`.
+- [x] Demo feed APK: **attached** (owner decision, 1 Dec 2026). Only the two `.apk` files are attached; the `.idsig` file is not.
 - [ ] If Option B of `docs/release-signing.md` is used instead (debug APK), say in the notes that it is a debuggable test helper with a different signature.
 
 ## 3. GitHub Release `v1.0.0` (owner creates it; agent wrote the notes)
@@ -54,10 +55,10 @@ FUGA is a privacy-first Android app that notices long sessions in apps you chose
 
 | File | What it is | SHA-256 |
 |---|---|---|
-| `fuga-1.0.0.apk` | FUGA (`com.fuga.app`, version 1.0.0) | `[SHA256_FUGA]` |
-| `fuga-demo-feed-0.1.0.apk` | Demo Feed (`com.fuga.demofeed`, version 0.1.0): FUGA's own small feed app with no third-party brand, so you can test detection. Optional. | `[SHA256_DEMO_FEED]` |
+| `fuga-1.0.0.apk` | FUGA (`com.fuga.app`, version 1.0.0) | `9DA8BD1FE04637D897FDA21145B844F5A46C3FF40483F37B9384195BE2D4BDA4` |
+| `fuga-demo-feed-0.1.0.apk` | Demo Feed (`com.fuga.demofeed`, version 0.1.0): FUGA's own small feed app with no third-party brand, so you can test detection. Optional. It uses Android's default icon and is named "Demo Feed". | `88473D36AD93C93014819F115FEFF6A3B0330871B5039C7228BFC9C9395D8C17` |
 
-Both files are signed with the same key. Check a hash on Windows with `Get-FileHash <file> -Algorithm SHA256`, or on Linux and macOS with `sha256sum <file>`.
+Both files are signed with the same key. Signer certificate SHA-256 (record of the signing key): `638fbdd8e898e515e6c80753d4d8031e4270a8d6ed7694b3b75610b71998aa2a`. Check a hash on Windows with `Get-FileHash <file> -Algorithm SHA256`, or on Linux and macOS with `sha256sum <file>`.
 
 ## What it does
 
@@ -121,11 +122,11 @@ Tested on: Motorola Edge 60 Fusion, Android 16. Requires Android 10 (API 29) or 
 Source, specs and how Kiro was used: see the repository (`README.md`, `.kiro/`, `docs/kiro-usage.md`). License: Apache-2.0.
 ````
 
-(Before pasting: delete from the limitations any line the owner has verified on the phone since 29 Nov, and keep `docs/delivery-state.md` in sync. If the demo feed is not attached, delete its row, its install step and its permissions line.)
+(Before pasting: delete from the limitations any line the owner has verified on the phone since 29 Nov, and keep `docs/delivery-state.md` in sync. The demo feed is attached, so its row stays.)
 
 ## 4. README and links (agent, after the owner gives the URLs)
 
-- [ ] README: replace `[RELEASE_URL]` (top of the file and "Install the APK") and `[VIDEO_URL]`; remove the "not published yet" wording and the `[CONFIRM]` marker once the owner decides on the demo feed.
+- [ ] README: replace `[RELEASE_URL]` (top of the file and "Install the APK") and `[VIDEO_URL]`; remove the "not published yet" wording once the Release exists (the `[CONFIRM]` marker of the demo feed is already removed: it is attached).
 - [ ] README "Known limitations" matches `docs/delivery-state.md`.
 - [ ] Every link in the README opens logged out.
 
@@ -151,6 +152,7 @@ Source, specs and how Kiro was used: see the repository (`README.md`, `.kiro/`, 
 ```
 Requirements: an Android 10+ phone (tested on Android 16). NFC is optional.
 Files on the GitHub Release: fuga-1.0.0.apk (FUGA) and fuga-demo-feed-0.1.0.apk (Demo Feed, a small feed app made for this project; no third-party brand; no permissions). SHA-256 values are in the release notes.
+Note: Demo Feed has no icon of its own, so Android shows its default icon; look for the app named "Demo Feed".
 1. Install fuga-1.0.0.apk, then fuga-demo-feed-0.1.0.apk. Allow installs from unknown sources when asked.
 2. Open FUGA. Grant Usage access and Notifications when the first launch asks (both are needed for Invitations). Skip battery and NFC.
 3. Intentions: write one short Intention (for example "Read a few pages").
@@ -162,7 +164,7 @@ Files on the GitHub Release: fuga-1.0.0.apk (FUGA) and fuga-demo-feed-0.1.0.apk 
 9. Everything stays on the phone. Settings > Delete the History removes the records. Turn Demo mode off when done.
 ```
 
-(The demo feed lines assume the owner attaches the second APK. If not, change step 1, 5 and 6 to "any app you want to observe" and the file list.)
+(The demo feed is attached to the Release, so these steps stand as written.)
 
 ## 6. Final checklist by day (until Fri 4 Dec 2026, 2:00 PM PT)
 

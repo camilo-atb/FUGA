@@ -1,6 +1,6 @@
 # Release signing
 
-Status: the release build type is prepared. **No keystore exists yet.** The owner creates it later, outside the repository.
+Status (1 Dec 2026): the release build type is prepared, the owner created the keystore (`C:\Users\USER\.fuga-signing\fuga-release.jks`, alias `fuga`, two copies, one off the PC) and signed both APKs. See "Signed APKs (1 Dec 2026)" at the end. The keystore stays outside the repository and must not be regenerated.
 
 ## Words you need
 - **Keystore**: one file (`.jks`) that holds your signing key. Anyone with the file and its password can publish apps as you.
@@ -165,3 +165,25 @@ Read-only check, no keystore, no `FUGA_*` variables (0 in the session before bui
 | `zipalign -c -v 4` | Not run (the Gradle build signs and aligns FUGA when it is signed) | `Verification successful` (exit code 0): already aligned, so it can be signed as is |
 
 Both lists equal the expected ones in the sections above. **The signature and the final SHA-256 do not exist yet:** they are computed after signing, from the final files `fuga-1.0.0.apk` and `fuga-demo-feed-0.1.0.apk` (a signed file has a different hash from the unsigned one; do not publish the unsigned hashes). The only difference with the signed FUGA APK should be the signature block.
+
+## Signed APKs (1 Dec 2026)
+
+The owner built and signed both APKs in his own session from commit `e278336` (its code equals the approved build `0b93084`). The agent verified them read-only with `apksigner` and `aapt2` from build-tools 37.0.0. Location, outside the repository: `C:\Users\USER\fuga-release\`. Keystore: `C:\Users\USER\.fuga-signing\fuga-release.jks`, alias `fuga` (no password is recorded anywhere in the repository).
+
+| Item | `fuga-1.0.0.apk` (FUGA) | `fuga-demo-feed-0.1.0.apk` (Demo Feed) |
+|---|---|---|
+| Signature | Verified, 1 signer, scheme v2 | Verified, 1 signer, scheme v3 |
+| Signer certificate SHA-256 | `638fbdd8e898e515e6c80753d4d8031e4270a8d6ed7694b3b75610b71998aa2a` | Same certificate |
+| Package | `com.fuga.app` | `com.fuga.demofeed` |
+| versionName / versionCode | `1.0.0` / `1` | `0.1.0` / `1` |
+| minSdk / targetSdk | 29 / 36 | 29 / 36 |
+| Debuggable | No | No |
+| Permissions | `PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `NFC`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, and the internal `com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Only the internal `com.fuga.demofeed.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` |
+| `android.permission.INTERNET` | 0 | 0 |
+| File SHA-256 | `9DA8BD1FE04637D897FDA21145B844F5A46C3FF40483F37B9384195BE2D4BDA4` | `88473D36AD93C93014819F115FEFF6A3B0330871B5039C7228BFC9C9395D8C17` |
+
+Notes:
+- The certificate holds the owner's name (CN/OU/O) and L/ST = Bogotá, C=CO. The owner accepted that this is public.
+- `apksigner` also wrote `fuga-demo-feed-0.1.0.apk.idsig` (scheme v4 signature). It is **not** attached to the Release (owner decision); only the two `.apk` files are.
+- The Demo Feed has no icon of its own (`icon=''`), so Android shows its default icon; the app is named "Demo Feed".
+- Not done yet, pending the owner's confirmation: the tag `v1.0.0`, the GitHub Release, making the repository public, and the clean install of the signed FUGA on the phone (it deletes all app data). The repository stays private.

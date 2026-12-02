@@ -14,7 +14,7 @@ Este documento ordena los 7 bloques de la entrega y dice quién hace cada paso. 
 
 ## Resumen (orden recomendado por días)
 
-1. **Dom 29 y lun 30 nov:** código congelado y decisiones cerradas (D17, F4, canal antiguo, F13). Los APK sin firmar ya se revisaron en solo lectura. El propietario decide el tema final de la demo y si adjunta el Demo Feed (bloque 6 y paso 2.3). Las pruebas manuales que faltan (TalkBack no se hará) son opcionales.
+1. **Dom 29 y lun 30 nov:** código congelado y decisiones cerradas (D17, F4, canal antiguo, F13). Los APK sin firmar ya se revisaron en solo lectura. El propietario decide el tema final de la demo (bloque 6); el Demo Feed se adjunta (decidido el 1 dic). Las pruebas manuales que faltan (TalkBack no se hará) son opcionales.
 2. **Mar 1 dic, mañana:** bloque 1, crear el keystore y las dos copias [SOLO EL PROPIETARIO]. Solicitar créditos de Kiro antes de las 12:00 p. m. PT solo si se quieren.
 3. **Mar 1 dic:** bloque 2, construir y firmar los dos APK en la sesión del propietario, con nombres finales fuera del repositorio.
 4. **Mar 1 dic:** bloque 3, verificación en solo lectura (firma, versiones, no debuggable, permisos sin INTERNET, SHA-256) [AGENTE, sin confirmación].
@@ -40,13 +40,15 @@ Este documento ordena los 7 bloques de la entrega y dice quién hace cada paso. 
 
 **Decisiones pendientes del propietario antes de seguir** (anótalas aquí o en el chat):
 
-- Adjuntar `fuga-demo-feed-0.1.0.apk` a la Release (opción A de `release-signing.md`; recomendado: **sí**): `[ ] sí  [ ] no`.
+- Adjuntar `fuga-demo-feed-0.1.0.apk` a la Release (opción A de `release-signing.md`): **`[x] sí`  `[ ] no`** (decidido por el propietario el 1 dic 2026).
 - Tema final de la demo (claro u oscuro, paisaje): lo elige y documenta el propietario antes de grabar. **Tema elegido: ________________** (campo vacío a propósito).
-- Nombre de la clave (`<ALIAS>`, por ejemplo `fuga`): ________________ (solo el alias; la contraseña no se escribe en ningún archivo).
+- Nombre de la clave (`<ALIAS>`): **`fuga`** (solo el alias; la contraseña no se escribe en ningún archivo).
 
 ---
 
-## Bloque 1. Keystore (crear la clave una sola vez)
+## Bloque 1. Keystore (crear la clave una sola vez) — HECHO el 1 dic 2026
+
+Estado: el propietario creó el keystore `C:\Users\USER\.fuga-signing\fuga-release.jks`, alias `fuga`, con dos copias (una fuera del PC) y la contraseña en su gestor. No regenerar. Lo que sigue queda como referencia.
 
 Todo es **[SOLO EL PROPIETARIO]**. El agente nunca ejecuta `keytool -genkeypair`, no pide ni escribe contraseñas. Texto completo y advertencias: `docs/release-signing.md`.
 
@@ -77,7 +79,9 @@ Si pierdes el keystore o su contraseña no se puede publicar una actualización 
 
 ---
 
-## Bloque 2. APK firmados
+## Bloque 2. APK firmados — HECHO el 1 dic 2026
+
+Estado: el propietario construyó y firmó los dos APK en su sesión desde el commit `e278336` (su código es igual al de la build aprobada `0b93084`). Están en `C:\Users\USER\fuga-release\`, fuera del repositorio. El Demo Feed se adjuntará (decisión: sí). Lo que sigue queda como referencia.
 
 Deja los archivos finales **fuera del árbol del repositorio**, por ejemplo en `%USERPROFILE%\fuga-release\`. No se versionan APK.
 
@@ -85,7 +89,7 @@ Deja los archivos finales **fuera del árbol del repositorio**, por ejemplo en `
 |---|---|---|
 | 2.1 | [AGENTE, sin confirmación] | Confirmar que el árbol está limpio y anotar el commit desde el que se construye (`git rev-parse HEAD`, `git status --short`). Antes de construir, recordar que en la sesión de PowerShell del propietario existan las variables `FUGA_*` solo ahí. |
 | 2.2 | [SOLO EL PROPIETARIO] | En **su** sesión de PowerShell: definir las variables `FUGA_*` y escribir las contraseñas en el aviso (`Read-Host -AsSecureString`). Construir `:app:assembleRelease :demo-feed:assembleRelease`. Copiar el APK de FUGA como `fuga-1.0.0.apk`. Cerrar la ventana al terminar (o `Remove-Item Env:FUGA_*`). |
-| 2.3 | [CONFIRMACIÓN DEL PROPIETARIO] | Decidir si se adjunta el Demo Feed (opción A, recomendado: sí). Si es no, se saltan 2.4 y las partes del Demo Feed de los bloques 3 a 6. |
+| 2.3 | [CONFIRMACIÓN DEL PROPIETARIO] | Decidido el 1 dic 2026: **sí** se adjunta el Demo Feed (opción A). Si fuera no, se saltan 2.4 y las partes del Demo Feed de los bloques 3 a 6. |
 | 2.4 | [SOLO EL PROPIETARIO] | Firmar el Demo Feed con el **mismo** keystore: `zipalign -c -v 4` (solo comprobar), luego `apksigner sign`, que pide la contraseña en su propio aviso. Salida: `fuga-demo-feed-0.1.0.apk`. |
 | 2.5 | [AGENTE, sin confirmación] | Preparar y dejar escritos los comandos (abajo). Si el propietario lo pide, ejecutar solo los de solo lectura del bloque 3 sobre los archivos finales. El agente no escribe contraseñas ni firma. |
 
@@ -115,9 +119,9 @@ Si `zipalign -c` dijera que no está alineado, alinear **antes** de firmar (ver 
 
 ---
 
-## Bloque 3. Verificación (solo lectura)
+## Bloque 3. Verificación (solo lectura) — HECHO el 1 dic 2026
 
-Todo **[AGENTE, sin confirmación]**: solo lee los dos archivos finales. Rellena la tabla con los valores reales. Valores de referencia del pre-check de los APK **sin firmar** (29 nov 2026) en `docs/release-signing.md`.
+Todo **[AGENTE, sin confirmación]**: solo lee los dos archivos finales. La tabla lleva los valores reales de la verificación del 1 dic 2026 (`apksigner` y `aapt2` de build-tools 37.0.0). El `.idsig` que generó `apksigner` (firma v4) no se incluye en la Release. Valores de referencia del pre-check de los APK **sin firmar** (29 nov 2026) en `docs/release-signing.md`.
 
 ```
 $bt = "$env:LOCALAPPDATA\Android\Sdk\build-tools\37.0.0"
@@ -134,22 +138,26 @@ foreach ($f in "fuga-1.0.0.apk", "fuga-demo-feed-0.1.0.apk") {
 
 | Comprobación | Esperado | `fuga-1.0.0.apk` (real) | `fuga-demo-feed-0.1.0.apk` (real) |
 |---|---|---|---|
-| Un solo firmante, sin errores (`apksigner verify`) | Sí | | |
-| Certificado SHA-256 del firmante | Igual en los dos archivos | | |
-| Paquete | `com.fuga.app` / `com.fuga.demofeed` | | |
-| versionName / versionCode | `1.0.0` / `1` y `0.1.0` / `1` | | |
-| minSdk / targetSdk | 29 / 36 | | |
-| `application-debuggable` | Ausente (no imprime nada) | | |
-| Permisos de FUGA | Exactamente: `android.permission.PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `NFC`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, y `com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (declarado y usado) | | n/a |
-| Permisos del Demo Feed | Exactamente: `com.fuga.demofeed.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (declarado y usado) | n/a | |
-| `android.permission.INTERNET` | Ninguno (0 coincidencias) | | |
-| SHA-256 del archivo (`Get-FileHash`) | Se anota; es el que va a las notas de la Release | `[SHA256_FUGA]` | `[SHA256_DEMO_FEED]` |
+| Un solo firmante, sin errores (`apksigner verify`) | Sí | Sí, 1 firmante, esquema v2 | Sí, 1 firmante, esquema v3 |
+| Certificado SHA-256 del firmante | Igual en los dos archivos | `638fbdd8e898e515e6c80753d4d8031e4270a8d6ed7694b3b75610b71998aa2a` | `638fbdd8e898e515e6c80753d4d8031e4270a8d6ed7694b3b75610b71998aa2a` (igual) |
+| Paquete | `com.fuga.app` / `com.fuga.demofeed` | `com.fuga.app` | `com.fuga.demofeed` |
+| versionName / versionCode | `1.0.0` / `1` y `0.1.0` / `1` | `1.0.0` / `1` | `0.1.0` / `1` |
+| minSdk / targetSdk | 29 / 36 | 29 / 36 | 29 / 36 |
+| `application-debuggable` | Ausente (no imprime nada) | Ausente | Ausente |
+| Permisos de FUGA | Exactamente: `android.permission.PACKAGE_USAGE_STATS`, `POST_NOTIFICATIONS`, `NFC`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, y `com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (declarado y usado) | Coincide exactamente con la lista | n/a |
+| Permisos del Demo Feed | Exactamente: `com.fuga.demofeed.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (declarado y usado) | n/a | Coincide: solo ese permiso interno |
+| `android.permission.INTERNET` | Ninguno (0 coincidencias) | 0 | 0 |
+| SHA-256 del archivo (`Get-FileHash`) | Se anota; es el que va a las notas de la Release | `9DA8BD1FE04637D897FDA21145B844F5A46C3FF40483F37B9384195BE2D4BDA4` | `88473D36AD93C93014819F115FEFF6A3B0330871B5039C7228BFC9C9395D8C17` |
+
+Notas: el Demo Feed no tiene icono propio (`icon=''`) y mostrará el icono por defecto de Android. El certificado contiene el nombre del propietario (CN/OU/O) y L/ST = Bogotá, C=CO; el propietario aceptó que sea público.
 
 Si algo no coincide, el agente se detiene y lo informa; no reconstruye ni toca código. Si se vuelve a construir, el hash cambia: se calcula de nuevo.
 
 ---
 
 ## Bloque 4. GitHub Release y repositorio público
+
+**Estado (1 dic 2026): PENDIENTE de confirmación del propietario.** El tag `v1.0.0` y la Release NO se han creado ni subido, y el repositorio sigue privado. Los adjuntos serán **solo los dos `.apk`** (`fuga-1.0.0.apk` y `fuga-demo-feed-0.1.0.apk`); el `fuga-demo-feed-0.1.0.apk.idsig` (firma v4) NO se adjunta (decisión del propietario). En 4.1 el commit de build es `e278336`.
 
 | Paso | Quién | Qué |
 |---|---|---|
@@ -229,6 +237,8 @@ Guion y plano B (sin etiqueta): `docs/demo-video-script.md`. Máximo 3:00 (objet
 ---
 
 ## Bloque 7. Limpieza de datos de demo e instalación del release
+
+**Estado (1 dic 2026): la instalación limpia del release firmado sigue PENDIENTE y NO está autorizada.** Decisión del propietario: no desinstalar FUGA ni borrar datos por ahora. No se hace la copia 7.1 ni se desinstala nada hasta un "sí" explícito. Instalar el release firmado exige desinstalar el debug y borra todos los datos del teléfono.
 
 Detalle y advertencias: [docs/demo-data-cleanup.md](demo-data-cleanup.md). Orden: primero la copia, después cualquier borrado o desinstalación.
 

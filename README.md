@@ -76,7 +76,7 @@ NFC is optional (`required="false"`). The battery exemption is a voluntary step 
 
 1. Download the APKs from the GitHub Release (`[RELEASE_URL]`; not published yet). The Release has two files and each has its SHA-256 in the notes:
    - `fuga-1.0.0.apk`: FUGA (`com.fuga.app`).
-   - `fuga-demo-feed-0.1.0.apk`: a small demo feed app (`com.fuga.demofeed`) made for this project, with no third-party brand, so you can test detection. Install it only if you want to try FUGA without observing one of your own apps. It declares no permissions. `[CONFIRM: the owner decides whether it is attached]`
+   - `fuga-demo-feed-0.1.0.apk`: a small demo feed app (`com.fuga.demofeed`) made for this project, with no third-party brand, so you can test detection. Install it only if you want to try FUGA without observing one of your own apps. It declares no permissions. It has no icon of its own (Android shows its default icon) and is named "Demo Feed".
 2. Allow installs from the browser or file manager when Android asks. If a debug build of FUGA is installed, uninstall it first: the signing key differs, and uninstalling deletes its data.
 3. Open FUGA and follow the first launch steps. Each is optional and can be done later:
    - Usage access: needed for detection.

@@ -1,4 +1,4 @@
-# FUGA Decision Log
+﻿# FUGA Decision Log
 
 ## 1. Header
 
@@ -685,6 +685,8 @@ The owner thawed the code on 1 Dec 2026 ONLY to integrate the approved visual id
 | Notification icon | `ic_notification` is not changed; replacing it with the symbol is optional and needs the owner's request. |
 
 Status: documents first, then resources, then JVM tests. Verified and approved by eye by the owner on the Motorola on 1 Dec 2026 (build `0b93084`; launcher icon, shape, splash, transition and top bar PASS; monochrome N/A because the owner's launcher offers no themed icons). D2, D10, D12 and D17 stay OPEN.
+
+**Delivery, signing record (owner, 1 Dec 2026; documents only).** The owner created the release keystore (alias `fuga`, two copies) and signed `fuga-1.0.0.apk` and `fuga-demo-feed-0.1.0.apk` with the same certificate (SHA-256 `638fbdd8e898e515e6c80753d4d8031e4270a8d6ed7694b3b75610b71998aa2a`). The owner ACCEPTED that the certificate carries his name (CN/OU/O) and L/ST = Bogotá, C=CO, and that it is public. The `fuga-demo-feed-0.1.0.apk.idsig` file (scheme v4) is EXCLUDED from the Release: only the two `.apk` files are attached, and the Demo Feed is attached. The tag `v1.0.0`, the Release, the public repository and the clean install of the signed release on the phone (it deletes data) are pending the owner's confirmation. Details: `docs/release-signing.md`.
 
 ---
 
