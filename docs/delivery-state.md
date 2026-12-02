@@ -85,8 +85,8 @@ Filas creadas en la ronda: `arrival` 10, 11, 12 y 13 (space 1, demo 0); `rato` 3
 
 | Elemento | Estado y nota |
 |---|---|
-| Logo e ícono adaptativo | Bloqueado hasta que el propietario apruebe un logo. |
-| Splash propio | `core-splashscreen` no está aprobada como dependencia. Alternativa sin dependencia: un tema de arranque con `windowBackground`. |
+| Logo e ícono adaptativo | Aprobados por el propietario el 1 dic 2026 (D33, símbolo C en `branding/`). Implementados en el PC: ícono adaptativo con capa monocromo, fondo `#0E1B20`. Pendiente de revisión visual del propietario en el Motorola (NOT VERIFIED ON DEVICE): `docs/validation/brand-device-check.md`. |
+| Splash propio | Aprobado (D33, opción B, `core-splashscreen:1.2.0` aprobada por el propietario). Implementado en el PC: tema `Theme.Fuga.Starting`, fondo `#0E1B20`, símbolo C, sin wordmark ni animación propia. NOT VERIFIED ON DEVICE. |
 | Keystore y APK firmado | `docs/release-signing.md`. No se crea keystore sin el propietario. Instalar el release sobre el debug exige desinstalar y borra los datos del teléfono. |
 | APK de `:demo-feed` | Módulo `:demo-feed` (`com.fuga.demofeed`, versión 0.1.0, sin configuración de firma ni permisos). Hay que construirlo y firmarlo con la misma clave (`docs/release-signing.md`, "Demo feed APK"). Recomendación: adjuntarlo a la Release. **Decisión del propietario.** |
 | Limpieza de datos de demo | `docs/demo-data-cleanup.md`. Requiere la aprobación del propietario. |
@@ -126,7 +126,7 @@ Cada línea se puede quitar cuando el propietario la compruebe en el teléfono. 
 - El cierre automático de un Rato a las 12 h se evalúa al abrir la app y al leer o escribir el Rato. No hay servicio, alarma ni notificación para el Rato. Este cierre solo se probó con pruebas automáticas.
 - Hay dos paisajes de color (Bosque y Mar). La búsqueda de apps y la reflexión semanal no están construidas.
 - La base de datos local no está cifrada. FUGA no tiene INTERNET, así que no hay copia de seguridad, sincronización ni actualizaciones automáticas; al desinstalar se pierden los datos.
-- El build es un APK de prueba sin minificar. Aún no hay logo propio ni ícono adaptativo.
+- El build es un APK de prueba sin minificar.
 - Tres decisiones de diseño siguen abiertas por falta de evidencia en más dispositivos: definición de sesión prolongada (D2), tipo de servicio `specialUse` (D10) y exención de batería (D12). La importancia de la notificación (D17) la cerró el propietario el 29 nov 2026 tras verla a ojo.
 - FUGA no afirma mejorar la atención ni la salud.
 
@@ -140,6 +140,6 @@ Cada línea se puede quitar cuando el propietario la compruebe en el teléfono. 
 - A Stay is closed automatically after 12 hours; this is evaluated when the app opens and when the Stay is read or written. There is no service, alarm or notification for a Stay. This automatic close was tested only with automated tests.
 - There are two color landscapes ("Bosque" and "Mar", the same names in both languages). App search and the weekly reflection are not built.
 - The local database is not encrypted. FUGA has no INTERNET permission, so there is no backup, sync or automatic update; uninstalling deletes the data.
-- The build is an unminified test APK. There is no custom logo or adaptive icon yet.
+- The build is an unminified test APK.
 - Three design decisions stay open because there is no evidence from more devices: the definition of a prolonged session (D2), the `specialUse` service type (D10) and the battery exemption (D12).
 - FUGA makes no claim to improve attention or health.

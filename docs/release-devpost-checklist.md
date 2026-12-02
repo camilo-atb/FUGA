@@ -112,7 +112,7 @@ Demo Feed (`com.fuga.demofeed`): no permissions, no `INTERNET`.
 - A stay is closed automatically after 12 hours; this is evaluated when the app opens and when the stay is read or written. There is no service, alarm or notification for a stay. This automatic close was tested only with automated tests.
 - There are two color landscapes ("Bosque" and "Mar"). App search and the weekly reflection are not built.
 - The local database is not encrypted. FUGA has no INTERNET permission, so there is no backup, sync or automatic update; uninstalling deletes the data.
-- The build is an unminified test APK. There is no custom logo or adaptive icon yet.
+- The build is an unminified test APK.
 - Three design decisions stay open because there is no evidence from more devices: the definition of a prolonged session (D2), the `specialUse` service type (D10) and the battery exemption (D12). The notification importance (D17) was closed by the owner on 29 Nov 2026 after checking it by eye on the phone.
 - FUGA makes no claim to improve attention or health.
 

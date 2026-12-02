@@ -1095,13 +1095,13 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
 
 - [ ] 21. Branding: adaptive icon, monochrome icon and splash (D33; owner thaw of 1 Dec 2026, visual identity only)
   - Increment: symbol C (`branding/`) as the launcher icon (adaptive, with monochrome layer) and as the Android splash through `androidx.core:core-splashscreen:1.2.0`. No change of detection, NFC, Rato, Arrival, Invitation, History or limits; no change of applicationId, versions or permissions; no keystore, signing or device work. NOT VERIFIED ON DEVICE.
-  - [ ] 21.1 Resources
+  - [x] 21.1 Resources
     - `ic_launcher_foreground.xml` (108 dp, symbol scaled and centered inside the 66 dp safe circle), color `ic_launcher_background` `#0E1B20`, `ic_launcher_monochrome.xml`, `mipmap-anydpi/ic_launcher.xml` and `ic_launcher_round.xml` (no `-v26` suffix: minSdk is 29 and lint flags it as obsolete), manifest `icon` and `roundIcon`. `ic_splash_symbol.xml` and the `Theme.Fuga.Starting` theme (parent `Theme.SplashScreen`; background `#0E1B20`; animated icon; `postSplashScreenTheme` = `Theme.Fuga`); `installSplashScreen()` before `super.onCreate()`.
     - _Requirements: 14.1, 13.3_
-  - [ ] 21.2 JVM tests
+  - [x] 21.2 JVM tests
     - Manifest declares icon and roundIcon; the adaptive icon has background, foreground and monochrome; the splash theme resolves background `#0E1B20` and `postSplashScreenTheme` to the app theme; MainActivity starts under Robolectric and ends on the app theme; pure geometry test that the transformed symbol stays inside the 66 dp circle; existing tests (top bar "FUGA") stay green.
     - _Requirements: 14.1_
-  - [ ] 21.3 Checkpoint
+  - [ ] 21.3 Checkpoint (PC checks green on 1 Dec 2026: :domain 334, :app 1048, lint 0 errors and 10 warnings, assemble, privacy, aapt2; the owner's visual check is pending: docs/validation/brand-device-check.md)
     - `:domain:test`, `:app:testDebugUnitTest`, `:app:assembleDebug`, `:app:assembleRelease`, `:app:lintDebug` (baseline 0 errors, 11 warnings, not higher), privacy check, aapt2 read-only checks (icon, permissions unchanged, no INTERNET, version 1.0.0 and code 1), `:demo-feed` unchanged, no logic file touched. Owner's visual check on the Motorola (launcher icon, themed icon, cold-start splash, transition, top bar): manual, not done.
     - _Requirements: 13.3, 14.1_
 

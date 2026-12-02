@@ -130,7 +130,6 @@ The full, current list is in [docs/delivery-state.md](docs/delivery-state.md). I
 - TalkBack has not been walked through on the device; only automated semantics tests exist. 200 % font was checked through screen dumps.
 - The 12-hour automatic close of a stay was tested only with automated tests.
 - Open decisions: D2 (definition of a prolonged session), D10 (service type `specialUse`) and D12 (battery exemption). They stay open until there is evidence. D17 (notification importance) was closed by the owner on 29 Nov 2026. See `.kiro/specs/fuga-mvp/decisions.md`.
-- No logo, splash or adaptive icon yet. They wait for an approved logo.
 
 ## Documents
 
