@@ -1093,6 +1093,18 @@ Source: `docs/verified-rules.md` and `.kiro/steering/submission.md`. Re-read the
     - R3 state: all automated checks green (:domain, :app, lint 0 errors and 11 warnings, assembleDebug, privacy check, permission list unchanged, no INTERNET). The manual 5-minute run and every physical check are NOT VERIFIED ON DEVICE: the list is in docs/validation/rato-r3-device.md. The cut decision for the video stays with the owner.
     - _Requirements: 13.3, 18.1 to 18.23_
 
+- [ ] 21. Branding: adaptive icon, monochrome icon and splash (D33; owner thaw of 1 Dec 2026, visual identity only)
+  - Increment: symbol C (`branding/`) as the launcher icon (adaptive, with monochrome layer) and as the Android splash through `androidx.core:core-splashscreen:1.2.0`. No change of detection, NFC, Rato, Arrival, Invitation, History or limits; no change of applicationId, versions or permissions; no keystore, signing or device work. NOT VERIFIED ON DEVICE.
+  - [ ] 21.1 Resources
+    - `ic_launcher_foreground.xml` (108 dp, symbol scaled and centered inside the 66 dp safe circle), color `ic_launcher_background` `#0E1B20`, `ic_launcher_monochrome.xml`, `mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml`, manifest `icon` and `roundIcon`. `ic_splash_symbol.xml` and the `Theme.Fuga.Starting` theme (parent `Theme.SplashScreen`; background `#0E1B20`; animated icon; `postSplashScreenTheme` = `Theme.Fuga`); `installSplashScreen()` before `super.onCreate()`.
+    - _Requirements: 14.1, 13.3_
+  - [ ] 21.2 JVM tests
+    - Manifest declares icon and roundIcon; the adaptive icon has background, foreground and monochrome; the splash theme resolves background `#0E1B20` and `postSplashScreenTheme` to the app theme; MainActivity starts under Robolectric and ends on the app theme; pure geometry test that the transformed symbol stays inside the 66 dp circle; existing tests (top bar "FUGA") stay green.
+    - _Requirements: 14.1_
+  - [ ] 21.3 Checkpoint
+    - `:domain:test`, `:app:testDebugUnitTest`, `:app:assembleDebug`, `:app:assembleRelease`, `:app:lintDebug` (baseline 0 errors, 11 warnings, not higher), privacy check, aapt2 read-only checks (icon, permissions unchanged, no INTERNET, version 1.0.0 and code 1), `:demo-feed` unchanged, no logic file touched. Owner's visual check on the Motorola (launcher icon, themed icon, cold-start splash, transition, top bar): manual, not done.
+    - _Requirements: 13.3, 14.1_
+
 ## Visible increments (owner order, 8 Nov 2026; execution order updated 15 Nov 2026)
 
 The owner wants to see the app grow in visible steps on the Motorola. The letters A to H are names, not the execution order after Increment E: the execution order is stated in "Owner priority decision (15 Nov 2026)" below and in the Status cells of rows F, G and H. It takes precedence over the numeric order of the tasks for the work it covers. The increments reuse the task list: each row names the tasks (or the part of a task) delivered. A task is marked done only when all of its own text is covered; partial progress is written in the task text. Technical dependencies in the Task Dependency Graph still apply.

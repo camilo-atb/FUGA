@@ -298,7 +298,7 @@ La regla es la que da identidad: **lo que escribió la persona se ve en serif; l
 - Sin mayúsculas sostenidas ni texto con espaciado ampliado.
 - Sin acentuar una sola palabra de un título con otro color o cursiva.
 - Ancho de línea máximo cercano a 70 caracteres; en pantallas grandes, el contenido se limita a 560 dp de ancho.
-- Wordmark "FUGA": lo define el logo final. Mientras tanto, Figtree 600 de 20 sp.
+- Wordmark "FUGA": confirmado por el propietario el 1 dic 2026 (D33): el texto "FUGA" en Figtree 600 de 20 sp en la barra superior. No hay SVG de wordmark.
 
 ---
 
@@ -396,7 +396,9 @@ Relleno `superficie`, radio 16 dp, contorno 1 dp `contornoCampo` (ver 3.4; con `
 - **Corazón:** no se usa (ya se retiró de Intenciones).
 - Dependencia actual: `material-icons-core`, no `material-icons-extended`. No se añade ninguna.
 
-**Motivo gráfico recurrente:** las crestas del Claro (tres ondas suaves). Se usa en el estado vacío y, cuando el propietario apruebe un logo, en el splash y el ícono adaptativo, siempre con los mismos trazos. **El logo no está aprobado**: el archivo de concepto de `assets/brand/` no se usa y no se crea ningún ícono adaptativo ni splash propio hasta que haya una versión aprobada (un splash propio, además, necesitaría la dependencia `core-splashscreen`).
+**Motivo gráfico recurrente:** las crestas del Claro (tres ondas suaves). Se usa en el estado vacío.
+
+**Logo aprobado el 1 dic 2026 (D33).** El símbolo C ("círculo/retorno") está en `branding/fuga-symbol.svg` y `branding/fuga-symbol-mono.svg`, con las reglas en `branding/fuga-brand-spec.md`. Se usa en el ícono adaptativo (fondo `#0E1B20`, símbolo `#8ED1AA`, punto de luz `#BBA9F0`, capa monocromo) y en el splash (`core-splashscreen` 1.2.0, aprobado por el propietario; fondo `#0E1B20` en claro y oscuro; sin wordmark ni animación propia). El violeta del punto de luz es una decisión de marca del propietario y una excepción a la regla de la sección 3.1 limitada al símbolo. El archivo de concepto de `assets/brand/` no se usa. Nada está verificado en el teléfono.
 
 ---
 
@@ -849,7 +851,7 @@ Las fases son las que definió el propietario. Todo lo que aparece en este docum
 5. Icono de detección como disco de luz en lugar de ojo (el ojo ya está prohibido; el disco es la opción conservadora por defecto; elección del agente, pendiente de revisión).
 6. Mostrar la intención en la tarjeta de Llegada (NO se muestra: se conserva el comportamiento actual).
 7. Intención fijada en Inicio (no se construye; Inicio muestra la intención activa creada más recientemente).
-8. Logo, splash e ícono adaptativo (bloqueados hasta que haya un logo aprobado).
+8. Logo, splash e ícono adaptativo (RESUELTO: aprobados el 1 dic 2026, D33; símbolo C en `branding/`).
 9. Excepción de palabras prohibidas ("no bloquea nada" y "límites diarios").
 10. Etiqueta de alcance (MVP o STRETCH) de los elementos P1.
 11. Contrato de la Invitación y tarjeta de Llegada de unos 3 s con TalkBack: se mantienen como están.

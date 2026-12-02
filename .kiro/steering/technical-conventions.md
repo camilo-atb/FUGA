@@ -2,6 +2,7 @@
 
 ## Stack
 Kotlin, Jetpack Compose (Material 3), Room (SQLite), DataStore, UsageEvents, a foreground service (specialUse, pending PoC-4), NotificationManager, NFC/NDEF. minSdk 29 (D7, proposed). Reference device: Motorola Edge 60 Fusion, Android 16.
+Approved addition (D33, owner, 1 Dec 2026): `androidx.core:core-splashscreen:1.2.0` for the splash (exception to "no new dependencies"). No other dependency is added.
 No Flutter, Go, backend, HTTP client, analytics, Hilt (DD4 proposed), WorkManager or SQLCipher.
 
 ## Modules and layers (DD1, pending approval)
