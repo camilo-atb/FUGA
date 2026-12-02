@@ -1,4 +1,4 @@
-﻿# FUGA Decision Log
+# FUGA Decision Log
 
 ## 1. Header
 
@@ -676,7 +676,7 @@ The owner thawed the code on 1 Dec 2026 ONLY to integrate the approved visual id
 | Item | Value |
 |---|---|
 | Symbol | Option C, circle / return. Sources: `branding/fuga-symbol.svg` (two colors) and `branding/fuga-symbol-mono.svg` (one ink); viewBox 0 0 96 96; three paths (light dot and two ridges). |
-| Adaptive icon | Background `#0E1B20`; symbol `#8ED1AA`; light dot `#BBA9F0`; monochrome layer (Android 13+). minSdk is 29, so `mipmap-anydpi-v26` alone is enough (no per-density PNG). |
+| Adaptive icon | Background `#0E1B20`; symbol `#8ED1AA`; light dot `#BBA9F0`; monochrome layer (Android 13+). minSdk is 29, so a plain `mipmap-anydpi` folder is enough (the `-v26` suffix is obsolete for lint; no per-density PNG). |
 | Splash | Option B (CHANGE from option A in `branding/fuga-brand-spec.md`): `androidx.core:core-splashscreen:1.2.0`; `windowSplashScreenBackground` `#0E1B20` (the same in light and dark); `windowSplashScreenAnimatedIcon` = symbol C; `postSplashScreenTheme` = the existing app theme `Theme.Fuga`; `installSplashScreen()` before `super.onCreate()`. Forbidden: separate SplashActivity, wordmark, full-screen image, custom animation, `setKeepOnScreenCondition`. |
 | Wordmark | The text "FUGA" in Figtree 600 in the top bar is confirmed. No wordmark SVG. |
 | Dependency exception | `core-splashscreen:1.2.0` is approved by the owner (exception to "no new dependencies"). No other dependency, permission or string is added. |

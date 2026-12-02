@@ -115,6 +115,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     // Per-app language backport for API 29 to 32 (and AppCompatDelegate.setApplicationLocales on all levels).
     implementation(libs.androidx.appcompat)
+    // Splash screen (D33, approved by the owner on 1 Dec 2026): Theme.SplashScreen and installSplashScreen().
+    implementation(libs.androidx.core.splashscreen)
     // Preferences DataStore: onboarding progress and Theme_Mode (task 2.4, partial).
     implementation(libs.androidx.datastore.preferences)
     // Room: Intentions (Increment D, tasks 3.2 to 3.4).

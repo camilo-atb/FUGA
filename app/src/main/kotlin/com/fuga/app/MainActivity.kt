@@ -11,6 +11,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.fuga.app.core.AppContainer
 import com.fuga.app.core.AppScaffold
 import com.fuga.app.core.FugaApplication
@@ -28,6 +29,8 @@ class MainActivity : AppCompatActivity() {
         get() = (application as FugaApplication).container
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // D33: the splash theme hands over to Theme.Fuga here; it must run before super.onCreate().
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         val container = container
         // A recreation (savedInstanceState != null) never replays the launch tag or the Invitation launch.

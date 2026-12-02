@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash icon (D33). No icon background is set, so the Android guide asks for a 288 dp canvas whose content fits in a
+  circle of 192 dp (radius 96). The symbol is inscribed in a circle of radius 38 (center (48, 50)); scale 2.0 and translate
+  (48, 44) center it at (144, 144) with radius 76 dp, inside 96 dp (20 dp of margin). No animation: the static vector is used.
+  The 288 dp canvas is the size the guide asks for; lint VectorRaster (over 200 dp) is ignored on purpose: it is drawn once at start.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorRaster"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="2"
+        android:scaleY="2"
+        android:translateX="48"
+        android:translateY="44">
+        <path
+            android:fillColor="#BBA9F0"
+            android:pathData="M25 27a9 9 0 1 0 18 0 9 9 0 1 0-18 0Z" />
+        <path
+            android:fillColor="#8ED1AA"
+            android:pathData="M10.21 54C26 54 34 38 52 38c16 0 24 6 33.52 6a38 38 0 0 1-.6 15C76 59 68 55 56 53c-16-2-26 10-43.71 10a38 38 0 0 1-2.08-9Z" />
+        <path
+            android:fillColor="#8ED1AA"
+            android:pathData="M14.53 68C30 68 40 56 56 58c12 2 20 6 27.33 6A38 38 0 0 1 48 88a38 38 0 0 1-33.47-20Z" />
+    </group>
+</vector>
