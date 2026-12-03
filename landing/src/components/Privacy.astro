@@ -1,0 +1,156 @@
+---
+// Privacidad y permisos. La tabla de cinco permisos se redactó a mano a partir del manifiesto de :app y
+// de README.md; este componente no lee el manifiesto (R11.13). Si cambia AndroidManifest.xml, hay que
+// revisar la tabla y la nota del permiso interno (regla de mantenimiento del README de landing/).
+import { t, getDict, type Lang } from '../lib/t.ts';
+import { anchorId } from '../lib/nav.ts';
+import { isHttpsUrl } from '../lib/release.ts';
+import type { ReleaseConfig } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  release: ReleaseConfig;
+}
+
+const { lang, release } = Astro.props;
+const id = anchorId(getDict(lang), 'privacy');
+const hechos = ['noInternet', 'storage', 'backups', 'transfer', 'noServer', 'unencrypted', 'nfc'] as const;
+const permisos = ['usageStats', 'notifications', 'nfc', 'foregroundService', 'specialUse'] as const;
+// Enlace al manifiesto solo con repoUrl válida (R11.9, R11.11). `HEAD` apunta a la rama por defecto.
+const manifiesto = isHttpsUrl(release.repoUrl)
+  ? `${release.repoUrl.replace(/\/+$/, '')}/blob/HEAD/app/src/main/AndroidManifest.xml`
+  : null;
+---
+
+<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+  <div class="contenedor">
+    <div class="intro">
+      <h2 id={`${id}-titulo`}>{t(lang, 'privacy.title')}</h2>
+      <p class="cuerpo">{t(lang, 'privacy.intro')}</p>
+    </div>
+
+    <ul class="hechos">
+      {hechos.map((k) => <li>{t(lang, `privacy.facts.${k}`)}</li>)}
+    </ul>
+
+    <div class="permisos">
+      <h3>{t(lang, 'privacy.permissions.title')}</h3>
+      <p class="suave">{t(lang, 'privacy.permissions.intro')}</p>
+      <table class="tabla">
+        <caption class="sr-only">{t(lang, 'privacy.permissions.title')}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t(lang, 'privacy.permissions.columnPermission')}</th>
+            <th scope="col">{t(lang, 'privacy.permissions.columnReason')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            permisos.map((k) => (
+              <tr>
+                <th scope="row">
+                  <code>{t(lang, `privacy.permissions.${k}.name`)}</code>
+                </th>
+                <td>{t(lang, `privacy.permissions.${k}.reason`)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="nota larga">{t(lang, 'privacy.permissions.internalNote')}</p>
+      <p class="nota larga">{t(lang, 'privacy.permissions.optionalNote')}</p>
+    </div>
+
+    <div class="verificar">
+      <h3>{t(lang, 'privacy.verify.title')}</h3>
+      <p>{t(lang, 'privacy.verify.manifest')}</p>
+      {
+        manifiesto && (
+          <p>
+            <a href={manifiesto} rel="noopener noreferrer">
+              {t(lang, 'privacy.verify.manifestLink')}
+            </a>
+          </p>
+        )
+      }
+      <p>{t(lang, 'privacy.verify.aapt')}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contenedor {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 65ch;
+  }
+  .cuerpo {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+  .hechos {
+    display: grid;
+    gap: 12px 40px;
+    max-width: 65ch;
+  }
+  .hechos li {
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--primario);
+  }
+  .permisos,
+  .verificar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 65ch;
+  }
+  .tabla {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .tabla th,
+  .tabla td {
+    padding: 12px 12px 12px 0;
+    border-block-end: 1px solid var(--contorno);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .tabla thead th {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .tabla th:first-child,
+  .tabla td:first-child {
+    width: 44%;
+  }
+  .tabla tbody th {
+    font-weight: 400;
+  }
+  .tabla code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--texto);
+  }
+  /* El identificador del permiso interno es largo: se parte en vez de provocar scroll horizontal. */
+  .larga {
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 900px) {
+    .hechos {
+      grid-template-columns: 1fr 1fr;
+      max-width: none;
+    }
+  }
+</style>

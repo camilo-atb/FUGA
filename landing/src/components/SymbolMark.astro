@@ -1,0 +1,49 @@
+---
+// Símbolo C de FUGA. Se emiten las dos variantes y el CSS deja visible solo una:
+// dos tintas en noche, monocromo con --primario en día (D-L2). Decorativo: el nombre
+// accesible lo da el texto "FUGA" que lo acompaña.
+import { SYMBOL_PATHS, SYMBOL_VIEWBOX } from '../lib/symbol-paths.ts';
+
+interface Props {
+  class?: string;
+}
+const { class: extra = '' } = Astro.props;
+---
+
+<svg
+  class={`simbolo simbolo--noche ${extra}`.trim()}
+  viewBox={SYMBOL_VIEWBOX}
+  aria-hidden="true"
+  focusable="false"
+>
+  {SYMBOL_PATHS.map((p) => <path fill={p.dual} d={p.d}></path>)}
+</svg>
+<svg
+  class={`simbolo simbolo--dia ${extra}`.trim()}
+  viewBox={SYMBOL_VIEWBOX}
+  aria-hidden="true"
+  focusable="false"
+>
+  {SYMBOL_PATHS.map((p) => <path fill="var(--primario)" d={p.d}></path>)}
+</svg>
+
+<style>
+  .simbolo {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+  /* Un solo símbolo visible: día por defecto (también sin JavaScript). */
+  .simbolo--noche {
+    display: none;
+  }
+  .simbolo--dia path {
+    fill: var(--primario);
+  }
+  :global(:root[data-tema='noche']) .simbolo--noche {
+    display: block;
+  }
+  :global(:root[data-tema='noche']) .simbolo--dia {
+    display: none;
+  }
+</style>

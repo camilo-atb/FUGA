@@ -1,0 +1,196 @@
+---
+// Pie sobrio: marca, "Hecha para Kiroween 2026" (solo texto), licencia solo si LICENSE existe al
+// construir, contacto solo con campos que tengan valor, aviso de privacidad del sitio y tipografías.
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import SymbolMark from './SymbolMark.astro';
+import { t, fmt, getDict, type Lang } from '../lib/t.ts';
+import { navLinks, repoLinkView } from '../lib/nav.ts';
+import { footerView } from '../lib/footer.ts';
+import { withBase } from '../lib/base.ts';
+import type { ContactConfig, ReleaseConfig } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  release: ReleaseConfig;
+  contact: ContactConfig;
+}
+
+const { lang, release, contact } = Astro.props;
+
+// El build corre con landing/ como directorio de trabajo: la raíz del repositorio es el directorio padre.
+const licenseExists = existsSync(resolve(process.cwd(), '..', 'LICENSE'));
+const view = footerView({ release, contact, licenseExists });
+const dict = getDict(lang);
+const links = navLinks(dict);
+const repo = repoLinkView(dict, release.repoUrl);
+const contactLabel = {
+  name: 'footer.contactName',
+  portfolio: 'footer.contactPortfolio',
+  github: 'footer.contactGithub',
+  linkedin: 'footer.contactLinkedin',
+  email: 'footer.contactEmail',
+} as const;
+---
+
+<footer class="pie">
+  <div class="contenedor pie__cuerpo">
+    <div class="marca-pie">
+      <p class="marca">
+        <SymbolMark />
+        <span class="marca__texto">FUGA</span>
+      </p>
+      <p class="frase-marca">{t(lang, 'footer.tagline')}</p>
+    </div>
+
+    <nav class="secciones" aria-label={t(lang, 'nav.label')}>
+      <ul class="enlaces">
+        {
+          links.map((l) => (
+            <li>
+              <a class="enlace" href={l.href}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          repo && (
+            <li>
+              <a class="enlace repo" href={repo.href} rel={repo.rel}>
+                {repo.label}
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </nav>
+
+    <ul class="datos">
+      <li>{t(lang, 'footer.kiroween')}</li>
+      {
+        view.license && (
+          <li>
+            {view.license.href ? (
+              <a href={view.license.href} rel="noopener noreferrer">
+                {t(lang, 'footer.license')}
+              </a>
+            ) : (
+              t(lang, 'footer.license')
+            )}
+          </li>
+        )
+      }
+      {view.version && <li>{fmt(t(lang, 'footer.version'), { version: view.version })}</li>}
+    </ul>
+
+    {
+      view.contact.length > 0 && (
+        <div class="contacto">
+          <h2 class="contacto__titulo">{t(lang, 'footer.contactTitle')}</h2>
+          <ul class="datos">
+            {view.contact.map((c) => (
+              <li>
+                <span class="suave">{t(lang, contactLabel[c.key])}</span>{' '}
+                {c.href ? (
+                  <a href={c.href} rel={c.rel}>
+                    {c.value}
+                  </a>
+                ) : (
+                  c.value
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    <div class="legal">
+      <p class="nota">{t(lang, 'footer.privacyNote')}</p>
+      <p class="nota">{t(lang, 'footer.fonts')}</p>
+      <ul class="licencias">
+        <li>
+          <a href={withBase('/licenses/OFL-Figtree.txt')}>{t(lang, 'footer.fontsLicenseFigtree')}</a>
+        </li>
+        <li>
+          <a href={withBase('/licenses/OFL-Fraunces.txt')}>{t(lang, 'footer.fontsLicenseFraunces')}</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    padding-block: 48px 64px;
+    background-color: var(--superficie);
+  }
+  .pie__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .marca-pie {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  .marca__texto {
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .frase-marca {
+    max-width: 60ch;
+  }
+  .enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+  .enlace {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+  .contacto {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .contacto__titulo {
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+  .legal {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 65ch;
+  }
+  .licencias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+  .licencias a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 0.875rem;
+  }
+</style>

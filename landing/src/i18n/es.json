@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "title": "FUGA: app para Android que te ayuda a volver a lo importante",
+    "description": "FUGA es una app para Android que nota cuando una app se alarga y te invita a volver a una intención tuya. Todo se queda en tu teléfono."
+  },
+  "skip": "Saltar al contenido",
+  "anchors": {
+    "what": "que-es",
+    "how": "como-funciona",
+    "privacy": "privacidad",
+    "download": "descargar"
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "home": "FUGA, ir al inicio",
+    "how": "Cómo funciona",
+    "privacy": "Privacidad",
+    "download": "Descargar",
+    "repo": "Ver el código"
+  },
+  "theme": {
+    "toggle": "Tema: {mode}. Cambiar tema",
+    "status": "Tema: {mode}",
+    "auto": "Automático por hora",
+    "day": "Día",
+    "night": "Noche"
+  },
+  "lang": {
+    "label": "Idioma",
+    "targetCode": "EN",
+    "targetName": "English",
+    "targetLang": "en",
+    "switchLabel": "Read in English"
+  },
+  "hero": {
+    "h1": "Vuelve a lo que querías hacer.",
+    "subtitle": "FUGA te invita a volver a una intención tuya, sin bloquear nada.",
+    "requirement": "Para Android {version} o superior",
+    "deviceNote": "Probada solo en un Motorola Edge 60 Fusion.",
+    "phraseLabel": "Una intención, con tus palabras",
+    "phrasesIntro": "Ejemplos de intenciones:",
+    "phrasesDay": {
+      "1": "Quiero volver a caminar",
+      "2": "Quiero volver a estudiar",
+      "3": "Quiero volver a entrenar",
+      "4": "Quiero volver a llamar a mi mamá",
+      "5": "Quiero volver a cocinar"
+    },
+    "phrasesNight": {
+      "1": "Quiero volver a leer",
+      "2": "Quiero volver a dormir temprano",
+      "3": "Quiero volver a escribir",
+      "4": "Quiero volver a conversar sin pantallas",
+      "5": "Quiero volver a mirar el cielo"
+    },
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "pauseLabel": "Pausar las frases de ejemplo",
+    "resumeLabel": "Reanudar las frases de ejemplo"
+  },
+  "cta": {
+    "soon": "Próximamente",
+    "download": "Descargar el APK",
+    "soonNote": "Aún no hay un APK publicado."
+  },
+  "slot": {
+    "pending": "Captura real próximamente",
+    "expected": {
+      "heroInicio": "Pantalla de inicio con una intención y el estado de la detección.",
+      "paso1": "Pantallas de apps observadas e intenciones.",
+      "paso2": "Pantalla de la invitación y su notificación.",
+      "paso3": "Foto real de la etiqueta NFC y de la llegada.",
+      "paso4": "Pantallas del rato y del historial."
+    }
+  },
+  "whatIs": {
+    "title": "Qué es FUGA",
+    "body": "A veces abres una app por un momento y terminas lejos de lo que querías hacer. FUGA no te regaña ni te bloquea: te recuerda, con tus propias palabras, a qué querías volver.",
+    "quote": "Quiero volver a leer"
+  },
+  "isNot": {
+    "title": "Lo que FUGA no es",
+    "noBlock": "No bloquea apps.",
+    "noStreaks": "No tiene rachas, puntos ni metas.",
+    "noInternet": "No te vigila: no tiene permiso de Internet.",
+    "noAccount": "No pide cuenta ni correo."
+  },
+  "how": {
+    "title": "Cómo funciona",
+    "stepLabel": "Paso",
+    "step1": {
+      "title": "Elige a qué le presta atención FUGA",
+      "text": "Marcas las apps que más se alargan y escribes, con tus palabras, aquello a lo que quieres volver."
+    },
+    "step2": {
+      "title": "FUGA te invita y tú decides",
+      "text": "Cuando llegas al tiempo que definiste en una de esas apps, aparece una invitación discreta con tu intención. Puedes seguir o volver.",
+      "note": "La invitación es una notificación voluntaria con tres acciones: Ver opciones, Más tarde y Ahora no. Asoma unos segundos, sin sonido ni vibración."
+    },
+    "step3": {
+      "title": "Llega a tu espacio",
+      "text": "Pega una etiqueta NFC en tu escritorio, tu sillón o donde quieras. Al acercar el teléfono, FUGA anota tu llegada.",
+      "note": "La llegada solo registra que el teléfono estuvo cerca de la etiqueta. No prueba ninguna actividad."
+    },
+    "step4": {
+      "title": "Empieza un rato",
+      "text": "Un rato mide, en minutos, el tiempo en un espacio o con una intención. Vuelve a tocar la etiqueta para terminarlo."
+    },
+    "nfcHint": "¿No tienes una etiqueta NFC? También puedes empezar un rato a mano."
+  },
+  "privacy": {
+    "title": "Todo se queda en tu teléfono.",
+    "intro": "FUGA funciona sin conexión. Tus intenciones, espacios e historial viven solo en este teléfono.",
+    "facts": {
+      "noInternet": "La app no declara el permiso de Internet.",
+      "storage": "Tus datos viven en el almacenamiento privado de la app: una base de datos local (Room) y un archivo de preferencias (DataStore).",
+      "backups": "Las copias de seguridad están excluidas.",
+      "transfer": "La transferencia a otro dispositivo está excluida.",
+      "noServer": "No hay cuentas, analíticas ni servidor.",
+      "unencrypted": "La base de datos local no está cifrada y los datos se pierden al desinstalar la app.",
+      "nfc": "NFC no es un mecanismo de seguridad. FUGA guarda el SHA-256 del token de la etiqueta, no el token."
+    },
+    "permissions": {
+      "title": "Permisos que declara FUGA",
+      "intro": "Son cinco. Ninguno es Internet.",
+      "columnPermission": "Permiso",
+      "columnReason": "Para qué sirve",
+      "usageStats": {
+        "name": "PACKAGE_USAGE_STATS",
+        "reason": "Permite ver cuánto tiempo llevas en las apps que elegiste. Lo concedes tú en los ajustes de Android."
+      },
+      "notifications": {
+        "name": "POST_NOTIFICATIONS",
+        "reason": "Permite mostrar las invitaciones como notificaciones."
+      },
+      "nfc": {
+        "name": "NFC",
+        "reason": "Permite leer y escribir la etiqueta de un espacio. Es opcional: sin NFC, lo demás funciona."
+      },
+      "foregroundService": {
+        "name": "FOREGROUND_SERVICE",
+        "reason": "Mantiene activa la detección mientras usas otras apps, con una notificación visible."
+      },
+      "specialUse": {
+        "name": "FOREGROUND_SERVICE_SPECIAL_USE",
+        "reason": "Indica a Android que la detección es un servicio local, que solo mira las apps que elegiste, en este teléfono."
+      },
+      "internalNote": "Al listar los permisos del APK también verás com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. Es un permiso interno que AndroidX añade a la app: no es un permiso de la plataforma ni da acceso a datos del teléfono. Por eso no figura como fila.",
+      "optionalNote": "El NFC es opcional. La exención de batería es un paso voluntario y no corresponde a ningún permiso declarado."
+    },
+    "verify": {
+      "title": "Cómo comprobarlo",
+      "manifest": "Para saber si una app declara el permiso de Internet, lee los permisos declarados en su manifiesto.",
+      "manifestLink": "Ver el manifiesto de FUGA en el repositorio",
+      "aapt": "También puedes listar los permisos del APK con el comando aapt2 dump permissions."
+    }
+  },
+  "download": {
+    "title": "Descargar",
+    "platform": "Para Android",
+    "enabledIntro": "Descarga el APK desde la página de la Release y comprueba su huella antes de instalar.",
+    "versionLabel": "Versión",
+    "sizeLabel": "Tamaño",
+    "sizeValue": "{size} MB",
+    "shaLabel": "Huella SHA-256",
+    "shaHelp": "Compara esta huella con la de tu archivo descargado. La comparación no distingue mayúsculas y minúsculas: Get-FileHash devuelve mayúsculas y sha256sum, minúsculas.",
+    "windowsLabel": "En Windows (PowerShell)",
+    "unixLabel": "En Linux o macOS",
+    "demo": "Ver la demo",
+    "devpost": "Ver el proyecto en Devpost"
+  },
+  "footer": {
+    "tagline": "Hecha con calma, para volver a lo importante.",
+    "kiroween": "Hecha para Kiroween 2026",
+    "license": "Apache License 2.0",
+    "version": "Versión {version}",
+    "privacyNote": "Esta página no usa cookies ni analíticas. Solo guarda tu preferencia de tema en este navegador.",
+    "fonts": "Tipografías: Figtree y Fraunces.",
+    "fontsLicense": "Licencia SIL OFL 1.1",
+    "fontsLicenseFigtree": "Licencia de Figtree (SIL OFL 1.1)",
+    "fontsLicenseFraunces": "Licencia de Fraunces (SIL OFL 1.1)",
+    "contactTitle": "Contacto",
+    "contactName": "Nombre",
+    "contactPortfolio": "Portafolio",
+    "contactGithub": "GitHub",
+    "contactLinkedin": "LinkedIn",
+    "contactEmail": "Correo"
+  }
+}

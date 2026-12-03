@@ -1,0 +1,158 @@
+---
+// CTA de descarga. Con Config_Release vacía (P0) es un <span> no interactivo "Próximamente" y, aparte,
+// una línea a opacidad completa que explica que aún no hay APK (R12.3). Solo con apkUrl y releaseUrl
+// https válidas pasa a ser un enlace a releaseUrl (R12.5). Todo dato ausente o inválido se omite.
+import { t, fmt, type Lang } from '../lib/t.ts';
+import { ctaView } from '../lib/cta.ts';
+import type { ReleaseConfig } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  release: ReleaseConfig;
+  /** `hero`: solo botón y nota. `section`: añade plataforma, detalles de verificación y enlaces. */
+  variant?: 'hero' | 'section';
+}
+
+const { lang, release, variant = 'hero' } = Astro.props;
+const view = ctaView(release);
+const full = variant === 'section';
+const habilitado = view.state === 'habilitado' && view.href !== null;
+---
+
+<div class="cta">
+  {
+    habilitado ? (
+      <a class="btn btn--primario" href={view.href as string} rel={view.rel}>
+        {t(lang, 'cta.download')}
+      </a>
+    ) : (
+      <span class="btn btn--tonal btn--inactivo cta-soon" data-cta="soon">{t(lang, 'cta.soon')}</span>
+    )
+  }
+  {!habilitado && <p class={full ? 'cta__nota' : 'cta__nota hero-velo'}>{t(lang, 'cta.soonNote')}</p>}
+
+  {
+    full && habilitado && (
+      <div class="detalles">
+        <p class="suave">{t(lang, 'download.enabledIntro')}</p>
+        <dl class="datos">
+          {view.version && (
+            <div>
+              <dt>{t(lang, 'download.versionLabel')}</dt>
+              <dd>{view.version}</dd>
+            </div>
+          )}
+          {view.sizeMB !== undefined && (
+            <div>
+              <dt>{t(lang, 'download.sizeLabel')}</dt>
+              <dd>{fmt(t(lang, 'download.sizeValue'), { size: view.sizeMB.toLocaleString(lang) })}</dd>
+            </div>
+          )}
+          {view.sha256 && (
+            <div>
+              <dt>{t(lang, 'download.shaLabel')}</dt>
+              <dd>
+                <code class="huella">{view.sha256}</code>
+              </dd>
+            </div>
+          )}
+        </dl>
+        {view.commands && (
+          <div class="verificar">
+            <p class="nota">{t(lang, 'download.shaHelp')}</p>
+            <p class="nota verificar__titulo">{t(lang, 'download.windowsLabel')}</p>
+            <pre class="comando"><code>{view.commands.windows}</code></pre>
+            <p class="nota verificar__titulo">{t(lang, 'download.unixLabel')}</p>
+            <pre class="comando"><code>{view.commands.unix}</code></pre>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  {
+    full && (view.demoUrl || view.devpostUrl) && (
+      <ul class="enlaces">
+        {view.demoUrl && (
+          <li>
+            <a class="btn btn--secundario" href={view.demoUrl} rel="noopener noreferrer">
+              {t(lang, 'download.demo')}
+            </a>
+          </li>
+        )}
+        {view.devpostUrl && (
+          <li>
+            <a class="btn btn--secundario" href={view.devpostUrl} rel="noopener noreferrer">
+              {t(lang, 'download.devpost')}
+            </a>
+          </li>
+        )}
+      </ul>
+    )
+  }
+</div>
+
+<style>
+  .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  /* Línea explicativa: opacidad completa, fuera del control con 38 %. */
+  .cta__nota {
+    max-width: 52ch;
+    color: var(--texto);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  /* En el héroe la línea es una nota discreta con velo de legibilidad (D-L8). */
+  .cta__nota.hero-velo {
+    margin-block-start: -4px;
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    line-height: 1.43;
+  }
+  .detalles {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 65ch;
+  }
+  .datos {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+  }
+  .datos dt {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    line-height: 1.43;
+  }
+  .datos dd {
+    margin: 0;
+    font-weight: 500;
+  }
+  .huella,
+  .comando {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .comando {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background-color: var(--superficie);
+  }
+  .verificar__titulo {
+    margin-block-start: 8px;
+  }
+  .enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

@@ -1,0 +1,167 @@
+---
+// Selector de tema de un solo botón (D-L8, Requisito 4.7): cada pulsación cicla
+// auto → día → noche → auto. Los tres iconos están en el HTML y CSS muestra solo el de
+// `data-modo`. El nombre accesible dice el modo vigente en texto, así que el estado no depende
+// del icono ni del color. El contenedor sale con `hidden`: sin JavaScript no se muestra (R4.14).
+import { t, type Lang } from '../lib/t.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const modes = {
+  auto: t(lang, 'theme.auto'),
+  dia: t(lang, 'theme.day'),
+  noche: t(lang, 'theme.night'),
+};
+const tplToggle = t(lang, 'theme.toggle');
+const tplStatus = t(lang, 'theme.status');
+const initial = tplToggle.replace('{mode}', modes.auto);
+---
+
+<div class="tema" data-tema-selector hidden>
+  <button
+    type="button"
+    class="boton"
+    data-tema-toggle
+    aria-label={initial}
+    data-tpl-toggle={tplToggle}
+    data-tpl-status={tplStatus}
+    data-m-auto={modes.auto}
+    data-m-dia={modes.dia}
+    data-m-noche={modes.noche}
+  >
+    <svg class="ico ico--auto" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="8"></circle>
+      <path class="relleno" d="M12 4a8 8 0 0 1 0 16Z"></path>
+      <path d="M12 4v16"></path>
+    </svg>
+    <svg class="ico ico--dia" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"></path>
+    </svg>
+    <svg class="ico ico--noche" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+    </svg>
+  </button>
+  <span class="sr-only" role="status" data-tema-status></span>
+</div>
+
+<script>
+  import { resolveTheme, nextThemeMode } from '../lib/theme.ts';
+
+  const KEY = 'fuga-tema';
+  const root = document.documentElement;
+  const wrap = document.querySelector<HTMLElement>('[data-tema-selector]');
+  const btn = wrap?.querySelector<HTMLButtonElement>('[data-tema-toggle]') ?? null;
+  const status = wrap?.querySelector<HTMLElement>('[data-tema-status]') ?? null;
+
+  function readSaved(): string | null {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function persist(mode: string): void {
+    try {
+      if (mode === 'auto') localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, mode);
+    } catch {
+      // Sin almacenamiento: la elección vale solo para esta visita, sin avisos en consola.
+    }
+  }
+
+  function modeName(mode: string): string {
+    return btn?.dataset[`m${mode.charAt(0).toUpperCase()}${mode.slice(1)}`] ?? mode;
+  }
+
+  function fill(tpl: string | undefined, mode: string): string {
+    return (tpl ?? '{mode}').replace('{mode}', modeName(mode));
+  }
+
+  function label(mode: string): void {
+    btn?.setAttribute('aria-label', fill(btn.dataset.tplToggle, mode));
+  }
+
+  function apply(mode: string): void {
+    const d = new Date();
+    const hour = d.getHours() + d.getMinutes() / 60;
+    const { theme, mode: resolved } = resolveTheme(mode === 'auto' ? null : mode, hour);
+    persist(resolved);
+    root.setAttribute('data-tema', theme);
+    root.setAttribute('data-modo', resolved);
+    root.setAttribute('data-hora', hour.toFixed(2));
+    const bg = getComputedStyle(root).getPropertyValue('--fondo').trim();
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && bg) meta.setAttribute('content', bg);
+    label(resolved);
+    if (status) status.textContent = fill(btn?.dataset.tplStatus, resolved);
+  }
+
+  if (wrap && btn) {
+    const current = root.getAttribute('data-modo') ?? resolveTheme(readSaved(), 12).mode;
+    label(current);
+    btn.addEventListener('click', () => {
+      apply(nextThemeMode(root.getAttribute('data-modo') ?? current));
+    });
+    wrap.hidden = false;
+  }
+</script>
+
+<style>
+  .tema {
+    display: inline-flex;
+  }
+  .tema[hidden] {
+    display: none;
+  }
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--texto);
+    cursor: pointer;
+  }
+  .boton:hover {
+    background-color: var(--superficie);
+  }
+  .boton:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
+  }
+  .ico {
+    display: none;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Sin data-modo (o con auto) se ve el icono automático. */
+  .ico--auto {
+    display: block;
+  }
+  .ico .relleno {
+    fill: currentColor;
+  }
+  :global(:root[data-modo='dia']) .ico--auto,
+  :global(:root[data-modo='noche']) .ico--auto {
+    display: none;
+  }
+  :global(:root[data-modo='dia']) .ico--dia,
+  :global(:root[data-modo='noche']) .ico--noche {
+    display: block;
+  }
+</style>

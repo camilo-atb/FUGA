@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "title": "FUGA: an Android app to help you come back to what matters",
+    "description": "FUGA is an Android app that notices when an app runs long and invites you back to an intention of yours. Everything stays on your phone."
+  },
+  "skip": "Skip to content",
+  "anchors": {
+    "what": "what-is",
+    "how": "how-it-works",
+    "privacy": "privacy",
+    "download": "download"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "FUGA, go to the top",
+    "how": "How it works",
+    "privacy": "Privacy",
+    "download": "Download",
+    "repo": "View the code"
+  },
+  "theme": {
+    "toggle": "Theme: {mode}. Change theme",
+    "status": "Theme: {mode}",
+    "auto": "Automatic by time",
+    "day": "Day",
+    "night": "Night"
+  },
+  "lang": {
+    "label": "Language",
+    "targetCode": "ES",
+    "targetName": "Español",
+    "targetLang": "es",
+    "switchLabel": "Leer en español"
+  },
+  "hero": {
+    "h1": "Come back to what you meant to do.",
+    "subtitle": "FUGA invites you back to an intention of yours, without blocking anything.",
+    "requirement": "For Android {version} or later",
+    "deviceNote": "Tested only on a Motorola Edge 60 Fusion.",
+    "phraseLabel": "An intention, in your own words",
+    "phrasesIntro": "Examples of intentions:",
+    "phrasesDay": {
+      "1": "I want to get back to walking",
+      "2": "I want to get back to studying",
+      "3": "I want to get back to working out",
+      "4": "I want to get back to calling my mom",
+      "5": "I want to get back to cooking"
+    },
+    "phrasesNight": {
+      "1": "I want to get back to reading",
+      "2": "I want to get back to sleeping early",
+      "3": "I want to get back to writing",
+      "4": "I want to get back to talking without screens",
+      "5": "I want to get back to looking at the sky"
+    },
+    "pause": "Pause",
+    "resume": "Resume",
+    "pauseLabel": "Pause the example phrases",
+    "resumeLabel": "Resume the example phrases"
+  },
+  "cta": {
+    "soon": "Coming soon",
+    "download": "Download the APK",
+    "soonNote": "There is no APK published yet."
+  },
+  "slot": {
+    "pending": "Real screenshot coming soon",
+    "expected": {
+      "heroInicio": "Home screen with an intention and the detection status.",
+      "paso1": "Observed apps and intentions screens.",
+      "paso2": "Invitation screen and its notification.",
+      "paso3": "Real photo of the NFC tag and of the arrival.",
+      "paso4": "Stay and history screens."
+    }
+  },
+  "whatIs": {
+    "title": "What FUGA is",
+    "body": "Sometimes you open an app for a moment and end up far from what you meant to do. FUGA doesn't scold or block you: it reminds you, in your own words, what you wanted to come back to.",
+    "quote": "I want to get back to reading"
+  },
+  "isNot": {
+    "title": "What FUGA is not",
+    "noBlock": "It doesn't block apps.",
+    "noStreaks": "It has no streaks, points or goals.",
+    "noInternet": "It doesn't watch you: it has no Internet permission.",
+    "noAccount": "It doesn't ask for an account or an email."
+  },
+  "how": {
+    "title": "How it works",
+    "stepLabel": "Step",
+    "step1": {
+      "title": "Choose what FUGA pays attention to",
+      "text": "Pick the apps that tend to run long and write, in your own words, what you would like to come back to."
+    },
+    "step2": {
+      "title": "FUGA invites you and you decide",
+      "text": "When you reach the time you set in one of those apps, a quiet invitation shows up with your intention. You can keep going or head back.",
+      "note": "The invitation is a voluntary notification with three actions: View options, Later and Not now. It peeks in for a few seconds, with no sound or vibration."
+    },
+    "step3": {
+      "title": "Arrive at your space",
+      "text": "Stick an NFC tag on your desk, your armchair or anywhere you like. When you hold your phone near it, FUGA notes your arrival.",
+      "note": "The arrival only records that the phone was near the tag. It does not prove any activity."
+    },
+    "step4": {
+      "title": "Start a stay",
+      "text": "A stay measures, in minutes, the time at a space or with an intention. Touch the tag again to end it."
+    },
+    "nfcHint": "No NFC tag? You can also start a stay by hand."
+  },
+  "privacy": {
+    "title": "Everything stays on your phone.",
+    "intro": "FUGA works offline. Your intentions, spaces and history live only on this phone.",
+    "facts": {
+      "noInternet": "The app does not declare the Internet permission.",
+      "storage": "Your data lives in the app's private storage: a local database (Room) and a preferences file (DataStore).",
+      "backups": "Backups are excluded.",
+      "transfer": "Transfer to another device is excluded.",
+      "noServer": "There are no accounts, analytics or server.",
+      "unencrypted": "The local database is not encrypted, and the data is lost when you uninstall the app.",
+      "nfc": "NFC is not a security mechanism. FUGA stores the SHA-256 of the tag's token, not the token."
+    },
+    "permissions": {
+      "title": "Permissions FUGA declares",
+      "intro": "There are five. None of them is Internet.",
+      "columnPermission": "Permission",
+      "columnReason": "What it is for",
+      "usageStats": {
+        "name": "PACKAGE_USAGE_STATS",
+        "reason": "Lets FUGA see how long you have been in the apps you chose. You grant it yourself in Android settings."
+      },
+      "notifications": {
+        "name": "POST_NOTIFICATIONS",
+        "reason": "Lets FUGA show invitations as notifications."
+      },
+      "nfc": {
+        "name": "NFC",
+        "reason": "Lets FUGA read and write the tag of a space. It is optional: without NFC, everything else works."
+      },
+      "foregroundService": {
+        "name": "FOREGROUND_SERVICE",
+        "reason": "Keeps detection running while you use other apps, with a visible notification."
+      },
+      "specialUse": {
+        "name": "FOREGROUND_SERVICE_SPECIAL_USE",
+        "reason": "Tells Android that detection is a local service that only looks at the apps you chose, on this phone."
+      },
+      "internalNote": "When you list the APK's permissions you will also see com.fuga.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. It is an internal permission that AndroidX adds to the app: it is not a platform permission and gives no access to phone data. That is why it is not a row.",
+      "optionalNote": "NFC is optional. The battery exemption is a voluntary step and does not match any declared permission."
+    },
+    "verify": {
+      "title": "How to check it",
+      "manifest": "To know whether an app declares the Internet permission, read the permissions declared in its manifest.",
+      "manifestLink": "View FUGA's manifest in the repository",
+      "aapt": "You can also list the APK's permissions with the command aapt2 dump permissions."
+    }
+  },
+  "download": {
+    "title": "Download",
+    "platform": "For Android",
+    "enabledIntro": "Download the APK from the Release page and check its fingerprint before installing.",
+    "versionLabel": "Version",
+    "sizeLabel": "Size",
+    "sizeValue": "{size} MB",
+    "shaLabel": "SHA-256 fingerprint",
+    "shaHelp": "Compare this fingerprint with the one of your downloaded file. The comparison is case-insensitive: Get-FileHash returns uppercase and sha256sum returns lowercase.",
+    "windowsLabel": "On Windows (PowerShell)",
+    "unixLabel": "On Linux or macOS",
+    "demo": "Watch the demo",
+    "devpost": "View the project on Devpost"
+  },
+  "footer": {
+    "tagline": "Made calmly, to come back to what matters.",
+    "kiroween": "Made for Kiroween 2026",
+    "license": "Apache License 2.0",
+    "version": "Version {version}",
+    "privacyNote": "This page uses no cookies or analytics. It only stores your theme preference in this browser.",
+    "fonts": "Typefaces: Figtree and Fraunces.",
+    "fontsLicense": "SIL OFL 1.1 license",
+    "fontsLicenseFigtree": "Figtree license (SIL OFL 1.1)",
+    "fontsLicenseFraunces": "Fraunces license (SIL OFL 1.1)",
+    "contactTitle": "Contact",
+    "contactName": "Name",
+    "contactPortfolio": "Portfolio",
+    "contactGithub": "GitHub",
+    "contactLinkedin": "LinkedIn",
+    "contactEmail": "Email"
+  }
+}

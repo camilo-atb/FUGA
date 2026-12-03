@@ -1,0 +1,142 @@
+---
+// Héroe a sangre (D-L8): la escena del Claro es el fondo; encima, a la izquierda, h1, subtítulo de
+// una oración, línea de plataforma y dispositivo y CTA; a la derecha (escritorio) o en la mitad
+// inferior (móvil), la frase rotatoria sobre las crestas. Sin ranura de captura, sin tarjetas.
+// Orden en el DOM = orden visual (R8.16): h1, subtítulo, plataforma, CTA, frase.
+import DownloadCta from './DownloadCta.astro';
+import RotatingPhrase from './RotatingPhrase.astro';
+import ClaroScene from './ClaroScene.astro';
+import { t, fmt, type Lang } from '../lib/t.ts';
+import { androidVersion } from '../lib/nav.ts';
+import type { ReleaseConfig } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  release: ReleaseConfig;
+}
+
+const { lang, release } = Astro.props;
+const platform = fmt(t(lang, 'hero.requirement'), { version: androidVersion(release.minAndroid) });
+---
+
+<section id="hero" class="hero" aria-labelledby="hero-titulo" data-hero>
+  <span class="centinela" data-hero-sentinel aria-hidden="true"></span>
+  <ClaroScene />
+  <div class="contenedor hero__inner">
+    <div class="hero__copy">
+      <h1 id="hero-titulo">{t(lang, 'hero.h1')}</h1>
+      <p class="hero__sub">{t(lang, 'hero.subtitle')}</p>
+      <p class="hero__meta hero-velo">
+        <span>{platform}</span><span class="hero__sep" aria-hidden="true"></span><span>{t(lang, 'hero.deviceNote')}</span>
+      </p>
+      <div class="hero__cta">
+        <DownloadCta lang={lang} release={release} variant="hero" />
+      </div>
+    </div>
+    <div class="hero__phrase hero-velo">
+      <RotatingPhrase lang={lang} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: clamp(560px, 100svh, 900px);
+    background: var(--fondo);
+    /* El texto nunca queda tapado por la escena: ella va debajo (z-index 0). */
+  }
+  /* Centinela de 1 px al inicio del héroe: el encabezado lo observa para saber si hay scroll. */
+  .centinela {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: inherit;
+    /* 176 px arriba: el disco de luz ocupa esa franja en móvil y no toca el h1. */
+    padding-block: 176px 96px;
+  }
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  h1 {
+    max-width: 12ch;
+    color: var(--texto);
+  }
+  .hero__sub {
+    max-width: 34ch;
+    margin-block-start: 24px;
+    color: var(--texto);
+    font-size: 1.125rem;
+    line-height: 1.5556;
+  }
+  .hero__meta {
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    max-width: 100%;
+    margin-block-start: 16px;
+    color: var(--texto-suave);
+    font-size: 0.8125rem; /* 13 px: mínimo permitido */
+    line-height: 1.38;
+  }
+  .hero__sep {
+    display: none;
+    flex: none;
+    width: 4px;
+    height: 4px;
+    margin-inline: 0.75em;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+  .hero__cta {
+    margin-block-start: 24px;
+  }
+  .hero__phrase {
+    width: fit-content;
+    max-width: 100%;
+    margin-block-start: auto;
+    padding-block-start: 12px;
+  }
+
+  @media (min-width: 768px) {
+    .hero__inner {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      column-gap: 24px;
+      padding-block: 128px 0;
+    }
+    .hero__copy {
+      grid-column: 1 / 8;
+      grid-row: 1;
+    }
+    /* Anclada a la base de la cresta media, a la derecha del texto. */
+    .hero__phrase {
+      grid-column: 8 / 13;
+      grid-row: 2;
+      align-self: end;
+      justify-self: start;
+      margin-block: 0 clamp(160px, 28vh, 260px);
+    }
+    .hero__meta {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .hero__sep {
+      display: inline-block;
+    }
+  }
+</style>

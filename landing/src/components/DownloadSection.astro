@@ -1,0 +1,36 @@
+---
+// Sección "Descargar": plataforma, CTA (Próximamente mientras no haya Release) y, cuando exista,
+// los datos de verificación. El CTA del héroe es el mismo control en otro lugar de la página.
+import DownloadCta from './DownloadCta.astro';
+import { t, getDict, type Lang } from '../lib/t.ts';
+import { anchorId } from '../lib/nav.ts';
+import type { ReleaseConfig } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  release: ReleaseConfig;
+}
+
+const { lang, release } = Astro.props;
+const id = anchorId(getDict(lang), 'download');
+---
+
+<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+  <div class="contenedor descarga">
+    <h2 id={`${id}-titulo`}>{t(lang, 'download.title')}</h2>
+    <p class="plataforma">{t(lang, 'download.platform')}</p>
+    <DownloadCta lang={lang} release={release} variant="section" />
+  </div>
+</section>
+
+<style>
+  .descarga {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-block-end: 16px;
+  }
+  .plataforma {
+    font-weight: 500;
+  }
+</style>

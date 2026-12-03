@@ -1,0 +1,52 @@
+[
+  {
+    "id": "hero-inicio",
+    "tipo": "captura",
+    "alt": {
+      "es": "Pantalla de inicio de FUGA con una intención y el Claro.",
+      "en": "FUGA home screen with an intention and the Clearing."
+    },
+    "dia": "",
+    "noche": ""
+  },
+  {
+    "id": "paso-1",
+    "tipo": "captura",
+    "alt": {
+      "es": "Pantallas de FUGA con las apps observadas y las intenciones.",
+      "en": "FUGA screens with the observed apps and the intentions."
+    },
+    "dia": "",
+    "noche": ""
+  },
+  {
+    "id": "paso-2",
+    "tipo": "captura",
+    "alt": {
+      "es": "Invitación de FUGA como notificación, con tres acciones.",
+      "en": "FUGA invitation as a notification, with three actions."
+    },
+    "dia": "",
+    "noche": ""
+  },
+  {
+    "id": "paso-3",
+    "tipo": "foto",
+    "alt": {
+      "es": "Foto de una etiqueta NFC pegada en un escritorio, con un teléfono cerca.",
+      "en": "Photo of an NFC tag stuck on a desk, with a phone nearby."
+    },
+    "dia": "",
+    "noche": ""
+  },
+  {
+    "id": "paso-4",
+    "tipo": "captura",
+    "alt": {
+      "es": "Pantalla del Historial de FUGA con una llegada anotada.",
+      "en": "FUGA History screen with an arrival noted."
+    },
+    "dia": "",
+    "noche": ""
+  }
+]

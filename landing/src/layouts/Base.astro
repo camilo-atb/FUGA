@@ -1,0 +1,61 @@
+---
+import { createHash } from 'node:crypto';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { withBase } from '../lib/base.ts';
+import { t, type Lang } from '../lib/t.ts';
+import { THEME_SCRIPT, THEME_COLOR_DAY } from '../lib/theme-script.ts';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+
+// Hash del script en línea para la CSP (Requisito 16.5), calculado con el texto exacto que se emite.
+const themeScriptHash = createHash('sha256').update(THEME_SCRIPT, 'utf8').digest('base64');
+const csp = [
+  "default-src 'self'",
+  "style-src 'self'",
+  `script-src 'self' 'sha256-${themeScriptHash}'`,
+  "img-src 'self'",
+  "font-src 'self'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
+// `canonical` y `hreflang` solo con `site` definido (D-L5): en P0 se omiten.
+const site = Astro.site;
+const canonical = site ? new URL(lang === 'es' ? withBase('/') : withBase('/en/'), site).href : null;
+const alternates = site
+  ? [
+      { hreflang: 'es', href: new URL(withBase('/'), site).href },
+      { hreflang: 'en', href: new URL(withBase('/en/'), site).href },
+      { hreflang: 'x-default', href: new URL(withBase('/'), site).href },
+    ]
+  : [];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={THEME_COLOR_DAY} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <link rel="preload" as="font" type="font/ttf" href={withBase('/fonts/figtree_regular.ttf')} crossorigin />
+    <link rel="preload" as="font" type="font/ttf" href={withBase('/fonts/fraunces_soft_regular.ttf')} crossorigin />
+    <script is:inline set:html={THEME_SCRIPT} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">{t(lang, 'skip')}</a>
+    <slot />
+  </body>
+</html>

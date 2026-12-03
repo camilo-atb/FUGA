@@ -1,0 +1,10 @@
+[
+  { "lang": "es", "key": "hero.subtitle", "phrase": "sin bloquear nada" },
+  { "lang": "en", "key": "hero.subtitle", "phrase": "without blocking anything" },
+  { "lang": "es", "key": "whatIs.body", "phrase": "no te regaña ni te bloquea" },
+  { "lang": "en", "key": "whatIs.body", "phrase": "doesn't scold or block you" },
+  { "lang": "es", "key": "isNot.noBlock", "phrase": "no bloquea apps" },
+  { "lang": "en", "key": "isNot.noBlock", "phrase": "doesn't block apps" },
+  { "lang": "es", "key": "isNot.noStreaks", "phrase": "no tiene rachas, puntos ni metas" },
+  { "lang": "en", "key": "isNot.noStreaks", "phrase": "has no streaks, points or goals" }
+]

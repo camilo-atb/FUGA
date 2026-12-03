@@ -1,0 +1,77 @@
+/* Tokens de tema. Día = Bosque claro, noche = Bosque oscuro (visual-design.md 3.2).
+   Sin atributo data-tema se aplica el tema día (estado por defecto sin JavaScript). */
+
+:root,
+:root[data-tema="dia"] {
+  --fondo: #F2F6F3;
+  --superficie: #E7EEE9;
+  --elevada: #FFFFFF;
+  --contorno: #BCCBC4;
+  --texto: #11242A;
+  --texto-suave: #4B615C;
+  --primario: #2B6A53;
+  --sobre-primario: #FFFFFF;
+  --primario-suave: #CFE8DA;
+  --sobre-primario-suave: #12372A;
+  --intencion: #5A48A6;
+  --intencion-contenedor: #E4DFF7;
+  --sobre-intencion-contenedor: #2B2160;
+  --error: #A63D2B;
+  --cresta-lejana: 0.20;
+  --cresta-media: 0.36;
+  color-scheme: light;
+}
+
+:root[data-tema="noche"] {
+  --fondo: #0E1B20;
+  --superficie: #15262C;
+  --elevada: #1D323A;
+  --contorno: #2F4851;
+  --texto: #E6EEEA;
+  --texto-suave: #A3B5B1;
+  --primario: #8ED1AA;
+  --sobre-primario: #0B1A14;
+  --primario-suave: #1F4A3B;
+  --sobre-primario-suave: #CDEFDC;
+  --intencion: #BBA9F0;
+  --intencion-contenedor: #2E2750;
+  --sobre-intencion-contenedor: #E4DEFA;
+  --error: #F2A38F;
+  --cresta-lejana: 0.14;
+  --cresta-media: 0.26;
+  color-scheme: dark;
+}
+
+/* Valores por defecto del disco de luz cuando el script no se ejecuta (R5.10, D-L8):
+   unidades del viewBox 1440 x 720, escritorio y móvil, fuera de la zona del texto. */
+:root {
+  --disc-x: 1080px;
+  --disc-y: 190px;
+  /* Mezcla del cielo: 55 % fondo, 45 % primario-suave (landing-design.md 7). */
+  --cielo-bajo: color-mix(in srgb, var(--fondo) 55%, var(--primario-suave) 45%);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --disc-x: 800px;
+    --disc-y: 100px;
+  }
+}
+
+html {
+  background-color: var(--fondo);
+  color: var(--texto);
+  transition: background-color 600ms ease, color 600ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

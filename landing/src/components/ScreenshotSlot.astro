@@ -1,0 +1,137 @@
+---
+// Ranura_Captura: reserva el lugar de una captura o foto REAL. Mientras no haya archivo muestra una
+// superficie tonal con un glifo de crestas decorativo, el texto "Captura real próximamente" y el
+// contenido esperado; no imita ninguna pantalla de la app (R10.8, R10.14, D-L8). No se genera ninguna imagen.
+import { t, type Lang } from '../lib/t.ts';
+import { slotView, expectedKey } from '../lib/slot.ts';
+import { withBase } from '../lib/base.ts';
+import type { MediaSlot } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  /** Ranura de media.json (no se llama `slot`: es un atributo reservado de Astro). */
+  media: MediaSlot;
+  /** true si la ranura está en el primer viewport: sin loading="lazy". */
+  eager?: boolean;
+}
+
+const { lang, media, eager = false } = Astro.props;
+const view = slotView(media, lang);
+const pendiente = view.kind === 'pendiente';
+---
+
+<figure class={`slot slot--${view.frame}${pendiente ? ' slot--pendiente' : ''}`} data-slot={view.id}>
+  <div class={`marco${pendiente ? ' marco--pendiente' : ''}`}>
+    {
+      pendiente ? (
+        <div class="pendiente">
+          <svg class="pendiente__glifo" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" focusable="false">
+            <path d="M0,16 C10,6 18,6 32,16 C46,26 54,26 64,16 L64,22 C54,32 46,32 32,22 C18,12 10,12 0,22 Z" />
+            <path d="M0,28 C10,18 18,18 32,28 C46,38 54,38 64,28 L64,34 C54,44 46,44 32,34 C18,24 10,24 0,34 Z" />
+          </svg>
+          <p class="pendiente__titulo">{t(lang, 'slot.pending')}</p>
+          <p class="nota">{t(lang, expectedKey(view.id))}</p>
+        </div>
+      ) : (
+        view.images.map((img) => (
+          <img
+            class={`img img--${img.theme}`}
+            src={withBase(img.src)}
+            alt={img.alt}
+            width={img.width}
+            height={img.height}
+            loading={eager ? undefined : 'lazy'}
+            decoding="async"
+          />
+        ))
+      )
+    }
+  </div>
+</figure>
+
+<style>
+  .slot {
+    margin: 0;
+    width: 100%;
+  }
+  .slot--phone {
+    max-width: 240px;
+  }
+  .slot--photo {
+    max-width: 480px;
+  }
+  /* Proporción fija reservada por CSS: nada se desplaza cuando llega la imagen. */
+  .marco {
+    position: relative;
+    width: 100%;
+  }
+  .slot--phone .marco {
+    aspect-ratio: 360 / 780;
+    border-radius: 32px;
+  }
+  .slot--photo .marco {
+    aspect-ratio: 640 / 480;
+    border-radius: var(--radio-superficie);
+  }
+  /* Marco de teléfono genérico (CSS propio): borde fino y esquinas redondeadas, sin muesca ni modelo. */
+  .slot--phone .marco:not(.marco--pendiente) {
+    padding: 8px;
+    border: 1px solid var(--contorno);
+    background-color: var(--superficie);
+  }
+  .slot--phone .marco:not(.marco--pendiente) .img {
+    border-radius: 24px;
+  }
+  /* Foto: marco de proporción fija sin bisel ni contorno de teléfono. */
+  .slot--photo .marco {
+    overflow: hidden;
+  }
+  .img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Una imagen por tema: se oculta la que no coincide con data-tema (nunca prefers-color-scheme). */
+  .img--noche {
+    display: none;
+  }
+  :global(:root[data-tema='noche']) .img--dia {
+    display: none;
+  }
+  :global(:root[data-tema='noche']) .img--noche {
+    display: block;
+  }
+
+  /* Marcador pendiente: superficie tonal, sin borde ni sombra. La proporción sigue reservada. */
+  .slot--phone .marco--pendiente,
+  .slot--photo .marco--pendiente {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    padding: 20px;
+    border-radius: 20px;
+    background-color: var(--superficie);
+    overflow: visible;
+  }
+  .pendiente {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .pendiente__glifo {
+    fill: var(--primario);
+    fill-opacity: 0.4;
+  }
+  .pendiente__titulo {
+    font-weight: 400;
+    font-size: 0.9375rem;
+    line-height: 1.4667;
+    color: var(--texto-suave);
+  }
+  .pendiente .nota {
+    color: var(--texto-suave);
+  }
+</style>

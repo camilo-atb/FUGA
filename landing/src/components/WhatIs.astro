@@ -1,0 +1,83 @@
+---
+// "Qué es FUGA": texto aprobado (D-L4), una cita en Fraunces que es una de las intenciones de ejemplo
+// del héroe (superficie de intención, una sola en la página) y la lista de lo que FUGA no es.
+import { t, type Lang } from '../lib/t.ts';
+import { getDict } from '../lib/t.ts';
+import { anchorId } from '../lib/nav.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const id = anchorId(getDict(lang), 'what');
+const noes = ['noBlock', 'noStreaks', 'noInternet', 'noAccount'] as const;
+---
+
+<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+  <div class="contenedor que">
+    <div class="que__texto">
+      <h2 id={`${id}-titulo`}>{t(lang, 'whatIs.title')}</h2>
+      <p class="cuerpo">{t(lang, 'whatIs.body')}</p>
+    </div>
+    <div class="que__lado">
+      <p class="voz frase cita">{t(lang, 'whatIs.quote')}</p>
+      <div class="superficie noes">
+        <h3>{t(lang, 'isNot.title')}</h3>
+        <ul class="lista">
+          {noes.map((k) => <li>{t(lang, `isNot.${k}`)}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .que {
+    display: grid;
+    gap: 32px;
+  }
+  .que__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 65ch;
+  }
+  .cuerpo {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+  .que__lado {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  /* Superficie de intención: la única de la página. */
+  .cita {
+    padding: 24px 28px;
+    border-radius: 28px;
+    background-color: var(--intencion-contenedor);
+    color: var(--sobre-intencion-contenedor);
+  }
+  .noes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lista li {
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--primario);
+  }
+  @media (min-width: 900px) {
+    .que {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 64px;
+      align-items: start;
+    }
+  }
+</style>

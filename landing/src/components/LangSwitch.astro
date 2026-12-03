@@ -1,0 +1,39 @@
+---
+// Enlace corto a la ruta equivalente del otro idioma: se ve "EN" o "ES" y el nombre accesible
+// completo está redactado en el idioma de destino ("Read in English" / "Leer en español"),
+// con el `lang` del destino para que los lectores de pantalla lo pronuncien bien.
+import { getDict, type Lang } from '../lib/t.ts';
+import { langSwitchView } from '../lib/nav.ts';
+import { withBase } from '../lib/base.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const view = langSwitchView(getDict(lang));
+---
+
+<a class="idioma" href={withBase(view.href)} lang={view.lang} aria-label={view.label}>{view.code}</a>
+
+<style>
+  .idioma {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 8px;
+    border-radius: 999px;
+    color: var(--texto);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+  .idioma:hover {
+    background-color: var(--superficie);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

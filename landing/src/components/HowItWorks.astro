@@ -1,0 +1,87 @@
+---
+// "Cómo funciona": cuatro pasos numerados (una secuencia real), apilados en vertical desde 320 px.
+// Cada paso lleva su ranura de captura o foto real, pendiente mientras no haya archivo.
+import ScreenshotSlot from './ScreenshotSlot.astro';
+import { t, getDict, type Lang } from '../lib/t.ts';
+import { anchorId } from '../lib/nav.ts';
+import type { MediaSlot } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  media: MediaSlot[];
+}
+
+const { lang, media } = Astro.props;
+const id = anchorId(getDict(lang), 'how');
+const pasos = [1, 2, 3, 4] as const;
+const slotOf = (n: number): MediaSlot => {
+  const found = media.find((m) => m.id === `paso-${n}`);
+  if (!found) throw new Error(`Falta la ranura paso-${n} en media.json`);
+  return found;
+};
+---
+
+<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+  <div class="contenedor">
+    <h2 id={`${id}-titulo`}>{t(lang, 'how.title')}</h2>
+    <ol class="pasos">
+      {
+        pasos.map((n) => (
+          <li class="paso">
+            <div class="paso__texto">
+              <span class="paso__n" aria-hidden="true">{n}</span>
+              <h3>{t(lang, `how.step${n}.title`)}</h3>
+              <p>{t(lang, `how.step${n}.text`)}</p>
+              {n === 2 && <p class="suave">{t(lang, 'how.step2.note')}</p>}
+              {n === 3 && <p class="suave">{t(lang, 'how.step3.note')}</p>}
+              {n === 3 && <p class="pista">{t(lang, 'how.nfcHint')}</p>}
+            </div>
+            <div class="paso__captura">
+              <ScreenshotSlot lang={lang} media={slotOf(n)} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pasos {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    margin-block-start: 40px;
+  }
+  .paso {
+    display: grid;
+    gap: 24px;
+    align-items: center;
+  }
+  .paso__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 65ch;
+  }
+  .paso__n {
+    font-weight: 600;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--texto-suave);
+  }
+  .pista {
+    padding-block-start: 4px;
+    font-weight: 500;
+  }
+  .paso__captura {
+    display: flex;
+    justify-content: center;
+  }
+  @media (min-width: 768px) {
+    .paso {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
+    }
+  }
+</style>

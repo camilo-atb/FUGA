@@ -1,0 +1,89 @@
+---
+// Encabezado mínimo (D-L8): marca a la izquierda; a la derecha, idioma corto y tema. Sin anclas,
+// sin menú y sin enlace al repositorio (viven en el pie). Es fijo y, mientras la página está
+// arriba del todo, transparente sobre el héroe: un script propio pone data-over-hero="true".
+// Sin JavaScript el fondo es siempre --fondo al 90 %.
+import SymbolMark from './SymbolMark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import LangSwitch from './LangSwitch.astro';
+import { t, type Lang } from '../lib/t.ts';
+import { withBase } from '../lib/base.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const home = withBase(lang === 'es' ? '/' : '/en/');
+---
+
+<header class="enc" data-enc>
+  <div class="contenedor fila">
+    <a class="marca" href={home} aria-label={t(lang, 'nav.home')}>
+      <SymbolMark />
+      <span class="marca__texto">FUGA</span>
+    </a>
+    <div class="controles">
+      <LangSwitch lang={lang} />
+      <ThemeToggle lang={lang} />
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-enc]');
+  const sentinel = document.querySelector<HTMLElement>('[data-hero-sentinel]');
+  if (header && sentinel && 'IntersectionObserver' in window) {
+    // El centinela de 1 px está al inicio del héroe: visible = la página está arriba del todo.
+    new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) header.setAttribute('data-over-hero', 'true');
+      else header.removeAttribute('data-over-hero');
+    }).observe(sentinel);
+  }
+</script>
+
+<style>
+  .enc {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 40;
+    background-color: color-mix(in srgb, var(--fondo) 90%, transparent);
+  }
+  .enc[data-over-hero='true'] {
+    background-color: transparent;
+  }
+  .fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: var(--alto-encabezado);
+    padding-inline: 12px;
+  }
+  @media (min-width: 400px) {
+    .fila {
+      padding-inline: var(--margen);
+    }
+  }
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 48px;
+    min-height: 48px;
+    color: var(--texto);
+    text-decoration: none;
+  }
+  .marca__texto {
+    font-family: var(--fuente-voz);
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .controles {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>

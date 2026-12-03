@@ -1,0 +1,206 @@
+---
+// Frase rotatoria de ejemplos de Intención, en Fraunces (voz de la persona). Todas las frases de la
+// lista vigente van apiladas en la misma celda de una cuadrícula: la altura es la de la más larga
+// a cualquier ancho y escala de fuente, así que el cambio de frase no mueve nada (R8.13).
+// Sin JavaScript queda la primera frase fija y sin botón (R8.11); el script la rota y muestra el botón.
+import { t, getDict, type Lang } from '../lib/t.ts';
+import { getPath } from '../lib/i18n.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const list = (name: 'phrasesDay' | 'phrasesNight'): string[] => {
+  const out: string[] = [];
+  for (let i = 1; ; i++) {
+    const v = getPath(dict, `hero.${name}.${i}`);
+    if (v === undefined) return out;
+    out.push(v);
+  }
+};
+const dia = list('phrasesDay');
+const noche = list('phrasesNight');
+const intro = t(lang, 'hero.phrasesIntro');
+---
+
+<div class="rotatoria" data-rotatoria aria-live="off">
+  <p class="etiqueta nota">{t(lang, 'hero.phraseLabel')}</p>
+  <div class="fila">
+    <p class="voz frase pila" aria-hidden="true">
+      {dia.map((f, i) => <span class="f f--dia" data-activa={i === 0 ? 'true' : undefined}>{f}</span>)}
+      {noche.map((f, i) => <span class="f f--noche" data-activa={i === 0 ? 'true' : undefined}>{f}</span>)}
+    </p>
+    <button
+      type="button"
+      class="pausa"
+      data-pausa
+      hidden
+      aria-label={t(lang, 'hero.pauseLabel')}
+      data-pause-label={t(lang, 'hero.pauseLabel')}
+      data-resume-label={t(lang, 'hero.resumeLabel')}
+      data-pause-text={t(lang, 'hero.pause')}
+      data-resume-text={t(lang, 'hero.resume')}>
+      <svg class="ico ico--pausa" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M9 6v12M15 6v12"></path>
+      </svg>
+      <svg class="ico ico--seguir" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M8 5.5v13l10-6.5Z"></path>
+      </svg>
+      <span class="sr-only" data-pausa-texto>{t(lang, 'hero.pause')}</span>
+    </button>
+  </div>
+  <p class="sr-only sr-dia">{intro} {dia.join('. ')}.</p>
+  <p class="sr-only sr-noche">{intro} {noche.join('. ')}.</p>
+</div>
+
+<script>
+  import { createRotation } from '../lib/rotation.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-rotatoria]');
+  const button = root?.querySelector<HTMLButtonElement>('[data-pausa]') ?? null;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Con movimiento reducido (o sin JavaScript) se queda la primera frase, sin rotación ni botón.
+  if (root && button && !reduced) {
+    const lists = [
+      Array.from(root.querySelectorAll<HTMLElement>('.f--dia')),
+      Array.from(root.querySelectorAll<HTMLElement>('.f--noche')),
+    ];
+    const count = Math.min(lists[0]?.length ?? 0, lists[1]?.length ?? 0);
+
+    const rotation = createRotation(
+      {
+        setTimeout: (cb, ms) => window.setTimeout(cb, ms),
+        clearTimeout: (id) => window.clearTimeout(id),
+      },
+      {
+        count,
+        onChange: (index) => {
+          for (const list of lists) {
+            list.forEach((el, i) => {
+              if (i === index) el.setAttribute('data-activa', 'true');
+              else el.removeAttribute('data-activa');
+            });
+          }
+        },
+        onDone: () => {
+          button.hidden = true;
+        },
+      },
+    );
+
+    const label = (paused: boolean): void => {
+      const texto = button.querySelector<HTMLElement>('[data-pausa-texto]');
+      if (texto) texto.textContent = (paused ? button.dataset.resumeText : button.dataset.pauseText) ?? '';
+      button.setAttribute('data-estado', paused ? 'pausada' : 'activa');
+      button.setAttribute('aria-label', (paused ? button.dataset.resumeLabel : button.dataset.pauseLabel) ?? '');
+    };
+
+    button.addEventListener('click', () => {
+      if (rotation.state.paused) rotation.resume();
+      else rotation.pause();
+      label(rotation.state.paused);
+    });
+
+    if (count > 1) {
+      button.hidden = false;
+      rotation.start();
+    }
+  }
+</script>
+
+<style>
+  .rotatoria {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .etiqueta {
+    margin: 0;
+  }
+  .fila {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .pila {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--intencion);
+  }
+  .f {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 300ms ease,
+      visibility 0s linear 300ms;
+  }
+  .f[data-activa] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 300ms ease;
+  }
+
+  /* Lista vigente según el tema: día por defecto (también sin JavaScript). */
+  .f--noche,
+  .sr-noche {
+    display: none;
+  }
+  :global(:root[data-tema='noche']) .f--noche {
+    display: block;
+  }
+  :global(:root[data-tema='noche']) .f--dia,
+  :global(:root[data-tema='noche']) .sr-dia {
+    display: none;
+  }
+  :global(:root[data-tema='noche']) .sr-noche {
+    display: block;
+  }
+
+  /* Botón compacto: área táctil de 48×48 con icono de 24 px. */
+  .pausa {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-block-start: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--texto);
+    cursor: pointer;
+  }
+  .pausa:hover {
+    background-color: var(--superficie);
+  }
+  .pausa[hidden] {
+    display: none;
+  }
+  .ico {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ico--seguir {
+    display: none;
+    fill: currentColor;
+  }
+  .pausa[data-estado='pausada'] .ico--pausa {
+    display: none;
+  }
+  .pausa[data-estado='pausada'] .ico--seguir {
+    display: block;
+  }
+</style>
