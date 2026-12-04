@@ -940,6 +940,17 @@ Heredados y sin cambios: disco al cambiar de Tema (600 ms), frase rotatoria (300
 | 4 | El fundido cruzado del teléfono usa 300 ms (ya admitido), no 240 ms | 21.4, 22.7 |
 | 5 | Mientras no haya capturas, el cambio de pantalla se percibe por el texto del contenido esperado y no por una imagen | 21.9, 21.13 |
 
+### Pulido visual (D-L9)
+
+Última pasada de calidad visual bajo D-L9 (sin spec nueva). Solo CSS y mejoras progresivas por JS; sin colores, fuentes, iconos ni medios nuevos. Todo lo que sigue queda en estado estático completo con `prefers-reduced-motion: reduce` y se cubre con pruebas.
+
+- **Respiración del resplandor del héroe.** `claro-disc.ts` modula por `requestAnimationFrame` la opacidad (±6 %) y la escala (±2 %) del resplandor del Claro con un seno de ciclo largo (10 s), escribiendo `--resp-vivo` y `--resp-escala` (nunca `style=`). Es un latido muy lento que insinúa que la detección/el tiempo están presentes. Se anula con movimiento reducido y se detiene con `document.hidden` (al volver la pestaña se reanuda). Sin `@keyframes`: H3/K5 siguen intactas. Las estrellas de noche siguen estáticas.
+- **Paralaje muy suave de las crestas.** Un único listener de `scroll` pasivo coalescido en el `requestAnimationFrame` de `claro-disc.ts` escribe `--parallax` (0 a 24 px) y mueve solo las crestas lejana y media (`<g class="crestas">`); la cresta cercana (`--fondo`) queda anclada para sellar el borde inferior. Desactivado por completo con movimiento reducido. Sin librerías.
+- **Cambio de pantalla del teléfono fijo.** Al fundido de 300 ms ya admitido se le suma un leve desplazamiento vertical (`transform: translateY(10px)` → `0`, 300 ms); K5/H3 solo admiten 0/300/600 ms (y 900 ms en `.anillo-llegada`), así que sigue dentro de la regla.
+- **Entrada de los pasos al entrar en vista.** `HowItWorks` usa un segundo `IntersectionObserver` (una sola vez por paso, `unobserve` tras revelar) que escribe `data-visto`; el estado oculto inicial vive tras `.narrativa[data-reveal]`, atributo que el script solo pone con `IntersectionObserver` disponible y sin movimiento reducido. Sin JS o con movimiento reducido los pasos quedan visibles sin animación (sin FOUC).
+- **Ritmo de cierre.** `.claro-reprise + .seccion` reduce el aire superior de "Descargar" (`clamp(24px, 4vw, 48px)`) para que la Claro_Reprise ("regreso": mismas crestas del héroe, disco estático en `--intencion`) entre en la sección sin una banda vacía, como ya hace el héroe con la sección siguiente. Límites de K8 intactos (≤1 reprise, ≤3 separadores).
+- **Descartado:** nada se descartó; el paralaje se mantuvo por ser barato y estable (un listener pasivo, coalescido en rAF, una sola variable CSS, 24 px máximo).
+
 ## Accessibility approach
 
 - **Foco visible:** anillo de 2 px `var(--primario)` con 2 px de separación en `:focus-visible` (Requisito 14.2); contraste del anillo contra el fondo adyacente ≥3:1 en ambos temas (ya garantizado porque `--primario` es el mismo color usado para `primaryGraphic_on_fondo`/`on_superficie` en la matriz de `visual-design.md` 3.5, que pasa 3:1 con amplio margen).

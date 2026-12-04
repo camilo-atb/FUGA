@@ -121,8 +121,8 @@ Cada afirmación factual del sitio ("Qué es FUGA" y la privacidad) tiene un ide
 | S03 | No tiene rachas, puntos ni metas. | It has no streaks, points or goals. | README.md | What FUGA is not (sin sistema de puntos) y What FUGA is (Historial sin totales, rachas ni puntuaciones) | Confirmada |
 | S04 | No te vigila: no tiene permiso de Internet. | It doesn't watch you: it has no Internet permission. | README.md | What FUGA is not y Permissions: nunca INTERNET | Confirmada |
 | S05 | No pide cuenta ni correo. | It doesn't ask for an account or an email. | README.md | What FUGA is not: sin backend ni cuentas | Confirmada |
-| S06 | La invitación es una notificación voluntaria con tres acciones: Ver opciones, Más tarde y Ahora no. Asoma unos segundos, sin sonido ni vibración. | The invitation is a voluntary notification with three actions: View options, Later and Not now. It peeks in for a few seconds, with no sound or vibration. | README.md | What FUGA is e Invitations: tres acciones (View options, Later, Not now) | Confirmada |
-| S07 | La invitación es una notificación voluntaria con tres acciones: Ver opciones, Más tarde y Ahora no. Asoma unos segundos, sin sonido ni vibración. | The invitation is a voluntary notification with three actions: View options, Later and Not now. It peeks in for a few seconds, with no sound or vibration. | docs/delivery-state.md | Limitaciones: las Invitaciones asoman unos segundos sin sonido ni vibración (verificado en el Motorola Edge 60 Fusion) | Confirmada |
+| S06 | La invitación es una notificación voluntaria con tres acciones: Ver opciones, Más tarde y Ahora no. Asoma unos segundos, sin sonido ni vibración. | The invitation is a voluntary notification with three actions: View options, Later and Not now. It shows up for a few seconds, with no sound or vibration. | README.md | What FUGA is e Invitations: tres acciones (View options, Later, Not now) | Confirmada |
+| S07 | La invitación es una notificación voluntaria con tres acciones: Ver opciones, Más tarde y Ahora no. Asoma unos segundos, sin sonido ni vibración. | The invitation is a voluntary notification with three actions: View options, Later and Not now. It shows up for a few seconds, with no sound or vibration. | docs/delivery-state.md | Limitaciones: las Invitaciones asoman unos segundos sin sonido ni vibración (verificado en el Motorola Edge 60 Fusion) | Confirmada |
 | S08 | La llegada solo registra que el teléfono estuvo cerca de la etiqueta. No prueba ninguna actividad. | The arrival only records that the phone was near the tag. It does not prove any activity. | README.md | What FUGA is: la Llegada registra cercanía y no prueba ninguna actividad | Confirmada |
 | S09 | Un rato mide, en minutos, el tiempo en un espacio o con una intención. Vuelve a tocar la etiqueta para terminarlo. | A stay measures, in minutes, the time at a space or with an intention. Touch the tag again to end it. | README.md | What FUGA is y Features as built: Rato, tiempo en minutos | Confirmada |
 | S10 | Para Android {version} o superior | For Android {version} or later | README.md | Requirements: Android 10 (API 29) o superior | Confirmada |
@@ -140,6 +140,13 @@ Cada afirmación factual del sitio ("Qué es FUGA" y la privacidad) tiene un ide
 | S22 | ¿No tienes una etiqueta NFC? También puedes empezar un rato a mano. | No NFC tag? You can also start a stay by hand. | README.md | Install the APK: Try it without an NFC tag | Confirmada |
 | S23 | Hecha para Kiroween 2026 | Made for Kiroween 2026 | README.md | Introducción: construida con Kiro para Kiroween 2026 | Confirmada |
 | S24 | Apache License 2.0 | Apache License 2.0 | README.md | License: Apache License 2.0 | Confirmada |
+| S25 | En Ajustes, activa el modo Demo: usa un umbral de 15 segundos y sus registros llevan la etiqueta "Demo". En Inicio, toca "Iniciar la detección". | In Settings, turn on Demo mode: it uses a 15-second threshold and its records are labeled "Demo". On Home, tap "Start detection". | README.md | Install the APK, Try it without an NFC tag: modo Demo (umbral de 15 s, etiqueta Demo), empezar un rato a mano, invitaciones pausadas y el rato en el Historial | Confirmada |
+| S26 | FUGA se construyó con Kiro para Kiroween 2026, en la categoría Frankenstein. | FUGA was built with Kiro for Kiroween 2026, in the Frankenstein category. | README.md | Introducción: construida con Kiro para Kiroween 2026, categoría Frankenstein | Confirmada |
+| S27 | Primero la especificación: requisitos, diseño y tareas en la carpeta .kiro, con cinco archivos de dirección y dos hooks. | Spec first: requirements, design and tasks in the .kiro folder, with five steering files and two hooks. | README.md | How Kiro was used: specs primero (requisitos, diseño, tareas), cinco archivos de dirección y dos hooks en .kiro/ | Confirmada |
+| S28 | El dominio es Kotlin puro, sin Android. La app usa Jetpack Compose, Room y DataStore. | The domain is pure Kotlin, with no Android. The app uses Jetpack Compose, Room and DataStore. | README.md | Project structure: :domain es Kotlin puro sin Android; :app usa Jetpack Compose, Room y DataStore | Confirmada |
+| S29 | Un motor local y determinista decide cuándo puede aparecer una invitación. Ninguna IA decide nada. | A local, deterministic engine decides when an invitation may show up. No AI decides anything. | README.md | What FUGA is not: un motor local y determinista decide cuándo puede existir una invitación; ninguna IA decide nada | Confirmada |
+| S30 | Más paisajes de color, además de Bosque y Mar. | More color landscapes, beyond Bosque and Mar. | docs/delivery-state.md | LIMITACIONES: dos paisajes (Bosque y Mar); la búsqueda de apps y la reflexión semanal no están construidas | Confirmada |
+| S31 | FUGA es solo para Android. En un iPhone o iPad no se puede instalar. | FUGA is for Android only. It can't be installed on an iPhone or iPad. | README.md | Requirements: app para Android; Install the APK se refiere solo a Android | Confirmada |
 
 La fila S19 queda **Pendiente**: el permiso interno `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` de AndroidX no consta en `README.md`, en `docs/delivery-state.md` ni en el manifiesto principal. El texto sigue en la página porque describe algo observable al listar los permisos del APK; el propietario decide si lo conserva, lo respalda en una fuente permitida o lo quita.
 
@@ -147,8 +154,36 @@ La fila S19 queda **Pendiente**: el permiso interno `DYNAMIC_RECEIVER_NOT_EXPORT
 
 - Se sirven los cuatro archivos **TTF** que ya existen en `app/src/main/res/font/`, copiados sin cambios a `public/fonts/`: `figtree_regular.ttf`, `figtree_medium.ttf`, `figtree_semibold.ttf` y `fraunces_soft_regular.ttf` (124 368 bytes en total). `@font-face` declara `format('truetype')`.
 - Las licencias **SIL OFL 1.1** de Figtree y Fraunces están en `public/licenses/` y el pie las enlaza.
-- La conversión a **WOFF2** está **pendiente** (P1, necesita aprobación del propietario). No hay ningún WOFF2 en el repositorio ni dependencia para generarlo. Procedimiento manual, fuera del proyecto: con fontTools (`pip install fonttools brotli`), `python -c "from fontTools.ttLib import TTFont; f=TTFont('x.ttf'); f.flavor='woff2'; f.save('x.woff2')"` por cada archivo, y luego cambiar `@font-face` a `format('woff2')`.
-- Con los TTF, la carga inicial medida por el Verificador queda muy por debajo de los 600 000 bytes (unos 138 000), así que la conversión no es obligatoria para cerrar P0.
+- La conversión a **WOFF2** está **pendiente** (tarea 23.2, necesita aprobación del propietario). No hay ningún WOFF2 en el repositorio ni dependencia para generarlo. Procedimiento manual, fuera del proyecto: con fontTools (`pip install fonttools brotli`), `python -c "from fontTools.ttLib import TTFont; f=TTFont('x.ttf'); f.flavor='woff2'; f.save('x.woff2')"` por cada archivo, copiarlos a `public/fonts/`, cambiar `@font-face` a `format('woff2')` y volver a medir el peso.
+- Con los TTF, la carga inicial medida por el Verificador queda muy por debajo de los 600 000 bytes (124 368 bytes de fuentes; unos 143 800 en total, con un margen de ~456 000), así que la conversión **no es obligatoria** para cerrar P0 ni P1.
+- **Decisión de la tarea 23.2 (no convertir ahora):** fontTools y brotli están disponibles en el sistema (fuera de `package.json`), así que la conversión sería técnicamente posible sin añadir dependencia. Aun así **no se hace**: (1) la tarea 23.2 la condiciona a la aprobación del propietario; (2) el peso ya está muy por debajo del presupuesto, así que no aporta nada medible; (3) tocar `@font-face` y los binarios añadiría cambio y riesgo sin beneficio. Queda documentada como pendiente y la tarea 23.2 **sin marcar**.
+
+## Medición con Lighthouse (tarea 23.3)
+
+**Estado: NOT VERIFIED.** No se ejecutó Lighthouse. Lo ejecuta el propietario, o el agente solo con Chrome o Edge instalado **y** con la aprobación del propietario para usar `npx lighthouse` (descarga temporal, fuera de `package.json`). Ninguna de las dos condiciones se cumple en este trabajo, así que no se registra ninguna puntuación: inventarlas estaría prohibido.
+
+Procedimiento (modo móvil, sobre `npm run preview`):
+
+```powershell
+# terminal 1 (queda en marcha; se detiene con Ctrl+C)
+npm run build
+npm run preview        # sirve dist/ en http://localhost:4321
+
+# terminal 2 (el propietario aprueba la descarga temporal de lighthouse)
+npx lighthouse http://localhost:4321/ --only-categories=performance,accessibility,best-practices,seo --form-factor=mobile --screenEmulation.mobile --view
+```
+
+Registrar aquí las cuatro puntuaciones (Rendimiento, Accesibilidad, Buenas prácticas y SEO), la fecha y la versión de Lighthouse. El objetivo es 95 o más por categoría; una puntuación menor no bloquea, pero se anota qué la causa (R15.11).
+
+| Categoría | Puntuación | Notas |
+|---|---|---|
+| Rendimiento | NOT VERIFIED | — |
+| Accesibilidad | NOT VERIFIED | — |
+| Buenas prácticas | NOT VERIFIED | — |
+| SEO | NOT VERIFIED | — |
+
+- Fecha: (sin medir)
+- Versión de Lighthouse: (sin medir)
 
 ## Registro de Pendientes
 
@@ -159,8 +194,11 @@ Todo esto falta y no se ha inventado. "Marcador" es lo que ve la persona que vis
 | URL pública y `base` (D-L5) | `astro.config.mjs` | Sin `canonical` ni `hreflang`; rutas desde `/`. |
 | Release publicada: URL de la Release, URL del APK, versión, tamaño y SHA-256 | `src/data/release.json` | Botón "Próximamente" con la línea "Aún no hay un APK publicado". |
 | Capturas reales (cuatro pantallas y la foto de la etiqueta NFC) | `src/data/media.json` y `public/media/` | Marcador tonal "Captura real próximamente" (sin borde discontinuo), solo bajo "Cómo funciona". |
-| Video de la demo | `src/data/release.json` (`demoUrl`) | No aparece el enlace. |
+| Video de la demo (tarea 20, PREPARADA, no construida) | `src/data/release.json` (`demoUrl`) | No aparece el enlace. El `<a>` ya está en `DownloadCta` tras la compuerta de `demoUrl`; el clip local `<video>` (tarea 20.2) no se creó. |
 | Devpost | `src/data/release.json` (`devpostUrl`) | No aparece el enlace. |
+| QR de escritorio (tarea 21.3, PREPARADO) | `src/data/release.json` (`releaseUrl`) + aprobar generador o dependencia `qrcode` | No aparece: `QrCode.astro` solo se muestra con `releaseUrl` y en ventanas anchas con puntero fino. El SVG del QR se genera cuando haya `releaseUrl` y el propietario apruebe el generador o la dependencia. No se añadió dependencia. |
+| Favicons PNG y `apple-touch-icon` (tarea 22.8) | `public/` + derivar del favicon SVG | Ninguno: se sirve el favicon SVG. Generar los PNG exige escribir binarios de imagen, fuera de este trabajo; queda pendiente. |
+| Imagen Open Graph 1200×630 y `og:url` (tarea 22.7) | requiere `site` y la imagen generada | Hay `og:*`/`twitter:*` de texto sin URL absoluta; falta `og:image` y `og:url` (necesitan `site` y la imagen OG). |
 | Contacto | `src/data/contact.json` | El bloque de contacto no aparece. |
 | Repositorio público | `src/data/release.json` (`repoUrl`) | Sin enlace al código ni al manifiesto; la verificación de permisos solo indica `aapt2 dump permissions`. |
 | Revisión del inglés por el propietario | Sección "Revisión del inglés" | Ninguno: el texto inglés está escrito, sin revisar. **Bloquea P1 y la publicación.** |
@@ -180,10 +218,18 @@ El Verificador lista como `[PENDIENTE]` las ranuras de captura y los campos vac�
 
 Los textos en inglés (`src/i18n/en.json`, título y descripción meta, `alt`, `aria-label`) los redactó el implementador, no el propietario (decisión D-L3). **Bloquea P1 y la publicación** hasta que el propietario los revise: vocabulario oficial (Stay, Arrival, Observed apps; nunca Session ni Visit), tono, precisión y naturalidad. Este README sigue en español.
 
-- Estado: **Pendiente**
-- Fecha: (sin revisar)
+En la tarea 23.1 el implementador hizo una **pasada de naturalidad** sobre `en.json` (un borrador, no una aprobación): solo tono y fluidez, sin tocar el vocabulario oficial, los hechos, las claves ni las frases registradas en `negations.json`. Cambios de esta pasada (naturalidad, no significado):
+
+- `how.step2.note`: "It peeks in for a few seconds" → "It shows up for a few seconds" (y las filas S06 y S07 de la Tabla_Fuentes se actualizaron para seguir coincidiendo).
+- `cta.soonNote`: "There is no APK published yet." → "No APK has been published yet."
+- `specs.intro`: "The file data arrives with the Release." → "The file's details arrive with the Release."
+
+El Verificador de paridad de claves y de Palabras_Prohibidas pasa tras estos cambios. **El inglés sigue PENDIENTE de revisión del propietario**: esta pasada no equivale a su aprobación.
+
+- Estado: **Pendiente** (borrador con pasada de naturalidad del implementador, sin aprobar)
+- Fecha: (sin revisar por el propietario)
 - Revisor: (sin asignar)
-- Notas: (ninguna)
+- Notas: pasada de naturalidad de 23.1 aplicada; falta la revisión del propietario.
 
 ## Accesibilidad
 
@@ -215,7 +261,7 @@ La tabla de permisos de la sección de privacidad **se escribe a mano** y **no s
 
 Lo siguiente está **documentado, no construido**. P1 empieza solo con la aprobación visual escrita del propietario sobre P0; P2 queda fuera de alcance.
 
-- **P1:** capturas reales; datos reales de la Release; APK de Demo Feed (opcional); QR de escritorio (necesita aprobar una dependencia); aviso para iPhone o iPad; sección "Cómo probarla en 2 minutos"; conversión a WOFF2; revisión del inglés.
+- **P1 (en curso):** hecho el ritmo visual (Claro_Reprise, separadores, "Privacidad" en bloques), las secciones nuevas ("Cómo probarla en 2 minutos", "Especificaciones técnicas", "Preguntas frecuentes", "Detrás de FUGA", "Hacia dónde puede crecer"), el aviso para iPhone/iPad y los metadatos `og:*`/`twitter:*`; el CTA y el QR quedan preparados tras sus compuertas. **Pendiente** (necesita material o aprobación del propietario): capturas reales; datos reales de la Release y el CTA habilitado; video o clip; QR generado (dependencia o generador); favicons PNG; imagen Open Graph y `site`/`base`; conversión a WOFF2; revisión del inglés.
 - **P2 (diferido):** parallax, estrellas que titilan, video incrustado y cualquier animación continua. Nada de eso está en el sitio.
 
 ## Higiene del repositorio
@@ -275,28 +321,34 @@ Tareas 24 a 33 ejecutadas. **A la espera de la aprobación visual escrita del pr
 
 ## Estado de P1
 
-P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con prioridad visual. Tareas 17.1 a 17.6 ejecutadas (narrativa de "Cómo funciona"). **Parada en 17.6: a la espera de la aprobación visual escrita del propietario.** Las tareas 18 a 23 no se han empezado. Sin commits, push, tag ni publicación (`HEAD` sigue en `75bbc13`). Node 24.12.0, npm 11.6.2.
+P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con prioridad visual. Tareas 17.1 a 17.6 (narrativa de "Cómo funciona") y **18, 21 y 22 ejecutadas** (ritmo visual del resto; CTA/Release PREPARADO sin publicar; secciones y metadatos). Las tareas **19 (capturas reales) y 20 (video/clip) siguen sin hacerse**: necesitan material del propietario; sus componentes quedan preparados y marcados como pendientes. De la tarea **23 (cierre de P1)** se hizo lo que no depende del propietario: la pasada de naturalidad del inglés (23.1, el inglés sigue PENDIENTE de su revisión), la revisión de semántica/accesibilidad automatizable (pruebas nuevas en `tests/semantics.test.mjs`) y el checkpoint final (23.4, sin publicar). **WOFF2 (23.2) y Lighthouse (23.3) quedan sin marcar**: el primero es una decisión del propietario sin beneficio de presupuesto y el segundo es NOT VERIFIED (lo ejecuta el propietario). Sin commits, push, tag ni publicación. Node 24.12.0, npm 11.6.2.
+
+### Tareas 18, 21 y 22 (lo hecho, lo pendiente honesto)
+
+- **Tarea 18 (ritmo visual).** Se añadió una **Claro_Reprise** reducida (crestas + disco estático, `aria-hidden`, sin resplandor, estrellas, arco ni texto) justo antes de "Descargar", como "regreso", y **dos Separador_Crestas** (entre "Qué es" y "Cómo funciona", y entre "Cómo funciona" y "Privacidad"). La geometría de ambos reutiliza las crestas de la escena (`src/lib/crests.ts`, única fuente; `ClaroScene` ahora las importa). El espaciado de sección (`clamp(64px, 10vw, 128px)`) y el ancho de columna (`65ch`) ya venían de P0. "Privacidad" se reorganizó en bloques con `h3`, con un glifo decorativo del conjunto permitido (crestas, anillo de Llegada, teléfono; sin candado, ojo, corazón ni escudo) por hecho, y su tabla de permisos apila "permiso" y "para qué sirve" por debajo de 640 px. Sin efectos nuevos ni degradados.
+- **Tarea 21 (CTA/Release PREPARADO, sin publicar).** `release.json` sigue vacío (solo `minAndroid`), así que el CTA sigue en "Próximamente". El CTA ya estaba listo para pasar a `<a href=releaseUrl>` con versión, tamaño, SHA-256 y los comandos `Get-FileHash`/`sha256sum` en cuanto haya datos reales (lógica pura en `src/lib/cta.ts`, probada con fixtures). Se añadió el **aviso para iPhone/iPad** (`src/lib/apple.ts` + `AppleNotice.astro`): detección en cliente que solo lee la cadena del agente de usuario, sin guardarla ni enviarla, no oculta el CTA y sin JavaScript no aparece. El **QR** (`QrCode.astro`) queda **preparado tras la compuerta de `releaseUrl`**: mientras `releaseUrl` esté vacío **no se muestra**, y no se añadió ninguna dependencia. **Decisión de dependencia (tarea 21.3):** no hay `releaseUrl` ni aprobación de dependencia, así que se dejó la compuerta y la posición listas; el SVG del QR se generará cuando exista `releaseUrl` y el propietario apruebe el generador o la dependencia `qrcode`. **No se tocó `C:\Users\USER\fuga-release\` ni la Release.**
+- **Tarea 22 (secciones y metadatos).** Nuevas secciones: "Cómo probarla en 2 minutos" (de README "Try it without an NFC tag"), "Especificaciones técnicas" (solo hechos; versión y tamaño aparecen solo con datos reales de la Release), "Preguntas frecuentes" (`<details>`/`<summary>`, accesible sin JavaScript extra), "Detrás de FUGA" (cómo se construyó con Kiro, sin logo ni métricas) y "Hacia dónde puede crecer" (ideas futuras, sin fechas; reconcilia C7: no incluye "planear una intención con un momento del día"). El contacto ya salía de `contact.json` (vacío → bloque omitido). Metadatos: se añadieron `og:*` y `twitter:*` **sin URL absoluta** (no hay `site`); `og:url` y `og:image` quedan pendientes. Los datos estructurados `SoftwareApplication` solo se emiten con datos reales de la Release (`src/lib/seo.ts`): hoy no se emite nada. Cada afirmación factual nueva tiene su fila en la Tabla_Fuentes (S25 a S31) y su mapeo en `src/data/fuentes.json`.
+
+**Favicons PNG (tarea 22.8): PENDIENTE documentado.** No se generaron los PNG del favicon: hacerlo exige leer o escribir binarios de imagen, fuera de las herramientas de este trabajo. Se conserva el favicon SVG (`public/favicon.svg`) y `apple-touch-icon`/variantes PNG quedan pendientes. Cuando se generen, derivarlos del SVG (fondo sólido `#0E1B20`, símbolo ≤70 %) y mantener la comprobación de símbolo del Verificador.
+
+### Comprobación de las tareas 18, 21 y 22 (Node 24.12.0, npm 11.6.2)
 
 | Comprobación | Resultado |
 |---|---|
-| `npm run build` | Código 0; `astro check` sin errores; 2 páginas. |
-| `npm test` | Código 0; 476 pruebas, 476 aprobadas. |
-| `npm run check` | Código 0; 26 aprobadas, 0 fallidas, 3 pendientes informativas (capturas, datos de Release y contacto, ranura `hero-inicio`). La comprobación nueva `how` (K1 a K10) está aprobada. |
-| Margen de JavaScript | 3 907 bytes gzip de 15 360: margen de 11 453 bytes. El módulo de la narrativa pesa 1 479 bytes sin comprimir. |
-| Margen de carga inicial | 140 557 bytes (`/`) y 140 490 bytes (`/en/`) de 600 000: margen de 459 443 bytes. |
-| `scripts/check-widths.mjs` (Edge headless, preview temporal ya detenido) | 16 PASS, 0 FAIL. |
-| Edge headless a 1280×800 (script temporal en `%TEMP%`, ya borrado) | `.narrativa[data-viva]` presente; `.telefono-fijo` con `display: block` y `position: sticky`; su `top` queda en 88 px en tres posiciones de desplazamiento dentro de la sección (sticky comprobado); al centrar el paso 3 en la ventana, `.telefono-fijo__capa[data-paso="3"]`, el paso 3 y solo esa capa tienen `data-activo` y `.narrativa` tiene `data-anillo="asentado"`. Igual en `/` y `/en/`. |
-| HTML generado | Hash de la CSP correcto en las dos páginas (lo recalcula la comprobación `csp` del Verificador); 0 `style=`; 0 recursos externos; 0 `dashed` en HTML y CSS; CTA `<span data-cta="soon">` sin `href`. |
+| `npm run build` | Código 0; `astro check` sin errores ni advertencias; 2 páginas. |
+| `npm test` | Código 0; 542 pruebas, 542 aprobadas. Incluye las nuevas: `claro-reprise`, `crest-separator`, `rhythm`, `privacy-layout`, `apple-notice`, `qr`, `extra-sections` y `seo.unit`. |
+| `npm run check` | Código 0; 26 aprobadas, 0 fallidas, 3 pendientes informativas (capturas, datos de Release y contacto, ranura `hero-inicio`). `how` (K1 a K10) cubre la Claro_Reprise y los separadores. |
+| Margen de JavaScript | 4 073 bytes gzip de 15 360: margen de **11 287 bytes**. El aviso de Apple y `isAppleMobile` apenas suman al total. |
+| Margen de carga inicial | 143 881 bytes (`/`) y 143 800 bytes (`/en/`) de 600 000: margen de **≈456 119 bytes**. Las nuevas secciones y la reprise añaden solo HTML y CSS (gzip). |
+| HTML generado | Un único `svg.claro-scene` (héroe); una `svg.claro-reprise` justo antes de `#descargar`; dos `svg.claro-sep` entre secciones textuales. Hash de la CSP correcto en las dos páginas; 0 `style=`; 0 recursos externos; 0 `dashed`; CTA `<span data-cta="soon">` sin `href`; `og:*`/`twitter:*` sin URL absoluta; sin JSON-LD (no hay datos reales); aviso de Apple con `hidden`. |
 | `check-privacy.ps1` | `privacy-check: OK.` |
 | Gradle | `landing` aparece 0 veces en `settings.gradle*` y `build.gradle*`. |
 | `git status --short` | Solo `landing/` y `.kiro/specs/fuga-landing/`, más `assets/` (preexistente, sin seguimiento). |
 | Acentos | UTF-8 sin BOM; sin mojibake ni U+FFFD en `landing/` ni en la spec. |
 
-**Ranuras pendientes:** `paso-1`, `paso-2`, `paso-3` (foto de la etiqueta NFC) y `paso-4` (más `hero-inicio`, que no se renderiza). Mientras no haya capturas, el cambio de pantalla se percibe por el texto "Captura real próximamente" y el contenido esperado de cada paso.
+**Ritmo del resto de la página.** La Claro_Reprise cierra la página antes de "Descargar" como "regreso", con la misma luz del héroe; dos separadores de crestas marcan las pausas entre las secciones textuales. "Privacidad" pasó a bloques con `h3` y glifos decorativos; su tabla apila dos campos por fila en móvil.
 
-**Comportamiento de la narrativa por ancho.** Desde 960 px y con JavaScript: dos columnas, pasos a la izquierda con la línea de recorrido, y un único teléfono fijo (sticky) a la derecha cuyo contenido cambia con un fundido de 300 ms según el paso que cruza el centro de la ventana; las copias en línea se ocultan. Por debajo de 960 px, o sin JavaScript o sin `IntersectionObserver`: los cuatro pasos apilados, cada uno con su teléfono en línea, todo visible y estático. El anillo de Llegada se asienta una sola vez (900 ms) al llegar al paso 3, y aparece ya asentado sin JavaScript o con movimiento reducido.
-
-**NOT VERIFIED** (no se ha hecho, y no se da por hecho): capturas de pantalla del navegador (no se tomaron); revisión visual del cambio de pantalla, del fundido, del anillo y del apilado en un móvil real; movimiento reducido real; lector de pantalla; Lighthouse; la comprobación sticky se hizo solo en Edge sin interfaz. Ninguna comprobación se relajó para que el Verificador pasara.
+**NOT VERIFIED** (no se ha hecho, y no se da por hecho): revisión visual de la reprise, los separadores y el ritmo en 360×800 y 1280×720 en ambos Temas; `scripts/check-widths.mjs` (no se relanzó en este bloque: necesita `preview` y un navegador); el aviso de Apple en un iPhone/iPad real; Lighthouse; lector de pantalla; dispositivo móvil real. Ninguna comprobación se relajó para que el Verificador pasara.
 
 ### Desviaciones de la narrativa (D-L9) a confirmar por el propietario
 
@@ -304,6 +356,31 @@ P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con pri
 2. **K6 y `scroll-behavior`.** `base.css` tiene `html { scroll-behavior: smooth }` desde P0 (para las anclas; movimiento reducido lo anula). K6 solo lo marca si se fuerza con `!important` o se pone en la narrativa o en sus ancestros distintos de `html`; el desplazamiento con rueda o tacto sigue siendo el nativo. Si prefieres prohibirlo también en `html`, hay que quitar esa línea y las anclas saltarán sin animación.
 3. **H3 sin retardo.** Para `transition`, H3 cuenta el primer tiempo de cada elemento (la duración) y descarta el segundo (el retardo); `transition-delay` no cuenta. 900 ms solo se admite si el selector contiene `.anillo-llegada`. La lectura de CSS compartida está en `scripts/lib/css.mjs`.
 4. **Formas del CSS compilado.** Se aceptan `(width>=960px)` y `.3s`, que son lo que produce el minificador de Astro, además de las formas sin compilar.
+
+### Pulido visual final (D-L9, sin spec nueva)
+
+Última pasada de calidad visual pedida por el propietario ("que se vea viva", con sobriedad). Solo `landing/`, solo CSS y mejoras progresivas por JS; sin colores, fuentes, iconos ni medios nuevos. Documentada en `design.md` → "Pulido visual (D-L9)". Todo queda estático con `prefers-reduced-motion: reduce` y con pruebas nuevas.
+
+- **Escena viva (héroe).** El resplandor del Claro "respira" por `requestAnimationFrame` en `src/lib/claro-disc.ts`: opacidad ±6 % y escala ±2 %, ciclo de 10 s, muy sutil. Escribe `--resp-vivo`/`--resp-escala` (nunca `style=`). Se anula con movimiento reducido y se detiene con `document.hidden`. Sin `@keyframes`. Estrellas de noche estáticas.
+- **Paralaje muy suave de las crestas.** Un solo listener de `scroll` pasivo coalescido en el mismo rAF escribe `--parallax` (0 a 24 px) y mueve solo las crestas lejana y media; la cercana queda anclada para sellar el borde. Desactivado por completo con movimiento reducido. Sin librerías. **No se descartó**: es barato y estable (un listener, una variable, 24 px máx.).
+- **Cambio de pantalla del teléfono fijo.** Fundido de 300 ms + desplazamiento vertical de 10 px (`transform`, 300 ms). Dentro de K5/H3 (0/300/600; 900 solo en `.anillo-llegada`).
+- **Entrada de los pasos al entrar en vista.** Segundo `IntersectionObserver` en `HowItWorks` (una vez por paso), opacidad + 10 px, tras `.narrativa[data-reveal]`; sin JS o con movimiento reducido los pasos quedan visibles sin animación.
+- **Ritmo de cierre.** `.claro-reprise + .seccion` reduce el aire superior de "Descargar" para que el "regreso" entre sin banda vacía. K8 intacto (≤1 reprise, ≤3 separadores).
+
+| Comprobación (Node 24.12.0, npm 11.6.2) | Resultado |
+|---|---|
+| `npm run build` | Código 0; `astro check` sin errores ni advertencias; 2 páginas. |
+| `npm test` | Código 0; **573 pruebas, 573 aprobadas** (nuevas en `claro-disc`, `claro-scene` y `how-narrative` para respiración, paralaje, desplazamiento del fundido y entrada de pasos, todas con su caso de movimiento reducido). |
+| `npm run check` | Código 0; `hero` (H1 a H10) y `how` (K1 a K10) aprobadas; sin relajar ninguna regla. |
+| Margen de JavaScript | **4 510 bytes gzip** de 15 360: margen de **10 850 bytes** (la respiración y el paralaje suman ~440 bytes gzip). |
+| Margen de carga inicial | **144 515 bytes** (`/`) y 144 448 (`/en/`) de 600 000: margen de **≈455 485 bytes**. |
+| `scripts/check-widths.mjs` | **16 de 16 combinaciones PASS** (320/360/768/1280 px × día/noche × `/` y `/en/`), sin desbordamiento horizontal. Primer viewport 360×800 y 1280×720: h1, "Para Android" y CTA **dentro** en ambos Temas e idiomas. Edge sin interfaz, sobre `npm run preview`. |
+| CSP / `style=` / `dashed` | Hash de la CSP intacto (sin script en línea nuevo); 0 `style=` (las posiciones van por `setProperty`); 0 `dashed`. |
+| `check-privacy.ps1` | `privacy-check: OK.` |
+| Gradle / git | `landing` 0 veces en `settings.gradle*`/`build.gradle*`; cambios solo en `landing/` y `.kiro/specs/fuga-landing/`. |
+| Acentos | UTF-8 sin BOM; sin mojibake. |
+
+**NOT VERIFIED** (no se ha hecho y no se da por hecho): revisión visual a ojo de la respiración, el paralaje, el cambio de pantalla y la entrada de pasos en un dispositivo real; que el latido se perciba "vivo" pero sobrio; movimiento reducido real del sistema; lector de pantalla; Lighthouse. El inglés sigue PENDIENTE de la revisión del propietario (D-L3). No se convirtió a WOFF2 (decisión pendiente). Sin P2 (sin estrellas animadas, sin video de bucle, sin dominio). Sin capturas, video, URLs ni datos inventados. Sin commit, push, tag ni Release.
 
 ## Desviaciones registradas
 
@@ -321,6 +398,15 @@ Cambios respecto de `design.md` y de la lista de tareas, anotados para que el pr
 - **Un solo `<nav>`:** desde D-L8 el encabezado ya no tiene navegación ni menú móvil; las anclas y el enlace al repositorio viven en el `<nav aria-label>` del pie.
 - **Verificador:** revisa las Palabras_Prohibidas en los diccionarios y en el texto visible del HTML generado (los componentes no contienen texto literal), no en el código de los componentes. La comprobación `release` se divide en `release-urls` y `release-campos`. Los fixtures de sus pruebas se crean en `tests/fixtures/run-*` durante la prueba y se borran al terminar.
 - **Tabla_Fuentes:** el Verificador exige que el texto ES y EN de cada fila coincida con alguna clave del diccionario que use ese identificador; si cambias el texto del sitio, actualiza la fila.
+
+### Desviaciones de las tareas 18, 21 y 22 (D-L9)
+
+- **`src/lib/crests.ts`:** la geometría de las tres crestas es ahora una única fuente. `ClaroScene` la importa (las curvas no cambian) y `ClaroReprise` la reutiliza escalada a 280 de alto, así la reprise queda dentro de ±4 de la escena por construcción.
+- **`navigator.userAgent` en el Verificador (`checks/perf.mjs`):** se retiró de la lista de huella prohibida porque R24.7 permite leer la cadena del agente de usuario para el aviso de iPhone/iPad. Siguen prohibidos `platform`, `hardwareConcurrency`, `deviceMemory`, `plugins`, `mimeTypes`, `userAgentData`, la geolocalización y las cookies, y cualquier exfiltración (fetch, sendBeacon, localStorage) la marca el escaneo de recursos externos. La prueba de almacenamiento se actualizó en consecuencia.
+- **`check-how` K8 y los scripts colgados por Astro:** un separador entre dos secciones puede quedar precedido por el `<script>` de módulo que Astro cuelga tras un componente (p. ej. `HowItWorks`). La comprobación descarta esos scripts finales antes de verificar que el separador sigue a un `</section>`.
+- **QR preparado tras la compuerta (tarea 21.3):** sin `releaseUrl` ni aprobación de dependencia, `QrCode.astro` no genera ni muestra nada; deja lista la compuerta, el `@media` de escritorio y la posición. No se añadió ninguna dependencia.
+- **Datos estructurados y Open Graph:** `og:*`/`twitter:*` se emiten sin URL absoluta (no hay `site`); el JSON-LD `SoftwareApplication` (`src/lib/seo.ts`) solo se emite con datos reales de la Release, hoy no se emite. `og:image`, `og:url`, `sitemap.xml` y `robots.txt` quedan para cuando exista `site`.
+- **Favicons PNG (tarea 22.8):** no se generaron; exigen escribir binarios de imagen. Se conserva el favicon SVG y quedan como pendiente documentado.
 
 ## Desviaciones D-L8 a confirmar por el propietario
 

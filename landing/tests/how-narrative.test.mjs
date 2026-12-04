@@ -153,6 +153,41 @@ test('CSS compilado: capas con fundido de 300 ms y sin @keyframes ni animation',
   assert.match(capa, /transition:[^;]*opacity (300ms|\.3s)/);
 });
 
+test('CSS compilado: el cambio de pantalla añade un leve desplazamiento vertical (transform 300 ms)', () => {
+  const css = distCss();
+  // La capa inactiva parte desplazada (translateY) y la activa vuelve a translateY(0); transform a 300 ms.
+  const capa = ruleBodies(css, '.telefono-fijo__capa').join(' ;; ');
+  assert.match(capa, /transform:\s*translateY\(10px\)/);
+  assert.match(capa, /transition:[^;]*transform (300ms|\.3s)/);
+  const activa = ruleBodies(css, '.telefono-fijo__capa[data-activo=true]').concat(ruleBodies(css, ".telefono-fijo__capa[data-activo='true']")).join(' ;; ');
+  assert.match(activa, /transform:\s*translateY\(0\)/);
+});
+
+test('CSS compilado: la entrada de los pasos solo actúa bajo .narrativa[data-reveal] (gating de reduced-motion y no-JS)', () => {
+  const css = distCss();
+  // El estado oculto inicial del paso está detrás de [data-reveal]: sin el atributo (sin JS o con
+  // movimiento reducido, cuando el script no lo escribe) los pasos quedan visibles.
+  const oculto = ruleBodies(css, '.narrativa[data-reveal] .paso').join(' ;; ');
+  assert.match(oculto, /opacity:\s*0/);
+  assert.match(oculto, /translateY\(10px\)/);
+  const visto = ruleBodies(css, '.narrativa[data-reveal] .paso[data-visto]').join(' ;; ');
+  assert.match(visto, /opacity:\s*1/);
+  assert.match(visto, /translateY\(0\)/);
+  // El estado oculto de los pasos SIEMPRE lleva el prefijo [data-reveal]: no hay ninguna regla
+  // `.paso{opacity:0}` sin gating (evita que, sin JS o con movimiento reducido, los pasos no se vean).
+  const ocultoSinGating = [...css.matchAll(/(^|[,}])([^{},]*\.paso)\{([^}]*)\}/g)].filter((m) => /opacity:\s*0\b/.test(m[3]) && !/data-reveal/.test(m[2]));
+  assert.equal(ocultoSinGating.length, 0, `hay un .paso oculto sin [data-reveal]: ${ocultoSinGating.map((m) => m[2]).join(', ')}`);
+});
+
+test('componente: la entrada de pasos usa IntersectionObserver una vez y respeta reduced-motion', () => {
+  const src = readFileSync(here('../src/components/HowItWorks.astro'), 'utf8');
+  assert.match(src, /prefers-reduced-motion/);
+  assert.match(src, /data-reveal/);
+  assert.match(src, /data-visto/);
+  assert.match(src, /unobserve/); // "una sola vez"
+  assert.ok(!/setAttribute\(\s*['"`]style['"`]/.test(src), 'nunca setAttribute("style")');
+});
+
 test('línea de recorrido de 2 px en --contorno y nodos de 14 px', () => {
   const css = distCss();
   const linea = ruleBodies(css, '.paso:before').join(';');

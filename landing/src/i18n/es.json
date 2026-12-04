@@ -8,6 +8,11 @@
     "what": "que-es",
     "how": "como-funciona",
     "privacy": "privacidad",
+    "try": "probarla",
+    "specs": "especificaciones",
+    "faq": "preguntas",
+    "behind": "detras",
+    "roadmap": "futuro",
     "download": "descargar"
   },
   "nav": {
@@ -113,6 +118,7 @@
     "title": "Todo se queda en tu teléfono.",
     "intro": "FUGA funciona sin conexión. Tus intenciones, espacios e historial viven solo en este teléfono.",
     "facts": {
+      "title": "Lo que se queda en tu teléfono",
       "noInternet": "La app no declara el permiso de Internet.",
       "storage": "Tus datos viven en el almacenamiento privado de la app: una base de datos local (Room) y un archivo de preferencias (DataStore).",
       "backups": "Las copias de seguridad están excluidas.",
@@ -168,7 +174,9 @@
     "windowsLabel": "En Windows (PowerShell)",
     "unixLabel": "En Linux o macOS",
     "demo": "Ver la demo",
-    "devpost": "Ver el proyecto en Devpost"
+    "devpost": "Ver el proyecto en Devpost",
+    "appleNotice": "FUGA es solo para Android. En un iPhone o iPad no se puede instalar.",
+    "qrCaption": "Escanea para abrir la página de la Release en tu teléfono."
   },
   "footer": {
     "tagline": "Hecha con calma, para volver a lo importante.",
@@ -186,5 +194,61 @@
     "contactGithub": "GitHub",
     "contactLinkedin": "LinkedIn",
     "contactEmail": "Correo"
+  },
+  "try": {
+    "title": "Cómo probarla en 2 minutos",
+    "intro": "Puedes verla funcionar sin una etiqueta NFC, con el modo Demo.",
+    "step1": "En Ajustes, activa el modo Demo: usa un umbral de 15 segundos y sus registros llevan la etiqueta \"Demo\". En Inicio, toca \"Iniciar la detección\".",
+    "step2": "En Apps observadas, elige \"Demo Feed\" (o cualquier app), ábrela y úsala unos 15 segundos. Llega una invitación, sin sonido.",
+    "step3": "En Inicio, toca \"Empezar un rato\" (no necesitas etiqueta), espera un minuto y toca \"Terminar el rato\". Las invitaciones se pausan mientras hay un rato activo.",
+    "step4": "Abre el Historial: el rato a mano aparece en tres líneas con su tiempo. Apaga el modo Demo al terminar."
+  },
+  "specs": {
+    "title": "Especificaciones técnicas",
+    "intro": "Solo hechos comprobables. Los datos del archivo llegarán con la Release.",
+    "columnItem": "Dato",
+    "columnValue": "Valor",
+    "androidLabel": "Android mínimo",
+    "androidValue": "{version} (API 29) o superior",
+    "permissionsLabel": "Permisos declarados",
+    "permissionsValue": "Cinco. Ninguno es Internet.",
+    "storageLabel": "Almacenamiento",
+    "storageValue": "Local: una base de datos Room y preferencias en DataStore, en el almacenamiento privado de la app.",
+    "networkLabel": "Red",
+    "networkValue": "Sin permiso de Internet, sin servidor y sin cuentas.",
+    "deviceLabel": "Dispositivo de prueba",
+    "deviceValue": "Motorola Edge 60 Fusion con Android 16.",
+    "versionLabel": "Versión",
+    "sizeLabel": "Tamaño",
+    "pending": "Llega con la Release."
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "q1": "¿FUGA necesita Internet?",
+    "a1": "No. FUGA no declara el permiso de Internet y funciona sin conexión.",
+    "q2": "¿Mis datos salen del teléfono?",
+    "a2": "No. Tus intenciones, espacios e historial viven solo en este teléfono, en el almacenamiento privado de la app. Se pierden al desinstalarla.",
+    "q3": "¿FUGA cierra o detiene mis apps?",
+    "a3": "No. FUGA nunca cierra ni detiene una app. Cuando una app se alarga, solo te ofrece una invitación, y tú decides si sigues o vuelves.",
+    "q4": "¿Necesito una etiqueta NFC?",
+    "a4": "No. El NFC es opcional. También puedes empezar un rato a mano desde Inicio.",
+    "q5": "¿Qué registra una llegada?",
+    "a5": "Solo que el teléfono estuvo cerca de una etiqueta. No prueba ninguna actividad, y una etiqueta se puede clonar.",
+    "q6": "¿En qué teléfonos se probó?",
+    "a6": "Solo en un Motorola Edge 60 Fusion con Android 16. El comportamiento en otros teléfonos no se conoce."
+  },
+  "behind": {
+    "title": "Detrás de FUGA",
+    "intro": "FUGA se construyó con Kiro para Kiroween 2026, en la categoría Frankenstein.",
+    "point1": "Primero la especificación: requisitos, diseño y tareas en la carpeta .kiro, con cinco archivos de dirección y dos hooks.",
+    "point2": "El dominio es Kotlin puro, sin Android. La app usa Jetpack Compose, Room y DataStore.",
+    "point3": "Un motor local y determinista decide cuándo puede aparecer una invitación. Ninguna IA decide nada."
+  },
+  "roadmap": {
+    "title": "Hacia dónde puede crecer",
+    "intro": "Ideas pensadas, no construidas, y sin fechas. Cada una respeta las mismas reglas de FUGA.",
+    "idea1": "Más paisajes de color, además de Bosque y Mar.",
+    "idea2": "Búsqueda en la lista de apps observadas.",
+    "idea3": "Una reflexión semanal opcional, descriptiva y sin comparaciones."
   }
 }

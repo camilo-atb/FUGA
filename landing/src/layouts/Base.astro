@@ -5,14 +5,21 @@ import '../styles/base.css';
 import { withBase } from '../lib/base.ts';
 import { t, type Lang } from '../lib/t.ts';
 import { THEME_SCRIPT, THEME_COLOR_DAY } from '../lib/theme-script.ts';
+import { softwareApplicationLd } from '../lib/seo.ts';
+import type { ReleaseConfig } from '../lib/types.ts';
 
 interface Props {
   lang: Lang;
   title: string;
   description: string;
+  release?: ReleaseConfig;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, release } = Astro.props;
+
+// Datos estructurados solo con datos reales de la Release (tarea 22.9); null = no se emite nada.
+const ld = release ? softwareApplicationLd(release) : null;
+const ogLocale = lang === 'es' ? 'es_ES' : 'en_US';
 
 // Hash del script en línea para la CSP (Requisito 16.5), calculado con el texto exacto que se emite.
 const themeScriptHash = createHash('sha256').update(THEME_SCRIPT, 'utf8').digest('base64');
@@ -47,7 +54,18 @@ const alternates = site
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={THEME_COLOR_DAY} />
+    {/* Open Graph y Twitter: sin URL absoluta mientras no haya `site` (tarea 22.7). og:url y og:image
+        se añaden cuando exista el sitio y la imagen OG generada (Requisito 15.10, hoy pendiente). */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FUGA" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
     {canonical && <link rel="canonical" href={canonical} />}
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="preload" as="font" type="font/ttf" href={withBase('/fonts/figtree_regular.ttf')} crossorigin />

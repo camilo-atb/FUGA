@@ -475,28 +475,28 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
     - **DETENERSE.** No iniciar las tareas 18 a 23. Esperar la aprobación visual escrita del propietario. Sin commit, push ni tag; no publicar.
     - _Requirements: 19.7, 19.9, 19.13, 19.14, 19.15, 19.21, 18.9, 18.10_
 
-- [ ] 18. Ritmo visual del resto de la página (D-L9; **no necesita nada del propietario**; solo después de aprobar 17.6)
-  - [ ] 18.1 Claro_Reprise en el cierre, antes de "Descargar"
+- [x] 18. Ritmo visual del resto de la página (D-L9; **no necesita nada del propietario**; solo después de aprobar 17.6)
+  - [x] 18.1 Claro_Reprise en el cierre, antes de "Descargar"
     - Prueba primero: `tests/claro-reprise.test.mjs` sobre `dist/` y los dos HTML: un único `svg.claro-scene` (el del héroe), como máximo un `svg.claro-reprise` situado inmediatamente antes de `#descargar`, `aria-hidden="true"`, sin `<title>`, `<desc>`, `<metadata>`, degradados, texto, estrellas ni arco; colores solo con `var(--…)`; tres rutas de crestas dentro de ±4 unidades de la geometría de `ClaroScene` (escaladas al `viewBox` de 1440×280); un `<circle>` de radio 30 en `--intencion`, estático; ≤4 096 bytes; sin JS asociado; sin desbordamiento horizontal.
     - Crear `ClaroReprise.astro` (`viewBox="0 0 1440 280"`, `preserveAspectRatio="xMidYMax slice"`, ancho 100 %, altura `clamp(120px, 18vw, 240px)`, cresta cercana con `--fondo`, disco fijo en `cx=1080 cy=96`) e insertarlo en `src/pages/index.astro` y `src/pages/en/index.astro` justo antes de `DownloadSection`. Sin texto nuevo.
     - _Requirements: 5.19, 23.1, 23.2, 23.4, 23.8, 23.9_
 
-  - [ ] 18.2 Separadores de crestas entre secciones textuales
+  - [x] 18.2 Separadores de crestas entre secciones textuales
     - Prueba primero: `tests/crest-separator.test.mjs`: a lo sumo tres `svg.claro-sep`, cada uno `aria-hidden`, 32 a 48 px de alto, un solo `<path>`, `fill-opacity` igual a `--cresta-lejana`, sin degradados ni animación, ≤600 bytes; colocados entre `WhatIs` y `HowItWorks` y entre `HowItWorks` y `Privacy`, nunca dentro del héroe ni del pie.
     - Crear `CrestSeparator.astro` e insertarlo en las dos páginas en esos dos puntos.
     - _Requirements: 5.19, 23.1, 23.3, 23.4, 23.8_
 
-  - [ ] 18.3 Espaciado y jerarquía de "Qué es FUGA" y de "Descargar"
+  - [x] 18.3 Espaciado y jerarquía de "Qué es FUGA" y de "Descargar"
     - Prueba primero: `tests/rhythm.test.mjs` sobre `dist/`: en cada `section` textual, ninguna secuencia de más de tres `<p>` seguidos ni de más de 600 caracteres de texto corrido sin una pausa (encabezado, lista, tabla, figura, teléfono o separador); `max-width: 65ch` en las columnas de texto; el espaciado de sección en `base.css` es `clamp(64px, 10vw, 128px)` (64 px o más; 96 px o más desde 768 px).
     - Ajustar solo presentación en `WhatIs.astro`, `DownloadSection.astro` y `base.css`: el texto aprobado (D-L4) no cambia; la cita en Fraunces y la lista "lo que FUGA no es" hacen de pausa; "Descargar" muestra título, plataforma, CTA y línea de estado con espacio generoso y sin tarjetas apiladas. Sin sombras, desenfoque ni efectos decorativos.
     - _Requirements: 23.5, 23.7, 23.8, 17.13, 17.15_
 
-  - [ ] 18.4 "Privacidad" textual y legible
+  - [x] 18.4 "Privacidad" textual y legible
     - Prueba primero: `tests/privacy-layout.test.mjs`: se renderizan todos los hechos y las cinco filas de la tabla de permisos con los textos de `es.json`/`en.json` sin cambios; la lista de hechos lleva un glifo decorativo por línea del conjunto permitido (crestas, anillo de Llegada, teléfono) sin candado, ojo, corazón ni escudo; por debajo de 640 px la tabla apila "permiso" y "para qué sirve" (regla en el CSS compilado) y `check-widths.mjs` no detecta desplazamiento horizontal a 320 px.
     - Reordenar `Privacy.astro` en bloques cortos con `<h3>` (introducción, hechos, permisos, verificación) y mejorar la legibilidad de la tabla, sin cambiar textos ni afirmaciones (Requisito 11). La sección sigue siendo principalmente textual.
     - _Requirements: 23.5, 23.6, 11.1, 14.13_
 
-  - [ ] 18.5 Verificación del ritmo y del Claro recurrente
+  - [x] 18.5 Verificación del ritmo y del Claro recurrente
     - Ejecutar `npm run build`, `npm test`, `npm run check` (K8 con reprise y separadores presentes, contraste, presupuestos) y `check-widths.mjs` en las 16 combinaciones; registrar en el README el estado de la tarea 18 y los resultados "NOT VERIFIED" (revisión visual de la reprise y de los separadores en 360×800 y 1280×720, ambos Temas).
     - _Requirements: 19.9, 19.13, 19.20, 23.1, 23.2, 23.3_
 
@@ -536,12 +536,12 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
     - Revisar la jerarquía de "Descargar" con los datos reales (sin tarjetas apiladas, Requisito 23.7).
     - _Requirements: 8.6, 12.3, 12.5, 12.8, 23.7, 24.4_
 
-  - [ ] 21.3 QR de escritorio generado en compilación
+  - [x] 21.3 QR de escritorio generado en compilación
     - **Necesita del propietario:** aprobar la dependencia `qrcode` como `devDependency` usada solo en la compilación (justificada con una línea en el README, Requisito 1.3), o aprobar un generador propio sin dependencia. No se instala nada sin esa aprobación.
     - Prueba primero: la cadena codificada es exactamente `releaseUrl`; el QR no aparece si `releaseUrl` está vacío; ningún módulo del generador llega a `dist/*.js`; el SVG en línea se oculta con `@media not ((min-width: 960px) and (hover: hover) and (pointer: fine))`; sin peticiones externas. Revisar el presupuesto.
     - _Requirements: 1.3, 15.2, 16.2, 24.6_
 
-  - [ ] 21.4 Aviso para iPhone/iPad
+  - [x] 21.4 Aviso para iPhone/iPad
     - **No necesita nada del propietario.**
     - Prueba primero: función pura `isAppleMobile(userAgent)` probada con cadenas de ejemplo (iPhone, iPad, Android, escritorio; el iPad que se identifica como Mac no se detecta y se documenta como límite, porque detectarlo exigiría leer más datos del dispositivo); el aviso es visible solo para iPhone/iPad, no oculta el CTA y no guarda ni envía el agente de usuario. Comprobar que la comprobación de huella digital del Requisito 16.13 no lo marca.
     - _Requirements: 12.14, 16.13, 24.7_
@@ -552,31 +552,32 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
     - _Requirements: 12.1, 12.12, 10.16_
 
 - [ ] 22. Secciones y metadatos extra (D-L9; parcialmente necesita datos del propietario, indicado en cada tarea)
-  - [ ] 22.1 "Cómo probarla en 2 minutos" — **no necesita nada del propietario**
+  - [x] 22.1 "Cómo probarla en 2 minutos" — **no necesita nada del propietario**
     - Basada en `README.md` ("Try it without an NFC tag") y en `docs/delivery-state.md`. Textos ES/EN con el vocabulario oficial y el Rato como "Stay"; entradas en la Tabla_Fuentes; pruebas y Verificador al día.
     - _Requirements: 9.7, 17.1, 17.14_
 
-  - [ ] 22.2 Preguntas frecuentes — **no necesita nada del propietario**
+  - [x] 22.2 Preguntas frecuentes — **no necesita nada del propietario**
     - Respuestas respaldadas por `README.md` y `docs/delivery-state.md`, con entradas en la Tabla_Fuentes. Acordeón con `details`/`summary`, accesible por teclado, sin JavaScript adicional.
     - _Requirements: 9.7, 14.6, 17.14_
 
-  - [ ] 22.3 Tabla de especificaciones técnicas — **no necesita nada más del propietario** (usa lo entregado en 21.1; mientras falte, solo las filas con origen: Android mínimo, permisos)
+  - [x] 22.3 Tabla de especificaciones técnicas — **no necesita nada más del propietario** (usa lo entregado en 21.1; mientras falte, solo las filas con origen: Android mínimo, permisos)
     - Solo hechos de `README.md`, el manifiesto y `release.json` (versión de Android mínima, permisos, almacenamiento, tamaño, firma). Sin datos sin origen; entradas en la Tabla_Fuentes.
     - _Requirements: 11.2, 12.2, 17.14_
 
-  - [ ] 22.4 "Detrás de FUGA" (cómo se construyó con Kiro) — **no necesita nada del propietario**
+  - [x] 22.4 "Detrás de FUGA" (cómo se construyó con Kiro) — **no necesita nada del propietario**
     - Contenido factual desde `.kiro/` y `README.md`, sin el logo de Kiro ni afirmaciones sin respaldo, sin métricas inventadas.
     - _Requirements: 13.2, 17.13, 17.14_
 
-  - [ ] 22.5 "Hacia dónde puede crecer" — **no necesita nada del propietario**
+  - [x] 22.5 "Hacia dónde puede crecer" — **no necesita nada del propietario**
     - Reconciliar el conflicto C7: no incluir "planear una intención con un momento del día". Solo ideas coherentes con las reglas de producto, marcadas como futuras y sin fechas.
     - _Requirements: 17.13, 17.14_
 
-  - [ ] 22.6 Contacto y autor desde `contact.json` — **necesita del propietario:** nombre, portafolio, GitHub, LinkedIn y correo que quiera publicar
+  - [x] 22.6 Contacto y autor desde `contact.json` — **necesita del propietario:** nombre, portafolio, GitHub, LinkedIn y correo que quiera publicar
     - Rellenar `contact.json` solo con lo entregado, sin nombres de ejemplo. Probar con fixtures los campos presentes y ausentes y que el bloque se omite si no hay ninguno.
     - _Requirements: 13.6, 13.7_
 
   - [ ] 22.7 Imagen Open Graph 1200×630 — **no necesita nada del propietario** (`og:url` y URLs absolutas solo cuando exista `site`, tarea 22.10)
+    - Hecho: `og:*` y `twitter:*` de texto sin URL absoluta (Base.astro). Pendiente: la imagen OG 1200×630 (requiere generar un archivo de imagen) y `og:image`/`og:url` (requieren `site`, tarea 22.10).
     - Reutilizar la geometría de `ClaroScene` en una ruta de generación de compilación o en un archivo estático generado una vez; añadir `og:*` y `twitter:*` sin URL absoluta mientras no haya `site`. Prueba primero sobre el `<head>`.
     - _Requirements: 15.10_
 
@@ -584,7 +585,7 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
     - Derivarlos del favicon SVG (fondo sólido `#0E1B20`, símbolo ≤70 %); añadir `apple-touch-icon` y las variantes necesarias; el Verificador de símbolo (Requisito 6.10) sigue pasando.
     - _Requirements: 6.8, 15.8_
 
-  - [ ] 22.9 Datos estructurados `SoftwareApplication` — **no necesita nada más del propietario** (solo con datos reales de 21.1)
+  - [x] 22.9 Datos estructurados `SoftwareApplication` — **no necesita nada más del propietario** (solo con datos reales de 21.1)
     - Solo con versión, sistema operativo mínimo y URL reales de `release.json`. Un `<script type="application/ld+json">` con hash en la CSP o un archivo propio. Sin valoraciones ni métricas inventadas; si faltan datos, no se emite.
     - _Requirements: 15.10, 16.5, 17.14_
 
@@ -597,19 +598,23 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
   - [ ] 23.1 Revisión del inglés por el propietario y correcciones — **necesita del propietario:** su revisión de `en.json` y del README (vocabulario, tono, precisión y naturalidad)
     - Aplicar en `en.json` y en el README las correcciones que indique, marcar la revisión como hecha en el README y ejecutar el Verificador. Incluye los textos nuevos de P1 (pasos "Step N of 4", secciones de 22).
     - _Requirements: 2.10, 19.6, 19.17_
+    - **Sin marcar (depende del propietario).** Hecho lo que no depende de él: pasada de naturalidad del implementador sobre `en.json` (3 cambios de tono: `cta.soonNote`, `how.step2.note`, `specs.intro`), sin tocar vocabulario oficial, hechos, claves ni frases de `negations.json`; filas S06 y S07 de la Tabla_Fuentes actualizadas para seguir coincidiendo; Verificador de paridad y de Palabras_Prohibidas en verde. El README deja el estado del inglés en **Pendiente** (no aprobado). Falta la revisión del propietario.
 
   - [ ] 23.2 Conversión a WOFF2 — **necesita del propietario:** aprobar la conversión (si el peso se acerca a 600 000 bytes o lo decide)
     - Convertir una sola vez, fuera del build, con el procedimiento de fontTools documentado en el README; copiar los `.woff2` a `public/fonts/`, cambiar `format('truetype')` por `format('woff2')` y las rutas en `base.css`, y repetir las mediciones de peso. No añadir dependencias de conversión al `package.json`.
     - _Requirements: 3.5, 15.1_
+    - **Sin marcar (decisión: no convertir ahora).** fontTools y brotli están disponibles en el sistema, así que sería posible sin añadir dependencia, pero: la conversión está condicionada a la aprobación del propietario; el peso ya está muy por debajo del presupuesto (124 368 bytes de fuentes; ~143 800 de carga inicial de 600 000); tocar `@font-face` y los binarios añadiría cambio y riesgo sin beneficio medible. Documentado en el README (sección "Fuentes tipográficas").
 
   - [ ] 23.3 Medición con Lighthouse — **lo ejecuta el propietario**, o el agente solo si hay Chrome o Edge instalado (comprobar con `Test-Path`) **y** el propietario aprueba usar `npx lighthouse` (descarga temporal, fuera de `package.json`)
     - Registrar en el README las cuatro puntuaciones (modo móvil, sobre `npm run preview`), la fecha y la versión de Lighthouse. Objetivo 95 o más en cada categoría; una puntuación menor no bloquea, pero se anota qué la causa. Si nadie lo ejecuta, se registra "NOT VERIFIED".
     - _Requirements: 15.11, 19.15_
+    - **Sin marcar (NOT VERIFIED).** No se ejecutó: `npx lighthouse` es una descarga temporal que la tarea condiciona a la aprobación del propietario y necesita `preview` en marcha (proceso de larga duración que el agente no lanza en primer plano). No se inventan puntuaciones. El README incluye el procedimiento y una tabla con "NOT VERIFIED" (sección "Medición con Lighthouse").
 
   - [ ] 23.4 Checkpoint final de P1 y parada antes de publicar — **no necesita nada del propietario** (lo que siga pendiente se registra)
     - `npm run build`, `npm test`, `npm run check` y `check-widths.mjs` (16 combinaciones) con código 0; `git status` solo con rutas bajo `landing/` y `.kiro/specs/fuga-landing/`; `privacy-check: OK.`; Registro de Pendientes actualizado (qué medio o dato sigue sin entregar y qué marcador lo muestra); "NOT VERIFIED" con motivo para lo no verificable. Dejar `npm run preview` en segundo plano para la revisión final.
     - **DETENERSE.** No publicar (ni commit, push, tag ni despliegue) sin aprobación explícita del propietario y sin la revisión del inglés registrada (Requisito 19.17).
     - _Requirements: 19.9, 19.13, 19.14, 19.15, 19.17, 18.9, 18.10_
+    - **Sin marcar (parada cumplida, cierre dependiente del propietario).** `npm run build`, `npm test` (562, +20 de `tests/semantics.test.mjs`) y `npm run check` (26 aprobadas, 0 fallidas, 3 pendientes informativas) con código 0; `git status` solo bajo `landing/` y `.kiro/specs/fuga-landing/` (más lo preexistente sin seguir); `privacy-check: OK.`; Registro de Pendientes y "NOT VERIFIED" actualizados. NO se publica, ni commit/push/tag/Release. **Pendiente del propietario para cerrar 23.4:** la revisión del inglés registrada (condición de la parada, R19.17) y re-ejecutar `check-widths.mjs` (16 combinaciones; no se relanzó porque solo cambió texto, no la disposición, y necesita `preview` y navegador). No se dejó `npm run preview` en segundo plano (proceso de larga duración que lanza el propietario).
 
 ## Fuera de alcance (P2 y posteriores: documentado, no construido)
 

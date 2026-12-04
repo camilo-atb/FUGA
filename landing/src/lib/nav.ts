@@ -19,7 +19,7 @@ export interface NavLink {
   label: string;
 }
 
-export type AnchorName = 'what' | 'how' | 'privacy' | 'download';
+export type AnchorName = 'what' | 'how' | 'privacy' | 'try' | 'specs' | 'faq' | 'behind' | 'roadmap' | 'download';
 
 const ANCHOR_KEYS = [
   ['how', 'nav.how'],

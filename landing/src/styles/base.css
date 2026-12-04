@@ -189,6 +189,11 @@ a:hover {
 .hero + .seccion {
   padding-block-start: clamp(32px, 5vw, 64px);
 }
+/* Cierre (D-L9 "Pulido visual"): la Claro_Reprise es el "regreso"; sus crestas entran directamente en
+   "Descargar" sin una banda vacía, igual que el héroe con la sección siguiente. */
+.claro-reprise + .seccion {
+  padding-block-start: clamp(24px, 4vw, 48px);
+}
 section[id],
 [id].ancla {
   scroll-margin-top: calc(var(--alto-encabezado) + 16px);

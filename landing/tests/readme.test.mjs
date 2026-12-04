@@ -93,9 +93,9 @@ test('README: higiene, dependencias y desviaciones registradas', () => {
   assert.match(dev, /un solo `?<nav>`?/i);
 });
 
-test('Tabla_Fuentes: S01 a S24, una fila cada una, estados válidos y orígenes permitidos', () => {
+test('Tabla_Fuentes: S01 a S31, una fila cada una, estados válidos y orígenes permitidos', () => {
   const rows = parseFuentesTable(md);
-  assert.deepEqual(rows.map((r) => r.id), Array.from({ length: 24 }, (_, i) => `S${String(i + 1).padStart(2, '0')}`));
+  assert.deepEqual(rows.map((r) => r.id), Array.from({ length: 31 }, (_, i) => `S${String(i + 1).padStart(2, '0')}`));
   for (const r of rows) {
     assert.ok(['Confirmada', 'Pendiente'].includes(r.estado), `${r.id} estado ${r.estado}`);
     assert.ok(r.es && r.en && r.ubicacion, `${r.id} columnas vacías`);

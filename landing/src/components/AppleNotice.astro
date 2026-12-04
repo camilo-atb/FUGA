@@ -1,0 +1,40 @@
+---
+// Aviso para iPhone/iPad (Requisito 24.7, 12.14): FUGA es solo para Android. Se muestra en cliente
+// solo si el agente de usuario es de iPhone/iPad; no oculta el CTA, no guarda ni envía el agente de
+// usuario y no usa identificadores persistentes. Sin JavaScript no aparece (empieza hidden).
+import { t, type Lang } from '../lib/t.ts';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<p class="aviso-apple" data-apple-notice hidden>{t(lang, 'download.appleNotice')}</p>
+
+<script>
+  import { isAppleMobile } from '../lib/apple.ts';
+
+  // Lectura única del agente de usuario (R24.7). No se guarda ni se envía: solo decide si mostrar el aviso.
+  try {
+    const el = document.querySelector<HTMLElement>('[data-apple-notice]');
+    if (el && isAppleMobile(navigator.userAgent)) el.hidden = false;
+  } catch {
+    // Sin navigator o sin DOM: el aviso queda oculto.
+  }
+</script>
+
+<style>
+  .aviso-apple {
+    max-width: 52ch;
+    padding: 12px 16px;
+    border-radius: var(--radio-superficie);
+    background-color: var(--superficie);
+    color: var(--texto);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .aviso-apple[hidden] {
+    display: none;
+  }
+</style>

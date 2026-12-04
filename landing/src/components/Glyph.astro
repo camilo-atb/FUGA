@@ -1,0 +1,48 @@
+---
+// Glifos decorativos del conjunto permitido (visual-design.md 7): crestas, anillo de Llegada y teléfono.
+// Solo adorno: aria-hidden, sin texto. Nunca candado, ojo, corazón ni escudo (Requisito 23.6).
+interface Props {
+  /** `crestas` (tres ondas), `llegada` (anillo con punto) o `telefono` (marco simple). */
+  name: 'crestas' | 'llegada' | 'telefono';
+}
+const { name } = Astro.props;
+---
+
+<svg class="glifo" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+  {
+    name === 'crestas' && (
+      <path
+        d="M2 15 C5 11 7 11 10 14 C13 17 15 17 18 14 C20 12 21 12 22 13"
+        stroke="var(--primario)"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    )
+  }
+  {
+    name === 'llegada' && (
+      <>
+        <circle cx="12" cy="12" r="8" stroke="var(--primario)" stroke-width="1.75" />
+        <circle cx="12" cy="12" r="2" fill="var(--primario)" />
+      </>
+    )
+  }
+  {
+    name === 'telefono' && (
+      <>
+        <rect x="7" y="3" width="10" height="18" rx="2.5" stroke="var(--primario)" stroke-width="1.75" />
+        <line x1="10.5" y1="18" x2="13.5" y2="18" stroke="var(--primario)" stroke-width="1.75" stroke-linecap="round" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .glifo {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-block-start: 2px;
+  }
+</style>

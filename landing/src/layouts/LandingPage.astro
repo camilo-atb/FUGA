@@ -7,6 +7,13 @@ import Hero from '../components/Hero.astro';
 import WhatIs from '../components/WhatIs.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import Privacy from '../components/Privacy.astro';
+import HowToTry from '../components/HowToTry.astro';
+import Specs from '../components/Specs.astro';
+import Faq from '../components/Faq.astro';
+import BehindFuga from '../components/BehindFuga.astro';
+import Roadmap from '../components/Roadmap.astro';
+import ClaroReprise from '../components/ClaroReprise.astro';
+import CrestSeparator from '../components/CrestSeparator.astro';
 import DownloadSection from '../components/DownloadSection.astro';
 import Footer from '../components/Footer.astro';
 import { t, type Lang } from '../lib/t.ts';
@@ -27,13 +34,21 @@ const media = mediaRaw as MediaConfig;
 const contact = contactRaw as ContactConfig;
 ---
 
-<Base lang={lang} title={t(lang, 'meta.title')} description={t(lang, 'meta.description')}>
+<Base lang={lang} title={t(lang, 'meta.title')} description={t(lang, 'meta.description')} release={release}>
   <Header lang={lang} />
   <main id="contenido" tabindex="-1">
     <Hero lang={lang} release={release} />
     <WhatIs lang={lang} />
+    <CrestSeparator />
     <HowItWorks lang={lang} media={media} />
+    <CrestSeparator />
     <Privacy lang={lang} release={release} />
+    <HowToTry lang={lang} />
+    <Specs lang={lang} release={release} />
+    <Faq lang={lang} />
+    <BehindFuga lang={lang} />
+    <Roadmap lang={lang} />
+    <ClaroReprise />
     <DownloadSection lang={lang} release={release} />
   </main>
   <Footer lang={lang} release={release} contact={contact} />

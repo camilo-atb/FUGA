@@ -1,0 +1,63 @@
+---
+// "Cómo probarla en 2 minutos" (D-L9, tarea 22.1). Hechos de README.md ("Try it without an NFC tag")
+// y de docs/delivery-state.md. Lista ordenada: el modo Demo permite verla sin etiqueta NFC.
+import { t, getDict, type Lang } from '../lib/t.ts';
+import { anchorId } from '../lib/nav.ts';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const id = anchorId(getDict(lang), 'try');
+const pasos = ['step1', 'step2', 'step3', 'step4'] as const;
+---
+
+<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+  <div class="contenedor probar">
+    <h2 id={`${id}-titulo`}>{t(lang, 'try.title')}</h2>
+    <p class="cuerpo columna-texto">{t(lang, 'try.intro')}</p>
+    <ol class="pasos-probar columna-texto">
+      {pasos.map((k) => <li>{t(lang, `try.${k}`)}</li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .probar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .cuerpo {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+  .pasos-probar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    counter-reset: paso;
+  }
+  .pasos-probar li {
+    position: relative;
+    padding-inline-start: 44px;
+    min-height: 32px;
+  }
+  .pasos-probar li::before {
+    counter-increment: paso;
+    content: counter(paso);
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--primario-suave);
+    color: var(--sobre-primario-suave);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

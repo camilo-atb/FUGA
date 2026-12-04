@@ -1,0 +1,121 @@
+---
+// Tabla de especificaciones técnicas (D-L9, tarea 22.3). Solo hechos de README.md, el manifiesto y
+// release.json. Las filas de versión y tamaño aparecen únicamente con datos reales de la Release;
+// mientras falten, se omiten (no se muestran marcadores de relleno). Sin tarjetas apiladas.
+import { t, fmt, getDict, type Lang } from '../lib/t.ts';
+import { anchorId, androidVersion } from '../lib/nav.ts';
+import { parseReleaseConfig } from '../lib/release.ts';
+import type { ReleaseConfig } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  release: ReleaseConfig;
+}
+const { lang, release } = Astro.props;
+const id = anchorId(getDict(lang), 'specs');
+const r = parseReleaseConfig(release).value;
+const version = androidVersion(r.minAndroid);
+
+// Filas siempre presentes (origen: README/manifiesto). Las de la Release solo con dato real.
+const filas: Array<{ label: string; value: string }> = [
+  { label: t(lang, 'specs.androidLabel'), value: fmt(t(lang, 'specs.androidValue'), { version }) },
+  { label: t(lang, 'specs.permissionsLabel'), value: t(lang, 'specs.permissionsValue') },
+  { label: t(lang, 'specs.storageLabel'), value: t(lang, 'specs.storageValue') },
+  { label: t(lang, 'specs.networkLabel'), value: t(lang, 'specs.networkValue') },
+  { label: t(lang, 'specs.deviceLabel'), value: t(lang, 'specs.deviceValue') },
+];
+if (r.version !== '') filas.push({ label: t(lang, 'specs.versionLabel'), value: r.version });
+if (r.tamanoMB !== null) {
+  filas.push({ label: t(lang, 'specs.sizeLabel'), value: fmt(t(lang, 'download.sizeValue'), { size: r.tamanoMB.toLocaleString(lang) }) });
+}
+---
+
+<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+  <div class="contenedor specs">
+    <h2 id={`${id}-titulo`}>{t(lang, 'specs.title')}</h2>
+    <p class="suave columna-texto">{t(lang, 'specs.intro')}</p>
+    <table class="tabla">
+      <caption class="sr-only">{t(lang, 'specs.title')}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t(lang, 'specs.columnItem')}</th>
+          <th scope="col">{t(lang, 'specs.columnValue')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          filas.map((f) => (
+            <tr>
+              <th scope="row">{f.label}</th>
+              <td>{f.value}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .specs {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .tabla {
+    width: 100%;
+    max-width: 65ch;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .tabla th,
+  .tabla td {
+    padding: 12px 12px 12px 0;
+    border-block-end: 1px solid var(--contorno);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .tabla thead th {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .tabla tbody th {
+    width: 40%;
+    font-weight: 600;
+  }
+  @media (max-width: 640px) {
+    .tabla,
+    .tabla thead,
+    .tabla tbody,
+    .tabla tr,
+    .tabla th,
+    .tabla td {
+      display: block;
+      width: auto;
+    }
+    .tabla thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .tabla tr {
+      padding-block: 12px;
+      border-block-end: 1px solid var(--contorno);
+    }
+    .tabla th,
+    .tabla td {
+      padding: 0;
+      border: 0;
+    }
+    .tabla td {
+      margin-block-start: 4px;
+    }
+  }
+</style>

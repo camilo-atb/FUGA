@@ -1,0 +1,46 @@
+---
+// QR de escritorio (Requisito 24.6). Está PREPARADO tras la compuerta de releaseUrl: mientras
+// releaseUrl esté vacío NO se muestra nada (ni figura ni marcador), por eso hoy no aparece.
+//
+// Decisión de dependencia (tarea 21.3): generar el QR exige una herramienta. El propietario aún no
+// aprobó la dependencia `qrcode` (como devDependency usada solo en compilación) ni un generador propio,
+// y no hay releaseUrl. Para no inventar nada ni añadir dependencias sin aprobación, este componente
+// solo deja lista la compuerta y la posición: cuando exista releaseUrl y se apruebe el generador, se
+// codifica exactamente `releaseUrl` como SVG en línea aquí, sin peticiones externas y sin enviar el
+// código del generador al cliente. El contenedor ya se oculta salvo en ventanas anchas con puntero
+// fino y sin pantalla táctil. Registrado en el README (Registro de Pendientes).
+import { isHttpsUrl } from '../lib/release.ts';
+import type { ReleaseConfig } from '../lib/types.ts';
+import { t, type Lang } from '../lib/t.ts';
+
+interface Props {
+  lang: Lang;
+  release: ReleaseConfig;
+}
+const { lang, release } = Astro.props;
+// Compuerta: sin releaseUrl válida no se muestra QR (Requisito 24.6).
+const show = isHttpsUrl(release.releaseUrl);
+---
+
+{
+  show && (
+    <figure class="qr">
+      {/* Pendiente: el SVG del QR de `release.releaseUrl` se genera en compilación cuando el
+          propietario apruebe el generador o la dependencia (tarea 21.3). */}
+      <figcaption class="nota">{t(lang, 'download.qrCaption')}</figcaption>
+    </figure>
+  )
+}
+
+<style>
+  /* Solo en ventanas anchas con puntero fino y sin pantalla táctil (Requisito 24.6). */
+  .qr {
+    display: none;
+    margin: 0;
+  }
+  @media (min-width: 960px) and (hover: hover) and (pointer: fine) {
+    .qr {
+      display: block;
+    }
+  }
+</style>

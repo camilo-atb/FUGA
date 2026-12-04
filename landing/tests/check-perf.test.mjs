@@ -152,8 +152,15 @@ test('almacenamiento: otra clave, acceso no estático o APIs de seguimiento fall
     'indexedDB.open("x")',
     'var c=document.cookie',
     'navigator.geolocation.getCurrentPosition(f)',
-    'var u=navigator.userAgent',
+    'var p=navigator.platform',
+    'var h=navigator.hardwareConcurrency',
   ]) {
     assert.equal(checkStorage(ctxOf({ ...two(), 'dist/_astro/a.js': js })).status, 'FAIL', js);
   }
+});
+
+// R24.7 permite leer la cadena del agente de usuario para el aviso de iPhone/iPad, sin guardarla ni
+// enviarla. La lectura sola aprueba; cualquier exfiltración la sigue marcando (fetch, sendBeacon, ...).
+test('almacenamiento: leer navigator.userAgent aprueba (aviso de Apple, R24.7)', () => {
+  assert.equal(checkStorage(ctxOf({ ...two(), 'dist/_astro/a.js': 'var u=navigator.userAgent;if(/iPhone/.test(u)){}' })).status, 'PASS');
 });

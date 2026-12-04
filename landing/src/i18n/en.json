@@ -8,6 +8,11 @@
     "what": "what-is",
     "how": "how-it-works",
     "privacy": "privacy",
+    "try": "try-it",
+    "specs": "specs",
+    "faq": "faq",
+    "behind": "behind",
+    "roadmap": "roadmap",
     "download": "download"
   },
   "nav": {
@@ -61,7 +66,7 @@
   "cta": {
     "soon": "Coming soon",
     "download": "Download the APK",
-    "soonNote": "There is no APK published yet."
+    "soonNote": "No APK has been published yet."
   },
   "slot": {
     "pending": "Real screenshot coming soon",
@@ -96,7 +101,7 @@
     "step2": {
       "title": "FUGA invites you and you decide",
       "text": "When you reach the time you set in one of those apps, a quiet invitation shows up with your intention. You can keep going or head back.",
-      "note": "The invitation is a voluntary notification with three actions: View options, Later and Not now. It peeks in for a few seconds, with no sound or vibration."
+      "note": "The invitation is a voluntary notification with three actions: View options, Later and Not now. It shows up for a few seconds, with no sound or vibration."
     },
     "step3": {
       "title": "Arrive at your space",
@@ -113,6 +118,7 @@
     "title": "Everything stays on your phone.",
     "intro": "FUGA works offline. Your intentions, spaces and history live only on this phone.",
     "facts": {
+      "title": "What stays on your phone",
       "noInternet": "The app does not declare the Internet permission.",
       "storage": "Your data lives in the app's private storage: a local database (Room) and a preferences file (DataStore).",
       "backups": "Backups are excluded.",
@@ -168,7 +174,9 @@
     "windowsLabel": "On Windows (PowerShell)",
     "unixLabel": "On Linux or macOS",
     "demo": "Watch the demo",
-    "devpost": "View the project on Devpost"
+    "devpost": "View the project on Devpost",
+    "appleNotice": "FUGA is for Android only. It can't be installed on an iPhone or iPad.",
+    "qrCaption": "Scan to open the Release page on your phone."
   },
   "footer": {
     "tagline": "Made calmly, to come back to what matters.",
@@ -186,5 +194,61 @@
     "contactGithub": "GitHub",
     "contactLinkedin": "LinkedIn",
     "contactEmail": "Email"
+  },
+  "try": {
+    "title": "How to try it in 2 minutes",
+    "intro": "You can watch it work without an NFC tag, using Demo mode.",
+    "step1": "In Settings, turn on Demo mode: it uses a 15-second threshold and its records are labeled \"Demo\". On Home, tap \"Start detection\".",
+    "step2": "In Observed apps, choose \"Demo Feed\" (or any app), open it and use it for about 15 seconds. An invitation arrives, with no sound.",
+    "step3": "On Home, tap \"Start a stay\" (no tag needed), wait a minute and tap \"End the stay\". Invitations pause while a stay is active.",
+    "step4": "Open History: the manual stay shows in three lines with its time. Turn Demo mode off afterwards."
+  },
+  "specs": {
+    "title": "Technical specs",
+    "intro": "Only checkable facts. The file's details arrive with the Release.",
+    "columnItem": "Item",
+    "columnValue": "Value",
+    "androidLabel": "Minimum Android",
+    "androidValue": "{version} (API 29) or later",
+    "permissionsLabel": "Declared permissions",
+    "permissionsValue": "Five. None of them is Internet.",
+    "storageLabel": "Storage",
+    "storageValue": "Local: a Room database and DataStore preferences, in the app's private storage.",
+    "networkLabel": "Network",
+    "networkValue": "No Internet permission, no server and no accounts.",
+    "deviceLabel": "Test device",
+    "deviceValue": "Motorola Edge 60 Fusion with Android 16.",
+    "versionLabel": "Version",
+    "sizeLabel": "Size",
+    "pending": "Arrives with the Release."
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "q1": "Does FUGA need the Internet?",
+    "a1": "No. FUGA does not declare the Internet permission and works offline.",
+    "q2": "Does my data leave the phone?",
+    "a2": "No. Your intentions, spaces and history live only on this phone, in the app's private storage. They are lost when you uninstall it.",
+    "q3": "Does FUGA close or stop my apps?",
+    "a3": "No. FUGA never closes or stops an app. When an app runs long, it only offers you an invitation, and you decide whether to keep going or head back.",
+    "q4": "Do I need an NFC tag?",
+    "a4": "No. NFC is optional. You can also start a stay by hand from Home.",
+    "q5": "What does an arrival record?",
+    "a5": "Only that the phone was near a tag. It does not prove any activity, and a tag can be cloned.",
+    "q6": "Which phones was it tested on?",
+    "a6": "Only a Motorola Edge 60 Fusion with Android 16. Behavior on other phones is unknown."
+  },
+  "behind": {
+    "title": "Behind FUGA",
+    "intro": "FUGA was built with Kiro for Kiroween 2026, in the Frankenstein category.",
+    "point1": "Spec first: requirements, design and tasks in the .kiro folder, with five steering files and two hooks.",
+    "point2": "The domain is pure Kotlin, with no Android. The app uses Jetpack Compose, Room and DataStore.",
+    "point3": "A local, deterministic engine decides when an invitation may show up. No AI decides anything."
+  },
+  "roadmap": {
+    "title": "Where it could grow",
+    "intro": "Ideas thought through, not built, and with no dates. Each one respects the same FUGA rules.",
+    "idea1": "More color landscapes, beyond Bosque and Mar.",
+    "idea2": "Search in the observed apps list.",
+    "idea3": "An optional weekly reflection, descriptive and without comparisons."
   }
 }

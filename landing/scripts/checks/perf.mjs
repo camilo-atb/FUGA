@@ -262,12 +262,18 @@ function scanJs(code, where) {
 }
 
 // --- 18: almacenamiento -------------------------------------------------------------------------------------
+// R16.13 prohíbe geolocalización, huella digital e identificadores persistentes. NO prohíbe leer
+// la cadena del agente de usuario: R24.7 permite la detección de iPhone/iPad "que solo lee la cadena
+// del agente de usuario, sin guardarla ni enviarla". Por eso `navigator.userAgent` queda fuera de la
+// lista (su exfiltración la seguiría marcando scanJs: fetch, sendBeacon, localStorage, etc.), pero
+// `userAgentData`, `platform`, `hardwareConcurrency`, `deviceMemory`, `plugins` y `mimeTypes` siguen
+// prohibidos porque son vectores de huella y no hacen falta.
 const FORBIDDEN_APIS = [
   [/\bsessionStorage\b/, 'sessionStorage'],
   [/\bindexedDB\b/, 'indexedDB'],
   [/document\s*\.\s*cookie\b/, 'document.cookie'],
   [/navigator\s*\.\s*geolocation\b/, 'navigator.geolocation'],
-  [/navigator\s*\.\s*(userAgent|userAgentData|platform|hardwareConcurrency|deviceMemory|plugins|mimeTypes)\b/, 'identificadores del navegador (navigator.*)'],
+  [/navigator\s*\.\s*(userAgentData|platform|hardwareConcurrency|deviceMemory|plugins|mimeTypes)\b/, 'identificadores del navegador (navigator.*)'],
 ];
 const ALLOWED_METHODS = ['getItem', 'setItem', 'removeItem'];
 const THEME_KEY = 'fuga-tema';

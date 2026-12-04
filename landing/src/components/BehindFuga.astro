@@ -1,0 +1,44 @@
+---
+// "Detrás de FUGA" (D-L9, tarea 22.4): cómo se construyó con Kiro. Solo hechos de .kiro/ y README.md,
+// sin el logo de Kiro ni métricas inventadas.
+import { t, getDict, type Lang } from '../lib/t.ts';
+import { anchorId } from '../lib/nav.ts';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const id = anchorId(getDict(lang), 'behind');
+const puntos = ['point1', 'point2', 'point3'] as const;
+---
+
+<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+  <div class="contenedor detras">
+    <h2 id={`${id}-titulo`}>{t(lang, 'behind.title')}</h2>
+    <p class="cuerpo columna-texto">{t(lang, 'behind.intro')}</p>
+    <ul class="lista-detras columna-texto">
+      {puntos.map((k) => <li>{t(lang, `behind.${k}`)}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .detras {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .cuerpo {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+  .lista-detras {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lista-detras li {
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--primario);
+  }
+</style>

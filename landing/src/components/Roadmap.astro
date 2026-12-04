@@ -1,0 +1,41 @@
+---
+// "Hacia dónde puede crecer" (D-L9, tarea 22.5). Solo ideas coherentes con las reglas de producto,
+// marcadas como futuras y sin fechas. Reconcilia el conflicto C7: no incluye "planear una intención
+// con un momento del día" (choca con la regla de producto "sin fechas").
+import { t, getDict, type Lang } from '../lib/t.ts';
+import { anchorId } from '../lib/nav.ts';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const id = anchorId(getDict(lang), 'roadmap');
+const ideas = ['idea1', 'idea2', 'idea3'] as const;
+---
+
+<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+  <div class="contenedor futuro">
+    <h2 id={`${id}-titulo`}>{t(lang, 'roadmap.title')}</h2>
+    <p class="suave columna-texto">{t(lang, 'roadmap.intro')}</p>
+    <ul class="lista-futuro columna-texto">
+      {ideas.map((k) => <li>{t(lang, `roadmap.${k}`)}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .futuro {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .lista-futuro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lista-futuro li {
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--contorno);
+  }
+</style>

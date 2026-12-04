@@ -77,6 +77,26 @@ const activo = (n: number) => (n === 1 ? 'true' : undefined);
     try {
       const pasos = Array.from(root.querySelectorAll<HTMLElement>('.paso'));
       const capas = Array.from(root.querySelectorAll<HTMLElement>('.telefono-fijo__capa'));
+
+      // Entrada suave de cada paso al entrar en vista (una sola vez). Mejora progresiva: solo con
+      // IntersectionObserver y sin movimiento reducido. Escribe el atributo data- (nunca estilos).
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && typeof IntersectionObserver !== 'undefined') {
+        root.setAttribute('data-reveal', '');
+        const revelador = new IntersectionObserver(
+          (entradas) => {
+            for (const e of entradas) {
+              if (e.isIntersecting) {
+                e.target.setAttribute('data-visto', '');
+                revelador.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.15 },
+        );
+        for (const p of pasos) revelador.observe(p);
+      }
+
       mountHowSteps({
         observe: (cb) => {
           if (typeof IntersectionObserver === 'undefined') return false;
@@ -171,6 +191,21 @@ const activo = (n: number) => (n === 1 ? 'true' : undefined);
     gap: 10px;
     max-width: 52ch;
   }
+
+  /* Entrada suave de cada paso al entrar en vista (una sola vez). Solo activa cuando el script
+     escribe data-reveal (IntersectionObserver disponible y sin movimiento reducido): así sin JS,
+     o con movimiento reducido, los pasos quedan visibles sin animación. */
+  .narrativa[data-reveal] .paso {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+      transform 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .narrativa[data-reveal] .paso[data-visto] {
+    opacity: 1;
+    transform: translateY(0);
+  }
   .paso__n {
     font-weight: 600;
     font-size: 0.875rem;
@@ -200,18 +235,28 @@ const activo = (n: number) => (n === 1 ? 'true' : undefined);
     display: grid;
     justify-items: center;
   }
-  /* Fundido cruzado de 300 ms: la capa saliente se desvanece y luego se oculta; la entrante aparece al instante. */
+  /* Fundido cruzado de 300 ms con un leve desplazamiento vertical (10 px) para que el cambio de
+     pantalla se sienta elegante: la capa entrante sube a su sitio mientras aparece. Con movimiento
+     reducido la regla global anula las duraciones y la capa activa queda en translateY(0), visible. */
   .telefono-fijo__capa {
     position: relative;
     grid-area: 1 / 1;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1), visibility 0ms linear 300ms;
+    transform: translateY(10px);
+    transition:
+      opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+      transform 300ms cubic-bezier(0.2, 0, 0, 1),
+      visibility 0ms linear 300ms;
   }
   .telefono-fijo__capa[data-activo='true'] {
     opacity: 1;
     visibility: visible;
-    transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1), visibility 0ms linear 0ms;
+    transform: translateY(0);
+    transition:
+      opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+      transform 300ms cubic-bezier(0.2, 0, 0, 1),
+      visibility 0ms linear 0ms;
   }
 
   @media (min-width: 960px) {

@@ -2,6 +2,8 @@
 // Sección "Descargar": plataforma, CTA (Próximamente mientras no haya Release) y, cuando exista,
 // los datos de verificación. El CTA del héroe es el mismo control en otro lugar de la página.
 import DownloadCta from './DownloadCta.astro';
+import AppleNotice from './AppleNotice.astro';
+import QrCode from './QrCode.astro';
 import { t, getDict, type Lang } from '../lib/t.ts';
 import { anchorId } from '../lib/nav.ts';
 import type { ReleaseConfig } from '../lib/types.ts';
@@ -20,6 +22,8 @@ const id = anchorId(getDict(lang), 'download');
     <h2 id={`${id}-titulo`}>{t(lang, 'download.title')}</h2>
     <p class="plataforma">{t(lang, 'download.platform')}</p>
     <DownloadCta lang={lang} release={release} variant="section" />
+    <AppleNotice lang={lang} />
+    <QrCode lang={lang} release={release} />
   </div>
 </section>
 

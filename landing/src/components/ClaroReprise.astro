@@ -1,0 +1,49 @@
+---
+// Claro_Reprise (D-L9, Requisito 23.1 a 23.4): el "regreso". Cierra la página justo antes de
+// "Descargar" con las mismas crestas del Claro y un disco estático, sin resplandor, cielo, estrellas,
+// arco, texto ni animación. Reutiliza la geometría de ClaroScene (src/lib/crests.ts) escalada al
+// viewBox de 1440×280, así que queda dentro de ±4 unidades de la escena. Colores solo por variables
+// del Tema. Decorativa: aria-hidden, sin <title>/<desc>/<metadata> y sin JavaScript.
+import { scaledCrests } from '../lib/crests.ts';
+
+const REPRISE_HEIGHT = 280;
+const c = scaledCrests(REPRISE_HEIGHT);
+---
+
+<svg
+  class="claro-reprise"
+  viewBox="0 0 1440 280"
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle class="reprise-disco" cx="1080" cy="96" r="30"></circle>
+  <path class="reprise-lejana" d={c.lejana}></path>
+  <path class="reprise-media" d={c.media}></path>
+  <path class="reprise-cercana" d={c.cercana}></path>
+</svg>
+
+<style>
+  .claro-reprise {
+    display: block;
+    width: 100%;
+    height: clamp(120px, 18vw, 240px);
+    pointer-events: none;
+    user-select: none;
+  }
+  .reprise-disco {
+    fill: var(--intencion);
+  }
+  .reprise-lejana {
+    fill: var(--primario);
+    fill-opacity: var(--cresta-lejana);
+  }
+  .reprise-media {
+    fill: var(--primario);
+    fill-opacity: var(--cresta-media);
+  }
+  /* La cresta cercana usa el fondo de "Descargar" para que la continuidad sea la del héroe. */
+  .reprise-cercana {
+    fill: var(--fondo);
+  }
+</style>

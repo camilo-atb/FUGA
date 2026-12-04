@@ -31,7 +31,30 @@
     "privacy.permissions.internalNote": ["S19"],
     "privacy.permissions.optionalNote": ["S20", "S21"],
     "footer.kiroween": ["S23"],
-    "footer.license": ["S24"]
+    "footer.license": ["S24"],
+    "try.step1": ["S25"],
+    "try.step2": ["S25"],
+    "try.step3": ["S09", "S25"],
+    "try.step4": ["S25"],
+    "specs.androidValue": ["S10"],
+    "specs.permissionsValue": ["S18"],
+    "specs.storageValue": ["S12"],
+    "specs.networkValue": ["S05"],
+    "specs.deviceValue": ["S11"],
+    "faq.a1": ["S04"],
+    "faq.a2": ["S12", "S16"],
+    "faq.a3": ["S02"],
+    "faq.a4": ["S20", "S22"],
+    "faq.a5": ["S08", "S17"],
+    "faq.a6": ["S11"],
+    "behind.intro": ["S23", "S26"],
+    "behind.point1": ["S27"],
+    "behind.point2": ["S28"],
+    "behind.point3": ["S29"],
+    "roadmap.idea1": ["S30"],
+    "roadmap.idea2": ["S30"],
+    "roadmap.idea3": ["S30"],
+    "download.appleNotice": ["S31"]
   },
   "ids": {
     "S01": { "origen": "README.md", "ubicacion": "Introducción: app de Android centrada en la privacidad" },
@@ -57,6 +80,13 @@
     "S21": { "origen": "README.md", "ubicacion": "Permissions: exención de batería voluntaria, sin REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" },
     "S22": { "origen": "README.md", "ubicacion": "Install the APK: Try it without an NFC tag" },
     "S23": { "origen": "README.md", "ubicacion": "Introducción: construida con Kiro para Kiroween 2026" },
-    "S24": { "origen": "README.md", "ubicacion": "License: Apache License 2.0" }
+    "S24": { "origen": "README.md", "ubicacion": "License: Apache License 2.0" },
+    "S25": { "origen": "README.md", "ubicacion": "Install the APK, Try it without an NFC tag: modo Demo (umbral de 15 s, etiqueta Demo), empezar un rato a mano, invitaciones pausadas y el rato en el Historial" },
+    "S26": { "origen": "README.md", "ubicacion": "Introducción: construida con Kiro para Kiroween 2026, categoría Frankenstein" },
+    "S27": { "origen": "README.md", "ubicacion": "How Kiro was used: specs primero (requisitos, diseño, tareas), cinco archivos de dirección y dos hooks en .kiro/" },
+    "S28": { "origen": "README.md", "ubicacion": "Project structure: :domain es Kotlin puro sin Android; :app usa Jetpack Compose, Room y DataStore" },
+    "S29": { "origen": "README.md", "ubicacion": "What FUGA is not: un motor local y determinista decide cuándo puede existir una invitación; ninguna IA decide nada" },
+    "S30": { "origen": "docs/delivery-state.md", "ubicacion": "LIMITACIONES: dos paisajes (Bosque y Mar); la búsqueda de apps y la reflexión semanal no están construidas" },
+    "S31": { "origen": "README.md", "ubicacion": "Requirements: app para Android; Install the APK se refiere solo a Android" }
   }
 }

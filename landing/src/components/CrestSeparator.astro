@@ -1,0 +1,23 @@
+---
+// Separador_Crestas (D-L9, Requisito 23.3): una ondulación decorativa entre dos secciones textuales.
+// Un solo <path>, 32 a 48 px de alto, relleno --primario a la opacidad --cresta-lejana, sin degradado,
+// sin animación, sin JavaScript y ≤600 bytes. aria-hidden; nunca dentro del héroe ni del pie.
+---
+
+<svg class="claro-sep" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path d="M0,24 C360,8 720,40 1080,24 C1260,16 1380,20 1440,22 L1440,40 L0,40 Z"></path>
+</svg>
+
+<style>
+  .claro-sep {
+    display: block;
+    width: 100%;
+    height: clamp(32px, 4vw, 48px);
+    pointer-events: none;
+    user-select: none;
+  }
+  .claro-sep path {
+    fill: var(--primario);
+    fill-opacity: var(--cresta-lejana);
+  }
+</style>

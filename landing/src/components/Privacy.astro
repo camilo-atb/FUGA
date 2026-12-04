@@ -2,6 +2,7 @@
 // Privacidad y permisos. La tabla de cinco permisos se redactó a mano a partir del manifiesto de :app y
 // de README.md; este componente no lee el manifiesto (R11.13). Si cambia AndroidManifest.xml, hay que
 // revisar la tabla y la nota del permiso interno (regla de mantenimiento del README de landing/).
+import Glyph from './Glyph.astro';
 import { t, getDict, type Lang } from '../lib/t.ts';
 import { anchorId } from '../lib/nav.ts';
 import { isHttpsUrl } from '../lib/release.ts';
@@ -14,6 +15,8 @@ interface Props {
 
 const { lang, release } = Astro.props;
 const id = anchorId(getDict(lang), 'privacy');
+// Cada hecho con un glifo decorativo del conjunto permitido (crestas, anillo de Llegada, teléfono).
+const glifos = ['telefono', 'crestas', 'telefono', 'telefono', 'crestas', 'telefono', 'llegada'] as const;
 const hechos = ['noInternet', 'storage', 'backups', 'transfer', 'noServer', 'unencrypted', 'nfc'] as const;
 const permisos = ['usageStats', 'notifications', 'nfc', 'foregroundService', 'specialUse'] as const;
 // Enlace al manifiesto solo con repoUrl válida (R11.9, R11.11). `HEAD` apunta a la rama por defecto.
@@ -29,9 +32,19 @@ const manifiesto = isHttpsUrl(release.repoUrl)
       <p class="cuerpo">{t(lang, 'privacy.intro')}</p>
     </div>
 
-    <ul class="hechos">
-      {hechos.map((k) => <li>{t(lang, `privacy.facts.${k}`)}</li>)}
-    </ul>
+    <div class="bloque">
+      <h3>{t(lang, 'privacy.facts.title')}</h3>
+      <ul class="hechos">
+        {
+          hechos.map((k, i) => (
+            <li>
+              <Glyph name={glifos[i]} />
+              <span>{t(lang, `privacy.facts.${k}`)}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
 
     <div class="permisos">
       <h3>{t(lang, 'privacy.permissions.title')}</h3>
@@ -94,14 +107,20 @@ const manifiesto = isHttpsUrl(release.repoUrl)
     font-size: 1.25rem;
     line-height: 1.6;
   }
+  .bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
   .hechos {
     display: grid;
-    gap: 12px 40px;
+    gap: 14px 40px;
     max-width: 65ch;
   }
   .hechos li {
-    padding-inline-start: 16px;
-    border-inline-start: 2px solid var(--primario);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
   }
   .permisos,
   .verificar {
@@ -146,6 +165,42 @@ const manifiesto = isHttpsUrl(release.repoUrl)
   /* El identificador del permiso interno es largo: se parte en vez de provocar scroll horizontal. */
   .larga {
     overflow-wrap: anywhere;
+  }
+  /* Por debajo de 640 px la tabla apila "permiso" y "para qué sirve" en cada fila, sin scroll horizontal. */
+  @media (max-width: 640px) {
+    .tabla,
+    .tabla thead,
+    .tabla tbody,
+    .tabla tr,
+    .tabla th,
+    .tabla td {
+      display: block;
+      width: auto;
+    }
+    .tabla thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .tabla tr {
+      padding-block: 12px;
+      border-block-end: 1px solid var(--contorno);
+    }
+    .tabla th,
+    .tabla td {
+      padding: 0;
+      border: 0;
+    }
+    .tabla td {
+      margin-block-start: 4px;
+    }
+    .tabla th:first-child,
+    .tabla td:first-child {
+      width: auto;
+    }
   }
   @media (min-width: 900px) {
     .hechos {

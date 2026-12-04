@@ -244,7 +244,16 @@ export function checkHow(arg) {
     }
     for (const s of seps) {
       decorativo(s, 'svg.claro-sep', MAX_SEP_BYTES);
-      const antes = s.src.slice(0, s.start);
+      // Astro cuelga el script de módulo de un componente justo tras su HTML; un separador colocado
+      // entre dos secciones puede quedar precedido por ese <script …></script>. Se descartan los
+      // scripts finales (uno a uno, desde el final) para comprobar que el separador sigue a un
+      // </section> (sigue entre secciones textuales).
+      let antes = s.src.slice(0, s.start).trimEnd();
+      while (/<\/script>$/i.test(antes)) {
+        const open = antes.lastIndexOf('<script');
+        if (open < 0) break;
+        antes = antes.slice(0, open).trimEnd();
+      }
       const despues = s.src.slice(s.end);
       if (!/<\/section>\s*$/i.test(antes) || !/^\s*<section\b/i.test(despues)) add('K8', `${where}: svg.claro-sep fuera de un punto entre dos secciones`);
       const heroHtml = heroFragment(page.html) ?? '';

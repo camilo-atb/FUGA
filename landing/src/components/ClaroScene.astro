@@ -3,6 +3,8 @@
 // Geometría de crestas y estrellas transcrita a mano de escena-dia.svg / escena-noche.svg
 // (sin el bloque <metadata> ni el manifiesto C2PA). Posiciones de estrellas fijas, no aleatorias.
 
+import { CRESTAS } from '../lib/crests.ts';
+
 // [cx, cy, r, opacidad]
 const estrellas: ReadonlyArray<readonly [number, number, number, number]> = [
   [473, 71, 1, 0.28], [770, 144, 1, 0.66], [321, 49, 1.8, 0.28], [147, 164, 1, 0.68],
@@ -55,18 +57,13 @@ const estrellas: ReadonlyArray<readonly [number, number, number, number]> = [
     stroke-linecap="round"
     stroke-dasharray="301.6 100.5"></circle>
   <circle class="disco" cx="720" cy="115.2" r="30"></circle>
-  <path
-    class="cresta-lejana"
-    d="M0,430 C180,385 300,335 480,352 C700,376 800,300 1000,312 C1200,322 1320,382 1440,362 L1440,720 L0,720 Z"
-  ></path>
-  <path
-    class="cresta-media"
-    d="M0,525 C200,475 380,440 560,470 C760,505 900,425 1100,435 C1260,442 1360,482 1440,470 L1440,720 L0,720 Z"
-  ></path>
-  <path
-    class="cresta-cercana"
-    d="M0,615 C220,585 420,562 640,592 C860,622 1040,572 1240,582 C1340,588 1400,602 1440,598 L1440,720 L0,720 Z"
-  ></path>
+  <!-- Solo las crestas lejana y media hacen paralaje (24 px máx.). La cresta cercana (--fondo) queda
+       anclada para sellar el borde inferior del héroe: así el paralaje nunca deja ver el cielo abajo. -->
+  <g class="crestas">
+    <path class="cresta-lejana" d={CRESTAS.lejana}></path>
+    <path class="cresta-media" d={CRESTAS.media}></path>
+  </g>
+  <path class="cresta-cercana" d={CRESTAS.cercana}></path>
 </svg>
 
 <script>
@@ -97,6 +94,15 @@ const estrellas: ReadonlyArray<readonly [number, number, number, number]> = [
       onThemeChange: (cb) => {
         new MutationObserver(cb).observe(root, { attributes: true, attributeFilter: ['data-tema', 'data-hora'] });
       },
+      hidden: () => document.hidden,
+      onVisibility: (cb) => document.addEventListener('visibilitychange', cb),
+      scrollProgress: () => {
+        const rect = hero.getBoundingClientRect();
+        const h = rect.height || 1;
+        // 0 con el héroe arriba del todo; 1 cuando ya se ha desplazado toda su altura.
+        return Math.min(Math.max(-rect.top / h, 0), 1);
+      },
+      onScroll: (cb) => window.addEventListener('scroll', cb, { passive: true }),
     });
   }
 </script>
@@ -114,12 +120,30 @@ const estrellas: ReadonlyArray<readonly [number, number, number, number]> = [
     user-select: none;
     /* Valores por defecto (t = 0,5); el script los sobrescribe con setProperty. */
     --luz: 0.3;
+    /* Respiración del resplandor (mejora progresiva por JS); en reposo, factores neutros. */
+    --resp-vivo: 1;
+    --resp-escala: 1;
+    /* Paralaje de las crestas (mejora progresiva por JS); en reposo, 0. */
+    --parallax: 0px;
   }
 
-  /* Geometría del disco, su resplandor y su arco por CSS: siguen --disc-x / --disc-y. */
+  /* Paralaje muy suave: las crestas suben como máximo 24 px a lo largo del héroe. Sin transición
+     (el valor lo coalesce el rAF del script); con movimiento reducido el script fija 0 px. */
+  .crestas {
+    transform: translateY(calc(-1 * var(--parallax)));
+    will-change: transform;
+  }
+
+  /* Geometría del disco, su resplandor y su arco por CSS: siguen --disc-x / --disc-y.
+     La respiración modula opacidad y escala del resplandor por rAF; sin transición en esas
+     propiedades para que el latido sea continuo (la transición de color se mantiene abajo). */
   .resplandor {
     cx: var(--disc-x);
     cy: var(--disc-y);
+    opacity: var(--resp-vivo);
+    transform: scale(var(--resp-escala));
+    transform-box: view-box;
+    transform-origin: var(--disc-x) var(--disc-y);
   }
   /* Arco estático del símbolo C: la abertura queda arriba (giro de -45° sobre el centro). */
   .claro-arc {

@@ -37,7 +37,9 @@ for (const [file, lang] of [
     assert.equal((raw.match(/<footer\b/g) ?? []).length, 1);
     for (const nav of raw.matchAll(/<nav\b[^>]*>/g)) assert.match(nav[0], /aria-label="[^"]+"/);
     const secciones = [...raw.matchAll(/<section\b[^>]*>/g)].map((m) => m[0]);
-    assert.equal(secciones.length, 5, 'héroe, qué es, cómo funciona, privacidad y descargar');
+    // héroe, qué es, cómo funciona, privacidad, cómo probarla, especificaciones, preguntas,
+    // detrás de FUGA, hacia dónde crecer y descargar (D-L9, tareas 18 y 22).
+    assert.equal(secciones.length, 10);
     for (const s of secciones) {
       const ref = /aria-labelledby="([^"]+)"/.exec(s)?.[1];
       assert.ok(ref, `sección sin aria-labelledby: ${s}`);

@@ -139,6 +139,33 @@ test('el componente no usa aleatoriedad (posiciones fijas entre compilaciones)',
   assert.ok(!/Math\.random|crypto\.getRandomValues/.test(componente));
 });
 
+test('respiración y paralaje: variables en reposo neutras y gating de visibilidad y scroll en el script', () => {
+  const style = /<style>([\s\S]*?)<\/style>/.exec(componente)?.[1] ?? '';
+  // Valores por defecto neutros (sin JS o con movimiento reducido no hay movimiento).
+  assert.match(style, /--resp-vivo:\s*1/);
+  assert.match(style, /--resp-escala:\s*1/);
+  assert.match(style, /--parallax:\s*0px/);
+  // El resplandor modula opacidad y escala por esas variables; las crestas, el paralaje.
+  assert.match(style, /\.resplandor\s*\{[^}]*opacity:\s*var\(--resp-vivo\)/);
+  assert.match(style, /\.resplandor\s*\{[^}]*transform:\s*scale\(var\(--resp-escala\)\)/);
+  assert.match(style, /\.crestas\s*\{[^}]*translateY\(calc\(-1 \* var\(--parallax\)\)\)/);
+  // Sin animación continua por CSS: el movimiento vivo es rAF, no @keyframes.
+  assert.ok(!/@keyframes|animation\s*:/.test(style));
+  // El script inyecta la visibilidad (document.hidden) y el scroll pasivo para gating.
+  assert.match(componente, /document\.hidden/);
+  assert.match(componente, /visibilitychange/);
+  assert.match(componente, /addEventListener\('scroll'[^)]*passive:\s*true/);
+  assert.match(componente, /prefers-reduced-motion/);
+});
+
+test('solo la cresta cercana (--fondo) queda fuera del grupo de paralaje para sellar el borde inferior', () => {
+  // Las crestas lejana y media van dentro de <g class="crestas">; la cercana, fuera.
+  const grupo = /<g class="crestas">([\s\S]*?)<\/g>/.exec(componente)?.[1] ?? '';
+  assert.match(grupo, /cresta-lejana/);
+  assert.match(grupo, /cresta-media/);
+  assert.ok(!grupo.includes('cresta-cercana'), 'la cresta cercana no debe moverse con el paralaje');
+});
+
 test('referencias: la de día y la de noche comparten la geometría de las crestas', () => {
   assert.deepEqual(pathDs(refDia), pathDs(refNoche));
 });
