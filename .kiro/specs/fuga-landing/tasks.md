@@ -5,7 +5,7 @@
 Este plan convierte `requirements.md` (D-L1 a D-L7) y `design.md` en tareas de código para la landing de FUGA, subproyecto Astro estático en `landing/`. Tiene dos grupos:
 
 - **P0 (tareas 1 a 16):** la landing construible para la revisión visual del propietario. Termina con una parada obligatoria.
-- **P1 (tareas 17 a 22):** **no empezar hasta que el propietario apruebe P0 visualmente, por escrito.**
+- **P1 (tareas 17 a 23):** **iniciado por aprobación escrita del propietario (D-L9, 2 dic 2026), con prioridad visual.** Se implementa primero la narrativa de "Cómo funciona" (17.1 a 17.5) y se para en 17.6 para su revisión visual; el resto (18 a 23) sigue después de esa aprobación.
 - **P2:** fuera de alcance (ver al final).
 
 Estrategia de pruebas: el diseño tiene una sección "Correctness Properties" con 8 propiedades. Se implementan con `node --test` y generadores escritos a mano con semilla fija (sin `fast-check` ni otra dependencia), mínimo 100 iteraciones por propiedad, más los casos límite del diseño. Cada subtarea de propiedad está marcada como opcional con `*` según la convención de la plantilla y se coloca justo después del código que prueba. Las pruebas unitarias de cada módulo se escriben antes del módulo, dentro de la misma tarea de implementación.
@@ -420,113 +420,208 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
     - **DETENERSE.** No iniciar P1. Esperar la aprobación visual escrita del propietario (R19.16, R19.18, R20.10). Sin commit, push, tag ni Release; no publicar la landing.
     - _Requirements: 1.7, 1.9, 5.17, 16.4, 16.7, 18.7, 18.9, 18.10, 19.9, 19.13, 19.14, 19.15, 19.16, 19.18, 20.10_
 
-### P1: no empezar hasta que el propietario apruebe P0 visualmente
+### P1: iniciado por aprobación escrita del propietario (D-L9, 2 dic 2026; prioridad visual)
 
-> **Compuerta:** todas las tareas de este grupo requieren la aprobación escrita del propietario tras la revisión visual de P0. Cada tarea que publique algo o añada una dependencia requiere además aprobación explícita. Hasta que el propietario lo indique, siguen sin permitirse commits, push, tags y Releases, y sigue sin tocarse la app, el keystore, los APK, el tag y la Release `v1.0.0`.
+> **Compuerta (actualizada por D-L9):** el propietario aprobó por escrito empezar P1 con prioridad visual ("la página debe verse viva"). **Se implementa primero la narrativa visual de "Cómo funciona" (tareas 17.1 a 17.5) y el implementador se DETIENE en la tarea 17.6 para la revisión visual del propietario.** Las tareas 18 a 23 no empiezan hasta que el propietario apruebe por escrito el resultado de 17.6 (Requisito 19.21). Siguen vigentes las restricciones de P0: sin commits, push, tags ni Releases hasta que el propietario las levante; no tocar `app/`, `domain/`, `demo-feed/`, el keystore, los APK, el tag ni la Release `v1.0.0`; el CTA permanece en "Próximamente" hasta la tarea 21; el inglés sigue pendiente de revisión (D-L3); presupuesto de 600 000 bytes y de 15 360 bytes de JavaScript intactos; CSP con el hash existente y 0 `style=` en el HTML servido; módulos de cliente como archivos propios. No se inventan capturas, videos, enlaces ni datos: si falta un medio, el componente queda preparado y marcado como pendiente (Requisito 24.1).
+>
+> **Cada tarea indica "Necesita del propietario: …" o "No necesita nada del propietario".** Las que necesitan algo se pueden aplazar sin bloquear las demás; mientras falte el material, su componente queda como pendiente.
+>
+> **Reestructuración de IDs.** D-L9 reescribió el bloque P1. Equivalencias con el plan anterior (el contenido se conserva): 17.1 → 19.1; 18.1 → 21.1; 18.2 → 21.5; 19.1 → 21.3; 19.2 → 21.4; 20.1 → 22.1; 20.2 → 22.3; 20.3 → 22.4; 20.4 → 22.5; 20.5 → 22.2; 20.6 → 22.6; 21.1 → 22.9; 21.2 → 22.10; 21.3 → 22.7; 21.4 → 22.8; 21.5 → 20.1; 22.1 → 23.3; 22.2 → 23.1; 22.3 → 23.2; 22.4 → 22.10 y 23.4; 23 → 23.4. Las tareas 1 a 16 y 24 a 33 no cambian. Referencias de diseño: `design.md`, "How it works narrative (D-L9)".
 
-- [ ] 17. Capturas reales
-  - [ ] 17.1 Rellenar `media.json` con capturas reales y copiar los archivos
-    - El propietario aporta las capturas (9 pantallas × 2 Temas) y la foto real de la etiqueta NFC; copiarlas a `landing/public/media/` (formatos web ligeros, dimensiones declaradas) y rellenar `dia`, `noche` y `alt` ES/EN en `media.json`. No generar ni simular imágenes de la app. Sin marcas de terceros.
-    - Prueba primero: `tests/media.test.mjs` (rutas existentes, `width`/`height`, `alt` no vacío, una variante o dos). Verificar con `npm run check` y revisar el presupuesto de 600 000 bytes (imágenes del primer viewport).
-    - _Requirements: 10.6, 10.10, 10.11, 10.12, 10.14, 10.16, 15.1, 15.3, 15.4_
+- [ ] 17. Narrativa visual de "Cómo funciona" (D-L9; **no necesita nada del propietario**: las ranuras muestran "Captura real próximamente")
+  - [x] 17.1 Crear `src/lib/steps.ts` con `activeStep` (cálculo del paso activo a partir de posiciones)
+    - Prueba primero: `tests/steps.unit.test.mjs` con los ejemplos de `design.md` ("Cálculo del paso activo"): cajas contiguas de 600 px con `center = 650` → 2, `600` → 2 (límite superior inclusivo), `599.9` → 1, `-10` → 1, `2500` → 4; con hueco de 40 px entre las cajas 1 y 2, `center = 620` con `previous = 1` → 1 y con `previous = 2` → 2.
+    - Prueba de propiedad (obligatoria en esta tarea por petición del propietario): `tests/prop-active-step.test.mjs` con el PRNG sembrado de `tests/helpers/prng.mjs`, ≥100 iteraciones, cuatro cajas ordenadas sin solapes (alturas en `[200, 1200]`, huecos en `[0, 80]`), `center` y `previous` arbitrarios; comprobar rango `[1,4]`, contención, antes de la primera caja → 1, después de la última → 4, hueco → `previous`, y no decrecimiento al barrer centros crecientes alimentando cada resultado como `previous`. Casos límite: `center = top_i`, `center = bottom_i`, huecos de 0.
+    - Implementar `activeStep(boxes, center, previous)` y el tipo `Box` como funciones puras (sin DOM, `window` ni `Date`).
+    - **Property 10: El paso activo es una función total, contenida y monótona de la posición**
+    - **Validates: Requirements 21.3, 21.4**
+    - _Requirements: 21.3, 21.4_
 
-- [ ] 18. Datos reales de la Release
-  - [ ] 18.1 Rellenar `release.json` cuando la Release sea pública
-    - Solo cuando el propietario confirme que la Release está pública y entregue URL de la Release, URL del APK, versión, fecha, tamaño y SHA-256 (de `docs/release-signing.md`, "Signed APKs", verificado por el propietario). Rellenar `releaseUrl`, `apkUrl`, `version`, `fecha`, `tamanoMB`, `sha256`, `repoUrl`, y `demoUrl`/`devpostUrl` si existen. No inventar ningún valor.
-    - Prueba primero: ampliar `release.unit.test.mjs` con los valores reales; confirmar que el CTA pasa a `<a>` con `href` = `releaseUrl`, que se muestran versión, tamaño, huella y comandos de verificación, y que `npm run check` pasa.
-    - _Requirements: 12.5, 12.8, 12.10, 12.12, 12.13, 13.5, 13.10_
+  - [x] 17.2 Componente `HowItWorks` narrativo, `PhoneFrame` y línea de recorrido
+    - Prueba primero: reescribir `tests/how-it-works.test.mjs` y crear `tests/how-narrative.test.mjs` sobre `dist/`: `<ol class="pasos">` con exactamente cuatro `li.paso` (`data-paso` 1 a 4), cada uno con `<h3>`, frase de 160 caracteres o menos, nodo `aria-hidden`, texto "Paso N de 4" / "Step N of 4" y `.paso__captura` con su ranura; un único `.telefono-fijo` con cuatro capas y cada ranura `paso-N` exactamente dos veces (en línea y en la capa); la aclaración NFC bajo el paso 3 y el texto neutral del paso 4 sin cambios; ranuras pendientes con la superficie tonal; sin `style=` ni `dashed` en `dist/`; CSS compilado con `position: sticky` solo dentro de `@media (min-width: 960px)` y sin `overflow` de desplazamiento ni `scroll-snap`.
+    - Crear `PhoneFrame.astro` (marco CSS genérico: `--elevada`, radio 36 px, relleno 10 px, pantalla interior 28 px, `aspect-ratio` 9/16, sin muesca, cámara, botones, modelo, marca ni sombra; la ranura `foto` del paso 3 se muestra 4/3 sin bisel dentro de la misma caja) y reescribir `HowItWorks.astro` con la estructura de `design.md` ("Estructura del DOM"): pasos con `min-height` de 75svh desde 960 px, Línea_Recorrido (2 px, `--contorno`, cuatro nodos reales), teléfono fijo y copias en línea ocultas con `display: none` según la condición opuesta. Sin JavaScript todo queda visible y apilado. Añadir las claves i18n "Paso N de 4" en `es.json` y `en.json` (paridad; el inglés queda pendiente de revisión, D-L3). Los textos de los pasos y la aclaración NFC no cambian.
+    - Estilos en `base.css` (sin `style=`): texto activo en `--texto` e inactivo en `--texto-suave` solo con `.narrativa[data-viva]` desde 960 px; nodo activo relleno con `--primario`; capas con `opacity`/`visibility` y la transición de 300 ms de `design.md`. Sin sombras, sin degradados, sin borde discontinuo. `<img>` con `loading="lazy"` y `decoding="async"`.
+    - _Requirements: 10.1, 10.2, 10.4, 10.5, 10.8, 10.9, 10.14, 10.18, 21.1, 21.2, 21.5, 21.6, 21.7, 21.8, 21.9, 21.11, 21.12, 21.13_
 
-  - [ ] 18.2 (Opcional) APK de Demo Feed
-    - Solo si el propietario lo pide: ampliar `ReleaseConfig` y su validación con los campos del APK de Demo Feed (`demoFeedApkUrl`, tamaño y SHA-256 propios), una sección de descarga secundaria y nombre "Demo Feed". Pruebas primero en `release.unit.test.mjs` y `types.ts`.
+  - [x] 17.3 Script de cambio de pantalla (`src/lib/how-steps.ts`)
+    - Prueba primero: `tests/how-steps-script.test.mjs`. Estructurar el módulo como una fábrica con dependencias inyectadas (`getBoxes`, `getCenter`, `setActive`) para probar la lógica con objetos simulados sin DOM: el paso activo inicial es 1; un cambio de centro mueve `data-activo` y `aria-current` solo cuando el paso cambia; un hueco conserva el paso; sin `IntersectionObserver` no se escribe `data-viva`. Sobre el JS compilado: sin `.style`, `setAttribute('style'`, `wheel`, `touchmove`, `preventDefault` ni `requestAnimationFrame`, y tamaño ≤1,5 KB gzip.
+    - Implementar con `IntersectionObserver` (`rootMargin: '-50% 0px -50% 0px'`, umbral 0) como disparador; en cada callback, en `resize` (pasivo) y al iniciar, leer los cuatro `getBoundingClientRect()` y llamar a `activeStep`; escribir `data-viva` en `.narrativa`, y `data-activo` y `aria-current="step"` en el paso y en la capa del mismo número. Fundido cruzado de 300 ms por CSS; movimiento reducido: instantáneo (la regla global de `base.css` ya anula las duraciones). Archivo propio del mismo origen, sin hash nuevo en la CSP. Todo en `try/catch`, sin `console`. Comprobar el total de JS contra 15 360 bytes gzip e informar el margen restante.
+    - _Requirements: 21.2, 21.3, 21.4, 21.8, 21.10, 21.12_
+
+  - [x] 17.4 Paso NFC: glifo, anillo de Llegada (900 ms, una vez) y `ringTrigger`
+    - Prueba primero: ampliar `tests/steps.unit.test.mjs` con `ringTrigger(false, 3)` → `{ play: true, played: true }`, `(true, 3)` → `{ play: false, played: true }`, `(false, 2)` → `{ play: false, played: false }`; crear `tests/prop-ring-trigger.test.mjs` (PRNG sembrado, ≥100 secuencias de longitud 0 a 50 con valores 1 a 4): como máximo un `play`, exactamente uno si la secuencia contiene el 3 y en el primer índice que vale 3, y `played` verdadero si y solo si hay un 3. Crear `tests/arrival-ring.test.mjs` sobre `dist/`: `ArrivalRing` presente en la copia en línea y en la capa 3 con ambos glifos `aria-hidden`, sin `<title>`, sin candado, ojo, corazón ni emoji; CSS compilado con las reglas del aro bajo `.anillo-llegada` con `transition` de 900 ms y `cubic-bezier(0.2, 0, 0, 1)`, sin `@keyframes` ni `animation`, y con la regla de `prefers-reduced-motion: reduce` que deja el aro asentado.
+    - Añadir `ringTrigger` a `src/lib/steps.ts`; crear `ArrivalRing.astro` (Glifo_NFC: punto con dos arcos concéntricos, y Anillo_Llegada: anillo con un punto central; de `visual-design.md` 7; trazo 1,75 a 2, `--primario` y `--texto-suave`, sin colores nuevos); integrarlo en el paso 3 (encima de la ranura, sin cubrirla) y en `how-steps.ts` (escribir `data-anillo="asentado"` en `.narrativa` una sola vez). Sin JS o con movimiento reducido el aro aparece asentado; sin háptica ni sonido. Preparar el hueco de la foto real de la etiqueta (ranura `paso-3`, tipo `foto`) sin simularla.
+    - **Property 11: El anillo de Llegada se dispara como máximo una vez y exactamente en la primera activación del paso 3**
+    - **Validates: Requirements 22.2**
+    - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6_
+
+  - [x] 17.5 Verificador `check-how` y ampliación de H3
+    - Prueba primero: `tests/check-how.test.mjs` con fixtures mínimos de `dist/`, un caso que falla y uno que pasa por cada comprobación K1 a K10 de `design.md`, y un caso de H3 que admite 900 ms en `.anillo-llegada` y falla con 900 ms en otro selector.
+    - Crear `scripts/check-how.mjs` (`checkHow(distDir)`), llamarlo desde `scripts/check.mjs` como comprobación individual (fila 22) y añadir el script `check:how` a `package.json`. Ampliar H3 en `scripts/check-hero.mjs` (junto a él; si el archivo vive en `scripts/checks/`, en esa carpeta) para admitir 900 ms solo si el selector contiene `.anillo-llegada`, ignorando el retardo. Las comprobaciones K8 (Claro_Reprise, separadores) y K10 (`<video>`) pasan sin elementos hasta las tareas 18 y 20. Ajustar el CSS de P0 si K6 encuentra un `overflow` en un ancestro del teléfono fijo.
+    - Ejecutar `npm run build` y `npm run check`: sin fallos; informar las ranuras pendientes.
+    - _Requirements: 19.9, 19.20, 22.7, 21.8, 21.10, 23.1_
+
+  - [x] 17.6 Checkpoint de la narrativa y PARADA para revisión visual del propietario
+    - Ejecutar en este orden y registrar cada resultado en el README bajo "Estado de P1":
+      - `npm run build`, `npm test` y `npm run check` con código 0; margen de JavaScript (≤15 360 bytes gzip) y de carga inicial (≤600 000 bytes).
+      - `check-widths.mjs` en las 16 combinaciones (320, 360, 768 y 1280 px × `dia`/`noche` × `/` y `/en/`), o "NOT VERIFIED" con la lista si no hay navegador.
+      - Capturas con el navegador sin interfaz (si existe) de la narrativa en 1280×720 y 1440×900 (disposición con teléfono fijo) y en 360×800 y 768×1024 (apilado), en ambos Temas, o "NOT VERIFIED".
+      - CSP: hash del script en línea correcto en cada HTML; 0 `style=`; 0 `dashed` en `dist/`.
+      - `.kiro/hooks/scripts/check-privacy.ps1` imprime `privacy-check: OK.`; la cadena `landing` aparece 0 veces en `settings.gradle*` y `build.gradle*`; `git status --short` y `git diff --stat` solo con rutas bajo `landing/` y `.kiro/specs/fuga-landing/`; `git log` sin commits nuevos.
+      - Buscar corrupción de acentos en `landing/` y en la spec; UTF-8 sin BOM.
+    - Registrar como "NOT VERIFIED", con el motivo, lo que el agente no puede hacer: revisión visual del cambio de pantalla, del fundido, del anillo y del apilado en móvil real, movimiento reducido real, lector de pantalla, Lighthouse.
+    - Actualizar el README: "Estado de P1", `npm run check:how`, el comportamiento de la narrativa por ancho y sin JS, y el Registro de Pendientes (capturas, foto NFC).
+    - Iniciar `npm run preview` en segundo plano (`control_pwsh_process`, `cwd` = `landing`) y dar al propietario las URLs de `/` y `/en/` (la narrativa está bajo `#como-funciona`) y el comando para detenerlo.
+    - **DETENERSE.** No iniciar las tareas 18 a 23. Esperar la aprobación visual escrita del propietario. Sin commit, push ni tag; no publicar.
+    - _Requirements: 19.7, 19.9, 19.13, 19.14, 19.15, 19.21, 18.9, 18.10_
+
+- [ ] 18. Ritmo visual del resto de la página (D-L9; **no necesita nada del propietario**; solo después de aprobar 17.6)
+  - [ ] 18.1 Claro_Reprise en el cierre, antes de "Descargar"
+    - Prueba primero: `tests/claro-reprise.test.mjs` sobre `dist/` y los dos HTML: un único `svg.claro-scene` (el del héroe), como máximo un `svg.claro-reprise` situado inmediatamente antes de `#descargar`, `aria-hidden="true"`, sin `<title>`, `<desc>`, `<metadata>`, degradados, texto, estrellas ni arco; colores solo con `var(--…)`; tres rutas de crestas dentro de ±4 unidades de la geometría de `ClaroScene` (escaladas al `viewBox` de 1440×280); un `<circle>` de radio 30 en `--intencion`, estático; ≤4 096 bytes; sin JS asociado; sin desbordamiento horizontal.
+    - Crear `ClaroReprise.astro` (`viewBox="0 0 1440 280"`, `preserveAspectRatio="xMidYMax slice"`, ancho 100 %, altura `clamp(120px, 18vw, 240px)`, cresta cercana con `--fondo`, disco fijo en `cx=1080 cy=96`) e insertarlo en `src/pages/index.astro` y `src/pages/en/index.astro` justo antes de `DownloadSection`. Sin texto nuevo.
+    - _Requirements: 5.19, 23.1, 23.2, 23.4, 23.8, 23.9_
+
+  - [ ] 18.2 Separadores de crestas entre secciones textuales
+    - Prueba primero: `tests/crest-separator.test.mjs`: a lo sumo tres `svg.claro-sep`, cada uno `aria-hidden`, 32 a 48 px de alto, un solo `<path>`, `fill-opacity` igual a `--cresta-lejana`, sin degradados ni animación, ≤600 bytes; colocados entre `WhatIs` y `HowItWorks` y entre `HowItWorks` y `Privacy`, nunca dentro del héroe ni del pie.
+    - Crear `CrestSeparator.astro` e insertarlo en las dos páginas en esos dos puntos.
+    - _Requirements: 5.19, 23.1, 23.3, 23.4, 23.8_
+
+  - [ ] 18.3 Espaciado y jerarquía de "Qué es FUGA" y de "Descargar"
+    - Prueba primero: `tests/rhythm.test.mjs` sobre `dist/`: en cada `section` textual, ninguna secuencia de más de tres `<p>` seguidos ni de más de 600 caracteres de texto corrido sin una pausa (encabezado, lista, tabla, figura, teléfono o separador); `max-width: 65ch` en las columnas de texto; el espaciado de sección en `base.css` es `clamp(64px, 10vw, 128px)` (64 px o más; 96 px o más desde 768 px).
+    - Ajustar solo presentación en `WhatIs.astro`, `DownloadSection.astro` y `base.css`: el texto aprobado (D-L4) no cambia; la cita en Fraunces y la lista "lo que FUGA no es" hacen de pausa; "Descargar" muestra título, plataforma, CTA y línea de estado con espacio generoso y sin tarjetas apiladas. Sin sombras, desenfoque ni efectos decorativos.
+    - _Requirements: 23.5, 23.7, 23.8, 17.13, 17.15_
+
+  - [ ] 18.4 "Privacidad" textual y legible
+    - Prueba primero: `tests/privacy-layout.test.mjs`: se renderizan todos los hechos y las cinco filas de la tabla de permisos con los textos de `es.json`/`en.json` sin cambios; la lista de hechos lleva un glifo decorativo por línea del conjunto permitido (crestas, anillo de Llegada, teléfono) sin candado, ojo, corazón ni escudo; por debajo de 640 px la tabla apila "permiso" y "para qué sirve" (regla en el CSS compilado) y `check-widths.mjs` no detecta desplazamiento horizontal a 320 px.
+    - Reordenar `Privacy.astro` en bloques cortos con `<h3>` (introducción, hechos, permisos, verificación) y mejorar la legibilidad de la tabla, sin cambiar textos ni afirmaciones (Requisito 11). La sección sigue siendo principalmente textual.
+    - _Requirements: 23.5, 23.6, 11.1, 14.13_
+
+  - [ ] 18.5 Verificación del ritmo y del Claro recurrente
+    - Ejecutar `npm run build`, `npm test`, `npm run check` (K8 con reprise y separadores presentes, contraste, presupuestos) y `check-widths.mjs` en las 16 combinaciones; registrar en el README el estado de la tarea 18 y los resultados "NOT VERIFIED" (revisión visual de la reprise y de los separadores en 360×800 y 1280×720, ambos Temas).
+    - _Requirements: 19.9, 19.13, 19.20, 23.1, 23.2, 23.3_
+
+- [ ] 19. Capturas reales (**necesita del propietario:** capturas de las pantallas de los cuatro pasos en claro y oscuro, y una foto real de la etiqueta NFC; opcional, una captura de Inicio)
+  - [ ] 19.1 Integrar las capturas y la foto entregadas
+    - **Necesita del propietario:** (a) capturas de Apps observadas e Intenciones (paso 1), Invitación (paso 2), Llegada (paso 3) y Rato e Historial (paso 4), cada una en Tema claro y en Tema oscuro; (b) una foto real de la etiqueta NFC (ranura `paso-3`, tipo `foto`); (c) opcional, una captura de Inicio (`hero-inicio`). Dimensiones recomendadas: 1080×2340 o la resolución nativa del Motorola Edge 60 Fusion, en PNG o WebP, sin datos personales ni marcas de terceros (D24; la app de demostración se llama "Demo Feed"). Si entrega PNG, se convierten a WebP fuera del build sin añadir dependencia (con una herramienta que el propietario ya tenga) o se aceptan como PNG. Mientras no lleguen, las ranuras siguen pendientes.
+    - Copiar los archivos a `landing/public/media/`, leer `width` y `height` reales del archivo (no de memoria), rellenar `dia`, `noche` y `alt` ES y EN en `media.json`. La captura de Inicio no se muestra en el héroe (Requisito 20.7); su destino se acuerda con el propietario al recibirla. No generar ni simular imágenes de la App.
+    - _Requirements: 10.6, 10.10, 10.11, 10.14, 10.16, 24.1, 24.2_
+
+  - [ ] 19.2 Pruebas y presupuesto con imágenes reales
+    - **No necesita nada más del propietario** (depende de lo entregado en 19.1).
+    - Prueba primero: `tests/media.test.mjs`: rutas existentes, `width`/`height` coinciden con el archivo, `alt` no vacío en ES y EN, dos variantes (día y noche) o una; en `dist/`, `<img>` con `loading="lazy"`, `decoding="async"` y solo rutas de `media.json` (K4); el teléfono fijo y las copias en línea no duplican la descarga (la copia oculta con `display: none` es perezosa).
+    - Ejecutar `npm run check`; verificar la carga inicial ≤600 000 bytes e informar el peso total de imágenes de la página.
+    - _Requirements: 10.10, 10.11, 10.12, 10.16, 15.1, 15.3, 21.11_
+
+- [ ] 20. Video o clip (**necesita del propietario:** URL pública del video de demo y/o un clip corto MP4/WebM sin audio)
+  - [ ] 20.1 Enlace al video de la demo
+    - **Necesita del propietario:** la URL pública `https://` del video de demo. Sin ella, no se muestra enlace.
+    - Prueba primero: ampliar `tests/release.unit.test.mjs`: `demoUrl` válida muestra un `<a href>` con `rel="noopener noreferrer"` y sin reproductor de terceros ni `<iframe>`; vacía, se omite. Rellenar `demoUrl` en `release.json` y mostrar el enlace en el pie o en "Descargar".
+    - _Requirements: 12.10, 16.8, 16.12, 24.3_
+
+  - [ ] 20.2 (Opcional) Clip local
+    - **Necesita del propietario:** un clip corto MP4 o WebM sin audio y una imagen de póster (o el cuadro del clip que prefiera). Sin clip, no se crea el elemento.
+    - Prueba primero: ampliar `check-how` K10: `<video controls preload="none" poster width height>` sin `autoplay` ni `loop`, fuera del héroe, con `src` del mismo origen; fallar si falta alguno. Crear `VideoClip.astro`, copiar los archivos a `public/media/` y reflejarlos en `media.json` o en una clave propia tipada. Informar el peso del clip frente al presupuesto (no cuenta en el primer viewport).
+    - _Requirements: 16.2, 20.7, 20.8, 24.3_
+
+- [ ] 21. Release real y CTA (**necesita del propietario:** Release pública en GitHub con su URL y la URL del APK; los hashes y tamaños se toman de los APK reales en `C:\Users\USER\fuga-release\` y se verifican contra la Release)
+  - [ ] 21.1 Rellenar `release.json` con datos reales
+    - **Necesita del propietario:** confirmar que la Release está pública y entregar la URL de la Release, la URL del APK, la versión, la fecha y, si existen, `repoUrl` y `devpostUrl`.
+    - Calcular con `Get-FileHash -Algorithm SHA256` y `(Get-Item).Length` el SHA-256 y el tamaño del APK real en `C:\Users\USER\fuga-release\`, y comprobar que coinciden con los datos de la Release publicada (`docs/release-signing.md`, "Signed APKs", como referencia cruzada, nunca como fuente única). No escribir ningún valor de memoria. Si no coinciden, informar al propietario y no rellenar.
+    - Prueba primero: ampliar `tests/release.unit.test.mjs` con los valores reales (URL válidas, 64 hex, tamaño finito mayor que 0).
+    - _Requirements: 12.5, 12.8, 12.10, 12.13, 24.4, 24.5_
+
+  - [ ] 21.2 CTA real como `<a>` primario con datos de verificación
+    - **No necesita nada más del propietario** (depende de 21.1).
+    - Prueba primero: con `release.json` real, `dist/` contiene exactamente un `.btn-primary`, un `<a>` con `href` igual a `releaseUrl` y `rel="noopener noreferrer"` en el héroe y en "Descargar", ningún `href` igual a `apkUrl`, y los datos de versión, tamaño, SHA-256 y los comandos `Get-FileHash` y `sha256sum` con la nota de mayúsculas y minúsculas; H4 pasa con el CTA habilitado. El CTA del héroe vuelve a ser la acción principal (D-L8, punto 7).
+    - Revisar la jerarquía de "Descargar" con los datos reales (sin tarjetas apiladas, Requisito 23.7).
+    - _Requirements: 8.6, 12.3, 12.5, 12.8, 23.7, 24.4_
+
+  - [ ] 21.3 QR de escritorio generado en compilación
+    - **Necesita del propietario:** aprobar la dependencia `qrcode` como `devDependency` usada solo en la compilación (justificada con una línea en el README, Requisito 1.3), o aprobar un generador propio sin dependencia. No se instala nada sin esa aprobación.
+    - Prueba primero: la cadena codificada es exactamente `releaseUrl`; el QR no aparece si `releaseUrl` está vacío; ningún módulo del generador llega a `dist/*.js`; el SVG en línea se oculta con `@media not ((min-width: 960px) and (hover: hover) and (pointer: fine))`; sin peticiones externas. Revisar el presupuesto.
+    - _Requirements: 1.3, 15.2, 16.2, 24.6_
+
+  - [ ] 21.4 Aviso para iPhone/iPad
+    - **No necesita nada del propietario.**
+    - Prueba primero: función pura `isAppleMobile(userAgent)` probada con cadenas de ejemplo (iPhone, iPad, Android, escritorio; el iPad que se identifica como Mac no se detecta y se documenta como límite, porque detectarlo exigiría leer más datos del dispositivo); el aviso es visible solo para iPhone/iPad, no oculta el CTA y no guarda ni envía el agente de usuario. Comprobar que la comprobación de huella digital del Requisito 16.13 no lo marca.
+    - _Requirements: 12.14, 16.13, 24.7_
+
+  - [ ] 21.5 (Opcional) APK de Demo Feed
+    - **Necesita del propietario:** que lo pida y entregue URL, versión, tamaño y SHA-256 verificados del APK de Demo Feed (en `C:\Users\USER\fuga-release\`).
+    - Ampliar `ReleaseConfig` y su validación con los campos propios del APK de Demo Feed y una sección de descarga secundaria con el nombre "Demo Feed". Pruebas primero en `tests/release.unit.test.mjs` y `types.ts`.
     - _Requirements: 12.1, 12.12, 10.16_
 
-- [ ] 19. CTA según dispositivo
-  - [ ] 19.1 QR de escritorio
-    - Proponer al propietario la dependencia `qrcode` (o un generador propio mínimo sin dependencia) y esperar su aprobación; justificarla en el README con una línea (R1.3). Mostrar un QR que apunte a `releaseUrl` solo en ventanas anchas sin pantalla táctil, generado en compilación, sin peticiones externas. Revisar el presupuesto de JavaScript.
-    - Prueba primero: el QR codifica exactamente `releaseUrl` y no aparece si `releaseUrl` está vacío.
-    - _Requirements: 1.3, 12.5, 15.2, 16.2_
+- [ ] 22. Secciones y metadatos extra (D-L9; parcialmente necesita datos del propietario, indicado en cada tarea)
+  - [ ] 22.1 "Cómo probarla en 2 minutos" — **no necesita nada del propietario**
+    - Basada en `README.md` ("Try it without an NFC tag") y en `docs/delivery-state.md`. Textos ES/EN con el vocabulario oficial y el Rato como "Stay"; entradas en la Tabla_Fuentes; pruebas y Verificador al día.
+    - _Requirements: 9.7, 17.1, 17.14_
 
-  - [ ] 19.2 Aviso para iPhone/iPad
-    - Mostrar un aviso visible de que FUGA es solo para Android cuando el sitio se abre desde un iPhone o iPad, sin ocultar el CTA, con detección en cliente sin identificadores persistentes. Probar la lógica de detección con cadenas de ejemplo.
-    - _Requirements: 12.14, 16.13_
-
-- [ ] 20. Secciones nuevas
-  - [ ] 20.1 "Cómo probarla en 2 minutos"
-    - Basada en `README.md` ("Try it without an NFC tag") y en `docs/delivery-state.md`. Textos ES/EN, entradas en Tabla_Fuentes, ranuras de captura si hacen falta. Pruebas y Verificador al día.
-    - _Requirements: 9.7, 10.4, 17.14_
-
-  - [ ] 20.2 Tabla de especificaciones técnicas
-    - Solo hechos del `README.md`, el manifiesto y `release.json` (versión de Android mínima, permisos, almacenamiento, tamaño, firma). Sin datos sin origen. Entradas en Tabla_Fuentes.
-    - _Requirements: 11.2, 12.2, 17.14_
-
-  - [ ] 20.3 "Detrás de FUGA" (cómo se construyó con Kiro)
-    - Contenido factual desde `.kiro/` y `README.md`, sin usar el logo de Kiro ni afirmaciones sin respaldo. Voz tranquila, sin puntuaciones de efectos ni métricas inventadas.
-    - _Requirements: 13.2, 17.13, 17.14_
-
-  - [ ] 20.4 "Hacia dónde puede crecer"
-    - Reconciliar el conflicto C7: no incluir "planear una intención con un momento del día" (retirada por `visual-design.md` 1). Solo ideas coherentes con las reglas de producto y marcadas como futuras, sin prometer fechas.
-    - _Requirements: 17.13, 17.14_
-
-  - [ ] 20.5 Preguntas frecuentes
-    - Respuestas respaldadas por `README.md` y `docs/delivery-state.md`, con entradas en Tabla_Fuentes. Elementos de acordeón accesibles por teclado (`details`/`summary`) sin JavaScript adicional.
+  - [ ] 22.2 Preguntas frecuentes — **no necesita nada del propietario**
+    - Respuestas respaldadas por `README.md` y `docs/delivery-state.md`, con entradas en la Tabla_Fuentes. Acordeón con `details`/`summary`, accesible por teclado, sin JavaScript adicional.
     - _Requirements: 9.7, 14.6, 17.14_
 
-  - [ ] 20.6 Contacto y autor desde `contact.json`
-    - Rellenar `contact.json` con los datos que entregue el propietario; sin nombres de ejemplo. Probar con fixtures los campos presentes y ausentes y que el bloque se omite si no hay ninguno.
+  - [ ] 22.3 Tabla de especificaciones técnicas — **no necesita nada más del propietario** (usa lo entregado en 21.1; mientras falte, solo las filas con origen: Android mínimo, permisos)
+    - Solo hechos de `README.md`, el manifiesto y `release.json` (versión de Android mínima, permisos, almacenamiento, tamaño, firma). Sin datos sin origen; entradas en la Tabla_Fuentes.
+    - _Requirements: 11.2, 12.2, 17.14_
+
+  - [ ] 22.4 "Detrás de FUGA" (cómo se construyó con Kiro) — **no necesita nada del propietario**
+    - Contenido factual desde `.kiro/` y `README.md`, sin el logo de Kiro ni afirmaciones sin respaldo, sin métricas inventadas.
+    - _Requirements: 13.2, 17.13, 17.14_
+
+  - [ ] 22.5 "Hacia dónde puede crecer" — **no necesita nada del propietario**
+    - Reconciliar el conflicto C7: no incluir "planear una intención con un momento del día". Solo ideas coherentes con las reglas de producto, marcadas como futuras y sin fechas.
+    - _Requirements: 17.13, 17.14_
+
+  - [ ] 22.6 Contacto y autor desde `contact.json` — **necesita del propietario:** nombre, portafolio, GitHub, LinkedIn y correo que quiera publicar
+    - Rellenar `contact.json` solo con lo entregado, sin nombres de ejemplo. Probar con fixtures los campos presentes y ausentes y que el bloque se omite si no hay ninguno.
     - _Requirements: 13.6, 13.7_
 
-- [ ] 21. SEO, medios y datos estructurados
-  - [ ] 21.1 Datos estructurados `SoftwareApplication`
-    - Solo con datos reales de `release.json` (versión, sistema operativo mínimo, URL). Un `<script type="application/ld+json">` con hash en el CSP o un archivo propio. Sin valoraciones ni métricas inventadas.
-    - _Requirements: 15.10, 16.5, 17.14_
-
-  - [ ] 21.2 `sitemap.xml` y `robots.txt`
-    - Solo cuando el propietario entregue la URL pública (`site`); sin URLs inventadas.
-    - _Requirements: 15.9, 15.10_
-
-  - [ ] 21.3 Imagen Open Graph 1200×630
-    - Reutilizar la geometría de `ClaroScene` en una ruta de generación de compilación o una imagen aportada por el propietario; añadir `og:*` y `twitter:*` con URL absoluta solo si hay `site`.
+  - [ ] 22.7 Imagen Open Graph 1200×630 — **no necesita nada del propietario** (`og:url` y URLs absolutas solo cuando exista `site`, tarea 22.10)
+    - Reutilizar la geometría de `ClaroScene` en una ruta de generación de compilación o en un archivo estático generado una vez; añadir `og:*` y `twitter:*` sin URL absoluta mientras no haya `site`. Prueba primero sobre el `<head>`.
     - _Requirements: 15.10_
 
-  - [ ] 21.4 Favicons PNG
-    - Derivarlos del favicon SVG (fondo sólido `#0E1B20`, símbolo ≤70 %); añadir `apple-touch-icon` y las variantes necesarias.
+  - [ ] 22.8 Favicons PNG — **no necesita nada del propietario**
+    - Derivarlos del favicon SVG (fondo sólido `#0E1B20`, símbolo ≤70 %); añadir `apple-touch-icon` y las variantes necesarias; el Verificador de símbolo (Requisito 6.10) sigue pasando.
     - _Requirements: 6.8, 15.8_
 
-  - [ ] 21.5 Enlace al video de la demo
-    - `<a href>` al video (sin reproductor de terceros incrustado) cuando el propietario entregue la URL, en `release.json` o `contact.json` según corresponda.
-    - _Requirements: 16.8, 16.12_
+  - [ ] 22.9 Datos estructurados `SoftwareApplication` — **no necesita nada más del propietario** (solo con datos reales de 21.1)
+    - Solo con versión, sistema operativo mínimo y URL reales de `release.json`. Un `<script type="application/ld+json">` con hash en la CSP o un archivo propio. Sin valoraciones ni métricas inventadas; si faltan datos, no se emite.
+    - _Requirements: 15.10, 16.5, 17.14_
 
-- [ ] 22. Cierre de P1
-  - [ ] 22.1 Medición con Lighthouse
-    - El propietario ejecuta Lighthouse en modo móvil sobre `npm run preview`; registrar en el README las cuatro puntuaciones, la fecha y la versión de Lighthouse. Objetivo 95 o más; una puntuación menor no bloquea, pero se anota qué la causa.
-    - _Requirements: 15.11_
-
-  - [ ] 22.2 Revisión del inglés por el propietario y correcciones
-    - Aplicar en `en.json` y en el README las correcciones de vocabulario, tono, precisión y naturalidad que indique el propietario, y marcar la revisión como hecha en el README. Ejecutar el Verificador.
-    - _Requirements: 2.10, 19.6, 19.17_
-
-  - [ ] 22.3 Conversión a WOFF2 (si el propietario la aprueba)
-    - Convertir una sola vez, fuera del build, con el procedimiento de fontTools documentado en el README; copiar los `.woff2` a `public/fonts/`, cambiar `format('truetype')` por `format('woff2')` y las rutas en `base.css`, y repetir las mediciones de peso. No añadir dependencias de conversión al `package.json`.
-    - _Requirements: 3.5, 15.1_
-
-  - [ ] 22.4 Fijar `site`/`base` y preparar la publicación
-    - Solo después de que el propietario entregue la URL pública y apruebe: fijar `site` y `base` (GitHub Pages `/FUGA`) en `astro.config.mjs`, activar `canonical` y `hreflang` (`es`, `en`, `x-default`), comprobar que `dist/` no contiene enlaces internos ni rutas de recursos sin el prefijo de `base`, y volver a ejecutar build, check y la comprobación de anchos. **No publicar** (ni commit, push o despliegue) sin aprobación explícita; la revisión del inglés debe estar registrada (R19.17).
+  - [ ] 22.10 `site`/`base`, `sitemap.xml` y `robots.txt` — **necesita del propietario:** la URL pública del sitio y la ruta base
+    - Solo después de recibir la URL y la aprobación: fijar `site` y `base` (GitHub Pages `/FUGA`) en `astro.config.mjs`, activar `canonical` y `hreflang` (`es`, `en`, `x-default`), generar `sitemap.xml` y `robots.txt` con la URL real, comprobar que `dist/` no contiene enlaces ni rutas sin el prefijo de `base`, y repetir build, check y anchos. **No publicar** (ni commit, push ni despliegue) sin aprobación explícita; la revisión del inglés debe estar registrada (Requisito 19.17).
     - Prueba primero: ampliar `base-head.test.mjs` con `site` y `base` definidos y una prueba que recorra `dist/` buscando rutas sin `base`.
     - _Requirements: 1.12, 2.8, 15.9, 19.17_
 
-- [ ] 23. Checkpoint final de P1
-  - Ensure all tests pass, ask the user if questions arise.
+- [ ] 23. Cierre de P1 (D-L9)
+  - [ ] 23.1 Revisión del inglés por el propietario y correcciones — **necesita del propietario:** su revisión de `en.json` y del README (vocabulario, tono, precisión y naturalidad)
+    - Aplicar en `en.json` y en el README las correcciones que indique, marcar la revisión como hecha en el README y ejecutar el Verificador. Incluye los textos nuevos de P1 (pasos "Step N of 4", secciones de 22).
+    - _Requirements: 2.10, 19.6, 19.17_
+
+  - [ ] 23.2 Conversión a WOFF2 — **necesita del propietario:** aprobar la conversión (si el peso se acerca a 600 000 bytes o lo decide)
+    - Convertir una sola vez, fuera del build, con el procedimiento de fontTools documentado en el README; copiar los `.woff2` a `public/fonts/`, cambiar `format('truetype')` por `format('woff2')` y las rutas en `base.css`, y repetir las mediciones de peso. No añadir dependencias de conversión al `package.json`.
+    - _Requirements: 3.5, 15.1_
+
+  - [ ] 23.3 Medición con Lighthouse — **lo ejecuta el propietario**, o el agente solo si hay Chrome o Edge instalado (comprobar con `Test-Path`) **y** el propietario aprueba usar `npx lighthouse` (descarga temporal, fuera de `package.json`)
+    - Registrar en el README las cuatro puntuaciones (modo móvil, sobre `npm run preview`), la fecha y la versión de Lighthouse. Objetivo 95 o más en cada categoría; una puntuación menor no bloquea, pero se anota qué la causa. Si nadie lo ejecuta, se registra "NOT VERIFIED".
+    - _Requirements: 15.11, 19.15_
+
+  - [ ] 23.4 Checkpoint final de P1 y parada antes de publicar — **no necesita nada del propietario** (lo que siga pendiente se registra)
+    - `npm run build`, `npm test`, `npm run check` y `check-widths.mjs` (16 combinaciones) con código 0; `git status` solo con rutas bajo `landing/` y `.kiro/specs/fuga-landing/`; `privacy-check: OK.`; Registro de Pendientes actualizado (qué medio o dato sigue sin entregar y qué marcador lo muestra); "NOT VERIFIED" con motivo para lo no verificable. Dejar `npm run preview` en segundo plano para la revisión final.
+    - **DETENERSE.** No publicar (ni commit, push, tag ni despliegue) sin aprobación explícita del propietario y sin la revisión del inglés registrada (Requisito 19.17).
+    - _Requirements: 19.9, 19.13, 19.14, 19.15, 19.17, 18.9, 18.10_
 
 ## Fuera de alcance (P2 y posteriores: documentado, no construido)
 
-Teléfono pegajoso por pasos, paralaje, parpadeo de estrellas, video de bucle y dominio propio. También queda fuera de la landing cualquier cambio en la app, el keystore, los APK o la Release `v1.0.0`.
+Paralaje, estrellas que titilan, video de bucle con reproducción automática y dominio propio. (El teléfono pegajoso por pasos salió de esta lista y entró en P1 por D-L9.) También queda fuera de la landing cualquier cambio en la app, el keystore, los APK o la Release `v1.0.0`.
 
 ## Notes
 
 - Las subtareas con `*` son opcionales (pruebas basadas en propiedades y pruebas de integración) y se pueden omitir en un MVP más rápido; los módulos que prueban siguen siendo obligatorios.
 - Cada tarea cita los criterios de aceptación de `requirements.md` que cubre.
 - Los checkpoints validan de forma incremental; el checkpoint 16 es la parada obligatoria de P0.
-- Las propiedades 1 a 8 del diseño se implementan en las subtareas 3.3, 3.4, 3.6, 3.12, 3.9, 3.10, 3.14 y 3.8 respectivamente.
+- Las propiedades 1 a 8 del diseño se implementan en las subtareas 3.3, 3.4, 3.6, 3.12, 3.9, 3.10, 3.14 y 3.8 respectivamente; la 9 en 24.3; la 10 en 17.1 y la 11 en 17.4. Por petición del propietario (D-L9), las pruebas de propiedad de 17.1 y 17.4 no son opcionales.
+- **D-L9:** el orden de P1 es 17 (narrativa) → parada en 17.6 → 18 a 23. El checkpoint 17.6 es la parada de revisión visual de la narrativa; el 23.4 es la parada antes de publicar. Cada tarea de P1 indica si necesita algo del propietario.
 - Lo que el agente no puede verificar (revisión visual, Lighthouse, lector de pantalla, dispositivo real) se registra como "NOT VERIFIED".
 
 ## Task Dependency Graph
@@ -557,15 +652,24 @@ Teléfono pegajoso por pasos, paralaje, parpadeo de estrellas, video de bucle y 
     { "id": 20, "tasks": ["31.1"] },
     { "id": 21, "tasks": ["31.2", "32.1"] },
     { "id": 22, "tasks": ["33.1"] },
-    { "id": 23, "tasks": ["17.1", "18.1"] },
-    { "id": 24, "tasks": ["18.2", "19.2", "20.6"] },
-    { "id": 25, "tasks": ["19.1", "20.1"] },
-    { "id": 26, "tasks": ["20.2", "21.4"] },
-    { "id": 27, "tasks": ["20.3", "21.1"] },
-    { "id": 28, "tasks": ["20.4", "21.5"] },
-    { "id": 29, "tasks": ["20.5", "21.3"] },
-    { "id": 30, "tasks": ["22.1", "22.2", "22.3"] },
-    { "id": 31, "tasks": ["22.4", "21.2"] }
+    { "id": 23, "tasks": ["17.1"] },
+    { "id": 24, "tasks": ["17.2"] },
+    { "id": 25, "tasks": ["17.3"] },
+    { "id": 26, "tasks": ["17.4"] },
+    { "id": 27, "tasks": ["17.5"] },
+    { "id": 28, "tasks": ["17.6"] },
+    { "id": 29, "tasks": ["18.1", "19.1"] },
+    { "id": 30, "tasks": ["18.2", "19.2", "20.1"] },
+    { "id": 31, "tasks": ["18.3", "20.2", "21.1"] },
+    { "id": 32, "tasks": ["18.4", "21.2"] },
+    { "id": 33, "tasks": ["18.5", "21.3", "22.1", "22.8"] },
+    { "id": 34, "tasks": ["21.4", "22.2", "22.6"] },
+    { "id": 35, "tasks": ["21.5", "22.3", "22.7"] },
+    { "id": 36, "tasks": ["22.4", "22.9"] },
+    { "id": 37, "tasks": ["22.5", "22.10"] },
+    { "id": 38, "tasks": ["23.1", "23.2"] },
+    { "id": 39, "tasks": ["23.3"] },
+    { "id": 40, "tasks": ["23.4"] }
   ]
 }
 ```

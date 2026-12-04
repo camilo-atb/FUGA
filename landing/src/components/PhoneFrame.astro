@@ -1,0 +1,63 @@
+---
+// Marco de teléfono genérico (D-L9): CSS propio, sin muesca, cámara, botones, modelo, marca ni sombra.
+// Envuelve una Ranura_Captura. La ranura de tipo foto se muestra 4:3 sin bisel dentro de la misma caja.
+import ScreenshotSlot from './ScreenshotSlot.astro';
+import { frameOf } from '../lib/slot.ts';
+import type { Lang } from '../lib/t.ts';
+import type { MediaSlot } from '../lib/types.ts';
+
+interface Props {
+  lang: Lang;
+  media: MediaSlot;
+  variant?: 'inline' | 'fijo';
+}
+
+const { lang, media, variant = 'inline' } = Astro.props;
+const foto = frameOf(media) === 'photo';
+---
+
+<div class={`telefono telefono--${variant}${foto ? ' telefono--foto' : ''}`}>
+  <div class="telefono__pantalla">
+    <ScreenshotSlot lang={lang} media={media} embedded />
+  </div>
+</div>
+
+<style>
+  /* Caja reservada: proporción 9/16 en línea; el teléfono fijo la fija por altura (--tel-alto). */
+  .telefono {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    padding: 10px;
+    border-radius: 36px;
+    background-color: var(--elevada);
+  }
+  .telefono--fijo {
+    width: auto;
+    height: var(--tel-alto, min(78svh, 640px));
+    max-width: 100%;
+  }
+  .telefono__pantalla {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 28px;
+    background-color: var(--superficie);
+  }
+  /* Foto real de la etiqueta: 4/3 sin bisel, centrada en la misma caja (nada se desplaza). */
+  .telefono--foto {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+  /* En línea no hay nada que alinear con otras capas: la foto ocupa solo su 4/3. */
+  .telefono--foto.telefono--inline {
+    aspect-ratio: auto;
+  }
+  .telefono--foto .telefono__pantalla {
+    height: auto;
+    background-color: transparent;
+    overflow: visible;
+  }
+</style>

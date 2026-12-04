@@ -9,6 +9,7 @@ import * as content from './checks/content.mjs';
 import * as contrast from './checks/contrast.mjs';
 import * as perf from './checks/perf.mjs';
 import * as hero from './checks/hero.mjs';
+import * as how from './checks/how.mjs';
 
 const landingDir = process.argv[2] ?? fileURLToPath(new URL('..', import.meta.url));
 const ctx = createContext(landingDir);
@@ -20,7 +21,7 @@ if (!exists(ctx.distDir) || walk(ctx.distDir).filter((f) => f.endsWith('.html'))
 
 const LABEL = { PASS: 'APROBADO', FAIL: 'FALLIDO', PENDIENTE: 'PENDIENTE' };
 const results = [];
-for (const [group, mod] of [['estructura', structure], ['contenido', content], ['contraste', contrast], ['rendimiento', perf], ['héroe', hero]]) {
+for (const [group, mod] of [['estructura', structure], ['contenido', content], ['contraste', contrast], ['rendimiento', perf], ['héroe', hero], ['cómo funciona', how]]) {
   try {
     results.push(...mod.run(ctx));
   } catch (e) {

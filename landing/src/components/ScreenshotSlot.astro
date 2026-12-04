@@ -13,14 +13,20 @@ interface Props {
   media: MediaSlot;
   /** true si la ranura está en el primer viewport: sin loading="lazy". */
   eager?: boolean;
+  /** true dentro de un PhoneFrame: la ranura llena la pantalla del marco (sin marco propio). */
+  embedded?: boolean;
 }
 
-const { lang, media, eager = false } = Astro.props;
+const { lang, media, eager = false, embedded = false } = Astro.props;
 const view = slotView(media, lang);
 const pendiente = view.kind === 'pendiente';
+const embebida = embedded && view.frame === 'phone';
 ---
 
-<figure class={`slot slot--${view.frame}${pendiente ? ' slot--pendiente' : ''}`} data-slot={view.id}>
+<figure
+  class={`slot slot--${view.frame}${pendiente ? ' slot--pendiente' : ''}${embebida ? ' slot--embebida' : ''}`}
+  data-slot={view.id}
+>
   <div class={`marco${pendiente ? ' marco--pendiente' : ''}`}>
     {
       pendiente ? (
@@ -113,6 +119,27 @@ const pendiente = view.kind === 'pendiente';
     border-radius: 20px;
     background-color: var(--superficie);
     overflow: visible;
+  }
+  /* Dentro de PhoneFrame (D-L9): la ranura llena la pantalla interior; el marco lo pone PhoneFrame. */
+  .slot--embebida {
+    max-width: none;
+    height: 100%;
+  }
+  .slot--embebida .marco,
+  .slot--embebida .marco:not(.marco--pendiente),
+  .slot--embebida .marco--pendiente {
+    height: 100%;
+    aspect-ratio: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+  .slot--embebida .marco--pendiente {
+    padding: 16px;
+  }
+  .slot--embebida .marco:not(.marco--pendiente) .img {
+    border-radius: 0;
   }
   .pendiente {
     display: grid;

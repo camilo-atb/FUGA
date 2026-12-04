@@ -88,6 +88,7 @@
   "how": {
     "title": "Cómo funciona",
     "stepLabel": "Paso",
+    "stepOf": "Paso {n} de {total}",
     "step1": {
       "title": "Elige a qué le presta atención FUGA",
       "text": "Marcas las apps que más se alargan y escribes, con tus palabras, aquello a lo que quieres volver."

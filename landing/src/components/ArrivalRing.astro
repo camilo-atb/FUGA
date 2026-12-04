@@ -1,0 +1,91 @@
+---
+// Glifo NFC (punto con dos arcos concéntricos) y Anillo de Llegada (anillo con un punto central) de visual-design.md 7.
+// SVG decorativos: el significado está siempre en el texto del paso. Solo se usa en el paso 3 de "Cómo funciona".
+// Estado final = estado por defecto: sin JS o con movimiento reducido el aro aparece asentado. Con la narrativa viva
+// (.narrativa[data-viva]) el aro parte pequeño y transparente y se expande una sola vez (900 ms, transición CSS)
+// cuando el módulo de cliente escribe data-anillo="asentado". Sin háptica ni sonido.
+interface Props {
+  /** `inline`: fila en el flujo del paso. `fijo`: fila sobre la foto, dentro de la capa del teléfono fijo. */
+  variant?: 'inline' | 'fijo';
+}
+
+const { variant = 'inline' } = Astro.props;
+---
+
+<div class={`anillo-llegada anillo-llegada--${variant}`}>
+  <svg class="anillo-llegada__nfc" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+    <circle class="anillo-llegada__punto-nfc" cx="7.5" cy="12" r="1.75"></circle>
+    <path d="M12.86 7.5 A7 7 0 0 1 12.86 16.5"></path>
+    <path d="M16.69 4.29 A12 12 0 0 1 16.69 19.71"></path>
+  </svg>
+  <svg class="anillo-llegada__llegada" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+    <circle class="anillo-llegada__aro" cx="12" cy="12" r="9"></circle>
+    <circle class="anillo-llegada__punto" cx="12" cy="12" r="2"></circle>
+  </svg>
+</div>
+
+<style>
+  .anillo-llegada {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .anillo-llegada--inline {
+    justify-content: flex-start;
+    margin-block-end: 14px;
+  }
+  /* Sobre la foto: ocupa la franja libre por encima de la ranura 4/3 (la ranura no se cubre). */
+  .anillo-llegada--fijo {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 25%;
+  }
+
+  .anillo-llegada svg {
+    display: block;
+    flex: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .anillo-llegada__nfc {
+    width: 40px;
+    height: 40px;
+    stroke: var(--texto-suave);
+    stroke-width: 1.75;
+  }
+  .anillo-llegada__punto-nfc {
+    fill: var(--texto-suave);
+    stroke: none;
+  }
+  .anillo-llegada__llegada {
+    width: 64px;
+    height: 64px;
+    stroke: var(--primario);
+    stroke-width: 1.75;
+  }
+  .anillo-llegada__punto {
+    fill: var(--primario);
+    stroke: none;
+  }
+
+  /* El aro en reposo está asentado; la expansión es una transición, no una animación por fotogramas. */
+  .anillo-llegada__aro {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 900ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 900ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  :global(.narrativa[data-viva]:not([data-anillo])) .anillo-llegada__aro {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.narrativa[data-viva]:not([data-anillo])) .anillo-llegada__aro {
+      transform: none;
+      opacity: 1;
+    }
+  }
+</style>

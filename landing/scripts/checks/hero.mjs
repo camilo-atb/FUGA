@@ -5,12 +5,16 @@ import { join } from 'node:path';
 import { loadPages, loadDistText, readText, readJson, exists, pass, fail, pending } from '../lib/util.mjs';
 import { attrsOf, stripComments } from '../lib/html.mjs';
 import { parseTokens } from '../lib/contrast.mjs';
+import { durationsMs, transitionMs } from '../lib/css.mjs';
 import { heroContrast, parseLuz, LUZ_POR_DEFECTO } from '../lib/hero-contrast.mjs';
 
 const ID = 'hero';
 const NAME = 'Héroe (D-L8): composición, CTA, encabezado, movimiento, contraste y velo (H1 a H10)';
 const VOID = new Set(['meta', 'link', 'img', 'br', 'hr', 'input', 'source', 'area', 'base', 'col', 'embed', 'param', 'track', 'wbr']);
 const ALLOWED_MS = new Set([0, 300, 600]);
+// D-L9: el aro del Anillo de Llegada admite 900 ms, solo en reglas cuyo selector contiene `.anillo-llegada`.
+const RING_MS = 900;
+const RING_SELECTOR = '.anillo-llegada';
 
 /** Recorre las etiquetas de un fragmento HTML con su pila de ancestros. Ignora el contenido de <script>/<style>. */
 function* tagsWithDepth(html) {
@@ -64,14 +68,6 @@ function rulesOf(css) {
   return [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
 }
 
-/** Duraciones (ms) de una declaración `transition` o `animation`, o NaN si no se entiende. */
-function durationsMs(value) {
-  const out = [];
-  for (const m of value.replace(/cubic-bezier\([^)]*\)|steps\([^)]*\)/g, '').matchAll(/(?<![\w.#-])(\d*\.?\d+)(ms|s)\b/g)) {
-    out.push(Math.round(Number(m[1]) * (m[2] === 's' ? 1000 : 1)));
-  }
-  return out;
-}
 
 export function checkHero(ctx) {
   const problems = [];
@@ -97,7 +93,9 @@ export function checkHero(ctx) {
         } else if (name === 'animation-duration' || name === 'animation-delay') {
           if (durationsMs(value).some((ms) => ms !== 0)) add('H3', `${c.rel}: ${r.selector} { ${name}: ${value} }`);
         } else if (name === 'transition' || name === 'transition-duration' || name === 'transition-delay') {
-          const bad = durationsMs(value).filter((ms) => !ALLOWED_MS.has(ms));
+          const ring = r.selector.includes(RING_SELECTOR);
+          // El retardo (segundo tiempo de cada elemento de `transition`, o `transition-delay`) se ignora.
+          const bad = transitionMs(name, value).filter((ms) => !ALLOWED_MS.has(ms) && !(ring && ms === RING_MS));
           if (bad.length > 0) add('H3', `${c.rel}: ${r.selector} { ${name}: ${value} } (duración ${bad.join(', ')} ms; solo 0, 300 o 600)`);
         }
       }

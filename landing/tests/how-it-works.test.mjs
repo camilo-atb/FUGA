@@ -46,13 +46,13 @@ for (const [file, lang] of [
     assert.equal((seccion.match(new RegExp(d.how.nfcHint.replace(/[?¿]/g, '\\$&'), 'g')) ?? []).length, 1);
   });
 
-  test(`${file}: cuatro ranuras (paso 3 de tipo foto) pendientes con la configuración de P0`, () => {
+  test(`${file}: cuatro ranuras en línea (paso 3 de tipo foto) pendientes con la configuración de P0`, () => {
     for (let i = 1; i <= 4; i++) {
       assert.ok(pasos[i - 1].includes(`data-slot="paso-${i}"`), `ranura paso-${i}`);
     }
     assert.match(pasos[2], /slot--photo/);
     for (const i of [0, 1, 3]) assert.match(pasos[i], /slot--phone/);
-    assert.equal((seccion.match(/slot--pendiente/g) ?? []).length, 4);
+    assert.equal((seccion.match(/slot--pendiente/g) ?? []).length, 8, '4 en línea + 4 en las capas del teléfono fijo');
   });
 
   test(`${file}: sin marcas de terceros (la app de demostración es Demo Feed)`, () => {
@@ -60,7 +60,11 @@ for (const [file, lang] of [
   });
 }
 
-test('los pasos se apilan en vertical desde 320 px: el CSS no usa disposición pegajosa', () => {
+test('el componente declara la disposición pegajosa una sola vez y solo dentro de @media (min-width: 960px)', () => {
   const src = readFileSync(here('../src/components/HowItWorks.astro'), 'utf8');
-  assert.ok(!/position:\s*sticky/.test(src));
+  const css = src.slice(src.indexOf('<style>'));
+  const media = css.indexOf('@media (min-width: 960px)');
+  assert.ok(media > 0);
+  assert.equal((css.match(/position:\s*sticky/g) ?? []).length, 1);
+  assert.ok(css.indexOf('position: sticky') > media);
 });

@@ -1,8 +1,11 @@
 ---
-// "Cómo funciona": cuatro pasos numerados (una secuencia real), apilados en vertical desde 320 px.
-// Cada paso lleva su ranura de captura o foto real, pendiente mientras no haya archivo.
-import ScreenshotSlot from './ScreenshotSlot.astro';
-import { t, getDict, type Lang } from '../lib/t.ts';
+// "Cómo funciona" como narrativa de cuatro pasos (D-L9). El HTML sin JavaScript ya es la versión completa:
+// pasos apilados, cada uno con su teléfono en línea. Desde 960 px, cuando el módulo de cliente escribe
+// `data-viva` en .narrativa, el teléfono pasa a ser uno solo y fijo (sticky) a la derecha.
+// Las ranuras muestran "Captura real próximamente": nunca se simula la interfaz de la app.
+import PhoneFrame from './PhoneFrame.astro';
+import ArrivalRing from './ArrivalRing.astro';
+import { t, fmt, getDict, type Lang } from '../lib/t.ts';
 import { anchorId } from '../lib/nav.ts';
 import type { MediaSlot } from '../lib/types.ts';
 
@@ -14,74 +17,230 @@ interface Props {
 const { lang, media } = Astro.props;
 const id = anchorId(getDict(lang), 'how');
 const pasos = [1, 2, 3, 4] as const;
+const total = pasos.length;
 const slotOf = (n: number): MediaSlot => {
   const found = media.find((m) => m.id === `paso-${n}`);
   if (!found) throw new Error(`Falta la ranura paso-${n} en media.json`);
   return found;
 };
+// El paso 1 es el activo por defecto: sin JS no cambia nada visible; el módulo de cliente lo mueve.
+const activo = (n: number) => (n === 1 ? 'true' : undefined);
 ---
 
-<section class="seccion" id={id} aria-labelledby={`${id}-titulo`}>
+<section class="seccion narrativa" id={id} aria-labelledby={`${id}-titulo`}>
   <div class="contenedor">
     <h2 id={`${id}-titulo`}>{t(lang, 'how.title')}</h2>
-    <ol class="pasos">
-      {
-        pasos.map((n) => (
-          <li class="paso">
-            <div class="paso__texto">
-              <span class="paso__n" aria-hidden="true">{n}</span>
-              <h3>{t(lang, `how.step${n}.title`)}</h3>
-              <p>{t(lang, `how.step${n}.text`)}</p>
-              {n === 2 && <p class="suave">{t(lang, 'how.step2.note')}</p>}
-              {n === 3 && <p class="suave">{t(lang, 'how.step3.note')}</p>}
-              {n === 3 && <p class="pista">{t(lang, 'how.nfcHint')}</p>}
-            </div>
-            <div class="paso__captura">
-              <ScreenshotSlot lang={lang} media={slotOf(n)} />
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="narrativa__cuerpo">
+      <ol class="pasos">
+        {
+          pasos.map((n) => (
+            <li class="paso" data-paso={n} data-activo={activo(n)} aria-current={n === 1 ? 'step' : undefined}>
+              <span class="paso__nodo" aria-hidden="true" />
+              <div class="paso__cuerpo">
+                <span class="sr-only">{fmt(t(lang, 'how.stepOf'), { n, total })}</span>
+                <span class="paso__n" aria-hidden="true">{n}</span>
+                <h3>{t(lang, `how.step${n}.title`)}</h3>
+                <p class="paso__frase">{t(lang, `how.step${n}.text`)}</p>
+                {n === 2 && <p class="suave">{t(lang, 'how.step2.note')}</p>}
+                {n === 3 && <p class="suave">{t(lang, 'how.step3.note')}</p>}
+                {n === 3 && <p class="pista">{t(lang, 'how.nfcHint')}</p>}
+                <div class="paso__captura">
+                  {n === 3 && <ArrivalRing variant="inline" />}
+                  <PhoneFrame lang={lang} media={slotOf(n)} variant="inline" />
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="telefono-fijo">
+        <div class="telefono-fijo__marco">
+          {
+            pasos.map((n) => (
+              <div class="telefono-fijo__capa" data-paso={n} data-activo={activo(n)}>
+                {n === 3 && <ArrivalRing variant="fijo" />}
+                <PhoneFrame lang={lang} media={slotOf(n)} variant="fijo" />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
+<script>
+  import { mountHowSteps } from '../lib/how-steps.ts';
+
+  const root = document.querySelector<HTMLElement>('.narrativa');
+  if (root) {
+    try {
+      const pasos = Array.from(root.querySelectorAll<HTMLElement>('.paso'));
+      const capas = Array.from(root.querySelectorAll<HTMLElement>('.telefono-fijo__capa'));
+      mountHowSteps({
+        observe: (cb) => {
+          if (typeof IntersectionObserver === 'undefined') return false;
+          const io = new IntersectionObserver(() => cb(), { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+          pasos.forEach((p) => io.observe(p));
+          window.addEventListener('resize', cb, { passive: true });
+          return true;
+        },
+        getBoxes: () =>
+          pasos.map((p) => {
+            const r = p.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom };
+          }),
+        getCenter: () => window.innerHeight / 2,
+        setActive: (step) => {
+          for (const el of [...pasos, ...capas]) {
+            if (Number(el.getAttribute('data-paso')) === step) {
+              el.setAttribute('data-activo', 'true');
+              el.setAttribute('aria-current', 'step');
+            } else {
+              el.removeAttribute('data-activo');
+              el.removeAttribute('aria-current');
+            }
+          }
+        },
+        markAlive: () => root.setAttribute('data-viva', ''),
+        settleRing: () => root.setAttribute('data-anillo', 'asentado'),
+      });
+    } catch {
+      // Sin script la narrativa queda en el apilado estático.
+    }
+  }
+</script>
+
 <style>
+  .narrativa {
+    --tel-alto: min(78svh, 640px);
+    --nodo: 14px;
+    --nodo-y: 10px; /* centro vertical del nodo respecto al inicio del bloque de texto */
+  }
+  .narrativa__cuerpo {
+    margin-block-start: clamp(32px, 5vw, 56px);
+  }
+
+  /* Pasos: tres filas (línea que llega, texto, línea que sale). Los trazos de 2 px son pseudo-elementos
+     de cada paso: la línea de recorrido es continua entre nodos y no sobresale del primero ni del último. */
   .pasos {
     display: flex;
     flex-direction: column;
-    gap: 56px;
-    margin-block-start: 40px;
   }
   .paso {
     display: grid;
-    gap: 24px;
-    align-items: center;
+    grid-template-columns: var(--nodo) minmax(0, 1fr);
+    grid-template-rows: minmax(24px, 1fr) auto minmax(24px, 1fr);
+    column-gap: 28px;
   }
-  .paso__texto {
+  .paso::before {
+    content: '';
+    grid-column: 1;
+    grid-row: 1 / 4;
+    justify-self: center;
+    width: 2px;
+    background-color: var(--contorno);
+  }
+  .paso:first-child::before {
+    grid-row: 2 / 4;
+    margin-block-start: var(--nodo-y);
+  }
+  .paso:last-child::before {
+    grid-row: 1;
+    align-self: start;
+    height: calc(100% + var(--nodo-y));
+  }
+  .paso__nodo {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    z-index: 1;
+    box-sizing: border-box;
+    width: var(--nodo);
+    height: var(--nodo);
+    margin-block-start: calc(var(--nodo-y) - var(--nodo) / 2);
+    border: 2px solid var(--contorno);
+    border-radius: 50%;
+    background-color: var(--fondo);
+  }
+  .paso__cuerpo {
+    grid-column: 2;
+    grid-row: 2;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    max-width: 65ch;
+    gap: 10px;
+    max-width: 52ch;
   }
   .paso__n {
     font-weight: 600;
-    font-size: 2rem;
-    line-height: 1;
+    font-size: 0.875rem;
+    line-height: 1.43;
+    font-variant-numeric: tabular-nums;
     color: var(--texto-suave);
+  }
+  .paso h3 {
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    line-height: 1.2;
   }
   .pista {
     padding-block-start: 4px;
     font-weight: 500;
   }
   .paso__captura {
-    display: flex;
-    justify-content: center;
+    width: 100%;
+    max-width: 280px;
+    margin-block-start: 14px;
   }
-  @media (min-width: 768px) {
-    .paso {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 48px;
+
+  /* El teléfono fijo solo existe desde 960 px con JS; antes, o sin JS, cada paso lleva el suyo en línea. */
+  .telefono-fijo {
+    display: none;
+  }
+  .telefono-fijo__marco {
+    display: grid;
+    justify-items: center;
+  }
+  /* Fundido cruzado de 300 ms: la capa saliente se desvanece y luego se oculta; la entrante aparece al instante. */
+  .telefono-fijo__capa {
+    position: relative;
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1), visibility 0ms linear 300ms;
+  }
+  .telefono-fijo__capa[data-activo='true'] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1), visibility 0ms linear 0ms;
+  }
+
+  @media (min-width: 960px) {
+    .narrativa[data-viva] .narrativa__cuerpo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      column-gap: clamp(48px, 6vw, 96px);
+      align-items: start;
+    }
+    .narrativa[data-viva] .paso {
+      min-height: 75vh;
+      min-height: 75svh;
+      color: var(--texto-suave);
+    }
+    .narrativa[data-viva] .paso[data-activo='true'] {
+      color: var(--texto);
+    }
+    .narrativa[data-viva] .paso[data-activo='true'] .paso__nodo {
+      border-color: var(--primario);
+      background-color: var(--primario);
+    }
+    .narrativa[data-viva] .paso__captura {
+      display: none;
+    }
+    .narrativa[data-viva] .telefono-fijo {
+      display: block;
+      position: sticky;
+      align-self: start;
+      top: max(80px, calc((100svh - var(--tel-alto)) / 2));
     }
   }
 </style>

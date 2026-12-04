@@ -88,6 +88,7 @@
   "how": {
     "title": "How it works",
     "stepLabel": "Step",
+    "stepOf": "Step {n} of {total}",
     "step1": {
       "title": "Choose what FUGA pays attention to",
       "text": "Pick the apps that tend to run long and write, in your own words, what you would like to come back to."

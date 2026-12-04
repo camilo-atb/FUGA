@@ -35,7 +35,8 @@ El orden es **build, test, check**: `check` lee `dist/`, así que necesita un bu
 | `npm run preview` | Sirve `dist/` en local. | **Proceso de larga duración.** Igual que `dev`: lo inicia el propietario y lo detiene con Ctrl+C. Requiere un build previo. |
 | `npm test` | Pruebas de `node:test` sobre `tests/**/*.test.mjs` (módulos puros, propiedades con semilla fija, HTML generado, Verificador). | Código 0. Las pruebas del HTML generado y de integración necesitan `dist/`. |
 | `npm run check:hero` | Solo las comprobaciones H1 a H10 del héroe (`scripts/check-hero.mjs`, que carga `scripts/checks/hero.mjs`). Necesita un build previo. | Código 0 si el héroe cumple D-L8. |
-| `npm run check` | Verificador (`scripts/check.mjs`): Node puro, sin red; incluye `check-hero`. | Código 0 si ninguna comprobación obligatoria falla. Sin `dist/`, imprime "ejecuta `npm run build` primero" y sale con código distinto de 0. |
+| `npm run check:how` | Solo las comprobaciones K1 a K10 de la narrativa de "Cómo funciona" (`scripts/check-how.mjs`, que carga `scripts/checks/how.mjs`). Necesita un build previo. | Código 0 si la narrativa cumple D-L9. |
+| `npm run check` | Verificador (`scripts/check.mjs`): Node puro, sin red; incluye `check-hero` y `check-how`. | Código 0 si ninguna comprobación obligatoria falla. Sin `dist/`, imprime "ejecuta `npm run build` primero" y sale con código distinto de 0. |
 
 El Verificador imprime una línea por comprobación: `[APROBADO]`, `[FALLIDO]` o `[PENDIENTE]`. Los pendientes (release, capturas, contacto) son informativos y no hacen fallar el comando. Al final lista cada fallo con el archivo y la clave o el valor causante.
 
@@ -170,6 +171,7 @@ Todo esto falta y no se ha inventado. "Marcador" es lo que ve la persona que vis
 | Ranura `hero-inicio` (captura del héroe): entra en P1; hoy no se renderiza en ninguna parte | `src/data/media.json` | Ninguno (el héroe es solo la escena del Claro). |
 | Aspecto del héroe (D-L8) a 360×800 y 1280×720 con las horas 6, 12, 17, 18 y 0 (que el disco no toque texto): **NOT VERIFIED**; revisión visual del propietario | Revisión visual | Ninguno. |
 | Aspecto del héroe a 360×800 y 1280×720: los cuadros del h1, "Para Android" y el CTA caben en el primer viewport (dato medido); el juicio visual es del propietario | Revisión visual | Ninguno. |
+| Narrativa de "Cómo funciona" (D-L9): cambio de pantalla, fundido de 300 ms, anillo de 900 ms, apilado en móvil real, movimiento reducido real, lector de pantalla y capturas de pantalla del navegador: **NOT VERIFIED**; revisión visual del propietario. La foto real de la etiqueta NFC (ranura `paso-3`, tipo `foto`) y las cuatro capturas siguen pendientes | Revisión visual | Superficie tonal "Captura real próximamente" en las cuatro ranuras. |
 | Fila S19 de la Tabla_Fuentes | Sección Tabla_Fuentes | La nota del permiso interno sigue visible. |
 
 El Verificador lista como `[PENDIENTE]` las ranuras de captura y los campos vacíos de `release.json` y `contact.json`. Eso es información y no un fallo.
@@ -270,6 +272,38 @@ Tareas 24 a 33 ejecutadas. **A la espera de la aprobación visual escrita del pr
 | Acentos | UTF-8 sin BOM, sin U+FFFD ni mojibake en `landing/` ni en la spec. |
 
 **NOT VERIFIED:** revisión visual del propietario (disco sin tocar texto con las horas 6, 12, 17, 18 y 0; orientación del arco C); Lighthouse; lector de pantalla; dispositivo móvil real; revisión del inglés (D-L3); anchos solo en Edge sin interfaz.
+
+## Estado de P1
+
+P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con prioridad visual. Tareas 17.1 a 17.6 ejecutadas (narrativa de "Cómo funciona"). **Parada en 17.6: a la espera de la aprobación visual escrita del propietario.** Las tareas 18 a 23 no se han empezado. Sin commits, push, tag ni publicación (`HEAD` sigue en `75bbc13`). Node 24.12.0, npm 11.6.2.
+
+| Comprobación | Resultado |
+|---|---|
+| `npm run build` | Código 0; `astro check` sin errores; 2 páginas. |
+| `npm test` | Código 0; 476 pruebas, 476 aprobadas. |
+| `npm run check` | Código 0; 26 aprobadas, 0 fallidas, 3 pendientes informativas (capturas, datos de Release y contacto, ranura `hero-inicio`). La comprobación nueva `how` (K1 a K10) está aprobada. |
+| Margen de JavaScript | 3 907 bytes gzip de 15 360: margen de 11 453 bytes. El módulo de la narrativa pesa 1 479 bytes sin comprimir. |
+| Margen de carga inicial | 140 557 bytes (`/`) y 140 490 bytes (`/en/`) de 600 000: margen de 459 443 bytes. |
+| `scripts/check-widths.mjs` (Edge headless, preview temporal ya detenido) | 16 PASS, 0 FAIL. |
+| Edge headless a 1280×800 (script temporal en `%TEMP%`, ya borrado) | `.narrativa[data-viva]` presente; `.telefono-fijo` con `display: block` y `position: sticky`; su `top` queda en 88 px en tres posiciones de desplazamiento dentro de la sección (sticky comprobado); al centrar el paso 3 en la ventana, `.telefono-fijo__capa[data-paso="3"]`, el paso 3 y solo esa capa tienen `data-activo` y `.narrativa` tiene `data-anillo="asentado"`. Igual en `/` y `/en/`. |
+| HTML generado | Hash de la CSP correcto en las dos páginas (lo recalcula la comprobación `csp` del Verificador); 0 `style=`; 0 recursos externos; 0 `dashed` en HTML y CSS; CTA `<span data-cta="soon">` sin `href`. |
+| `check-privacy.ps1` | `privacy-check: OK.` |
+| Gradle | `landing` aparece 0 veces en `settings.gradle*` y `build.gradle*`. |
+| `git status --short` | Solo `landing/` y `.kiro/specs/fuga-landing/`, más `assets/` (preexistente, sin seguimiento). |
+| Acentos | UTF-8 sin BOM; sin mojibake ni U+FFFD en `landing/` ni en la spec. |
+
+**Ranuras pendientes:** `paso-1`, `paso-2`, `paso-3` (foto de la etiqueta NFC) y `paso-4` (más `hero-inicio`, que no se renderiza). Mientras no haya capturas, el cambio de pantalla se percibe por el texto "Captura real próximamente" y el contenido esperado de cada paso.
+
+**Comportamiento de la narrativa por ancho.** Desde 960 px y con JavaScript: dos columnas, pasos a la izquierda con la línea de recorrido, y un único teléfono fijo (sticky) a la derecha cuyo contenido cambia con un fundido de 300 ms según el paso que cruza el centro de la ventana; las copias en línea se ocultan. Por debajo de 960 px, o sin JavaScript o sin `IntersectionObserver`: los cuatro pasos apilados, cada uno con su teléfono en línea, todo visible y estático. El anillo de Llegada se asienta una sola vez (900 ms) al llegar al paso 3, y aparece ya asentado sin JavaScript o con movimiento reducido.
+
+**NOT VERIFIED** (no se ha hecho, y no se da por hecho): capturas de pantalla del navegador (no se tomaron); revisión visual del cambio de pantalla, del fundido, del anillo y del apilado en un móvil real; movimiento reducido real; lector de pantalla; Lighthouse; la comprobación sticky se hizo solo en Edge sin interfaz. Ninguna comprobación se relajó para que el Verificador pasara.
+
+### Desviaciones de la narrativa (D-L9) a confirmar por el propietario
+
+1. **Ruta y firma de `check-how`.** `design.md` decía `scripts/check-how.mjs` con `checkHow(distDir)`. El código vive en `scripts/checks/how.mjs` (como `hero`) y `scripts/check-how.mjs` es solo el comando de `npm run check:how`. `checkHow` acepta el contexto del Verificador o, por compatibilidad, la ruta de `dist/`. Dentro de `npm run check` sale como un resultado `how`.
+2. **K6 y `scroll-behavior`.** `base.css` tiene `html { scroll-behavior: smooth }` desde P0 (para las anclas; movimiento reducido lo anula). K6 solo lo marca si se fuerza con `!important` o se pone en la narrativa o en sus ancestros distintos de `html`; el desplazamiento con rueda o tacto sigue siendo el nativo. Si prefieres prohibirlo también en `html`, hay que quitar esa línea y las anclas saltarán sin animación.
+3. **H3 sin retardo.** Para `transition`, H3 cuenta el primer tiempo de cada elemento (la duración) y descarta el segundo (el retardo); `transition-delay` no cuenta. 900 ms solo se admite si el selector contiene `.anillo-llegada`. La lectura de CSS compartida está en `scripts/lib/css.mjs`.
+4. **Formas del CSS compilado.** Se aceptan `(width>=960px)` y `.3s`, que son lo que produce el minificador de Astro, además de las formas sin compilar.
 
 ## Desviaciones registradas
 

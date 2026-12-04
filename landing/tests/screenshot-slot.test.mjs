@@ -78,7 +78,7 @@ for (const [file, lang] of [
 
   test(`${file}: las cinco ranuras muestran "${texto}" y el contenido esperado`, () => {
     const marcadores = html.match(new RegExp(`>${texto}</`, 'g')) ?? [];
-    assert.equal(marcadores.length, 4);
+    assert.equal(marcadores.length, 8, 'D-L9: cada ranura aparece en línea y en la capa del teléfono fijo');
     for (const id of ['paso-1', 'paso-2', 'paso-3', 'paso-4']) {
       assert.ok(html.includes(`data-slot="${id}"`), id);
     }
@@ -87,7 +87,7 @@ for (const [file, lang] of [
 
   test(`${file}: el marcador no simula pantallas de la app ni usa imágenes`, () => {
     const figuras = [...html.matchAll(/<figure\b[^>]*data-slot[\s\S]*?<\/figure>/g)].map((m) => m[0]);
-    assert.equal(figuras.length, 4);
+    assert.equal(figuras.length, 8);
     for (const f of figuras) {
       assert.ok(!/<img\b|<button\b|<input\b|<ul\b|<li\b/.test(f), 'sin elementos que imiten una pantalla');
       assert.ok(/<svg\b[^>]*aria-hidden="true"/.test(f), 'glifo de crestas decorativo');
@@ -97,6 +97,7 @@ for (const [file, lang] of [
 
   test(`${file}: tipos de marco: pasos 1, 2 y 4 de teléfono; paso 3 de foto`, () => {
     const tipoDe = (id) => new RegExp(`<figure[^>]*class="slot slot--(phone|photo)[^"]*"[^>]*data-slot="${id}"`).exec(html)?.[1];
+    // Las copias del teléfono fijo repiten el mismo tipo (se comprueba en how-narrative.test.mjs).
     assert.equal(tipoDe('paso-1'), 'phone');
     assert.equal(tipoDe('paso-2'), 'phone');
     assert.equal(tipoDe('paso-3'), 'photo');

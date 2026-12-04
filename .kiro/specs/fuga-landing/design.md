@@ -17,6 +17,7 @@ Por eso este diseño define dos piezas con la misma importancia:
 - Hechos verificables: `README.md`, `docs/delivery-state.md`.
 - Decisiones del propietario cerradas el 2 dic 2026 (`requirements.md`, "Decisiones del propietario"): disco de luz violeta en la escena (D-L1); monocromo del símbolo en tema día y favicon con fondo sólido `#0E1B20` (D-L2); inglés redactado por el implementador y sujeto a revisión del propietario antes de P1 y de publicar (D-L3); texto literal aprobado de "Qué es FUGA" (D-L4); URL pública y base sin definir (D-L5); Node 24.12.0 y npm 11.6.2 (D-L6); títulos SEO (D-L7).
 - **D-L8 (revisión visual del héroe, 2 dic 2026).** P0 se reabrió porque el héroe "ni siquiera parece una landing": marcador de captura dominante, escena como franja inferior, texto sin relación con la escena, demasiado texto y un encabezado sobrecargado. Este diseño responde con la sección "Hero composition (D-L8)": una sola escena a sangre, encabezado reducido a marca, idioma y un botón de tema, y sin `ScreenshotSlot` ni `MobileMenu`. Las secciones afectadas (Architecture, File/folder layout, Theme system, Claro scene component, Components and Interfaces, Accessibility approach, Verificador, Properties, Mapeo a fases) se actualizaron; el resto no cambió.
+- **D-L9 (inicio de P1 con prioridad visual, 2 dic 2026).** Aprobación escrita del propietario: "la página debe verse viva". Este documento añade la sección "How it works narrative (D-L9)" (teléfono pegajoso por pasos, línea de recorrido, anillo de Llegada de 900 ms, Claro_Reprise y separadores de crestas), las comprobaciones `check-how` K1 a K10, la ampliación de H3 a 900 ms solo para el anillo, y las propiedades 10 y 11. El teléfono pegajoso pasa de P2 a P1; los requisitos 5.2 y 10.15 se modifican en `requirements.md` y se registran en el conflicto C18. Lo demás de este documento (héroe, tema, CSP, presupuesto) no cambia.
 - **Todas las decisiones están cerradas.** Solo quedan pendientes los datos reales: URL pública y `base` (D-L5), Release publicada (URL de Release, URL de APK, versión, tamaño y SHA-256), capturas reales, video, datos de contacto y la revisión del inglés por el propietario (D-L3). Ninguno es una pregunta abierta: cada uno se muestra como "Pendiente" y nunca se rellena con un valor inventado.
 
 ### Fuera de alcance de este documento
@@ -97,8 +98,13 @@ landing/
 │  │  ├─ RotatingPhrase.astro
 │  │  ├─ ClaroScene.astro
 │  │  ├─ ScreenshotSlot.astro   # solo bajo "Cómo funciona"; nunca en el héroe (D-L8)
+│  │  ├─ PhoneFrame.astro       # (D-L9) marco CSS genérico que contiene una ranura
+│  │  ├─ ArrivalRing.astro      # (D-L9) Glifo_NFC + Anillo_Llegada, SVG en línea decorativos
+│  │  ├─ ClaroReprise.astro     # (D-L9) crestas + disco estático, cierre antes de "Descargar"
+│  │  ├─ CrestSeparator.astro   # (D-L9) separador de crestas entre secciones textuales
+│  │  ├─ VideoClip.astro        # (D-L9, solo si hay clip local) <video> con poster y controles
 │  │  ├─ WhatIs.astro
-│  │  ├─ HowItWorks.astro
+│  │  ├─ HowItWorks.astro       # (D-L9) narrativa: pasos, línea de recorrido, teléfono fijo
 │  │  ├─ Privacy.astro
 │  │  ├─ DownloadCta.astro
 │  │  └─ Footer.astro           # incluye la nav de anclas (salen del encabezado, D-L8)
@@ -116,6 +122,8 @@ landing/
 │     ├─ theme.ts                 # resolveTheme(), discPosition(): funciones puras reutilizadas
 │     │                            # por el script del cliente y por el Verificador (ver nota)
 │     ├─ hero.ts                  # heroDiscPosition(), pxToViewBox(): puras (D-L8, ver Hero composition)
+│     ├─ steps.ts                 # (D-L9) activeStep(), ringTrigger(): puras (ver How it works narrative)
+│     ├─ how-steps.ts             # (D-L9) módulo de cliente de la narrativa (mismo patrón que claro-disc.ts)
 │     └─ symbol.ts                # lectura/comparación de los SVG de branding/
 ├─ public/
 │  ├─ fonts/                     # Figtree/Fraunces autoalojadas (ver sección Fuentes)
@@ -125,7 +133,8 @@ landing/
 │     └─ OFL-Fraunces.txt
 └─ scripts/
    ├─ check.mjs                  # el Verificador (npm run check), Node puro, sin dependencias
-   └─ check-hero.mjs             # check-hero (D-L8): lo importa check.mjs; también `npm run check:hero`
+   ├─ check-hero.mjs             # check-hero (D-L8): lo importa check.mjs; también `npm run check:hero`
+   └─ check-how.mjs              # check-how (D-L9): lo importa check.mjs; también `npm run check:how`
 ```
 
 Nota sobre `negations.json`: la Lista_Negaciones vive en `src/data/negations.json` (ruta de este diseño). El glosario de `requirements.md` dice `src/i18n/negations.json`; la ruta del diseño prevalece y el README la registrará.
@@ -517,7 +526,11 @@ Header, ThemeToggle, LangSwitch, Hero, RotatingPhrase, ClaroScene, ScreenshotSlo
 | `ClaroScene` | — (lee `data-tema`/`data-hora` del DOM) | Ver sección dedicada; incluye el arco del símbolo C. |
 | `ScreenshotSlot` | `slot: MediaSlot`, `frame: 'phone'\|'photo'` | Solo bajo "Cómo funciona". Dos `<img>` (día/noche) o, si la ranura está pendiente, una superficie tonal (ver "Ranuras de captura rediseñadas") con el texto "Captura real próximamente" (Requisito 10.6-10.13). |
 | `WhatIs` | `lang` | Lee el cuerpo desde `es.json`/`en.json` (clave `whatIs.body`); en español es el texto literal aprobado (D-L4): "A veces abres una app por un momento y terminas lejos de lo que querías hacer. FUGA no te regaña ni te bloquea: te recuerda, con tus propias palabras, a qué querías volver." La frase "no te regaña ni te bloquea" se registra en `negations.json` (`lang: 'es'`, `key: 'whatIs.body'`) porque contiene "bloquea". La cita en Fraunces es opcional; si se incluye, es una intención de ejemplo en voz de la persona. Tabla_Fuentes referenciada por id (Requisito 9). |
-| `HowItWorks` | `lang`, `media: MediaSlot[]` (4 slots) | 4 pasos con título corto, una frase y su `ScreenshotSlot` (Requisito 10.1-10.5). Sin numeración gigante: el número del paso es una nota de 13 px junto al título. Empieza con el mismo `--fondo` con el que termina el héroe. |
+| `HowItWorks` | `lang`, `media: MediaSlot[]` (4 slots) | **D-L9:** Narrativa_Pasos (Requisitos 10.1-10.5 y 21): 4 pasos con título corto, una frase, `PhoneFrame` en línea, Línea_Recorrido y un Marco_Telefono_Fijo. Detalle en "How it works narrative (D-L9)". El número del paso sigue siendo una nota de 13 px junto al título. Empieza con el mismo `--fondo` con el que termina el héroe. |
+| `PhoneFrame` | `slot: MediaSlot`, `lang`, `variant: 'inline'\|'fijo'` | **D-L9:** marco CSS genérico (sin muesca, modelo ni marca, sin sombra) que envuelve un `ScreenshotSlot`. Reserva `aspect-ratio` 9/16 (la ranura `foto` se muestra 4/3 sin bisel dentro de la misma caja). |
+| `ArrivalRing` | — | **D-L9:** Glifo_NFC y Anillo_Llegada (SVG en línea, `aria-hidden`), con el atributo de estado que dispara la transición de 900 ms. Solo se usa en el paso 3. |
+| `ClaroReprise`, `CrestSeparator` | — | **D-L9:** motivos reducidos del Claro (Requisito 23). Sin JS, sin animación, sin degradados. |
+| `VideoClip` | `clip: {src, poster, width, height}` | **D-L9, solo con clip local entregado:** `<video controls preload="none" poster>`, sin `autoplay` ni `loop` (Requisito 24.3). |
 | `Privacy` | `lang` | Titular, 5 hechos, tabla de permisos (5 filas fijas), nota del permiso interno, verificación (Requisito 11). |
 | `DownloadCta` | `lang`, `release: ReleaseConfig` | `<span>` "Próximamente" no interactivo o `<a>` habilitado según validación de `release` (Requisito 12.3-12.6). |
 | `Footer` | `lang`, `contact: ContactConfig`, `release: ReleaseConfig` | **D-L8:** `<nav aria-label>` con las anclas "Cómo funciona", "Privacidad" y "Descargar" (Requisito 7.1), enlace al repositorio si `repoUrl` existe, símbolo+wordmark, frase de marca, "Hecha para Kiroween 2026", licencia condicional, contacto condicional, aviso de privacidad del sitio, fuentes+licencia (Requisito 13). |
@@ -762,7 +775,7 @@ Las ranuras de "Cómo funciona" siguen en `media.json` y se mantienen, pero el m
 |---|---|---|
 | H1 | Aparece `dashed` en cualquier CSS de `dist/` | 20.8, 20.7 |
 | H2 | `<section id="hero">` contiene `data-slot`, `.screenshot-slot`, `.phone-frame`, `<img>`, `<picture>`, `<video>`, `<canvas>` o `<iframe>` (solo se admite el `<svg class="claro-scene">`) | 8.14, 10.17, 20.7-20.8 |
-| H3 | Existe `@keyframes` o una propiedad `animation` en el CSS; o un `transition` con duración distinta de 0, 300 ms o 600 ms | 20.7-20.8, 5.16 |
+| H3 | Existe `@keyframes` o una propiedad `animation` en el CSS; o un `transition` con duración distinta de 0, 300 ms o 600 ms. **Ampliado por D-L9:** se admite además 900 ms únicamente en reglas cuyo selector contiene `.anillo-llegada` (el retardo, segundo valor de tiempo de `transition`, no cuenta como duración; ver K5) | 20.7-20.8, 5.16, 22.7 |
 | H4 | Con el CTA en "Próximamente": hay un elemento con clase `btn-primary` en el documento, el CTA no es un `<span data-cta="soon">` sin `href`/`tabindex`/`role`, o la regla `.cta-soon` usa `var(--primario)` como fondo. Con el CTA habilitado: no hay exactamente un `.btn-primary` | 3.11, 8.6, 12.3 |
 | H5 | `<header>` contiene `<nav>`, algún `href` que empiece por `#`, `aria-controls`, `aria-expanded`, o no tiene exactamente tres controles enfocables (marca, idioma, tema) | 7.1, 7.5 |
 | H6 | Queda cualquier resto de `MobileMenu` (`id="mobile-menu"`, `data-mobile-menu`) | 7.5 |
@@ -784,6 +797,149 @@ H9 reutiliza la rutina de contraste de la comprobación #10 y añade las mezclas
 | 5 | La escena añade un arco (`<circle>` de trazo) y el héroe añade un velo de legibilidad al 70 % de `--fondo` sobre los textos en `--texto-suave` e `--intencion` | 5.3 (contenido de la escena) |
 | 6 | El enlace al repositorio pasa del encabezado al pie | 7.10 |
 
+## How it works narrative (D-L9)
+
+Esta sección es la fuente de verdad de "Cómo funciona" en P1 y sustituye al apilado simple de P0 en anchos de 960 px o más. Requisitos: 21, 22, 10.18 y 19.20. No se escribe código en este documento; los nombres de clases y atributos son contrato para las tareas 17.x.
+
+### Principios
+
+- **Mejora progresiva.** El HTML sin JavaScript ya es la versión completa: cuatro pasos apilados, cada uno con su teléfono en línea. El script solo añade el teléfono fijo, el Paso_Activo y el anillo.
+- **Un solo mecanismo de movimiento por elemento:** fundido de 300 ms (teléfono) y transición de 900 ms (anillo). Nada se mueve con el desplazamiento: el scroll no se intercepta ni se anima.
+- **Nada inventado.** Mientras no haya capturas, el teléfono muestra la superficie tonal "Captura real próximamente" con el contenido esperado del paso en texto. El cambio de pantalla se nota por ese texto; cuando lleguen las capturas, por la imagen.
+
+### Estructura del DOM (contrato)
+
+```
+<section id="como-funciona" class="narrativa" aria-labelledby="…-titulo" data-viva?>   ← data-viva lo escribe el script
+  <div class="contenedor">
+    <h2>Cómo funciona</h2>
+    <div class="narrativa__cuerpo">
+      <ol class="pasos">                                   ← columna izquierda
+        <span class="recorrido" aria-hidden="true"></span>  ← línea de 2 px
+        <li class="paso" data-paso="1" [data-activo="true"] [aria-current="step"]>
+          <span class="paso__nodo" aria-hidden="true"></span>
+          <span class="sr-only">Paso 1 de 4</span>          ← clave i18n, EN "Step 1 of 4"
+          <span class="paso__n" aria-hidden="true">1</span>
+          <h3>…</h3><p>frase ≤160</p> [<p class="suave">detalle</p>]
+          <div class="paso__captura"> PhoneFrame(variant="inline") → ScreenshotSlot </div>
+        </li>
+        … pasos 2 a 4 (el 3 incluye ArrivalRing en su copia en línea y la aclaración NFC)
+      </ol>
+      <div class="telefono-fijo">   ← columna derecha, un único elemento en el documento; sin aria-hidden: la copia que no se ve usa display:none, así solo una copia llega al lector de pantalla
+        <div class="telefono-fijo__marco">                  ← PhoneFrame(variant="fijo")
+          <div class="telefono-fijo__capa" data-paso="1" [data-activo="true"]> ScreenshotSlot </div>
+          … capas 2 a 4 (la 3 incluye ArrivalRing)
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+El anillo se dispara con `data-anillo="asentado"` sobre `.narrativa` (un atributo, dos copias del glifo, ambas dentro de `.anillo-llegada`).
+
+### Disposición por ancho (todo en `base.css`, sin `style=`)
+
+| Condición | Pasos | Teléfono |
+|---|---|---|
+| `< 960 px` (con o sin JS) o sin JS a cualquier ancho | `<ol>` apilado; el paso es una columna: nodo, texto, `.paso__captura` en línea (`max-width: 280px`) | `.telefono-fijo { display: none }` |
+| `≥ 960 px` con `.narrativa[data-viva]` | `.narrativa__cuerpo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,26rem); column-gap: clamp(48px, 6vw, 96px) }`; cada `.paso { min-height: 75svh; justify-content: center }` (rango admitido 70 a 80svh; respaldo `vh`) | `.telefono-fijo { display: block; position: sticky; align-self: start; top: max(80px, calc((100svh - var(--tel-alto)) / 2)) }` con `--tel-alto: min(78svh, 640px)` y `.paso__captura { display: none }` |
+
+- **Sticky correcto.** Ningún ancestro entre `.telefono-fijo` y `<main>` usa `overflow: hidden|auto|scroll` (se admite `overflow-x: clip`). `check-how` K6 lo comprueba en el CSS.
+- **Altura reservada.** El marco fija `aspect-ratio: 9/16` y `height: var(--tel-alto)`; la ranura `foto` del paso 3 (4/3, sin bisel) se centra dentro de esa misma caja, de modo que no hay saltos de diseño.
+- **Capas.** Las cuatro `.telefono-fijo__capa` ocupan la misma celda de rejilla (`grid-area: 1 / 1`). Estado base `opacity: 0; visibility: hidden; transition: opacity 300ms var(--suave), visibility 0ms linear 300ms`. Con `data-activo="true"`: `opacity: 1; visibility: visible; transition: opacity 300ms var(--suave), visibility 0ms linear 0ms`. Así la capa saliente se desvanece y luego se oculta, y la entrante aparece de inmediato en opacidad creciente: fundido cruzado de 300 ms. `--suave` es la curva de desaceleración de `tokens.css` (si no existe, `cubic-bezier(0.2, 0, 0, 1)`).
+- **Texto activo.** `.narrativa[data-viva] .paso { color: var(--texto-suave) }` y `.paso[data-activo="true"] { color: var(--texto) }`, solo desde 960 px. Por debajo, todos los pasos van en `--texto` (no hay estado activo visible). Ambos colores superan 4,5:1 sobre `--fondo` (K9).
+- **Línea de recorrido.** `.pasos { position: relative; padding-inline-start: 48px }`; `.recorrido` es un `<span>` absoluto de 2 px en `--contorno`; `.paso__nodo` es un círculo de 14 px con borde de 2 px en `--contorno` y fondo `--fondo`; con `[data-activo="true"]` desde 960 px el nodo se rellena con `--primario` (borde `--primario`). El nodo no transporta el estado por sí solo: `aria-current="step"`, el texto en `--texto` y "Paso N de 4" lo repiten.
+- **Marco.** `PhoneFrame` usa `background: var(--elevada)`, radio 36 px, relleno de 10 px y pantalla interior con radio 28 px. Sin muesca, sin cámara, sin botones, sin sombra, sin borde discontinuo. Tipo `foto`: sin marco (ver arriba).
+- **Cabecera fija.** `top` del teléfono deja 80 px mínimos; las anclas siguen usando `scroll-margin-top` (Requisito 7.4).
+
+### Cálculo del paso activo (`src/lib/steps.ts`, puro)
+
+```ts
+export interface Box { top: number; bottom: number }   // coordenadas de viewport; top inclusivo, bottom exclusivo
+
+// 1..n. Antes de la primera caja → 1. Después de la última → n. Dentro de la caja i → i.
+// En un hueco entre cajas → previous (se conserva el paso activo).
+export function activeStep(boxes: Box[], center: number, previous: number): number
+
+// Dispara el anillo una sola vez: play = !played && active === 3.
+export function ringTrigger(played: boolean, active: number): { play: boolean; played: boolean }
+```
+
+Ejemplos (cajas contiguas de 600 px desde 0): `center = 650` → 2; `center = 600` → 2 (límite superior inclusivo); `center = 599.9` → 1; `center = -10` → 1; `center = 2500` → 4. Con un hueco de 40 px entre las cajas 1 y 2 (`[0,600)` y `[640,1240)`): `center = 620`, `previous = 1` → 1; `previous = 2` → 2. `ringTrigger(false, 3)` → `{ play: true, played: true }`; `ringTrigger(true, 3)` → `{ play: false, played: true }`; `ringTrigger(false, 2)` → `{ play: false, played: false }`. Sin DOM, sin `Date` y sin `window`: las usan el módulo de cliente y las pruebas.
+
+### Módulo de cliente (`src/lib/how-steps.ts`)
+
+- Se carga como archivo propio del mismo origen, con el mismo patrón que `claro-disc.ts` (sin `unsafe-inline`, sin hash nuevo). Al ejecutarse, escribe `data-viva` en `.narrativa`.
+- Un `IntersectionObserver` con `rootMargin: '-50% 0px -50% 0px'` y `threshold: 0` observa los cuatro `.paso`; es solo el disparador: en cada callback (y en `resize`, pasivo, y al iniciar) lee los cuatro `getBoundingClientRect()`, llama a `activeStep(boxes, innerHeight / 2, previous)` y, si cambió, mueve `data-activo` y `aria-current` en el paso y en la capa del mismo número. No hay `requestAnimationFrame` continuo, `scroll` ni `wheel`.
+- Anillo: tras cada cambio, `ringTrigger(played, active)`; si `play`, escribe `data-anillo="asentado"` en `.narrativa` una sola vez.
+- Sin `.style`, sin `setAttribute('style')`; solo atributos `data-` y `aria-current`. Todo dentro de `try/catch` y sin `console`. Si `IntersectionObserver` no existe, el módulo no escribe `data-viva` y la página queda en el apilado estático.
+- Presupuesto objetivo: ≤1,5 KB gzip. Si el total supera 15 360 bytes (Requisito 15.2) se informa antes de decidir qué recortar; no se sube el presupuesto en silencio.
+
+### Anillo de Llegada y glifo NFC (`ArrivalRing`)
+
+- Dos SVG en línea de 24 unidades de `viewBox`, trazo de 1,75 a 2, puntas redondeadas, `aria-hidden="true"`, `fill="none"`: Glifo_NFC (un punto con dos arcos concéntricos) y Anillo_Llegada (un anillo con un punto en el centro), de `visual-design.md` 7. Colores: Glifo_NFC en `--texto-suave`, aro y punto del anillo en `--primario`. No se usan candado, ojo, corazón ni emoji.
+- Colocación: encima de la ranura del paso 3 (fila de dos glifos de 56 y 96 px, sin cubrir la ranura), tanto en la capa 3 del teléfono fijo como en la copia en línea.
+- **Estado final = estado por defecto.** Sin JS o con movimiento reducido el aro está asentado (`transform: none; opacity: 1`). Con `.narrativa[data-viva]:not([data-anillo])` el aro parte de `transform: scale(0.55); opacity: 0` y, al escribirse `data-anillo="asentado"`, hace `transition: transform 900ms cubic-bezier(0.2, 0, 0, 1), opacity 900ms cubic-bezier(0.2, 0, 0, 1)` hacia `scale(1)` y `opacity: 1`. Una media query `prefers-reduced-motion: reduce` anula el estado inicial (aparece asentado) además de la regla global de duraciones a 0. Las reglas llevan el selector `.anillo-llegada…` para que H3 admita 900 ms (Requisito 22.7). Sin `@keyframes`; el punto central no se anima.
+- Sin háptica ni sonido (esa háptica es de la App, `visual-design.md` 10).
+
+### Movimiento de P1 (catálogo)
+
+| Elemento | Propiedad | Duración | Curva | Movimiento reducido |
+|---|---|---|---|---|
+| Capas del teléfono fijo | `opacity` (más `visibility` con retardo) | 300 ms | suave | 0 ms (instantáneo) |
+| Aro del Anillo_Llegada | `transform`, `opacity` | 900 ms, una vez | `cubic-bezier(0.2, 0, 0, 1)` | asentado, 0 ms |
+| Claro_Reprise, separadores, glifos | ninguna | 0 | n/a | n/a |
+
+Heredados y sin cambios: disco al cambiar de Tema (600 ms), frase rotatoria (300 ms). Ninguna otra animación nueva.
+
+### Claro_Reprise y Separador_Crestas
+
+- **Claro_Reprise** (`ClaroReprise.astro`, `svg.claro-reprise`): justo antes de `DownloadSection`. `viewBox="0 0 1440 280"`, `preserveAspectRatio="xMidYMax slice"`, `width: 100%`, `height: clamp(120px, 18vw, 240px)`. Contiene las tres rutas de crestas de `ClaroScene` (mismas curvas Bézier; se desplazan en y para caber en 280 unidades, con la tolerancia de ±4 unidades del Requisito 23.2), con `--primario` a `--cresta-lejana` y `--cresta-media` y la cresta cercana rellena con el fondo de "Descargar" (se usa `--fondo` para que la continuidad sea la del héroe). Un `<circle>` de radio 30 en `--intencion`, posición fija (por defecto `cx=1080 cy=96`, igual que el disco por defecto del héroe en escritorio), sin resplandor ni cielo ni estrellas ni arco. ≤4 096 bytes. Es el "regreso": la misma luz que abrió la página la cierra. No añade texto.
+- **Separador_Crestas** (`CrestSeparator.astro`, `svg.claro-sep`): una ondulación (un solo `<path>`), altura 32 a 48 px, `fill: var(--primario)` con `fill-opacity` igual a `--cresta-lejana`, sin degradado, ≤600 bytes. Se coloca (a) entre `WhatIs` y `HowItWorks` y (b) entre `HowItWorks` y `Privacy`. Máximo tres en la página.
+- Ambos comparten `aria-hidden="true"`, sin `<title>`/`<desc>`/`<metadata>` y sin JavaScript.
+
+### Ritmo y jerarquía del resto de la página (Requisito 23.5 a 23.7)
+
+- `base.css` define el espaciado vertical de sección como `clamp(64px, 10vw, 128px)` (mínimo 64 px; 96 px o más desde 768 px) y mantiene `max-width: 65ch` en columnas de texto.
+- **WhatIs:** texto aprobado sin cambios (D-L4); la lista "lo que FUGA no es" se mantiene como lista corta, la cita en Fraunces actúa de pausa y el separador la cierra. Ninguna secuencia de más de tres `<p>`.
+- **Privacy:** sigue principalmente textual. Se parte en bloques cortos con `h3` (introducción, hechos, permisos, verificación); los hechos pasan a una lista con un glifo decorativo por línea (crestas, anillo de Llegada, teléfono; sin candado, ojo, corazón ni escudo); la tabla de permisos apila "permiso" y "para qué sirve" por debajo de 640 px (`display: block` en fila y celda, sin scroll horizontal). Los textos y afirmaciones de Requisito 11 no cambian.
+- **Descargar:** título, plataforma, CTA y línea de estado con espacio generoso; sin tarjetas. Los datos (versión, tamaño, SHA-256, comandos, QR) aparecen solo cuando existen (Requisito 24).
+
+### Verificador `check-how` (K1 a K10)
+
+`scripts/check-how.mjs` exporta `checkHow(distDir)`; `check.mjs` lo ejecuta (fila 22 de la tabla del Verificador) y existe `npm run check:how`. Lee HTML, CSS y JS compilados. Falla con archivo y selector si:
+
+| # | Comprobación | Requisito |
+|---|---|---|
+| K1 | `#como-funciona` no contiene un `<ol class="pasos">` con exactamente cuatro `li.paso` numerados 1 a 4, cada uno con un `<h3>` y un `<p>` de 160 caracteres o menos | 21.1, 10.1, 10.2 |
+| K2 | No hay exactamente un `.telefono-fijo`; no tiene cuatro capas `data-paso` 1 a 4; o `position: sticky` aparece fuera de un `@media (min-width: 960px)` o en un selector que no sea `.telefono-fijo` | 21.2, 21.7 |
+| K3 | Cada ranura `paso-N` no aparece exactamente una vez en `.paso__captura` y una vez en `.telefono-fijo__capa[data-paso="N"]`; `.telefono-fijo` o `.paso__captura` no se ocultan con `display: none` en la condición opuesta (≥960 con `data-viva` / resto) | 10.18, 21.7 |
+| K4 | Hay `dashed` en el CSS, un `<img>` de la narrativa sin `loading="lazy"`, `decoding="async"`, `width`, `height` o `alt`, o con una ruta que no esté en `media.json`; o falta el texto "Captura real próximamente" con ambas rutas vacías | 21.9, 21.11, 10.7 |
+| K5 | Una `transition` con duración distinta de 0, 300 o 600 ms (900 ms solo si el selector contiene `.anillo-llegada`; el segundo valor de tiempo es el retardo y no cuenta), o hay `@keyframes`/`animation`; o falta en `prefers-reduced-motion: reduce` la regla que deja el aro asentado | 22.2 a 22.4, 22.7 |
+| K6 | Hay `scroll-snap-*`, `scroll-behavior` forzado, o `overflow: auto|scroll|hidden` en `.narrativa`, `.narrativa__cuerpo`, `main` o `.contenedor` (se admite `clip`) | 21.8 |
+| K7 | El JS compilado del módulo contiene `wheel`, `touchmove`, `preventDefault`, `.style`, `setAttribute('style'` o `requestAnimationFrame`; o el HTML contiene `style=` | 21.8, 21.10, 16.14 |
+| K8 | Hay más de un `svg.claro-scene`, más de un `svg.claro-reprise` o más de tres `svg.claro-sep`; la Claro_Reprise no precede de inmediato a `#descargar`; alguno carece de `aria-hidden="true"`, contiene `gradient`, `<title>`, `<desc>` o `<metadata>`, o supera su peso (4 096 / 600 bytes); un separador queda fuera de entre secciones textuales | 23.1 a 23.4, 5.19 |
+| K9 | `--texto` o `--texto-suave` sobre `--fondo` baja de 4,5:1 en un Tema; o el nodo activo (`--primario`) sobre `--fondo` baja de 3:1 | 21.5, 21.6 |
+| K10 | No hay cuatro `.paso__nodo` con `aria-hidden="true"`, un texto "Paso N de 4"/"Step N of 4" por paso, ni `aria-current` en el paso 1 del HTML estático; o existe un `<video>` sin `controls`, sin `preload="none"`, sin `poster`, con `autoplay` o `loop`, o dentro del héroe | 21.6, 24.3, 20.8 |
+
+### Datos, medios y descarga (P1)
+
+- **Capturas:** `media.json` ya tiene las cinco ranuras. Las rutas se rellenan cuando el propietario entrega los archivos (tarea 19). La captura `hero-inicio` no se muestra en ningún sitio hasta que se acuerde su destino con el propietario.
+- **Video:** un `<a href>` a `demoUrl` (ya existe en `release.json`); el clip local opcional usa `VideoClip.astro`. El clip no se precarga (`preload="none"`) y no pesa en el primer viewport.
+- **Release real y QR:** el CTA ya cambia de `<span data-cta="soon">` a `<a>` por `parseReleaseConfig`; P1 solo rellena datos reales y verifica la vista. El QR se genera en compilación (dependencia `qrcode` como `devDependency` con aprobación del propietario, o un generador propio de ~100 líneas sin dependencia), se incrusta como SVG en línea y se oculta con `@media not ((min-width: 960px) and (hover: hover) and (pointer: fine))`.
+- **iPhone/iPad:** un aviso visible que se muestra en cliente si el agente de usuario es de iPhone o iPad; no se guarda ni se envía. Hay que comprobar que la regla de huella digital del Verificador (Requisito 16.13) no lo marque.
+
+### Desviaciones y puntos a confirmar con el propietario (D-L9)
+
+| # | Punto | Requisito afectado |
+|---|---|---|
+| 1 | El teléfono pegajoso se activa a partir de 960 px y con JS; por debajo y sin JS vuelve al apilado de P0 con un teléfono por paso | 10.15 (modificado), 21.2, 21.7 |
+| 2 | Hay dos copias de cada ranura (en línea y en el teléfono fijo), una de ellas siempre oculta con `display: none`; con imágenes reales y `loading="lazy"` el navegador no descarga la copia oculta | 10.18 |
+| 3 | La Claro_Reprise usa el disco sin resplandor para no ampliar la excepción de degradados del Requisito 17.15 | 23.2, 23.4 |
+| 4 | El fundido cruzado del teléfono usa 300 ms (ya admitido), no 240 ms | 21.4, 22.7 |
+| 5 | Mientras no haya capturas, el cambio de pantalla se percibe por el texto del contenido esperado y no por una imagen | 21.9, 21.13 |
+
 ## Accessibility approach
 
 - **Foco visible:** anillo de 2 px `var(--primario)` con 2 px de separación en `:focus-visible` (Requisito 14.2); contraste del anillo contra el fondo adyacente ≥3:1 en ambos temas (ya garantizado porque `--primario` es el mismo color usado para `primaryGraphic_on_fondo`/`on_superficie` en la matriz de `visual-design.md` 3.5, que pasa 3:1 con amplio margen).
@@ -792,6 +948,7 @@ H9 reutiliza la rutina de contraste de la comprobación #10 y añade las mezclas
 - **Jerarquía de encabezados:** un único `<h1>` (en `Hero`), `<h2>` por sección, sin saltos de nivel (Requisito 14.8).
 - **Semántica:** `header`, `nav[aria-label]`, `main`, `section[aria-labelledby]` (cada sección referencia su propio encabezado), `footer` (Requisito 7.12).
 - **Movimiento reducido:** una sola media query global en `base.css` anula duraciones (tema, disco, frase rotatoria) y una condición explícita en `RotatingPhrase` que omite la rotación y el botón de pausa (Requisito 8.10, 14.11).
+- **Narrativa de "Cómo funciona" (D-L9):** `<ol>` con un `<h3>` por paso; "Paso N de 4" como texto accesible; `aria-current="step"` en el Paso_Activo; nodos y línea `aria-hidden`; el teléfono fijo sin elementos enfocables y sin `aria-live` (el cambio de pantalla no se anuncia); una sola copia de cada ranura expuesta a la vez (la otra, `display: none`); el glifo NFC y el anillo son decorativos. A 200 % de zoom y 320 px rige el apilado.
 - **Zoom y reflow:** `max-width: 65ch` en columnas de texto, unidades relativas (`rem`, `clamp()`), sin anchos fijos en `px` para contenedores de texto, probado a 320 px CSS (Requisito 14.13) y con el algoritmo de espaciado de texto de WCAG 1.4.12 (Requisito 14.15) mediante una hoja de prueba manual documentada en el README (no automatizada: Astro no incluye un motor de layout real).
 - **Sin dependencia del color:** el Modo_Tema vigente de `ThemeToggle` se expone en su `aria-label` y en el icono (sol, luna o auto); `LangSwitch` nombra el idioma de destino en texto, no solo con color (Requisito 14.12).
 
@@ -847,6 +1004,7 @@ Interfaz del Verificador (ver también "Components and Interfaces"): entrada = `
 | 19 | Degradados/`backdrop-filter` fuera de `ClaroScene` (el velo del héroe es un color plano, no degradado) | 17.15 (parcial) | PASS / FAIL |
 | 20 | `check-hero` H1–H10 (ver "Hero composition (D-L8)": sin `dashed`, sin ranura ni video/canvas en el héroe, sin animación extra, sin relleno `--primario` con el CTA deshabilitado, encabezado sin `nav` de anclas, orden del DOM, contraste del héroe, velo) | 5.17, 8.14, 10.17, 20.7-20.8 | PASS / FAIL |
 | 21 | Ranura `hero-inicio` pendiente: informada, y falla si aparece en el HTML del héroe | 10.17 | INFO / FAIL |
+| 22 | `check-how` K1–K10 (D-L9; ver "How it works narrative (D-L9)"): estructura de los 4 pasos y ranuras, un único teléfono fijo solo desde 960 px, sin `dashed`/`scroll-snap`/`overflow` de scroll/`.style` en el módulo, duraciones permitidas (900 ms solo del anillo), reglas de movimiento reducido, recuento y ubicación de Claro_Reprise y separadores, atributos del `<video>` | 10.18, 19.20, 21, 22.7, 23, 24.3 | PASS / FAIL |
 
 La comprobación #10 (contraste) se amplía con la matriz del héroe (fondos B1–B8, con y sin velo) definida en "Hero composition (D-L8)"; `check-hero` (#20) la reutiliza. La tabla cubre los 19 puntos que `requirements.md` 19.9 enumera; varios ítems de esa lista (p. ej. "política CSP y hash" o "Palabras_Prohibidas") son una sola fila aquí porque corresponden a una sola rutina de comprobación con varios casos internos. El script termina imprimiendo un resumen tabular y, si algo falló, una lista con archivo + clave/valor causante (Requisito 19.10), y sale con código 1.
 
@@ -1007,9 +1165,21 @@ Antes de fijar la lista final se revisaron las propiedades candidatas para elimi
 
 **Validates: Requirements 5.7, 5.12, 5.17, 20.2, 20.3**
 
+### Property 10: El paso activo es una función total, contenida y monótona de la posición (D-L9)
+
+*Para toda* lista de cuatro cajas `{top, bottom}` ordenadas, sin solapes y con huecos de 0 o más (alturas en `[200, 1200]`, huecos en `[0, 80]`), *para todo* `center` real y *para todo* `previous` en `{1,2,3,4}`: `activeStep(boxes, center, previous)` SHALL devolver un entero en `[1, 4]`; si `center` cae en `[top_i, bottom_i)` SHALL devolver `i`; si `center` es menor que `top_1` SHALL devolver 1 y si es mayor o igual que `bottom_4` SHALL devolver 4; si `center` cae en un hueco SHALL devolver `previous`. Además, *para toda* secuencia creciente de centros, alimentando cada resultado como `previous` de la llamada siguiente, la secuencia de resultados SHALL ser no decreciente.
+
+**Validates: Requirements 21.3, 21.4**
+
+### Property 11: El anillo de Llegada se dispara como máximo una vez y exactamente en la primera activación del paso 3 (D-L9)
+
+*Para toda* secuencia de pasos activos `s` de longitud entre 0 y 50 con valores en `{1,2,3,4}`, plegando `ringTrigger` desde `played = false`, el número de resultados con `play = true` SHALL ser 1 si `s` contiene el valor 3 y 0 en caso contrario; cuando es 1, ocurre en el primer índice en que `s` vale 3; y `played` SHALL quedar en `true` si y solo si `s` contiene un 3.
+
+**Validates: Requirements 22.2**
+
 ## Testing Strategy
 
-**Enfoque dual.** Las propiedades 1 a 9 de "Correctness Properties" (la 9, de D-L8, cubre `heroDiscPosition`/`pxToViewBox` en `src/lib/hero.ts`) se prueban con pruebas basadas en propiedades; los ejemplos, casos límite e integración se prueban con pruebas de ejemplo y revisión manual.
+**Enfoque dual.** Las propiedades 1 a 11 de "Correctness Properties" (la 9, de D-L8, cubre `heroDiscPosition`/`pxToViewBox` en `src/lib/hero.ts`; la 10 y la 11, de D-L9, cubren `activeStep` y `ringTrigger` en `src/lib/steps.ts`) se prueban con pruebas basadas en propiedades; los ejemplos, casos límite e integración se prueban con pruebas de ejemplo y revisión manual.
 
 **Herramienta de PBT (decidido).** `node --test` (runner nativo de Node) con generadores escritos a mano y un PRNG con semilla fija (mulberry32) en el propio archivo de test, de modo que cada corrida es reproducible y un fallo imprime la semilla y la iteración. Cada propiedad ejecuta al menos 100 iteraciones con entradas generadas, más sus casos límite explícitos, y se implementa con una sola prueba etiquetada `Feature: fuga-landing, Property N: ...`. No se añade ninguna dependencia nueva (la lista sigue siendo `astro`, `@astrojs/check` y `typescript`, Requisito 1.3).
 
@@ -1032,6 +1202,8 @@ Complementan las propiedades con casos concretos que una generación aleatoria p
 - Anchos 320/360/768/1280 × 2 temas × 2 idiomas sin scroll horizontal: se automatiza lo posible con un navegador sin interfaz ya instalado (Requisito 19.13); si no hay uno disponible, se registra "NOT VERIFIED" (Requisito 19.14).
 - Revisión visual del propietario (parada obligatoria de fin de P0, Requisitos 19.16 y 19.18; Requisito 20.10): el primer viewport en 360×800 y 1280×720, en ambos Temas e idiomas, con las horas 6, 12, 17, 18 y 0 para confirmar que el núcleo del disco no toca texto. No automatizable por el agente.
 - Pruebas de ejemplo de D-L8: `heroDiscPosition('dia', 12, 1280, 720, 'desktop')` da `px = (0.66+0.12)·1280 = 998,4` y `y = 0,16·720 = 115,2`; en `mobile` a 360 de ancho da `x = 0,64·360 = 230,4` y `y = 96`; `pxToViewBox(998.4, 115.2, 1280, 720)` da `x = 1078,4` (`s = 1`, `ox = −80`: el recorte lateral de la escena es de 80 unidades por lado) e `y = 115,2`.
+- D-L9, pruebas de ejemplo de la narrativa: `activeStep` con los ejemplos de "Cálculo del paso activo" (contiguas, hueco, antes, después); `ringTrigger(false, 3)`, `(true, 3)`, `(false, 2)`; HTML de `dist/` con cuatro `li.paso`, un `.telefono-fijo` con cuatro capas y cada ranura `paso-N` dos veces; CSS compilado con `position: sticky` solo dentro de `@media (min-width: 960px)`; HTML sin `style=`; módulo de cliente sin `.style`, `wheel`, `touchmove` ni `requestAnimationFrame`. Las Propiedades 10 y 11 usan el PRNG sembrado de `tests/helpers/prng.mjs`.
+- D-L9, revisión visual del propietario (parada de la tarea 17.6): cambio de pantalla al desplazarse en 1280×720 y 1440×900 (≥960 px), apilado en 360×800 y 768×1024, anillo de Llegada una sola vez, fundido de 300 ms y movimiento reducido (ajuste del sistema operativo). No automatizable por el agente.
 - Lighthouse, TalkBack/lector de pantalla real, dispositivo Android/iPhone real: manuales, registrados como "NOT VERIFIED" si no se ejecutan (Requisito 19.15).
 
 ## Mapeo a fases P0 / P1 / P2
@@ -1040,7 +1212,9 @@ Complementan las propiedades con casos concretos que una generación aleatoria p
 
 Estructura Astro; tokens de tema y script anti-parpadeo; `ThemeToggle`; i18n ES/EN con Verificador de paridad; `ClaroScene` con matemática de hora/tema, arco del símbolo C y posición del disco del héroe (`hero.ts`); símbolo y favicon (fondo sólido `#0E1B20`, símbolo ≤70 %, D-L2); `Header` (marca, idioma, tema) / `Footer` con anclas / `LangSwitch` (sin `MobileMenu`); `Hero` (escena a sangre, sin `ScreenshotSlot`) con `RotatingPhrase`; `check-hero`; `WhatIs`; `HowItWorks` con 4 `ScreenshotSlot` en estado "pendiente"; `Privacy` con tabla de 5 permisos reales; `DownloadCta` en "Próximamente" (Config_Release vacía); `Footer` con licencia condicional y contacto condicional (ambos vacíos en P0); CSP y hash; Verificador completo; README con las 15 secciones.
 
-### P1 (documentado, no construido — ganchos que este diseño deja listos)
+### P1 (iniciado por D-L9, 2 dic 2026; prioridad visual)
+
+Orden de ejecución: (1) narrativa visual de "Cómo funciona" con teléfono pegajoso y anillo de Llegada (tareas 17.1 a 17.5) y **parada para revisión visual** (17.6); (2) ritmo visual del resto de la página y Claro recurrente (18); (3) en cuanto el propietario entregue material: capturas (19), video o clip (20), Release real, CTA, QR y datos (21); (4) secciones y metadatos extra (22); (5) cierre (23). Los componentes que esperan material quedan preparados y marcados como pendientes (Requisito 24.1). Los ganchos de P0 siguen valiendo:
 
 | Punto P1 | Gancho dejado por este diseño |
 |---|---|
@@ -1053,7 +1227,7 @@ Estructura Astro; tokens de tema y script anti-parpadeo; `ThemeToggle`; i18n ES/
 
 ### P2 y posteriores
 
-Teléfono pegajoso por pasos, paralaje, parpadeo de estrellas, video de bucle, dominio propio, cambio a 4 destinos de navegación (no aplica a la landing, es de la app) — no se diseñan aquí; `requirements.md` los deja fuera de alcance explícitamente.
+Paralaje, parpadeo de estrellas, video de bucle con reproducción automática, dominio propio (el teléfono pegajoso por pasos salió de esta lista por D-L9 y se diseña arriba), cambio a 4 destinos de navegación (no aplica a la landing, es de la app) — no se diseñan aquí; `requirements.md` los deja fuera de alcance explícitamente.
 
 ## Pendientes reales (no son preguntas abiertas)
 
@@ -1061,6 +1235,6 @@ Las decisiones D-L1 a D-L7 están cerradas. Lo que sigue son datos o materiales 
 
 - **URL pública y `base` (D-L5):** `site` y `base` quedan sin definir. `canonical`, `hreflang` y `withBase()` quedan condicionados a su futura existencia.
 - **Release publicada:** URL de Release, URL de APK, versión, tamaño y SHA-256 (`release.json` vacío; CTA "Próximamente").
-- **Capturas reales** (superficie tonal "Captura real próximamente", solo bajo "Cómo funciona") y **video**.
+- **Capturas reales** (superficie tonal "Captura real próximamente", solo bajo "Cómo funciona"; en P1 dentro del teléfono de la narrativa), foto real de la etiqueta NFC, **video** o clip, aprobación de la dependencia de QR, APK reales de `C:\Users\USER\fuga-release\` verificados contra la Release (D-L9).
 - **Datos de contacto** (`contact.json` vacío).
 - **Revisión del inglés por el propietario (D-L3):** bloquea P1 y la publicación; ver el registro "Revisión del inglés" del README.
