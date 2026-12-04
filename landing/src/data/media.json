@@ -13,40 +13,53 @@
     "id": "paso-1",
     "tipo": "captura",
     "alt": {
-      "es": "Pantallas de FUGA con las apps observadas y las intenciones.",
-      "en": "FUGA screens with the observed apps and the intentions."
+      "es": "Pantalla de FUGA con tus intenciones y las apps observadas.",
+      "en": "FUGA screen with your intentions and the observed apps."
     },
-    "dia": "",
-    "noche": ""
+    "dia": "intention-light.webp",
+    "noche": "intention-dark.webp",
+    "dim": {
+      "dia": { "w": 760, "h": 1542 },
+      "noche": { "w": 760, "h": 1565 }
+    }
   },
   {
     "id": "paso-2",
     "tipo": "captura",
     "alt": {
-      "es": "Invitación de FUGA como notificación, con tres acciones.",
-      "en": "FUGA invitation as a notification, with three actions."
+      "es": "Invitación de FUGA como notificación sobre el feed de demostración, con tres acciones.",
+      "en": "FUGA invitation as a notification over the demo feed, with three actions."
     },
     "dia": "",
-    "noche": ""
+    "noche": "invitation.webp",
+    "dim": {
+      "noche": { "w": 760, "h": 1643 }
+    }
   },
   {
     "id": "paso-3",
     "tipo": "foto",
     "alt": {
-      "es": "Foto de una etiqueta NFC pegada en un escritorio, con un teléfono cerca.",
-      "en": "Photo of an NFC tag stuck on a desk, with a phone nearby."
+      "es": "Foto de una etiqueta NFC que marca un espacio al que volver.",
+      "en": "Photo of an NFC tag marking a space to come back to."
     },
-    "dia": "",
-    "noche": ""
+    "dia": "nfc.webp",
+    "noche": "",
+    "dim": {
+      "dia": { "w": 1024, "h": 765 }
+    }
   },
   {
     "id": "paso-4",
     "tipo": "captura",
     "alt": {
-      "es": "Pantalla del Historial de FUGA con una llegada anotada.",
-      "en": "FUGA History screen with an arrival noted."
+      "es": "Pantalla del Historial de FUGA con una llegada a un espacio anotada.",
+      "en": "FUGA History screen with an arrival at a space noted."
     },
-    "dia": "",
-    "noche": ""
+    "dia": "history.webp",
+    "noche": "",
+    "dim": {
+      "dia": { "w": 760, "h": 1689 }
+    }
   }
 ]

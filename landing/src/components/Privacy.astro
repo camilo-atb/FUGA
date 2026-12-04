@@ -49,7 +49,7 @@ const manifiesto = isHttpsUrl(release.repoUrl)
     <div class="permisos">
       <h3>{t(lang, 'privacy.permissions.title')}</h3>
       <p class="suave">{t(lang, 'privacy.permissions.intro')}</p>
-      <table class="tabla">
+      <table class="tabla bloque-ancho">
         <caption class="sr-only">{t(lang, 'privacy.permissions.title')}</caption>
         <thead>
           <tr>
@@ -122,11 +122,22 @@ const manifiesto = isHttpsUrl(release.repoUrl)
     align-items: flex-start;
     gap: 12px;
   }
-  .permisos,
+  /* La verificación es toda prosa: queda al ancho de lectura. */
   .verificar {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    max-width: 65ch;
+  }
+  /* Los permisos contienen la tabla, que debe aprovechar el ancho de la sección (D-L9); por eso el
+     contenedor NO se limita a 65ch. Solo la prosa de dentro (intro y notas) conserva el tope de lectura. */
+  .permisos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .permisos > .suave,
+  .permisos > .nota {
     max-width: 65ch;
   }
   .tabla {
@@ -203,9 +214,11 @@ const manifiesto = isHttpsUrl(release.repoUrl)
     }
   }
   @media (min-width: 900px) {
+    /* Dos columnas equilibradas, sin estirarse hasta el extremo del contenedor para que no queden
+       demasiado separadas; el bloque se centra en vez de pegarse a la izquierda (D-L9). */
     .hechos {
       grid-template-columns: 1fr 1fr;
-      max-width: none;
+      max-width: 900px;
     }
   }
 </style>

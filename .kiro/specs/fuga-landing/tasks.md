@@ -500,13 +500,13 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
     - Ejecutar `npm run build`, `npm test`, `npm run check` (K8 con reprise y separadores presentes, contraste, presupuestos) y `check-widths.mjs` en las 16 combinaciones; registrar en el README el estado de la tarea 18 y los resultados "NOT VERIFIED" (revisión visual de la reprise y de los separadores en 360×800 y 1280×720, ambos Temas).
     - _Requirements: 19.9, 19.13, 19.20, 23.1, 23.2, 23.3_
 
-- [ ] 19. Capturas reales (**necesita del propietario:** capturas de las pantallas de los cuatro pasos en claro y oscuro, y una foto real de la etiqueta NFC; opcional, una captura de Inicio)
-  - [ ] 19.1 Integrar las capturas y la foto entregadas
+- [x] 19. Capturas reales (**necesita del propietario:** capturas de las pantallas de los cuatro pasos en claro y oscuro, y una foto real de la etiqueta NFC; opcional, una captura de Inicio)
+  - [x] 19.1 Integrar las capturas y la foto entregadas
     - **Necesita del propietario:** (a) capturas de Apps observadas e Intenciones (paso 1), Invitación (paso 2), Llegada (paso 3) y Rato e Historial (paso 4), cada una en Tema claro y en Tema oscuro; (b) una foto real de la etiqueta NFC (ranura `paso-3`, tipo `foto`); (c) opcional, una captura de Inicio (`hero-inicio`). Dimensiones recomendadas: 1080×2340 o la resolución nativa del Motorola Edge 60 Fusion, en PNG o WebP, sin datos personales ni marcas de terceros (D24; la app de demostración se llama "Demo Feed"). Si entrega PNG, se convierten a WebP fuera del build sin añadir dependencia (con una herramienta que el propietario ya tenga) o se aceptan como PNG. Mientras no lleguen, las ranuras siguen pendientes.
     - Copiar los archivos a `landing/public/media/`, leer `width` y `height` reales del archivo (no de memoria), rellenar `dia`, `noche` y `alt` ES y EN en `media.json`. La captura de Inicio no se muestra en el héroe (Requisito 20.7); su destino se acuerda con el propietario al recibirla. No generar ni simular imágenes de la App.
     - _Requirements: 10.6, 10.10, 10.11, 10.14, 10.16, 24.1, 24.2_
 
-  - [ ] 19.2 Pruebas y presupuesto con imágenes reales
+  - [x] 19.2 Pruebas y presupuesto con imágenes reales
     - **No necesita nada más del propietario** (depende de lo entregado en 19.1).
     - Prueba primero: `tests/media.test.mjs`: rutas existentes, `width`/`height` coinciden con el archivo, `alt` no vacío en ES y EN, dos variantes (día y noche) o una; en `dist/`, `<img>` con `loading="lazy"`, `decoding="async"` y solo rutas de `media.json` (K4); el teléfono fijo y las copias en línea no duplican la descarga (la copia oculta con `display: none` es perezosa).
     - Ejecutar `npm run check`; verificar la carga inicial ≤600 000 bytes e informar el peso total de imágenes de la página.

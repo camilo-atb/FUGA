@@ -34,7 +34,7 @@ if (r.tamanoMB !== null) {
   <div class="contenedor specs">
     <h2 id={`${id}-titulo`}>{t(lang, 'specs.title')}</h2>
     <p class="suave columna-texto">{t(lang, 'specs.intro')}</p>
-    <table class="tabla">
+    <table class="tabla bloque-ancho">
       <caption class="sr-only">{t(lang, 'specs.title')}</caption>
       <thead>
         <tr>
@@ -63,8 +63,7 @@ if (r.tamanoMB !== null) {
     gap: 20px;
   }
   .tabla {
-    width: 100%;
-    max-width: 65ch;
+    /* Ancho de la sección (centrado con .bloque-ancho), no 65ch pegada a la izquierda (D-L9). */
     table-layout: fixed;
     border-collapse: collapse;
     font-size: 1rem;

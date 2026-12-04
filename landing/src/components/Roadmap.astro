@@ -17,7 +17,7 @@ const ideas = ['idea1', 'idea2', 'idea3'] as const;
   <div class="contenedor futuro">
     <h2 id={`${id}-titulo`}>{t(lang, 'roadmap.title')}</h2>
     <p class="suave columna-texto">{t(lang, 'roadmap.intro')}</p>
-    <ul class="lista-futuro columna-texto">
+    <ul class="lista-futuro bloque-ancho">
       {ideas.map((k) => <li>{t(lang, `roadmap.${k}`)}</li>)}
     </ul>
   </div>

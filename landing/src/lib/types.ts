@@ -12,6 +12,12 @@ export interface ReleaseConfig {
   devpostUrl: string; // "" o URL https://
 }
 
+/** Dimensiones reales (px) del archivo de imagen de una variante. */
+export interface ImageDim {
+  w: number; // ancho real del archivo en px (> 0)
+  h: number; // alto real del archivo en px (> 0)
+}
+
 /** Config_Medios — landing/src/data/media.json (Requisito 10) */
 export interface MediaSlot {
   id: string; // identificador único, ej. "hero-inicio", "paso-1"
@@ -19,6 +25,12 @@ export interface MediaSlot {
   alt: { es: string; en: string };
   dia: string; // "" o ruta relativa a public/media/
   noche: string; // "" o ruta relativa a public/media/
+  /**
+   * Dimensiones reales por variante (px), leídas del archivo en 19.1.
+   * El <img> emite estas dimensiones para reservar la proporción real (evita CLS);
+   * el marco CSS mantiene su propia proporción. Ausente mientras la ranura está pendiente.
+   */
+  dim?: { dia?: ImageDim; noche?: ImageDim };
 }
 export type MediaConfig = MediaSlot[];
 

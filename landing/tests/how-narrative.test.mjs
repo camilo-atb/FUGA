@@ -82,12 +82,21 @@ for (const [file, lang] of [
 
   test(`${file}: ranuras pendientes con la superficie tonal; marco genérico y tipo foto sin bisel`, () => {
     const texto = d.slot.pending;
-    assert.equal(seccion.split(`>${texto}</p>`).length - 1, 8);
-    assert.equal((seccion.match(/<img\b/g) ?? []).length, 0);
+    // tarea 19.1: los cuatro pasos tienen captura, ya no queda marcador pendiente en la narrativa.
+    assert.equal(seccion.split(`>${texto}</p>`).length - 1, 0);
+    // paso-1 tiene día y noche (2 imgs); paso-2, 3 y 4 una sola (1 img); cada paso aparece dos
+    // veces (en línea y en la capa): (2 + 1 + 1 + 1) × 2 = 10 imágenes.
+    assert.equal((seccion.match(/<img\b/g) ?? []).length, 10);
     assert.equal((seccion.match(/class="telefono telefono--inline telefono--foto"|class="telefono telefono--inline"/g) ?? []).length, 4);
     assert.equal((seccion.match(/class="telefono telefono--fijo telefono--foto"|class="telefono telefono--fijo"/g) ?? []).length, 4);
     assert.equal((seccion.match(/telefono--foto/g) ?? []).length, 2, 'solo el paso 3 es foto (en línea y en la capa)');
     assert.ok(!/notch|muesca|camera|c[aá]mara|iphone|pixel|samsung|galaxy/i.test(seccion));
+    // Toda <img> lleva los atributos antiCLS y carga diferida (K4).
+    for (const img of seccion.match(/<img\b[^>]*>/g) ?? []) {
+      for (const attr of ['width', 'height', 'alt']) assert.ok(new RegExp(`\\s${attr}=`).test(img), `${attr} en ${img}`);
+      assert.ok(/loading="lazy"/.test(img), `loading lazy en ${img}`);
+      assert.ok(/decoding="async"/.test(img), `decoding async en ${img}`);
+    }
   });
 }
 

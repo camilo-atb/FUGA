@@ -46,13 +46,14 @@ for (const [file, lang] of [
     assert.equal((seccion.match(new RegExp(d.how.nfcHint.replace(/[?¿]/g, '\\$&'), 'g')) ?? []).length, 1);
   });
 
-  test(`${file}: cuatro ranuras en línea (paso 3 de tipo foto) pendientes con la configuración de P0`, () => {
+  test(`${file}: cuatro ranuras en línea (paso 3 de tipo foto) con captura real (tarea 19.1)`, () => {
     for (let i = 1; i <= 4; i++) {
       assert.ok(pasos[i - 1].includes(`data-slot="paso-${i}"`), `ranura paso-${i}`);
     }
     assert.match(pasos[2], /slot--photo/);
     for (const i of [0, 1, 3]) assert.match(pasos[i], /slot--phone/);
-    assert.equal((seccion.match(/slot--pendiente/g) ?? []).length, 8, '4 en línea + 4 en las capas del teléfono fijo');
+    // tarea 19.1: los cuatro pasos tienen captura, ninguna ranura queda pendiente.
+    assert.equal((seccion.match(/slot--pendiente/g) ?? []).length, 0, 'ninguna ranura pendiente tras integrar las capturas');
   });
 
   test(`${file}: sin marcas de terceros (la app de demostración es Demo Feed)`, () => {

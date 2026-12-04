@@ -62,13 +62,26 @@ test('expectedKey: ids de ranura a claves del diccionario', () => {
   assert.equal(expectedKey('paso-3'), 'slot.expected.paso3');
 });
 
-test('la configuración real (P0) deja las cinco ranuras pendientes', () => {
+test('la configuración real (tarea 19.1) integra las capturas entregadas y deja hero-inicio pendiente', () => {
   const media = json('../src/data/media.json');
   assert.equal(media.length, 5);
-  for (const s of media) assert.equal(slotView(s, 'es').kind, 'pendiente', s.id);
+  const byId = Object.fromEntries(media.map((s) => [s.id, s]));
+  // hero-inicio sigue pendiente: no se entregó captura de Inicio y no se renderiza (D-L8).
+  assert.equal(slotView(byId['hero-inicio'], 'es').kind, 'pendiente');
+  // paso-1: día y noche (dos variantes).
+  const p1 = slotView(byId['paso-1'], 'es');
+  assert.equal(p1.kind, 'imagenes');
+  assert.deepEqual(p1.images.map((i) => i.theme), ['dia', 'noche']);
+  // paso-2, paso-3 y paso-4: una sola imagen para ambos temas.
+  for (const id of ['paso-2', 'paso-3', 'paso-4']) {
+    const v = slotView(byId[id], 'es');
+    assert.equal(v.kind, 'imagenes', id);
+    assert.equal(v.images.length, 1, id);
+    assert.equal(v.images[0].theme, 'ambos', id);
+  }
 });
 
-// --- HTML construido (configuración real: todo pendiente) ---
+// --- HTML construido (tarea 19.1: los cuatro pasos tienen captura; solo hero-inicio sigue pendiente) ---
 for (const [file, lang] of [
   ['index.html', 'es'],
   ['en/index.html', 'en'],
@@ -76,22 +89,29 @@ for (const [file, lang] of [
   const html = readFileSync(dist(file), 'utf8');
   const texto = lang === 'es' ? 'Captura real próximamente' : 'Real screenshot coming soon';
 
-  test(`${file}: las cinco ranuras muestran "${texto}" y el contenido esperado`, () => {
+  test(`${file}: los cuatro pasos muestran su captura y ya no el marcador pendiente`, () => {
     const marcadores = html.match(new RegExp(`>${texto}</`, 'g')) ?? [];
-    assert.equal(marcadores.length, 8, 'D-L9: cada ranura aparece en línea y en la capa del teléfono fijo');
+    assert.equal(marcadores.length, 0, 'tarea 19.1: ninguna ranura de los pasos sigue pendiente');
     for (const id of ['paso-1', 'paso-2', 'paso-3', 'paso-4']) {
       assert.ok(html.includes(`data-slot="${id}"`), id);
     }
     assert.ok(!html.includes('data-slot="hero-inicio"'), 'D-L8: la ranura del héroe no se renderiza');
   });
 
-  test(`${file}: el marcador no simula pantallas de la app ni usa imágenes`, () => {
-    const figuras = [...html.matchAll(/<figure\b[^>]*data-slot[\s\S]*?<\/figure>/g)].map((m) => m[0]);
+  test(`${file}: cada figura de paso contiene su <img> real con alt, width, height y decoding`, () => {
+    const figuras = [...html.matchAll(/<figure\b[^>]*data-slot="paso-\d"[\s\S]*?<\/figure>/g)].map((m) => m[0]);
+    // 4 pasos × 2 apariciones (en línea y en la capa del teléfono fijo).
     assert.equal(figuras.length, 8);
     for (const f of figuras) {
-      assert.ok(!/<img\b|<button\b|<input\b|<ul\b|<li\b/.test(f), 'sin elementos que imiten una pantalla');
-      assert.ok(/<svg\b[^>]*aria-hidden="true"/.test(f), 'glifo de crestas decorativo');
+      assert.ok(/<img\b/.test(f), 'la figura del paso lleva su imagen real');
+      assert.ok(!/<button\b|<input\b|<ul\b|<li\b/.test(f), 'sin elementos que imiten una pantalla');
       assert.ok(!/dashed/.test(f), 'sin borde discontinuo');
+      for (const img of f.match(/<img\b[^>]*>/g) ?? []) {
+        for (const attr of ['src', 'alt', 'width', 'height']) {
+          assert.ok(new RegExp(`\\s${attr}=`).test(img), `${attr} en ${img}`);
+        }
+        assert.ok(/decoding="async"/.test(img), `decoding en ${img}`);
+      }
     }
   });
 

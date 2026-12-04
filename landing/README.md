@@ -86,6 +86,22 @@ Una URL con otro esquema (`http://`, `ftp://`) o un `sha256` de otra longitud no
 
 `npm run check` falla si una ruta no existe y lista las ranuras pendientes o parciales como información.
 
+**Estado (tarea 19.1, capturas entregadas por el propietario, ya optimizadas en WebP):** los cuatro pasos tienen captura real en `public/media/`.
+
+| Ranura | Tipo | `dia` | `noche` | Qué muestra |
+|---|---|---|---|---|
+| `paso-1` | captura | `intention-light.webp` (760×1542) | `intention-dark.webp` (760×1565) | Intenciones y apps observadas, claro y oscuro |
+| `paso-2` | captura | — | `invitation.webp` (760×870) | Notificación de Invitación, recortada, sin marcas de terceros (una imagen para ambos Temas) |
+| `paso-3` | foto | `nfc.webp` (1024×765, 4:3) | — | Foto real de la etiqueta NFC (una imagen para ambos Temas) |
+| `paso-4` | captura | `history.webp` (760×1689) | — | Pantalla del Historial con una Llegada anotada (una imagen para ambos Temas) |
+| `hero-inicio` | captura | — | — | **Pendiente** (captura de Inicio opcional, no entregada). No se renderiza (D-L8). |
+
+Las ranuras `paso-2`, `paso-3` y `paso-4` usan una sola imagen para los dos Temas (decisión del propietario), por lo que el Verificador las marca como "parcial" de forma informativa (no es un fallo).
+
+**Dimensiones reales por imagen (tarea 19.2).** Cada variante de `media.json` lleva su `dim` (`{ "w", "h" }`) con el **tamaño real del archivo** en píxeles, y el `<img>` emite ese `width`/`height`. Así el navegador reserva la proporción exacta de cada captura y no hay salto de maqueta (CLS). La proporción del **marco** la fija el CSS (`aspect-ratio` 360/780 para capturas y 640/480 para fotos) y el recorte lo hace `object-fit: cover` (capturas) o el encuadre 4:3 (fotos); por eso el layout del marco **no depende** del `width`/`height` del `<img>`. `FRAME_SIZE` en `src/lib/slot.ts` queda como respaldo de proporción solo para una ranura sin `dim`. Al añadir una captura nueva hay que escribir su `dim` con las dimensiones reales del archivo (no de memoria).
+
+**Peso de las imágenes.** Las cinco capturas suman **195 176 bytes** en disco (`history.webp` 57 402, `intention-light.webp` 39 152, `intention-dark.webp` 38 490, `nfc.webp` 31 186, `invitation.webp` 28 946). Van todas bajo "Cómo funciona", fuera del primer viewport y con `loading="lazy"` y `decoding="async"`; las copias ocultas (`display:none`) del teléfono fijo apuntan a la misma URL, así que no fuerzan una descarga extra. Por eso **no cuentan en la carga inicial**: el Verificador informa `imágenes 0` en `carga-inicial` (≈144 600 bytes, muy por debajo de los 600 000).
+
 ## Contacto (`contact.json`)
 
 `src/data/contact.json` admite `nombre`, `portafolio`, `github`, `linkedin` y `correo` (sin `mailto:`). Las URLs deben ser `https://`. Solo se muestran los campos con valor; si todos están vacíos, el bloque de contacto y su encabezado se omiten. Hoy está vacío.
@@ -193,7 +209,7 @@ Todo esto falta y no se ha inventado. "Marcador" es lo que ve la persona que vis
 |---|---|---|
 | URL pública y `base` (D-L5) | `astro.config.mjs` | Sin `canonical` ni `hreflang`; rutas desde `/`. |
 | Release publicada: URL de la Release, URL del APK, versión, tamaño y SHA-256 | `src/data/release.json` | Botón "Próximamente" con la línea "Aún no hay un APK publicado". |
-| Capturas reales (cuatro pantallas y la foto de la etiqueta NFC) | `src/data/media.json` y `public/media/` | Marcador tonal "Captura real próximamente" (sin borde discontinuo), solo bajo "Cómo funciona". |
+| ~~Capturas reales (cuatro pantallas y la foto de la etiqueta NFC)~~ **INTEGRADAS (tarea 19.1)** | `src/data/media.json` y `public/media/` | Ya no hay marcador: los pasos 1 a 4 muestran la captura real. Paso 1 con día y noche (`intention-light.webp`, `intention-dark.webp`); paso 2 (Invitación, `invitation.webp`), paso 3 (foto NFC 4:3, `nfc.webp`) y paso 4 (Historial, `history.webp`) con una sola imagen para ambos Temas, aprobado por el propietario. Falta la **revisión visual** del propietario de las capturas renderizadas. |
 | Video de la demo (tarea 20, PREPARADA, no construida) | `src/data/release.json` (`demoUrl`) | No aparece el enlace. El `<a>` ya está en `DownloadCta` tras la compuerta de `demoUrl`; el clip local `<video>` (tarea 20.2) no se creó. |
 | Devpost | `src/data/release.json` (`devpostUrl`) | No aparece el enlace. |
 | QR de escritorio (tarea 21.3, PREPARADO) | `src/data/release.json` (`releaseUrl`) + aprobar generador o dependencia `qrcode` | No aparece: `QrCode.astro` solo se muestra con `releaseUrl` y en ventanas anchas con puntero fino. El SVG del QR se genera cuando haya `releaseUrl` y el propietario apruebe el generador o la dependencia. No se añadió dependencia. |
@@ -206,10 +222,10 @@ Todo esto falta y no se ha inventado. "Marcador" es lo que ve la persona que vis
 | Medición con Lighthouse | Manual | Ninguno. |
 | Revisión visual del propietario, lector de pantalla y dispositivo real | Manual (ver Accesibilidad) | Ninguno. |
 | Ancho de las 16 combinaciones: **verificado** con `scripts/check-widths.mjs` (16 PASS, Edge headless). Falta repetirlo si cambia el diseño | `scripts/check-widths.mjs` | Ninguno. |
-| Ranura `hero-inicio` (captura del héroe): entra en P1; hoy no se renderiza en ninguna parte | `src/data/media.json` | Ninguno (el héroe es solo la escena del Claro). |
+| Ranura `hero-inicio` (captura de Inicio): **pendiente** (el propietario no la entregó; es opcional). Hoy no se renderiza en ninguna parte (D-L8); su destino se acuerda con el propietario si llega | `src/data/media.json` | Ninguno (el héroe es solo la escena del Claro). |
 | Aspecto del héroe (D-L8) a 360×800 y 1280×720 con las horas 6, 12, 17, 18 y 0 (que el disco no toque texto): **NOT VERIFIED**; revisión visual del propietario | Revisión visual | Ninguno. |
 | Aspecto del héroe a 360×800 y 1280×720: los cuadros del h1, "Para Android" y el CTA caben en el primer viewport (dato medido); el juicio visual es del propietario | Revisión visual | Ninguno. |
-| Narrativa de "Cómo funciona" (D-L9): cambio de pantalla, fundido de 300 ms, anillo de 900 ms, apilado en móvil real, movimiento reducido real, lector de pantalla y capturas de pantalla del navegador: **NOT VERIFIED**; revisión visual del propietario. La foto real de la etiqueta NFC (ranura `paso-3`, tipo `foto`) y las cuatro capturas siguen pendientes | Revisión visual | Superficie tonal "Captura real próximamente" en las cuatro ranuras. |
+| Narrativa de "Cómo funciona" (D-L9): cambio de pantalla, fundido de 300 ms, anillo de 900 ms, apilado en móvil real, movimiento reducido real, lector de pantalla y capturas de pantalla del navegador: **NOT VERIFIED**; revisión visual del propietario. Las cuatro capturas de los pasos y la foto real de la etiqueta NFC (ranura `paso-3`, tipo `foto`) ya están **integradas** (tarea 19.1); falta la revisión visual de cómo se ven renderizadas | Revisión visual | Capturas reales en los cuatro pasos (ya no hay marcador tonal). |
 | Fila S19 de la Tabla_Fuentes | Sección Tabla_Fuentes | La nota del permiso interno sigue visible. |
 
 El Verificador lista como `[PENDIENTE]` las ranuras de captura y los campos vacíos de `release.json` y `contact.json`. Eso es información y no un fallo.
@@ -261,7 +277,7 @@ La tabla de permisos de la sección de privacidad **se escribe a mano** y **no s
 
 Lo siguiente está **documentado, no construido**. P1 empieza solo con la aprobación visual escrita del propietario sobre P0; P2 queda fuera de alcance.
 
-- **P1 (en curso):** hecho el ritmo visual (Claro_Reprise, separadores, "Privacidad" en bloques), las secciones nuevas ("Cómo probarla en 2 minutos", "Especificaciones técnicas", "Preguntas frecuentes", "Detrás de FUGA", "Hacia dónde puede crecer"), el aviso para iPhone/iPad y los metadatos `og:*`/`twitter:*`; el CTA y el QR quedan preparados tras sus compuertas. **Pendiente** (necesita material o aprobación del propietario): capturas reales; datos reales de la Release y el CTA habilitado; video o clip; QR generado (dependencia o generador); favicons PNG; imagen Open Graph y `site`/`base`; conversión a WOFF2; revisión del inglés.
+- **P1 (en curso):** hecho el ritmo visual (Claro_Reprise, separadores, "Privacidad" en bloques), las secciones nuevas ("Cómo probarla en 2 minutos", "Especificaciones técnicas", "Preguntas frecuentes", "Detrás de FUGA", "Hacia dónde puede crecer"), el aviso para iPhone/iPad y los metadatos `og:*`/`twitter:*`; el CTA y el QR quedan preparados tras sus compuertas. Integradas las capturas reales de los cuatro pasos y la foto NFC (tarea 19.1), pendientes de revisión visual del propietario. **Pendiente** (necesita material o aprobación del propietario): captura opcional de Inicio (`hero-inicio`); datos reales de la Release y el CTA habilitado; video o clip; QR generado (dependencia o generador); favicons PNG; imagen Open Graph y `site`/`base`; conversión a WOFF2; revisión del inglés.
 - **P2 (diferido):** parallax, estrellas que titilan, video incrustado y cualquier animación continua. Nada de eso está en el sitio.
 
 ## Higiene del repositorio
@@ -321,7 +337,7 @@ Tareas 24 a 33 ejecutadas. **A la espera de la aprobación visual escrita del pr
 
 ## Estado de P1
 
-P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con prioridad visual. Tareas 17.1 a 17.6 (narrativa de "Cómo funciona") y **18, 21 y 22 ejecutadas** (ritmo visual del resto; CTA/Release PREPARADO sin publicar; secciones y metadatos). Las tareas **19 (capturas reales) y 20 (video/clip) siguen sin hacerse**: necesitan material del propietario; sus componentes quedan preparados y marcados como pendientes. De la tarea **23 (cierre de P1)** se hizo lo que no depende del propietario: la pasada de naturalidad del inglés (23.1, el inglés sigue PENDIENTE de su revisión), la revisión de semántica/accesibilidad automatizable (pruebas nuevas en `tests/semantics.test.mjs`) y el checkpoint final (23.4, sin publicar). **WOFF2 (23.2) y Lighthouse (23.3) quedan sin marcar**: el primero es una decisión del propietario sin beneficio de presupuesto y el segundo es NOT VERIFIED (lo ejecuta el propietario). Sin commits, push, tag ni publicación. Node 24.12.0, npm 11.6.2.
+P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con prioridad visual. Tareas 17.1 a 17.6 (narrativa de "Cómo funciona") y **18, 21 y 22 ejecutadas** (ritmo visual del resto; CTA/Release PREPARADO sin publicar; secciones y metadatos). La tarea **19 (capturas reales) está hecha: 19.1** (capturas integradas en `media.json`) **y 19.2** (dimensiones reales por imagen en el `<img>`, pruebas de `media.test.mjs` y presupuesto con imágenes reales). Las cinco capturas suman 195 176 bytes en disco y, por ser perezosas y estar fuera del primer viewport, no cuentan en la carga inicial (≈144 600 bytes ≤ 600 000). La tarea **20 (video/clip) sigue sin hacerse**: necesita material del propietario; sus componentes quedan preparados y marcados como pendientes. De la tarea **23 (cierre de P1)** se hizo lo que no depende del propietario: la pasada de naturalidad del inglés (23.1, el inglés sigue PENDIENTE de su revisión), la revisión de semántica/accesibilidad automatizable (pruebas nuevas en `tests/semantics.test.mjs`) y el checkpoint final (23.4, sin publicar). **WOFF2 (23.2) y Lighthouse (23.3) quedan sin marcar**: el primero es una decisión del propietario sin beneficio de presupuesto y el segundo es NOT VERIFIED (lo ejecuta el propietario). Sin commits, push, tag ni publicación. Node 24.12.0, npm 11.6.2.
 
 ### Tareas 18, 21 y 22 (lo hecho, lo pendiente honesto)
 

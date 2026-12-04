@@ -16,7 +16,7 @@ const pasos = ['step1', 'step2', 'step3', 'step4'] as const;
   <div class="contenedor probar">
     <h2 id={`${id}-titulo`}>{t(lang, 'try.title')}</h2>
     <p class="cuerpo columna-texto">{t(lang, 'try.intro')}</p>
-    <ol class="pasos-probar columna-texto">
+    <ol class="pasos-probar bloque-ancho">
       {pasos.map((k) => <li>{t(lang, `try.${k}`)}</li>)}
     </ol>
   </div>

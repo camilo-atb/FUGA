@@ -16,7 +16,7 @@ const puntos = ['point1', 'point2', 'point3'] as const;
   <div class="contenedor detras">
     <h2 id={`${id}-titulo`}>{t(lang, 'behind.title')}</h2>
     <p class="cuerpo columna-texto">{t(lang, 'behind.intro')}</p>
-    <ul class="lista-detras columna-texto">
+    <ul class="lista-detras bloque-ancho">
       {puntos.map((k) => <li>{t(lang, `behind.${k}`)}</li>)}
     </ul>
   </div>
