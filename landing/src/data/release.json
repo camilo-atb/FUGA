@@ -1,11 +1,11 @@
 {
-  "version": "",
-  "fecha": "",
-  "apkUrl": "",
-  "releaseUrl": "",
-  "repoUrl": "",
-  "tamanoMB": null,
-  "sha256": "",
+  "version": "1.0.0",
+  "fecha": "2026-12-04",
+  "apkUrl": "https://github.com/camilo-atb/FUGA/releases/download/v1.0.0/fuga-1.0.0.apk",
+  "releaseUrl": "https://github.com/camilo-atb/FUGA/releases/tag/v1.0.0",
+  "repoUrl": "https://github.com/camilo-atb/FUGA",
+  "tamanoMB": 28.6,
+  "sha256": "9DA8BD1FE04637D897FDA21145B844F5A46C3FF40483F37B9384195BE2D4BDA4",
   "minAndroid": "10 (API 29)",
   "demoUrl": "https://youtu.be/jxIrA9hohls",
   "devpostUrl": ""
