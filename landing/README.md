@@ -70,7 +70,8 @@ El botón de descarga está en **"Próximamente"** mientras `src/data/release.js
 | `tamanoMB` | Número mayor que 0, por ejemplo `12.5`. | No se muestra el tamaño. |
 | `sha256` | Exactamente 64 caracteres hexadecimales (mayúsculas o minúsculas). | No se muestra la huella ni los comandos de verificación. |
 | `repoUrl` | URL `https://` del repositorio. | No hay enlace al código ni al manifiesto. |
-| `demoUrl`, `devpostUrl` | URL `https://`. | No se muestran esos enlaces. |
+| `demoUrl` | URL `https://` del video de demo. **Ya enlazado (tarea 20.1):** `https://youtu.be/jxIrA9hohls`. | Enlace "Ver la demo" / "Watch the demo" en la sección "Descargar", aunque la Release siga vacía. |
+| `devpostUrl` | URL `https://`. | No se muestra ese enlace. |
 | `minAndroid` | Ya está en `10 (API 29)`; no lo cambies sin cambiar el requisito de la app. | |
 
 Una URL con otro esquema (`http://`, `ftp://`) o un `sha256` de otra longitud no se muestra y hace fallar `npm run check`, con el campo en el mensaje. Los datos de la Release salen de `docs/release-signing.md` ("Signed APKs"), verificados por el propietario. No pongas ningún valor que no hayas comprobado.
@@ -116,15 +117,17 @@ Las ranuras `paso-2`, `paso-3` y `paso-4` usan una sola imagen para los dos Tema
 
 ## `site` y `base`
 
-Hoy `site` y `base` están **sin definir** en `astro.config.mjs` (decisión D-L5), así que no se generan `canonical` ni `hreflang` y las rutas internas empiezan por `/`. Todas las rutas internas pasan por `withBase()` (`src/lib/base.ts`).
+`site` y `base` ya están **fijados** en `astro.config.mjs` (tarea 22.10, publicación aprobada por el propietario): `site: 'https://camilo-atb.github.io'` y `base: '/FUGA'`. La URL pública del sitio es **https://camilo-atb.github.io/FUGA/** (español) y **https://camilo-atb.github.io/FUGA/en/** (inglés).
 
-Para publicar más adelante en GitHub Pages bajo `/FUGA`, el propietario decide la URL pública y entonces:
+Con `site`/`base` definidos:
 
-1. En `astro.config.mjs`, define `site: 'https://<usuario>.github.io'` y `base: '/FUGA'`.
-2. Ejecuta `npm run build`, `npm test` y `npm run check` de nuevo y revisa los enlaces y las fuentes.
-3. Revisa el Verificador: con `site` definido aparecerán `canonical` y `hreflang`, que apuntan a tu propio sitio. La comprobación de recursos externos tendrá que admitirlos explícitamente (hoy los trataría como externos).
+- Todas las rutas internas (páginas, CSS, JS, fuentes, favicon, licencias e imágenes de `media`) salen con el prefijo `/FUGA/`. Los enlaces y recursos pasan por `withBase()` (`src/lib/base.ts`); las `url()` absolutas del CSS de fuentes las reescribe Vite a `/FUGA/...` en el build.
+- Se generan `canonical` y los `hreflang` `es`, `en` y `x-default` (este último apunta al español), todos hacia `https://camilo-atb.github.io/FUGA/...`. El Verificador admite esas URL del propio sitio en `canonical`/`alternate` sin tratarlas como recursos externos.
+- La prueba `base-head.test` recorre `dist/` y falla si alguna ruta interna no empieza por `/FUGA/`.
 
-Mientras no se defina, la URL pública y la base figuran en el Registro de Pendientes.
+**Cómo publica el sitio.** El flujo de trabajo `.github/workflows/deploy-landing.yml` (en la raíz del repositorio, no dentro de `landing/`) construye y despliega a GitHub Pages: se dispara en `push` a `main` cuando cambian `landing/**` o el propio workflow, y también a mano (`workflow_dispatch`). Un job `build` instala con `npm ci` y compila con `npm run build` dentro de `landing/`, y sube `landing/dist` como artefacto de Pages; un job `deploy` (entorno `github-pages`) lo publica con `actions/deploy-pages`. Solo se publica la landing; el APK y la app Android no se publican por Pages.
+
+La URL pública y la base siguen anotadas en el Registro de Pendientes, ya como resueltas.
 
 ## Tabla_Fuentes
 
@@ -207,10 +210,10 @@ Todo esto falta y no se ha inventado. "Marcador" es lo que ve la persona que vis
 
 | Pendiente | Dónde se rellena | Marcador visible |
 |---|---|---|
-| URL pública y `base` (D-L5) | `astro.config.mjs` | Sin `canonical` ni `hreflang`; rutas desde `/`. |
+| ~~URL pública y `base`~~ **RESUELTO (tarea 22.10)** | `astro.config.mjs` | Ya no hay pendiente: `site: 'https://camilo-atb.github.io'`, `base: '/FUGA'`; URL pública https://camilo-atb.github.io/FUGA/, con `canonical` y `hreflang` y todas las rutas internas bajo `/FUGA/`. Publica el workflow `.github/workflows/deploy-landing.yml`. |
 | Release publicada: URL de la Release, URL del APK, versión, tamaño y SHA-256 | `src/data/release.json` | Botón "Próximamente" con la línea "Aún no hay un APK publicado". |
 | ~~Capturas reales (cuatro pantallas y la foto de la etiqueta NFC)~~ **INTEGRADAS (tarea 19.1)** | `src/data/media.json` y `public/media/` | Ya no hay marcador: los pasos 1 a 4 muestran la captura real. Paso 1 con día y noche (`intention-light.webp`, `intention-dark.webp`); paso 2 (Invitación, `invitation.webp`), paso 3 (foto NFC 4:3, `nfc.webp`) y paso 4 (Historial, `history.webp`) con una sola imagen para ambos Temas, aprobado por el propietario. Falta la **revisión visual** del propietario de las capturas renderizadas. |
-| Video de la demo (tarea 20, PREPARADA, no construida) | `src/data/release.json` (`demoUrl`) | No aparece el enlace. El `<a>` ya está en `DownloadCta` tras la compuerta de `demoUrl`; el clip local `<video>` (tarea 20.2) no se creó. |
+| ~~Video de la demo~~ **ENLAZADO (tarea 20.1, estado P1)** | `src/data/release.json` (`demoUrl`) | Ya no hay marcador para el video: `demoUrl` = `https://youtu.be/jxIrA9hohls` y la sección "Descargar" muestra el enlace saliente "Ver la demo" / "Watch the demo" (`<a href rel="noopener noreferrer">`, sin `<iframe>` ni reproductor de terceros), con independencia del CTA "Próximamente". El clip local `<video>` (tarea 20.2) sigue sin construirse: necesita material del propietario. |
 | Devpost | `src/data/release.json` (`devpostUrl`) | No aparece el enlace. |
 | QR de escritorio (tarea 21.3, PREPARADO) | `src/data/release.json` (`releaseUrl`) + aprobar generador o dependencia `qrcode` | No aparece: `QrCode.astro` solo se muestra con `releaseUrl` y en ventanas anchas con puntero fino. El SVG del QR se genera cuando haya `releaseUrl` y el propietario apruebe el generador o la dependencia. No se añadió dependencia. |
 | Favicons PNG y `apple-touch-icon` (tarea 22.8) | `public/` + derivar del favicon SVG | Ninguno: se sirve el favicon SVG. Generar los PNG exige escribir binarios de imagen, fuera de este trabajo; queda pendiente. |
@@ -337,7 +340,7 @@ Tareas 24 a 33 ejecutadas. **A la espera de la aprobación visual escrita del pr
 
 ## Estado de P1
 
-P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con prioridad visual. Tareas 17.1 a 17.6 (narrativa de "Cómo funciona") y **18, 21 y 22 ejecutadas** (ritmo visual del resto; CTA/Release PREPARADO sin publicar; secciones y metadatos). La tarea **19 (capturas reales) está hecha: 19.1** (capturas integradas en `media.json`) **y 19.2** (dimensiones reales por imagen en el `<img>`, pruebas de `media.test.mjs` y presupuesto con imágenes reales). Las cinco capturas suman 195 176 bytes en disco y, por ser perezosas y estar fuera del primer viewport, no cuentan en la carga inicial (≈144 600 bytes ≤ 600 000). La tarea **20 (video/clip) sigue sin hacerse**: necesita material del propietario; sus componentes quedan preparados y marcados como pendientes. De la tarea **23 (cierre de P1)** se hizo lo que no depende del propietario: la pasada de naturalidad del inglés (23.1, el inglés sigue PENDIENTE de su revisión), la revisión de semántica/accesibilidad automatizable (pruebas nuevas en `tests/semantics.test.mjs`) y el checkpoint final (23.4, sin publicar). **WOFF2 (23.2) y Lighthouse (23.3) quedan sin marcar**: el primero es una decisión del propietario sin beneficio de presupuesto y el segundo es NOT VERIFIED (lo ejecuta el propietario). Sin commits, push, tag ni publicación. Node 24.12.0, npm 11.6.2.
+P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con prioridad visual. La publicación en GitHub Pages fue aprobada: la tarea **22.10 está hecha** (`site: 'https://camilo-atb.github.io'`, `base: '/FUGA'`, `canonical` y `hreflang`, rutas internas bajo `/FUGA/`) y el workflow de despliegue vive en `.github/workflows/deploy-landing.yml`; la publicación manual (commit, push, tag y el despliegue en sí) la hace el orquestador, no esta tarea. Tareas 17.1 a 17.6 (narrativa de "Cómo funciona") y **18, 21 y 22 ejecutadas** (ritmo visual del resto; CTA/Release PREPARADO sin publicar; secciones y metadatos). La tarea **19 (capturas reales) está hecha: 19.1** (capturas integradas en `media.json`) **y 19.2** (dimensiones reales por imagen en el `<img>`, pruebas de `media.test.mjs` y presupuesto con imágenes reales). Las cinco capturas suman 195 176 bytes en disco y, por ser perezosas y estar fuera del primer viewport, no cuentan en la carga inicial (≈144 600 bytes ≤ 600 000). De la tarea **20 (video/clip)** se hizo **20.1 (enlace al video de la demo)**: el propietario entregó la URL pública del video (`https://youtu.be/jxIrA9hohls`), se puso en `demoUrl` de `release.json` y la sección "Descargar" muestra el enlace saliente "Ver la demo" / "Watch the demo" (`<a href rel="noopener noreferrer">`, sin `<iframe>` ni reproductor de terceros), con independencia del CTA "Próximamente". La subtarea **20.2 (clip local `<video>`) sigue sin hacerse**: necesita material del propietario; su componente queda preparado y marcado como pendiente. De la tarea **23 (cierre de P1)** se hizo lo que no depende del propietario: la pasada de naturalidad del inglés (23.1, el inglés sigue PENDIENTE de su revisión), la revisión de semántica/accesibilidad automatizable (pruebas nuevas en `tests/semantics.test.mjs`) y el checkpoint final (23.4, sin publicar). **WOFF2 (23.2) y Lighthouse (23.3) quedan sin marcar**: el primero es una decisión del propietario sin beneficio de presupuesto y el segundo es NOT VERIFIED (lo ejecuta el propietario). Sin commits, push, tag ni publicación. Node 24.12.0, npm 11.6.2.
 
 ### Tareas 18, 21 y 22 (lo hecho, lo pendiente honesto)
 
@@ -352,8 +355,8 @@ P1 se inició por aprobación escrita del propietario (D-L9, 2 dic 2026) con pri
 | Comprobación | Resultado |
 |---|---|
 | `npm run build` | Código 0; `astro check` sin errores ni advertencias; 2 páginas. |
-| `npm test` | Código 0; 542 pruebas, 542 aprobadas. Incluye las nuevas: `claro-reprise`, `crest-separator`, `rhythm`, `privacy-layout`, `apple-notice`, `qr`, `extra-sections` y `seo.unit`. |
-| `npm run check` | Código 0; 26 aprobadas, 0 fallidas, 3 pendientes informativas (capturas, datos de Release y contacto, ranura `hero-inicio`). `how` (K1 a K10) cubre la Claro_Reprise y los separadores. |
+| `npm test` | Código 0; 594 pruebas, 594 aprobadas (tarea 22.10: se ajustaron `base-head`, `pages`, `header`, `footer` y `readme` al nuevo `site`/`base`, y se añadió la prueba que recorre `dist/` buscando rutas sin `/FUGA/`). Incluye las de P1: `claro-reprise`, `crest-separator`, `rhythm`, `privacy-layout`, `apple-notice`, `qr`, `extra-sections` y `seo.unit`. |
+| `npm run check` | Código 0; 26 aprobadas, 0 fallidas, 3 pendientes informativas (capturas, datos de Release y contacto, ranura `hero-inicio`). `recursos-externos` aprueba con `canonical`/`hreflang` del propio sitio. `how` (K1 a K10) cubre la Claro_Reprise y los separadores. |
 | Margen de JavaScript | 4 073 bytes gzip de 15 360: margen de **11 287 bytes**. El aviso de Apple y `isAppleMobile` apenas suman al total. |
 | Margen de carga inicial | 143 881 bytes (`/`) y 143 800 bytes (`/en/`) de 600 000: margen de **≈456 119 bytes**. Las nuevas secciones y la reprise añaden solo HTML y CSS (gzip). |
 | HTML generado | Un único `svg.claro-scene` (héroe); una `svg.claro-reprise` justo antes de `#descargar`; dos `svg.claro-sep` entre secciones textuales. Hash de la CSP correcto en las dos páginas; 0 `style=`; 0 recursos externos; 0 `dashed`; CTA `<span data-cta="soon">` sin `href`; `og:*`/`twitter:*` sin URL absoluta; sin JSON-LD (no hay datos reales); aviso de Apple con `hidden`. |

@@ -46,7 +46,7 @@ test('README: tema, site/base, fuentes y Lista_Negaciones', () => {
   for (const x of ['hora local', 'fuga-tema', 'prefers-color-scheme', 'C4']) assert.ok(tema.includes(x), x);
   assert.match(tema, /no se reeval/i);
   const sb = section('site');
-  for (const x of ['sin definir', 'astro.config.mjs', '/FUGA', 'withBase']) assert.ok(sb.includes(x), x);
+  for (const x of ['astro.config.mjs', '/FUGA', 'withBase', 'https://camilo-atb.github.io/FUGA/', 'deploy-landing.yml']) assert.ok(sb.includes(x), x);
   const f = section('Fuentes tipográficas');
   for (const x of ['TTF', 'OFL', 'WOFF2', 'pendiente']) assert.ok(f.includes(x), x);
   assert.ok(md.includes('src/data/negations.json'));

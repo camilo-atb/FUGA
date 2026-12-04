@@ -26,9 +26,12 @@ for (const [file, lang] of pages) {
     assert.equal((html.match(/<title>/g) ?? []).length, 1);
   });
 
-  test(`${file}: sin canonical ni hreflang mientras site no esté definido`, () => {
-    assert.ok(!/rel="canonical"/.test(html));
-    assert.ok(!/hreflang=/.test(html));
+  test(`${file}: canonical y hreflang con el site/base publicado (/FUGA, tarea 22.10)`, () => {
+    const selfPath = file === 'index.html' ? '/FUGA/' : '/FUGA/en/';
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://camilo-atb\\.github\\.io${selfPath}">`));
+    assert.match(html, /<link rel="alternate" hreflang="es" href="https:\/\/camilo-atb\.github\.io\/FUGA\/">/);
+    assert.match(html, /<link rel="alternate" hreflang="en" href="https:\/\/camilo-atb\.github\.io\/FUGA\/en\/">/);
+    assert.match(html, /<link rel="alternate" hreflang="x-default" href="https:\/\/camilo-atb\.github\.io\/FUGA\/">/);
   });
 
   test(`${file}: el hash del script en línea coincide con la CSP`, () => {
@@ -56,14 +59,43 @@ for (const [file, lang] of pages) {
   });
 }
 
-test('el CSS construido declara las fuentes con format truetype y rutas a /fonts/', () => {
+test('el CSS construido declara las fuentes con format truetype y rutas a /FUGA/fonts/', () => {
   const dir = dist('_astro');
   const css = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
   for (const f of ['figtree_regular', 'figtree_medium', 'figtree_semibold', 'fraunces_soft_regular']) {
-    assert.ok(css.includes(`/fonts/${f}.ttf`), f);
+    assert.ok(css.includes(`/FUGA/fonts/${f}.ttf`), f);
   }
   assert.match(css, /format\("truetype"\)|format\('truetype'\)/);
   assert.ok(!/@import|https?:\/\//.test(css.replace(/url\(data:[^)]*\)/g, '')), 'el CSS no debe tener recursos externos');
+});
+
+test('dist/ no contiene rutas internas sin el prefijo de base /FUGA/ (tarea 22.10)', () => {
+  const root = dist('');
+  const SITE = 'https://camilo-atb.github.io';
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const full = `${dir}/${e.name}`;
+      return e.isDirectory() ? walk(full) : [full];
+    });
+  const offenders = [];
+  for (const file of walk(root)) {
+    if (!/\.(html|css|js|xml|webmanifest)$/.test(file)) continue;
+    const text = readFileSync(file, 'utf8');
+    // href/src con una sola barra inicial deben empezar por /FUGA/.
+    for (const m of text.matchAll(/(?:href|src)="(\/(?!\/)[^"]*)"/g)) {
+      const v = m[1];
+      if (!v.startsWith('/FUGA/') && v !== '/FUGA') offenders.push(`${file}: ${v}`);
+    }
+    // url() del CSS con barra inicial.
+    for (const m of text.matchAll(/url\(\s*['"]?(\/(?!\/)[^"')]*)['"]?\s*\)/g)) {
+      if (!m[1].startsWith('/FUGA/')) offenders.push(`${file}: url(${m[1]})`);
+    }
+    // Las únicas URL absolutas admitidas apuntan al propio sitio (canonical/hreflang) o son externas https.
+    for (const m of text.matchAll(new RegExp(`(?:href|src)="(${SITE}[^"]*)"`, 'g'))) {
+      if (!m[1].startsWith(`${SITE}/FUGA/`)) offenders.push(`${file}: ${m[1]}`);
+    }
+  }
+  assert.deepEqual(offenders, [], offenders.join('\n'));
 });
 
 // Equivalencia entre el script en línea y resolveTheme().

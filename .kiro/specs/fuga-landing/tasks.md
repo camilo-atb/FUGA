@@ -513,7 +513,7 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
     - _Requirements: 10.10, 10.11, 10.12, 10.16, 15.1, 15.3, 21.11_
 
 - [ ] 20. Video o clip (**necesita del propietario:** URL pública del video de demo y/o un clip corto MP4/WebM sin audio)
-  - [ ] 20.1 Enlace al video de la demo
+  - [x] 20.1 Enlace al video de la demo
     - **Necesita del propietario:** la URL pública `https://` del video de demo. Sin ella, no se muestra enlace.
     - Prueba primero: ampliar `tests/release.unit.test.mjs`: `demoUrl` válida muestra un `<a href>` con `rel="noopener noreferrer"` y sin reproductor de terceros ni `<iframe>`; vacía, se omite. Rellenar `demoUrl` en `release.json` y mostrar el enlace en el pie o en "Descargar".
     - _Requirements: 12.10, 16.8, 16.12, 24.3_
@@ -589,10 +589,11 @@ Lo demás (marcado, CSS, textos) se valida con el Verificador (`npm run check`) 
     - Solo con versión, sistema operativo mínimo y URL reales de `release.json`. Un `<script type="application/ld+json">` con hash en la CSP o un archivo propio. Sin valoraciones ni métricas inventadas; si faltan datos, no se emite.
     - _Requirements: 15.10, 16.5, 17.14_
 
-  - [ ] 22.10 `site`/`base`, `sitemap.xml` y `robots.txt` — **necesita del propietario:** la URL pública del sitio y la ruta base
+  - [x] 22.10 `site`/`base`, `sitemap.xml` y `robots.txt` — **necesita del propietario:** la URL pública del sitio y la ruta base
     - Solo después de recibir la URL y la aprobación: fijar `site` y `base` (GitHub Pages `/FUGA`) en `astro.config.mjs`, activar `canonical` y `hreflang` (`es`, `en`, `x-default`), generar `sitemap.xml` y `robots.txt` con la URL real, comprobar que `dist/` no contiene enlaces ni rutas sin el prefijo de `base`, y repetir build, check y anchos. **No publicar** (ni commit, push ni despliegue) sin aprobación explícita; la revisión del inglés debe estar registrada (Requisito 19.17).
     - Prueba primero: ampliar `base-head.test.mjs` con `site` y `base` definidos y una prueba que recorra `dist/` buscando rutas sin `base`.
     - _Requirements: 1.12, 2.8, 15.9, 19.17_
+    - **Hecho (publicación aprobada por el propietario; URL pública https://camilo-atb.github.io/FUGA/).** `site: 'https://camilo-atb.github.io'` y `base: '/FUGA'` fijados en `astro.config.mjs`; `canonical` y `hreflang` (`es`, `en`, `x-default`→es) activos; todas las rutas internas (páginas, CSS, JS, fuentes, favicon, licencias, imágenes de `media`) salen con `/FUGA/` (las `url()` del CSS de fuentes las reescribe Vite). Pruebas ajustadas (`base-head`, `pages`, `header`, `footer`, `readme`) y nueva prueba que recorre `dist/` buscando rutas sin `/FUGA/`; el Verificador (`recursos-externos`) admite `canonical`/`hreflang` del propio sitio. `npm run build`, `npm test` (594) y `npm run check` (26/0/3) en código 0. Workflow de publicación `.github/workflows/deploy-landing.yml` (raíz del repo) preparado: `push` a `main` con filtro `landing/**`, `workflow_dispatch`, permisos `pages: write`/`id-token: write`, Node 24, `npm ci` + `npm run build` en `landing/`, artefacto `landing/dist`, despliegue con `actions/deploy-pages` (entorno `github-pages`). **No se publicó manualmente** (ni commit, push, tag ni despliegue): lo hace el orquestador. **Pendiente dentro de 22.10:** `sitemap.xml` y `robots.txt` NO se generaron en este trabajo (quedan fuera del alcance delegado; se harán al publicar). `check-widths` (anchos) no se relanzó (necesita `preview` y navegador).
 
 - [ ] 23. Cierre de P1 (D-L9)
   - [ ] 23.1 Revisión del inglés por el propietario y correcciones — **necesita del propietario:** su revisión de `en.json` y del README (vocabulario, tono, precisión y naturalidad)

@@ -1,17 +1,17 @@
 // astro.config.mjs
 import { defineConfig } from 'astro/config';
 
-// `site` y `base` quedan sin definir en P0 (la URL pública sigue pendiente, D-L5).
-// Documentado para cuando el propietario decida publicar en GitHub Pages:
-//   site: 'https://<usuario>.github.io',
-//   base: '/FUGA',
+// Publicación aprobada en GitHub Pages (tarea 22.10): https://camilo-atb.github.io/FUGA/
+//   site: 'https://camilo-atb.github.io'  -> activa canonical y hreflang (es, en, x-default)
+//   base: '/FUGA'                         -> prefijo de todas las rutas servidas por Pages
 // Todas las rutas de recursos, enlaces internos y <link href> de fuentes en este
-// proyecto se construyen con el helper `withBase()` (src/lib/base.ts)
-// para que activar `base` más adelante no exija tocar cada componente.
+// proyecto se construyen con el helper `withBase()` (src/lib/base.ts); las `url()`
+// absolutas del CSS (fuentes) usan `/FUGA/` directamente porque Vite no reescribe
+// `base` dentro de CSS. El despliegue lo hace .github/workflows/deploy-landing.yml.
 export default defineConfig({
   output: 'static',
-  site: undefined,
-  base: undefined,
+  site: 'https://camilo-atb.github.io',
+  base: '/FUGA',
   trailingSlash: 'always',
   build: {
     inlineStylesheets: 'never', // Requisito 16.3: nunca <style> ni style= generado por el framework

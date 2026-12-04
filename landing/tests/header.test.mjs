@@ -80,10 +80,11 @@ for (const [file, lang] of [
   });
 
   test(`${file}: idioma corto con lang del destino, ruta equivalente y nombre accesible completo`, () => {
+    // Las rutas internas llevan el prefijo de base /FUGA/ (tarea 22.10).
     const destino =
       lang === 'es'
-        ? { href: '/en/', l: 'en', code: 'EN', label: 'Read in English' }
-        : { href: '/', l: 'es', code: 'ES', label: 'Leer en español' };
+        ? { href: '/FUGA/en/', l: 'en', code: 'EN', label: 'Read in English' }
+        : { href: '/FUGA/', l: 'es', code: 'ES', label: 'Leer en español' };
     const a = /<a[^>]*class="idioma[^"]*"[^>]*>[^<]*<\/a>/.exec(header)?.[0] ?? '';
     assert.ok(a.includes(`href="${destino.href}"`), a);
     assert.ok(a.includes(`lang="${destino.l}"`), a);
@@ -94,7 +95,7 @@ for (const [file, lang] of [
 
   test(`${file}: la marca enlaza a la portada del idioma, nunca a un ancla`, () => {
     const a = /<a[^>]*class="marca[^"]*"[^>]*>/.exec(header)?.[0] ?? '';
-    assert.ok(a.includes(`href="${lang === 'es' ? '/' : '/en/'}"`), a);
+    assert.ok(a.includes(`href="${lang === 'es' ? '/FUGA/' : '/FUGA/en/'}"`), a);
   });
 }
 

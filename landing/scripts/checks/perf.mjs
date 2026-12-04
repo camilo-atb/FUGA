@@ -196,6 +196,32 @@ function allowedLinkTargets(ctx) {
   return set;
 }
 
+/** Origen propio del sitio (`site` de astro.config.mjs) para validar canonical y hreflang. */
+let siteOriginCache;
+function siteOrigin(ctx) {
+  if (siteOriginCache !== undefined) return siteOriginCache;
+  siteOriginCache = null;
+  try {
+    const cfg = readText(join(ctx.landingDir, 'astro.config.mjs'));
+    const m = /site:\s*['"]([^'"]+)['"]/.exec(cfg);
+    if (m) siteOriginCache = new URL(m[1]).origin;
+  } catch {
+    siteOriginCache = null;
+  }
+  return siteOriginCache;
+}
+
+/** ¿Es `href` una URL absoluta hacia el propio sitio publicado? */
+function isSelfSiteUrl(ctx, href) {
+  const origin = siteOrigin(ctx);
+  if (!origin) return false;
+  try {
+    return new URL(href).origin === origin;
+  } catch {
+    return false;
+  }
+}
+
 export function checkExternalResources(ctx) {
   const id = 'recursos-externos';
   const name = 'Sin recursos ni peticiones externas; enlaces externos solo de release.json o contact.json (R16.2, R16.6, R16.8)';
@@ -223,6 +249,15 @@ export function checkExternalResources(ctx) {
       ['form', ['action']],
     ]) {
       for (const t of tagsOf(p.html, tag)) {
+        // canonical y hreflang (rel="alternate") son metadatos SEO con URL absoluta del propio
+        // sitio (site/base de astro.config, tarea 22.10): no cargan ningún recurso externo.
+        if (tag === 'link' && /\b(?:canonical|alternate)\b/.test((t.attrs.rel ?? '').toLowerCase())) {
+          const href = t.attrs.href ?? '';
+          if (isExternal(href) && !isSelfSiteUrl(ctx, href)) {
+            problems.push(`${where}: <link rel="${t.attrs.rel}"> apunta fuera del sitio (${href})`);
+          }
+          continue;
+        }
         for (const a of attrs) {
           const v = t.attrs[a];
           if (v && v.split(',').some((part) => isExternal(part.trim().split(/\s+/)[0] ?? ''))) {

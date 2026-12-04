@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ctaView, verifyCommands } from '../src/lib/cta.ts';
+import { isHttpsUrl } from '../src/lib/release.ts';
 
 const dist = (p) => fileURLToPath(new URL(`../dist/${p}`, import.meta.url));
 const json = (rel) => JSON.parse(readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8'));
@@ -98,6 +99,27 @@ test('los detalles solo se ofrecen con el CTA habilitado', () => {
   assert.equal(v.demoUrl, 'https://example.org/demo', 'la demo no depende del CTA (R12.10)');
 });
 
+test('demoUrl válida con Release vacía: el video se expone y el CTA sigue en "Próximamente"', () => {
+  // Caso real de la tarea 20.1: solo demoUrl de YouTube; el resto de release.json vacío.
+  const v = ctaView({ ...VACIO, demoUrl: 'https://youtu.be/jxIrA9hohls' });
+  assert.equal(v.state, 'proximamente', 'sin apkUrl/releaseUrl el CTA no se habilita');
+  assert.equal(v.href, null);
+  assert.equal(v.demoUrl, 'https://youtu.be/jxIrA9hohls');
+  assert.equal(v.devpostUrl, undefined);
+});
+
+test('demoUrl vacía: no se expone ningún enlace de video', () => {
+  const v = ctaView(VACIO);
+  assert.equal(v.demoUrl, undefined);
+});
+
+test('release.json real ya enlaza el video de la demo (youtu.be https válida)', () => {
+  const real = json('../src/data/release.json');
+  assert.equal(real.demoUrl, 'https://youtu.be/jxIrA9hohls');
+  assert.equal(isHttpsUrl(real.demoUrl), true, 'youtu.be pasa isHttpsUrl');
+  assert.equal(ctaView(real).demoUrl, real.demoUrl);
+});
+
 // --- HTML construido con la configuración real (vacía) ---
 const dicts = { es: json('../src/i18n/es.json'), en: json('../src/i18n/en.json') };
 for (const [file, lang] of [
@@ -106,6 +128,7 @@ for (const [file, lang] of [
 ]) {
   const html = readFileSync(dist(file), 'utf8');
   const d = dicts[lang].cta;
+  const dl = dicts[lang].download;
 
   test(`${file}: "${d.soon}" es un <span> no interactivo, sin href, role ni tabindex`, () => {
     const spans = [...html.matchAll(/<span\b[^>]*class="btn btn--tonal btn--inactivo[^"]*"[^>]*>[^<]*<\/span>/g)].map((m) => m[0]);
@@ -128,6 +151,30 @@ for (const [file, lang] of [
     assert.ok(!html.includes(`>${d.download}<`));
     assert.ok(!/Google Play|play\.google|robot de Android|android-logo/i.test(html));
     assert.ok(!/\.apk/.test(html), 'sin rutas a APK');
+  });
+
+  // Enlace al video de la demo (tarea 20.1): el video YA existe aunque la Release siga vacía
+  // (CTA en "Próximamente"). Debe aparecer en la sección "Descargar" como <a href> saliente.
+  test(`${file}: el enlace al video "${dl.demo}" aparece con href a youtu.be y rel noopener, aun sin Release`, () => {
+    // Con la Release vacía el CTA sigue en "Próximamente": el video no depende de eso (R12.10).
+    const spans = [...html.matchAll(/<span\b[^>]*btn--inactivo[^>]*>([^<]*)<\/span>/g)].map((m) => m[1]);
+    assert.ok(spans.includes(d.soon), 'el CTA sigue en "Próximamente"');
+
+    const anchors = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
+    const demoAnchor = anchors.find((a) => new RegExp(`>\\s*${dl.demo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*<`).test(a));
+    assert.ok(demoAnchor, `falta el <a> del video (${dl.demo})`);
+    assert.match(demoAnchor, /href="https:\/\/youtu\.be\/jxIrA9hohls"/);
+    assert.match(demoAnchor, /rel="noopener noreferrer"/);
+  });
+
+  test(`${file}: el video de la demo es un enlace saliente, no un reproductor incrustado`, () => {
+    assert.ok(!/<iframe\b/i.test(html), 'sin <iframe>');
+    assert.ok(!/<video\b/i.test(html), 'sin reproductor <video>');
+    assert.ok(!/youtube\.com\/embed/i.test(html), 'sin reproductor de YouTube incrustado');
+    // youtu.be solo aparece como destino de <a href>, nunca como src de un recurso cargado.
+    for (const m of html.matchAll(/\b(?:src|data|poster)="([^"]*youtu[^"]*)"/gi)) {
+      assert.fail(`youtu.be no debe cargarse como recurso: ${m[0]}`);
+    }
   });
 }
 

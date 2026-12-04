@@ -74,7 +74,13 @@ for (const [file, lang] of [
     for (const s of raw.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
       assert.ok(s[1].startsWith('/') && !s[1].startsWith('//'), `script externo: ${s[1]}`);
     }
-    assert.ok(!/<link\b[^>]*href="https?:/.test(raw));
+    // Ningún recurso cargable (hoja de estilo, preload, icono, modulepreload) apunta a un host externo.
+    // canonical/alternate(hreflang) sí son https: son metadatos SEO, no cargan recursos (tarea 22.10).
+    for (const l of raw.matchAll(/<link\b[^>]*>/g)) {
+      const rel = /rel="([^"]+)"/.exec(l[0])?.[1] ?? '';
+      if (/canonical|alternate/.test(rel)) continue;
+      assert.ok(!/href="https?:/.test(l[0]), `recurso <link> externo: ${l[0]}`);
+    }
     assert.ok(!/<img\b[^>]*src="https?:/.test(raw));
   });
 
@@ -85,8 +91,8 @@ for (const [file, lang] of [
       if (/^https?:/.test(href)) assert.match(a[0], /rel="[^"]*noopener[^"]*"/);
       else assert.ok(href.startsWith('#') || href.startsWith('/') || href.startsWith('mailto:'), href);
     }
-    // El idioma enlaza a la ruta equivalente.
-    assert.ok(raw.includes(lang === 'es' ? 'href="/en/"' : 'href="/"'));
+    // El idioma enlaza a la ruta equivalente (con el prefijo de base /FUGA/, tarea 22.10).
+    assert.ok(raw.includes(lang === 'es' ? 'href="/FUGA/en/"' : 'href="/FUGA/"'));
   });
 
   test(`${file}: sin las palabras Visita/Visit ni Session como nombre del Rato o la Llegada`, () => {
@@ -102,9 +108,9 @@ for (const [file, lang] of [
     assert.ok(html.includes(d.footer.privacyNote));
   });
 
-  test(`${file}: el favicon declarado existe en public/`, () => {
+  test(`${file}: el favicon declarado (con base /FUGA/) existe en public/`, () => {
     const href = /<link rel="icon"[^>]*href="([^"]+)"/.exec(raw)?.[1];
-    assert.equal(href, '/favicon.svg');
+    assert.equal(href, '/FUGA/favicon.svg');
     assert.ok(existsSync(here('../public/favicon.svg')));
   });
 }
@@ -115,7 +121,16 @@ test('con el CTA deshabilitado no hay ningún botón con relleno primario (D-L8)
     assert.ok(!/class="[^"]*\bbtn--primario\b/.test(raw), 'ningún relleno --primario con el CTA en Próximamente');
     const tonales = [...raw.matchAll(/<span\b[^>]*data-cta="soon"/g)].length;
     assert.equal(tonales, 2, 'el CTA del héroe y el de la sección Descargar (nunca ambos en el mismo viewport)');
-    assert.ok(!/class="[^"]*btn--secundario/.test(raw), 'sin otros botones llamativos con la configuración vacía');
+    // Los únicos `btn--secundario` admitidos con la Release vacía son los enlaces salientes de la
+    // sección "Descargar" (video de la demo y, si existe, Devpost): son <a href rel="noopener …">,
+    // no CTAs de descarga inventados. El video ya existe aunque la Release no (tarea 20.1, R12.10).
+    const secundarios = [...raw.matchAll(/<a\b[^>]*class="[^"]*btn--secundario[^"]*"[^>]*>/g)].map((m) => m[0]);
+    for (const s of secundarios) {
+      assert.match(s, /rel="noopener noreferrer"/, `el botón secundario debe ser un enlace saliente: ${s}`);
+      assert.match(s, /href="https:\/\//, `el botón secundario debe apuntar a una URL https saliente: ${s}`);
+    }
+    // Ningún <span>/<button> con relleno secundario que simule un CTA sin href.
+    assert.ok(!/<(?:span|button)\b[^>]*class="[^"]*btn--secundario/.test(raw), 'sin pseudo-botones secundarios sin enlace');
   }
 });
 

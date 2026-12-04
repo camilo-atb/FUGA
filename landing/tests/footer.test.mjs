@@ -120,7 +120,8 @@ for (const [file, lang] of [
 
   test(`${file}: Figtree y Fraunces con enlaces a sus licencias OFL, que existen en public/`, () => {
     for (const nombre of ['Figtree', 'Fraunces']) {
-      const m = new RegExp(`<a\\b[^>]*href="(/licenses/OFL-${nombre}\\.txt)"`).exec(pie);
+      // El enlace lleva el prefijo de base /FUGA/ (tarea 22.10); el archivo vive en public/ sin ese prefijo.
+      const m = new RegExp(`<a\\b[^>]*href="/FUGA(/licenses/OFL-${nombre}\\.txt)"`).exec(pie);
       assert.ok(m, `enlace a la licencia de ${nombre}`);
       assert.ok(existsSync(here(`../public${m[1]}`)));
       assert.ok(pie.includes(nombre));

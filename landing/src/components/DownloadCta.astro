@@ -70,6 +70,14 @@ const habilitado = view.state === 'habilitado' && view.href !== null;
     )
   }
 
+  {/*
+    Enlaces salientes (demo y Devpost): se muestran en la variante `section` (la sección "Descargar")
+    SIEMPRE que el campo tenga una URL https válida, con independencia de que el CTA esté habilitado o
+    no (R12.10). El video de la demo YA existe aunque la Release no se haya publicado; por eso este
+    bloque no está dentro de la rama `habilitado`. Son <a href rel="noopener noreferrer">: enlaces de
+    navegación, no recursos incrustados (sin <iframe> ni reproductor de terceros). En la variante `hero`
+    no aparecen (van en "Descargar").
+  */}
   {
     full && (view.demoUrl || view.devpostUrl) && (
       <ul class="enlaces">
